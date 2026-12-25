@@ -32,6 +32,9 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 Codex zrobił 6 mrocznych stylów dla 16+: `style16_1-3.jpg`, `style16_4-6.jpg`, a w wielkości z gry `style16_male.jpg`. Oryginały są w `probki/`.
 
 - **Polecany: 6, Komiks.** W małym rozmiarze jest najczytelniejszy: jasne potwory, mocne czarne cienie, mało szczegółów. Najłatwiej też utrzymać go tak samo w wielu obrazkach.
+- **Sceny na mapie:** `mapa_style_1.jpg` i `mapa_style_2.jpg`, 8 stylów (Komiks oraz 7 nowych, numery 7-13). Oryginały są w `probki/mapa/`. Najczytelniejsze są 6 (Komiks) i 11 (Proste kształty), najbardziej efektowny jest 10 (Lalki).
+- Te sceny to obrazki poglądowe. W grze mapa i każda postać będą osobnymi grafikami.
+- Grzyby wyszły w kilku scenach z nogami. W grze mają być bez nóg, bo skaczą.
 - 4 (Malowany) i 5 (Cienie) są najładniejsze w dużym rozmiarze, więc mogą służyć do teł i ekranu tytułowego.
 - Mag jest fioletowy i na granatowej ścieżce trochę ginie. Dostanie jaśniejszą krawędź albo jaśniejszy akcent.
 - Paleta z tła menu, każdy żywioł ma jeden odcień, czerwony jest tylko dla ataków potworów.
@@ -114,5 +117,5 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
 - [x] Gdzie: 2wieza.
-- [ ] Wygląd postaci i potworów: wybór stylu 1-6.
+- [ ] Wygląd postaci i potworów: wybór stylu 1-13.
 - [ ] Znak autora, żeby zacząć pisać kod gry.
