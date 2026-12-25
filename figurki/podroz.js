@@ -6,28 +6,28 @@ const OBOK = { ogien: 'podpala wroga', piorun: 'wróg mocniej obrywa', natura: '
 const KRAINA = [ // c, j: połowa szerokości i wysokości polany w polach; zapis: tu wraca się po przegranej
   { c: 2, j: 3, fale: [], wieza: 1, zapis: 1, test: 'ru_ogien' },
   { c: 2, j: 4, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']], zapis: 1 },
-  { c: 2, j: 5, fale: [['slime', 'slime', 'slime', 'slime', 'slime'], ['+slime', 'slime', 'slime', 'slime', 'slime']], runa: 'piorun', test: 'ru_piorun' },
-  { c: 2, j: 5, fale: [['grzyb', 'slime', 'slime'], ['grzyb', 'grzyb', 'slime', 'slime', 'slime']], skrytka: 1 },
+  { c: 2, j: 5, fale: [['slime', 'slime', 'slime', 'slime', 'slime'], ['ropucha', 'slime', 'slime']], runa: 'piorun', test: 'ru_piorun' },
+  { c: 2, j: 5, fale: [['grzyb', 'grzyb', 'slime'], ['grzyb', 'grzyb', '+slime', 'slime']], skrytka: 1 },
   { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, test: 'ognisko' },
-  { c: 3, j: 5, fale: [['ropucha', 'slime', 'slime', 'slime'], ['ropucha', 'ropucha', 'grzyb', 'slime', 'slime']], runa: 'natura', test: 'ru_natura' },
-  { c: 3, j: 5, fale: [['duch', 'duch', 'slime', 'slime'], ['duch', 'duch', 'ropucha', 'grzyb', 'slime']], skrytka: 1 },
+  { c: 3, j: 5, fale: [['ropucha', 'ropucha', 'slime', 'slime'], ['ropucha', 'ropucha', '+grzyb', 'slime']], runa: 'natura', test: 'ru_natura' },
+  { c: 3, j: 5, fale: [['duch', 'duch', 'grzyb'], ['duch', '+duch', 'ropucha', 'slime', 'slime']], skrytka: 1 },
   { c: 2, j: 5, fale: [['golem', 'slime', 'slime'], ['golem', '+grzyb', 'duch', 'slime', 'slime']] },
   { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, test: 'ognisko' },
   { c: 3, j: 6, fale: [['krolowa']], boss: 1, test: 'krolowa' },
-  { c: 2, j: 5, fale: [['slime', 'slime', 'slime', 'slime', 'slime', 'slime'], ['+slime', '+slime', 'grzyb', 'slime', 'slime', 'slime', 'slime']], zapis: 1 } // próba drugiej różdżki
+  { c: 2, j: 5, fale: [['slime', 'slime', 'slime', 'slime', 'slime', 'slime'], ['+slime', 'ropucha', 'grzyb', 'grzyb', 'slime', 'slime', 'slime']], zapis: 1 } // próba drugiej różdżki
 ];
 
 /* ---------- postęp ---------- */
 let PDR = null; // null = zwykły tryb testowy
-const nowaPdr = () => ({ nr: 0, runy: [], r: [null, null], m: [null], roz: 1, ob: 0, skrz: [], ile: 0, prz: [], ulep: {}, por: 0, koniec: 0 });
+const nowaPdr = () => ({ nr: 0, runy: [], r: [null, null], m: [null], roz: 1, ob: 0, skrz: [], ile: 0, prz: [], ulep: {}, por: 0, koniec: 0, nowa: null }); // nowa: runa, której gracz jeszcze nie wypróbował
 function stanNa(nr) { // test: wszystko, co gracz miałby w tym miejscu
-  const s = nowaPdr(); s.nr = nr;
+  const s = nowaPdr(); s.nr = nr; s.test = 1;
   if (nr > 0) { s.runy.push('ogien'); s.r[0] = 'ogien'; }
   if (nr > 2) { s.runy.push('piorun'); s.ob = 1; s.m[0] = 'piorun'; }
   if (nr > 5) s.runy.push('natura');
   s.ile = KRAINA.slice(0, nr).flatMap(p => p.fale.flat()).reduce((a, n) => a + (n[0] === '+' ? 3 * M[n.slice(1)].mon : M[n].mon + (n === 'golem' ? 2 * M.golemik.mon : 0)), 0); return s;
 }
-function zapisz() { if (!PDR) return; PDR.ile = S.ile; PDR.prz = przedmioty; PDR.ulep = ulep; store.set('fig_podroz', JSON.stringify(PDR)); }
+function zapisz() { if (!PDR) return; PDR.ile = S.ile; PDR.prz = przedmioty; PDR.ulep = ulep; store.set(PDR.test ? 'fig_test' : 'fig_podroz', JSON.stringify(PDR)); } // ikony testowe nie ruszają prawdziwej podróży
 function czytaj() { try { const s = JSON.parse(store.get('fig_podroz')); return s && KRAINA[s.nr] && Array.isArray(s.runy) && Array.isArray(s.r) && Array.isArray(s.m) ? { ...nowaPdr(), ...s } : null; } catch (e) { return null; } }
 function podroz(s) { PDR = s || czytaj() || nowaPdr(); if (PDR.koniec) PDR = nowaPdr(); MIEJSCA = KRAINA; dodatkowe = []; przedmioty = [...PDR.prz]; ulep = PDR.ulep; $('start').hidden = true; graj(PDR.nr); S.ile = PDR.ile; zapisz(); }
 const obokR = i => [[0, 1], [0, 2], [1, 2]][i].map(n => PDR.m[n]).filter(Boolean); // runy, które sąsiadują z różdżką i
@@ -40,7 +40,7 @@ function przygotuj() {
     if (p.runa && !PDR.runy.includes(p.runa)) S.rzeczy.push({ runa: p.runa, x: p.sr.x, y: p.sr.y, z: 0, p, t: -.7 });
     if (p.skr) { const o = PDR.skrz.includes(p.nr); S.rzeczy.push(fig(o ? 'skrzynia_o' : 'skrzynia', p.skr.x, p.skr.y + 6, { p, t: -.9 })); S.glazy.push({ x: p.skr.x, y: p.skr.y + 6, r: 30 }); if (o) p.bSk.zamk = p.bSk.f = 0; }
   }
-  if (PDR.nr && !KRAINA[PDR.nr].ognisko && torba().length && puste().length) S.potem = { t: 1.2, f: () => otworzTablice() }; // ktoś wyszedł, zanim włożył runę
+  if (PDR.nr && !KRAINA[PDR.nr].ognisko && torba().length && (puste().length || PDR.nowa)) S.potem = { t: 1.2, f: () => otworzTablice() }; // ktoś wyszedł, zanim włożył runę
 }
 function postawWieze(p) { // wieża stoi już w lesie, tuż za krawędzią polany, a mag z mistrzem przed drzwiami
   const q = [5, 1, 4, 2].find(q => q !== p.kier && q !== (p.kier + 1) % 6 && q !== (p.kier + 5) % 6) ?? [5, 1].find(q => q !== p.kier); let a = null, b = p.pola.length ? [round(p.sr.x / CW), round(p.sr.y / (HH / 2))] : [0, 0];
@@ -91,11 +91,11 @@ function wstep(dt) {
 function wezRune(o) {
   const k = o.runa, m = S.mag; o.nie = 1; PDR.runy.push(k); dzw('dar'); bujnij(m, 9); for (let i = 0; i < 14; i++) S.okruchy.push({ x: o.x, y: o.y, z: 20, vx: los(-90, 90), vy: los(-30, 30), vz: los(40, 190), o: los(0, 6), vo: los(-9, 9), r: los(2, 4.5), kol: random() < .4 ? '#fff3d0' : W[k].kol, t: 0 });
   if (!PDR.r[0]) { PDR.r[0] = k; iskry(0); PDR.nr = 1; dalej(S.mapa[S.nr]); S.wst = null; zapisz(); return; } // pierwsza runa sama wskakuje w różdżkę
-  if (!PDR.ob) { PDR.ob = 1; nowe_g = 'm0'; } zapisz(); S.potem = { t: .45, f: () => otworzTablice() };
+  if (!PDR.ob) { PDR.ob = 1; nowe_g = 'm0'; } PDR.nowa = k; zapisz(); S.potem = { t: .45, f: () => otworzTablice() };
 }
 function otworzSkrzynie(o) {
   o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(o.p.nr); const l = Object.keys(T).filter(k => !ma(k) && k !== 'klepsydra' && !T[k].minus), k = l[floor(random() * l.length)]; if (!k) { S.ile += 15; zapisz(); return; }
-  const m = S.mag, b = m.max; przedmioty.push(k); m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b))); S.rzeczy.push({ rzecz: k, x: o.x, y: o.y + 1, z: 34, t: .34, d: 3.4 }); napis({ x: o.x, y: o.y, z: 88 }, [T[k].nazwa, T[k].plus], 3.4); zapisz();
+  const m = S.mag, b = m.max; przedmioty.push(k); m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b))); S.rzeczy.push({ rzecz: k, x: o.x, y: o.y + 1, z: 34, t: .34, d: 4.6 }); napis({ x: o.x, y: o.y, z: 104 }, [T[k].nazwa, T[k].plus], 4.6); zapisz();
 }
 
 /* ---------- ciernie i duszki ---------- */
@@ -141,7 +141,7 @@ function rysPodroz(lista) {
   for (const o of S.rzeczy) {
     if (o.t < 0) continue;
     if (o.k) { if (o.k !== 'wieza') cienFig(o); lista.push([o.y - (o.k === 'wieza' ? 12 : 0), () => rysFig(o)]); continue; }
-    if (o.rzecz) { const f = min(1, (o.t - .34) / .45), z = o.z * f + 4 * sin(S.t * 3), al = min(1, (o.d + .34 - o.t) * 3); if (al <= 0) { o.nie = 1; continue; } lista.push([o.y + 1, () => zeton(I['t_' + o.rzecz], o.x, o.y - z - 26, 46 * (.4 + .6 * f), al)]); continue; }
+    if (o.rzecz) { const f = min(1, (o.t - .34) / .45), z = o.z * f + 4 * sin(S.t * 3), al = min(1, (o.d + .34 - o.t) * 3); if (al <= 0) { o.nie = 1; continue; } lista.push([o.y + 400, () => zeton(I['t_' + o.rzecz], o.x, o.y - z - 34, 54 * (.4 + .6 * f), al)]); continue; }
     const na = !o.krag && !o.lot && o.krag === undefined, spad = o.t < .34 ? (1 - (o.t / .34) ** 2) * (o.krag === undefined ? 260 : 0) : 0, z = o.z + spad + (na ? 9 + 4 * sin(S.t * 2.6) : 0), r = 44, kol = W[o.runa]?.kol || '#a7b3d8';
     if (na && o.t > .34) { const R = 74 + 6 * sin(S.t * 3), c = g.createRadialGradient(0, 0, 6, 0, 0, R); c.addColorStop(0, kol + 'aa'); c.addColorStop(1, kol + '00'); g.save(); g.translate(o.x, o.y); g.scale(1, .55); g.fillStyle = c; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore(); }
     rysCien(o.x, o.y, z, 17); lista.push([o.y, () => { const i = I['ru_' + o.runa]; g.save(); g.globalAlpha = min(1, max(0, o.t) / .15); g.translate(o.x, o.y - z - 20); if (o.lot && o.obrot) g.rotate(o.obrot * o.lot.t); g.drawImage(i, -r / 2, -r / 2, r, r * i.height / i.width); g.restore(); }]);
@@ -166,31 +166,32 @@ function rysPodpowiedz(w, h, s) { // pokazuje gest: przeciągnij palcem w stron�
 const GNIAZDA = [ // środek w procentach tabliczki; r = różdżka, m = między różdżkami
   { g: 'r0', x: 50, y: 22 }, { g: 'r1', x: 23, y: 74 }, { g: 'r2', x: 77, y: 74 }, { g: 'm0', x: 33.5, y: 48 }, { g: 'm1', x: 66.5, y: 48 }, { g: 'm2', x: 50, y: 74 }
 ];
-let nowe_g = null, wybrana = null, przyOgnisku = false, trzyma = null, przedTym = '', wlozona = false; // wlozona: runa już siedzi, więc nie podświetlamy kolejnych miejsc
+let wybranaRz = null, nowe_g = null, wybrana = null, przyOgnisku = false, trzyma = null, przedTym = '', wlozona = false; // wlozona: runa już siedzi, więc nie podświetlamy kolejnych miejsc
 const otwarte = g => g[0] === 'r' ? +g[1] < PDR.roz : +g[1] < PDR.ob, co_w = g => PDR[g[0]][+g[1]] || null, gdzie = r => GNIAZDA.find(q => otwarte(q.g) && co_w(q.g) === r)?.g || null;
 const torba = () => PDR.runy.filter(r => !gdzie(r)), puste = () => GNIAZDA.filter(q => otwarte(q.g) && !co_w(q.g)).map(q => q.g);
 function otworzTablice(ogn) {
-  tryb = 'tablica'; przyOgnisku = !!ogn; palec = null; ster.x = ster.y = 0; for (const k in klaw) klaw[k] = 0; const t = torba(); wybrana = t.length && (!ogn || puste().length) ? t[t.length - 1] : null; przedTym = PDR.r.join(); wlozona = false;
+  tryb = 'tablica'; przyOgnisku = !!ogn; palec = null; ster.x = ster.y = 0; for (const k in klaw) klaw[k] = 0; const t = torba(); wybrana = t.length && (!ogn || puste().length) ? t[t.length - 1] : null; wybranaRz = null; przedTym = PDR.r.join(); wlozona = false;
   $('tablica').hidden = false; dzw('stuk', 1.4); rysTablice(); nowe_g = null;
 }
 function rysTablice() {
-  const wol = puste(), t = torba();
+  const t = torba(), nowa = PDR.nowa && t.includes(PDR.nowa) ? PDR.nowa : null, wol = puste(); if (nowa && !wol.length) wol.push('m0'); // brak wolnego miejsca: nowa runa zamienia się z tą obok różdżki
   $('gniazda').innerHTML = GNIAZDA.map(({ g: q, x, y }) => {
     const o = otwarte(q), k = o ? co_w(q) : null, roz = q[0] === 'r', cel = o && wybrana && !wlozona && k !== wybrana && moznaWlozyc(wybrana, q);
     return `<button class="gniazdo ${roz ? 'duze' : ''} ${o ? '' : 'zamkniete'} ${cel ? 'cel' : ''} ${k && k === wybrana ? 'jest' : ''}" data-g="${q}" ${o ? '' : 'disabled'} aria-label="${roz ? 'Różdżka' : 'Miejsce obok różdżki'}${k ? ': ' + W[k].nazwa : ''}" style="left:${x}%;top:${y}%;--kol:${k ? W[k].kol : wybrana ? W[wybrana].kol : '#8d7750'}">` +
-      (o ? `<img class="tlo" src="g/${roz ? 'gn_duze' : 'gn_male'}.webp?v=32" alt="">` + (roz ? `<img class="rozdz" src="g/rz_${k || 'pusta'}.webp?v=32" alt="" ${k ? `data-r="${k}"` : ''}><span class="znaki">${obokR(+q[1]).map(r => `<img src="g/ru_${r}.webp?v=32" alt="">`).join('')}</span>` : k ? `<img class="runa" src="g/ru_${k}.webp?v=32" alt="" data-r="${k}">` : '') : '') +
-      (!o || q === nowe_g ? `<img class="korek ${o ? 'odpada' : ''}" src="g/gn_korek.webp?v=32" alt="">` : '') + '</button>'; }).join('');
+      (o ? `<img class="tlo" src="g/${roz ? 'gn_duze' : 'gn_male'}.webp?v=33" alt="">` + (roz ? `<img class="rozdz" src="g/rz_${k || 'pusta'}.webp?v=33" alt="" ${k ? `data-r="${k}"` : ''}><span class="znaki">${obokR(+q[1]).map(r => `<img src="g/ru_${r}.webp?v=33" alt="">`).join('')}</span>` : k ? `<img class="runa" src="g/ru_${k}.webp?v=33" alt="" data-r="${k}">` : '') : '') +
+      (!o || q === nowe_g ? `<img class="korek ${o ? 'odpada' : ''}" src="g/gn_korek.webp?v=33" alt="">` : '') + '</button>'; }).join('');
   $('linie').innerHTML = [[0, 3], [1, 3], [0, 4], [2, 4], [1, 5], [2, 5]].map(([a, b]) => { const A = GNIAZDA[a], B = GNIAZDA[b]; if (!otwarte(A.g) || !otwarte(B.g)) return ''; const k = co_w(B.g); return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${k ? W[k].kol : '#0b0714'}"/>`; }).join('');
-  $('torba').innerHTML = t.map(r => `<button class="wtorbie ${r === wybrana ? 'jest' : ''}" data-r="${r}" aria-label="${W[r].nazwa}" style="--kol:${W[r].kol}"><img src="g/ru_${r}.webp?v=32" alt=""></button>`).join('') || '<i></i>'; $('torba').classList.toggle('pusta', !t.length);
-  const w = wybrana; $('opisy').innerHTML = w ? `<b>${W[w].nazwa}</b><span><img src="g/rz_pusta.webp?v=32" alt="W różdżce:">${W[w].opis}</span><span><img src="g/gn_male.webp?v=32" alt="Obok:">${OBOK[w]}</span>` : '<em>Dotknij runy, żeby zobaczyć, co robi</em>';
-  const brak = t.length && wol.length; $('w_droge').disabled = !!brak; $('w_droge').textContent = brak ? 'Włóż runę' : 'W drogę'; $('do_ulepszen').hidden = !przyOgnisku;
+  $('torba').innerHTML = t.map(r => `<button class="wtorbie ${r === wybrana ? 'jest' : ''}" data-r="${r}" aria-label="${W[r].nazwa}" style="--kol:${W[r].kol}"><img src="g/ru_${r}.webp?v=33" alt=""></button>`).join('') || '<i></i>'; $('torba').classList.toggle('pusta', !t.length);
+  const w = wybrana, rz = T[wybranaRz]; $('opisy').innerHTML = rz ? `<b>${rz.nazwa}</b><span>${rz.plus}</span>` : w ? `<b>${W[w].nazwa}</b><span><img src="g/rz_pusta.webp?v=33" alt="W różdżce:">${W[w].opis}</span><span><img src="g/gn_male.webp?v=33" alt="Obok:">${OBOK[w]}</span>` : '<em>Dotknij runy, żeby zobaczyć, co robi</em>';
+  const brak = t.length && wol.length; $('w_droge').disabled = !!brak; $('w_droge').textContent = brak ? 'Włóż runę' : 'W drogę'; const c = cenaU(), u = $('do_ulepszen'), stac = S.ile >= c && !brak; u.hidden = !przyOgnisku || rozdzki().every(k => razemU(k) > 5); u.querySelector('b').textContent = c; u.classList.toggle('stac', stac); u.setAttribute('aria-label', `Ulepsz runę za ${c}, masz ${S.ile}`); $('w_droge').classList.toggle('ciemny', stac && !u.hidden); $('kasa3').textContent = S.ile; rysRzeczy();
   // gdy ktoś się zastanawia, duch runy sam pokazuje drogę z torby do wolnego miejsca
-  const d = $('duch'); d.hidden = true; clearTimeout(rysTablice.c); if (brak) rysTablice.c = setTimeout(() => { if (tryb !== 'tablica' || trzyma) return; const a = document.querySelector('#torba .wtorbie:last-child'), b = document.querySelector(`.gniazdo[data-g="${wol[0]}"]`); if (!a || !b) return; const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); d.src = a.querySelector('img').src; d.style.cssText = `left:${A.left + A.width / 2}px;top:${A.top + A.height / 2}px;--dx:${B.left + B.width / 2 - A.left - A.width / 2}px;--dy:${B.top + B.height / 2 - A.top - A.height / 2}px`; d.hidden = false; }, 2600);
+  const d = $('duch'); d.hidden = true; clearTimeout(rysTablice.c); if (brak) rysTablice.c = setTimeout(() => { if (tryb !== 'tablica' || trzyma) return; const a = document.querySelector(nowa ? `#torba [data-r="${nowa}"]` : '#torba .wtorbie:last-child'), b = document.querySelector(`.gniazdo[data-g="${wol[0]}"]`); if (!a || !b) return; const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); d.src = a.querySelector('img').src; d.style.cssText = `left:${A.left + A.width / 2}px;top:${A.top + A.height / 2}px;--dx:${B.left + B.width / 2 - A.left - A.width / 2}px;--dy:${B.top + B.height / 2 - A.top - A.height / 2}px`; d.hidden = false; }, 2600);
 }
+function rysRzeczy() { const e = $('rzeczy'); e.hidden = !przedmioty.length; e.innerHTML = przedmioty.map(k => `<button data-k="${k}" class="${k === wybranaRz ? 'jest' : ''}" aria-label="${T[k].nazwa}: ${T[k].plus}"><img src="g/t_${k}.webp?v=33" alt=""></button>`).join(''); }
 function moznaWlozyc(r, g) { const z = gdzie(r); return otwarte(g) && z !== g && !(z === 'r0' && !co_w(g)); } // główna różdżka nigdy nie zostaje pusta
 function wloz(r, g) {
   if (!moznaWlozyc(r, g)) { const e = document.querySelector(`.gniazdo[data-g="${g}"]`); if (e && gdzie(r) !== g) { e.classList.remove('nie'); void e.offsetWidth; e.classList.add('nie'); } return; }
-  const z = gdzie(r), o = co_w(g); PDR[g[0]][+g[1]] = r; if (z) PDR[z[0]][+z[1]] = o; dzw(r === 'natura' ? 'pnacza' : r); dzw('stuk', .9); wybrana = r; wlozona = true; rysTablice(); const e = document.querySelector(`.gniazdo[data-g="${g}"]`); e.classList.add('wpada');
+  const z = gdzie(r), o = co_w(g); PDR[g[0]][+g[1]] = r; if (r === PDR.nowa) PDR.nowa = null; if (z) PDR[z[0]][+z[1]] = o; dzw(r === 'natura' ? 'pnacza' : r); dzw('stuk', .9); wybrana = r; wlozona = true; rysTablice(); const e = document.querySelector(`.gniazdo[data-g="${g}"]`); e.classList.add('wpada');
   if (torba().length && puste().length) { const t = torba(); wybrana = t[t.length - 1]; wlozona = false; rysTablice(); } zapisz();
 }
 function zamknijTablice() {
@@ -201,18 +202,19 @@ function zamknijTablice() {
 function pokazStart() { $('start').hidden = false; $('wybor').hidden = true; const s = czytaj(); $('podroz').textContent = s && s.nr > 0 && !s.koniec ? 'Dalej w podróż' : 'Podróż'; }
 function koniecPodrozy() {
   if (S.wygrana) { PDR.koniec = 1; PDR.por = 0; } else PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane');
-  $('koniec').querySelector('h2').textContent = w ? 'Las za tobą' : 'Mag leży'; $('jeszcze').textContent = w ? 'Do wieży' : KRAINA[PDR.nr].ognisko ? 'Do ogniska' : 'Jeszcze raz'; $('inna').textContent = w ? 'Od nowa' : 'Do wieży'; $('wynik').hidden = true;
-  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=32" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w;
+  $('koniec').querySelector('h2').textContent = w ? 'Las za tobą' : 'Mag leży'; $('jeszcze').textContent = w ? 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do ogniska' : 'Jeszcze raz'; $('inna').textContent = w ? 'Od nowa' : 'Do menu'; $('wynik').hidden = true;
+  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=33" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w;
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   $('podroz').onclick = () => podroz(); $('walka').onclick = () => { $('start').hidden = true; $('wybor').hidden = false; };
-  $('miejsca').innerHTML = KRAINA.map((p, i) => p.test ? `<button data-e="${i}" aria-label="Test: zacznij od miejsca ${i + 1}"><img src="g/${p.test}.webp?v=32" alt=""></button>` : '').join('');
+  $('miejsca').innerHTML = KRAINA.map((p, i) => p.test ? `<button data-e="${i}" aria-label="Test: zacznij od miejsca ${i + 1}"><img src="g/${p.test}.webp?v=33" alt=""></button>` : '').join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) podroz(stanNa(+k.dataset.e)); };
   $('w_droge').onclick = zamknijTablice; $('do_ulepszen').onclick = () => { $('tablica').hidden = true; clearTimeout(rysTablice.c); $('duch').hidden = true; otworzOgien(); };
   // runę można przeciągnąć albo dotknąć jej, a potem miejsca
   const t = $('tablica'), cien = $('trzymana');
-  t.addEventListener('pointerdown', e => { const z = e.target.closest('.wtorbie,.gniazdo'); if (!z || z.disabled || trzyma) return; $('duch').hidden = true; const g = z.dataset.g, r = g ? co_w(g) : z.dataset.r; trzyma = { id: e.pointerId, r, g, x: e.clientX, y: e.clientY, leci: 0 }; try { t.setPointerCapture(e.pointerId); } catch (x) {} });
-  t.addEventListener('pointermove', e => { if (!trzyma || e.pointerId !== trzyma.id || !trzyma.r) return; if (!trzyma.leci && hypot(e.clientX - trzyma.x, e.clientY - trzyma.y) > 9) { trzyma.leci = 1; wlozona = false; wybrana = trzyma.r; rysTablice(); cien.src = `g/ru_${trzyma.r}.webp?v=32`; cien.hidden = false; } if (trzyma.leci) { cien.style.left = e.clientX + 'px'; cien.style.top = e.clientY - 26 + 'px'; } });
+  $('rzeczy').onclick = e => { const k = e.target.closest('button'); if (!k) return; wybranaRz = wybranaRz === k.dataset.k ? null : k.dataset.k; wybrana = null; dzw('kulka'); rysTablice(); };
+  t.addEventListener('pointerdown', e => { const z = e.target.closest('.wtorbie,.gniazdo'); if (!z || z.disabled || trzyma) return; $('duch').hidden = true; wybranaRz = null; const g = z.dataset.g, r = g ? co_w(g) : z.dataset.r; trzyma = { id: e.pointerId, r, g, x: e.clientX, y: e.clientY, leci: 0 }; try { t.setPointerCapture(e.pointerId); } catch (x) {} });
+  t.addEventListener('pointermove', e => { if (!trzyma || e.pointerId !== trzyma.id || !trzyma.r) return; if (!trzyma.leci && hypot(e.clientX - trzyma.x, e.clientY - trzyma.y) > 9) { trzyma.leci = 1; wlozona = false; wybrana = trzyma.r; rysTablice(); cien.src = `g/ru_${trzyma.r}.webp?v=33`; cien.hidden = false; } if (trzyma.leci) { cien.style.left = e.clientX + 'px'; cien.style.top = e.clientY - 26 + 'px'; } });
   t.addEventListener('pointerup', e => {
     if (!trzyma || e.pointerId !== trzyma.id) return; const { r, g, leci } = trzyma; trzyma = null; cien.hidden = true; const cel = q => q && q.closest('.gniazdo:not(:disabled)')?.dataset.g;
     if (leci) { const c = cel(document.elementFromPoint(e.clientX, e.clientY - 26)) || cel(document.elementFromPoint(e.clientX, e.clientY)); if (c && c !== g) wloz(r, c); else rysTablice(); return; }
