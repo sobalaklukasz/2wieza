@@ -2,7 +2,9 @@
 /* PoC trybu "Figurki": sztywne figurki, cały ruch w kodzie, mapa z kafli.
    Zasady: ZASADY_PODROZY.md i STYL_FIGURKI.md. Liczby do strojenia są w W, M i POKOJE. */
 const $ = id => document.getElementById(id), { sin, cos, abs, min, max, hypot, PI, random, floor, exp, atan2, sign } = Math;
-const TW = 150, TH = 120, FL = 1.7;                       // kafel; FL = spłaszczenie widoku
+const HW = 170, HH = 116, CW = HW * .75, FL = 1.7;        // sześciokąt: szerokość, wysokość, odstęp kolumn; FL = spłaszczenie widoku
+const hx = c => c * CW, hy = j => j * HH / 2;            // pole (c, j): c + j zawsze parzyste
+const HEKS = new Path2D('M-42.500-58H42.500L85 0 42.500 58H-42.500L-85 0Z');
 const Q = new URLSearchParams(location.search);
 
 /* ---------- różdżki, potwory, pokoje ---------- */
@@ -12,26 +14,26 @@ const W = {
   piorun: { nazwa: 'Piorun', opis: 'skacze po wrogach',     kol: '#d9a514', img: 'piorun', dl: 46, co: .55, sila: 9,  v: 620, skoki: 2 }
 };
 const M = {
-  slime:   { hp: 34,  krok: 36, czeka: .5,  h: 26, waga: 1 },
-  grzyb:   { hp: 62,  krok: 27, czeka: .85, h: 18, waga: 1.2, strzal: 3.4 },
-  duch:    { hp: 36,  krok: 34, czeka: .7,  h: 14, waga: .8, strzal: 2.5, dystans: 165 },
-  golem:   { hp: 190, krok: 34, czeka: 1.1, h: 20, waga: 1.8, skok: 3.4, promien: 56 },
-  krolowa: { hp: 780, krok: 30, czeka: 1.2, h: 24, waga: 3, skok: 4.4, promien: 80, boss: 1 }
+  slime:   { serca: 2, ruch: 'skok', hp: 34,  krok: 36, czeka: .5,  h: 26, waga: 1 },
+  grzyb:   { serca: 3, ruch: 'sun', hp: 62, krok: 48, czeka: .7, h: 0, waga: 1.2, strzal: 3.4 },
+  duch:    { serca: 2, ruch: 'zawis', hp: 36, krok: 74, czeka: .55, h: 40, waga: .8, strzal: 2.5, dystans: 165 },
+  golem:   { serca: 5, ruch: 'kolysz', hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, promien: 56 },
+  krolowa: { serca: 8, ruch: 'skok', hp: 780, krok: 42, czeka: 1.2, h: 24, waga: 3, skok: 4.4, promien: 80, boss: 1 }
 };
 const POKOJE = [
-  { w: 3, h: 3, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']], ik: 'slime' },
-  { w: 3, h: 4, fale: [['grzyb', 'slime', 'slime'], ['grzyb', 'grzyb', 'slime', 'slime', 'slime']], ik: 'grzyb' },
-  { w: 4, h: 3, fale: [['duch', 'duch', 'slime'], ['duch', 'duch', 'duch', 'grzyb', 'slime']], ik: 'duch' },
-  { w: 3, h: 4, fale: [['golem', 'slime', 'slime'], ['golem', '+grzyb', 'duch', 'slime']], ik: 'golem' },
-  { w: 3, h: 3, fale: [], ognisko: 1, ik: 'ognisko' },
-  { w: 4, h: 4, fale: [['krolowa']], ik: 'krolowa', boss: 1 }
+  { c: 1, j: 3, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']], ik: 'slime' },
+  { c: 1, j: 4, fale: [['grzyb', 'slime', 'slime'], ['grzyb', 'grzyb', 'slime', 'slime', 'slime']], ik: 'grzyb' },
+  { c: 2, j: 3, fale: [['duch', 'duch', 'slime'], ['duch', 'duch', 'duch', 'grzyb', 'slime']], ik: 'duch' },
+  { c: 1, j: 4, fale: [['golem', 'slime', 'slime'], ['golem', '+grzyb', 'duch', 'slime']], ik: 'golem' },
+  { c: 1, j: 3, fale: [], ognisko: 1, ik: 'ognisko' },
+  { c: 2, j: 4, fale: [['krolowa']], ik: 'krolowa', boss: 1 }
 ];
 
 /* ---------- obrazki ---------- */
 const FIG = { mag_jasny: [152.4, 303.2, 90, .3], szop: [78.5, 159.1, 76.3, .29], slime: [89.6, 151.9, 83.2, .32], grzyb: [95.8, 189.4, 79.2, .333],
   duch: [70.9, 241.2, 59.4, .333], golem: [114.5, 239.8, 110.2, .333], krolowa: [189.6, 348.8, 178.4, .3], ognisko: [100.1, 205.2, 94.3, .36] };
 for (const n of ['slime', 'grzyb', 'duch', 'golem']) FIG[n + '_zloty'] = FIG[n];
-const KAFLE = ['k0_0', 'k0_1', 'k0_2', 'k0_3', 'k1_0', 'k4_0', 'k5_0', 'k5_1', 'k10_0', 'k10_1', 'k3_0', 'k9_0', 'k6_0', 'k12_0', 'las0', 'las1', 'las2', 'las3'];
+const KAFLE = ['h0_0', 'h0_1', 'h0_2', 'h0_3', 'h0_4', 'h0_5', 'h9_0', 'h9_1', 'h9_2', 'h1_0', 'h8_0', 'h10_0', 'h40_0', 'h17_0', 'h5_0', 'hl0', 'hl1', 'hl2', 'hl3', 'hl4', 'hl5', 'hl6'];
 const I = {}, V = {};
 function filtr(i, kol, moc) {
   const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d');
@@ -39,8 +41,8 @@ function filtr(i, kol, moc) {
 }
 function laduj() {
   const n = [...Object.keys(FIG), ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp'; }))).then(() => {
-    for (const k in FIG) if (I[k]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8), z: filtr(I[k], '#96d7ff', .68), o: filtr(I[k], '#ff7a14', .42) };
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=2'; }))).then(() => {
+    for (const k in FIG) if (I[k]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
   });
 }
 
@@ -58,6 +60,7 @@ const DZW = {
   stuk: k => { ton(210 / k, 90 / k, .07, .13 * k); szmer(1500 / k, 1.5, .04, .13); },
   kafel: () => { ton(150, 70, .1, .2); szmer(900, 1, .06, .2); },
   ogien: () => szmer(700, .8, .22, .16), zimno: () => { ton(1900, 900, .09, .045, 'triangle'); szmer(5000, 3, .06, .06); }, piorun: () => { ton(900, 160, .08, .035, 'square'); szmer(3000, 1, .05, .08); },
+  sun: () => szmer(420, 1.2, .4, .05),
   kulka: () => ton(700, 520, .05, .05), moneta: () => { ton(1900, 1880, .12, .05); ton(2500, 2480, .2, .04, 'sine', .05); },
   bol: () => { ton(240, 80, .2, .2, 'triangle'); szmer(500, 1, .12, .2); }, ratunek: () => { ton(300, 1200, .3, .07, 'triangle'); szmer(4000, .7, .35, .12); }, bum: () => { ton(110, 38, .3, .34); szmer(260, .7, .25, .34); }
 };
@@ -70,42 +73,48 @@ const los = (a, b) => a + random() * (b - a), klucz = (c, r) => c + ',' + r;
 const odl = (a, b) => hypot(a.x - b.x, (a.y - b.y) * FL);
 
 /* ---------- mapa z kafli ---------- */
+const SASIAD = [[0, -2, 1], [1, -1, 2], [1, 1, 4], [0, 2, 8], [-1, 1, 16], [-1, -1, 32]];
 function nowaMapa(od) {
-  const mapa = [], ile = POKOJE.length; let kol = 0, dol = 0;
+  const mapa = [], ile = POKOJE.length; let c0 = 0, wej = 0;
   for (let i = od; i < ile; i++) {
-    const p = POKOJE[i], wej = i === od ? 1 : floor(los(0, p.w)), lewo = kol - wej, gora = dol - p.h + 1;
-    let wyj = lewo + floor(los(0, p.w)); const ost = i === ile - 1, sciezka = [], sr = dol - floor(p.h / 2);
-    if (ost) wyj = kol;
-    if (i > od) { sciezka.push([kol, dol + 2], [kol, dol + 1]); }
-    for (let r = dol; r >= sr; r--) sciezka.push([kol, r]);
-    for (let c = kol; c !== wyj; ) { c += sign(wyj - c); sciezka.push([c, sr]); }
-    if (!ost) for (let r = sr - 1; r >= gora; r--) sciezka.push([wyj, r]);
-    const maska = {}; sciezka.forEach(([c, r], j) => {
-      let m = 0; for (const s of [sciezka[j - 1], sciezka[j + 1]]) if (s) m |= s[1] < r ? 1 : s[0] > c ? 2 : s[1] > r ? 4 : 8;
-      if (j === 0 && i > od) m |= 4; if (j === sciezka.length - 1 && !ost) m |= 1; maska[klucz(c, r)] = m;
+    const p = POKOJE[i], ost = i === ile - 1, dol = p.j - p.j % 2, j0 = wej - dol, pola = [];
+    for (let c = -p.c; c <= p.c; c++) for (let j = -p.j; j <= p.j; j++) if ((c + j) % 2 === 0 && (abs(c) < 2 || abs(j) <= 2)) pola.push([c0 + c, j0 + j]);
+    const wyj = ost ? c0 : c0 + floor(random() * 3) - 1, gora = wyj === c0 ? j0 - dol : j0 - 3, sciezka = [];
+    if (i > od) for (let q = 3; q > 0; q--) sciezka.push([c0, wej + q * 2]);
+    const kor = sciezka.slice();
+    if (wyj === c0) for (let j = wej; j >= (ost ? j0 : gora); j -= 2) sciezka.push([c0, j]);
+    else { for (let j = wej; j >= j0; j -= 2) sciezka.push([c0, j]); for (let j = j0 - 1; j >= gora; j -= 2) sciezka.push([wyj, j]); }
+    const maska = {}; sciezka.forEach(([c, j], n) => {
+      let m = 0; for (const s of [sciezka[n - 1], sciezka[n + 1]]) if (s) for (const [a, b, bit] of SASIAD) if (s[0] === c + a && s[1] === j + b) m |= bit;
+      if (n === 0 && i > od) m |= 8; if (n === sciezka.length - 1 && !ost) m |= 1; maska[klucz(c, j)] = m;
     });
-    const kafle = [], dodaj = (c, r, las) => {
-      const m = maska[klucz(c, r)] || 0, war = m === 0 ? 4 : m === 5 || m === 10 ? 2 : 1;
-      kafle.push({ c, r, img: las ? 'las' + las[0] : I['k' + m + '_0'] ? 'k' + m + '_' + floor(random() * war) : 'k0_0', mur: !!las, t: 0, stan: 'pudelko' });
-    };
-    if (i > od) { dodaj(kol, dol + 2); dodaj(kol, dol + 1); }
-    for (let r = dol; r >= gora; r--) { const rz = []; for (let c = lewo; c < lewo + p.w; c++) rz.push(c); rz.sort((a, b) => abs(a - kol) - abs(b - kol)); rz.forEach(c => dodaj(c, r)); }
-    let l = floor(random() * 4); // za polaną stoi las: kafle, na które się nie wchodzi
-    for (let c = lewo; c < lewo + p.w; c++) if (c !== wyj || ost) dodaj(c, gora - 1, [l++ % 4]);
-    mapa.push({ ...p, nr: i, lewo, gora, dol, kol, wyj, kafle, stan: 'czeka' }); kol = wyj; dol = gora - 3;
+    const kafle = [], zajete = new Set([...kor, ...pola].map(q => klucz(...q)));
+    if (!ost) for (let q = 1; q < 4; q++) zajete.add(klucz(wyj, gora - q * 2));
+    const dodaj = (c, j, img, mur) => kafle.push({ c, j, img, mur, t: 0, stan: 'pudelko' });
+    const ziemia = (c, j) => { const m = maska[klucz(c, j)] || 0, w = m === 0 ? 6 : m === 9 ? 3 : 1; dodaj(c, j, I['h' + m + '_0'] ? 'h' + m + '_' + floor(random() * w) : 'h0_0', false); };
+    kor.forEach(q => ziemia(...q)); kafle.forEach(k => { k.kor = 1; });
+    const dal = q => hypot(hx(q[0]) - hx(c0), (hy(q[1]) - hy(wej)) * 1.3);
+    pola.sort((a, b) => dal(a) - dal(b)).forEach(q => ziemia(...q));
+    const las = []; for (const [c, j] of pola) for (const [a, b] of SASIAD) { const k = klucz(c + a, j + b); if (!zajete.has(k)) { zajete.add(k); las.push([c + a, j + b]); } }
+    let l = floor(random() * 3); las.sort((a, b) => dal(a) - dal(b)).forEach(q => { dodaj(q[0], q[1], 'hl' + [0, 3, 6, 3, 0, 1, 3, 0, 3, 5, 0, 3, 0, 3, 2, 0, 3, 0][l % 18], true); l++; }); // las dookoła polany
+    mapa.push({ ...p, nr: i, pola, kafle, stan: 'czeka', sr: { x: hx(c0), y: hy(j0) }, we: { x: hx(c0), y: hy(wej) } }); c0 = wyj; wej = gora - 8;
   }
   return mapa;
 }
-function poloz(p, op = 0) { p.kafle.forEach((k, j) => { S.kafle.set(klucz(k.c, k.r), k); k.stan = 'spada'; k.t = -(op + j * .085); k.obr = los(-.12, .12); }); p.stan = 'lezy'; }
-function stoi(x, y) { const k = S.kafle.get(klucz(floor(x / TW + .5), floor(y / TH + .5))); return k && !k.mur && k.stan === 'lezy' ? k : null; }
+function poloz(p, op = 0) { p.kafle.forEach((k, j) => { S.kafle.set(klucz(k.c, k.j), k); k.stan = 'spada'; k.t = -(op + j * .05); k.obr = los(-.12, .12); }); p.stan = 'lezy'; }
+function stoi(x, y) {
+  let naj = null, d = 1e9; const c0 = round(x / CW);
+  for (let c = c0 - 1; c <= c0 + 1; c++) { let j = round(y / (HH / 2)); for (const q of [j - 1, j, j + 1]) if ((c + q) % 2 === 0) { const o = hypot(x - hx(c), (y - hy(q)) * 1.27); if (o < d) { d = o; naj = klucz(c, q); } } }
+  const k = S.kafle.get(naj); return k && !k.mur && k.stan === 'lezy' ? k : null;
+}
 const wolno = (x, y, r = 20) => stoi(x - r, y - r * .55) && stoi(x + r, y - r * .55) && stoi(x - r, y + r * .55) && stoi(x + r, y + r * .55);
-const srodek = p => ({ x: (p.lewo + (p.w - 1) / 2) * TW, y: (p.gora + (p.h - 1) / 2) * TH });
+const srodek = p => p.sr;
 
 /* ---------- początek ---------- */
 function nowa(od, pokaz) {
   S = { t: 0, kafle: new Map(), mapa: nowaMapa(od), nr: 0, od, wrogowie: [], zetony: [], kulki: [], kregi: [], monety: [], kurz: [], ile: S && !pokaz ? S.ile | 0 : 0, pokaz, koniec: 0 };
   if (pokaz) S.ile = 0;
-  const p = S.mapa[0], x = p.kol * TW, y = pokaz ? srodek(p).y + 40 : p.dol * TH + 8;
+  const p = S.mapa[0], x = p.we.x, y = pokaz ? p.sr.y + 30 : p.we.y;
   S.mag = fig('mag_jasny', x, y, { hp: 6, max: 6, r: 27, strzal: .6, nietyk: 0, ratunek: 0, t: -.55 });
   S.szop = fig('szop', x + 52, y + 14, { r: 22, t: -.75, czeka: 1 });
   if (p.ognisko) S.ogn = null;
@@ -121,7 +130,7 @@ function fala(p) {
   const l = p.fale[p.fala++], s = srodek(p);
   l.forEach((n, j) => {
     let x, y; for (let q = 0; q < 200; q++) {
-      x = los(p.lewo - .3, p.lewo + p.w - .7) * TW; y = los(p.gora - .25, p.dol + .25) * TH; if (n === 'krolowa') { x = s.x; y = s.y - 110; break; }
+      const [c, h] = p.pola[floor(random() * p.pola.length)]; x = hx(c) + los(-38, 38); y = hy(h) + los(-26, 26); if (n === 'krolowa') { x = s.x; y = s.y - 90; break; }
       if (hypot(x - S.mag.x, (y - S.mag.y) * FL) > 150 && S.wrogowie.every(w => hypot(x - w.x, (y - w.y) * FL) > 60)) break;
     } wrog(n, x, y, j * .13);
   });
@@ -166,6 +175,16 @@ function ratunek() {
   S.kulki = S.kulki.filter(q => odl(q, m) > 160); const b = $('ratunek'); b.classList.add('wcisk'); setTimeout(() => b.classList.remove('wcisk'), 140);
 }
 function skocz(w, x, y, d, h, duzy) { w.skacze = { x0: w.x, y0: w.y, x, y, t: 0, d, h, duzy }; }
+/* każdy gatunek rusza się inaczej: skok, sunięcie, zawis w powietrzu, kołysanie z nogi na nogę */
+function ruchFigurki(w, s, f, e) {
+  const k = sign(s.x - s.x0) || 1, r = s.duzy ? 'skok' : w.m.ruch; let q = e; w.a = 0;
+  if (r === 'sun') { q = 1 - (1 - f) ** 2.2; w.z = 0; w.a = -5 * k * (1 - f) * min(1, f * 8); }
+  else if (r === 'zawis') { const u = min(1, f / .2), o = max(0, (f - .86) / .14); q = min(1, max(0, (f - .12) / .74)); q = q * q * (3 - 2 * q); w.z = s.h * u * (2 - u) * (1 - o * o) + 4 * sin(f * 14) * u * (1 - o); w.a = 7 * k * sin(min(1, f / .86) * PI); }
+  else if (r === 'kolysz') { q = e; w.z = s.h * sin(f * PI); w.a = 11 * w.noga * sin(f * PI); }
+  else { w.z = s.h * sin(f * PI) ** .75; w.a = 8 * k * sin(f * PI); }
+  w.x = s.x0 + (s.x - s.x0) * q; w.y = s.y0 + (s.y - s.y0) * q;
+}
+const CZAS = { skok: .36, sun: .75, zawis: 1.5, kolysz: .36 };
 function ruszWroga(w, dt) {
   const m = S.mag, wol = w.wolny > 0 ? .55 : 1;
   w.blysk -= dt; w.tr += dt; w.wolny -= dt; w.porazenie -= dt;
@@ -176,11 +195,11 @@ function ruszWroga(w, dt) {
   if (w.porazenie > 0) return;
   const s = w.skacze;
   if (s) {
-    s.t += dt * (s.duzy ? 1 : wol); const f = min(1, s.t / s.d), e = f * f * (3 - 2 * f); w.x = s.x0 + (s.x - s.x0) * e; w.y = s.y0 + (s.y - s.y0) * e; w.z = s.h * sin(f * PI) ** .75; w.a = 8 * sign(s.x - s.x0) * sin(f * PI);
+    s.t += dt * (s.duzy ? 1 : wol); const f = min(1, s.t / s.d), e = f * f * (3 - 2 * f); ruchFigurki(w, s, f, e);
     if (f >= 1) {
-      w.skacze = null; w.z = w.a = 0; bujnij(w, 6 * sign(s.x - s.x0 || 1)); kurz(w.x, w.y, w.waga * .8); w.czeka = w.m.czeka * los(.85, 1.3);
+      w.skacze = null; w.z = w.a = 0; bujnij(w, (w.m.ruch === 'skok' || s.duzy ? 6 : 3) * sign(s.x - s.x0 || 1)); if (w.m.ruch !== 'sun' && w.m.ruch !== 'kolysz') kurz(w.x, w.y, w.waga * .8); w.czeka = w.m.czeka * los(.85, 1.3);
       if (s.duzy) { dzw('bum'); wstrzas(w.m.boss ? 10 : 6); if (odl(w, m) < w.m.promien + 14) boli(sign(w.x - m.x) || 1); if (w.m.boss) { const o = random(); for (let j = 0; j < 9; j++) kulka(w, (j + o) / 9 * 2 * PI, 120); w.czeka = 1.6; if (w.hp < w.max * .8 && S.wrogowie.filter(q => !q.pada).length < 6) for (const q of [-1, 1]) { const x = w.x + q * 80; if (wolno(x, w.y)) wrog('slime', x, w.y, .2); } } }
-      else dzw('stuk', w.waga * .7);
+      else if (w.m.ruch !== 'sun') dzw('stuk', w.waga * .7);
     } return;
   }
   if (S.pokaz || m.pada) { if (!S.pokaz) return; }
@@ -190,7 +209,7 @@ function ruszWroga(w, dt) {
   if (w.m.skok && !S.pokaz) { w.skok -= dt * wol; if (w.skok <= 0 && d < 260) { w.skok = w.m.skok * (w.m.boss && w.hp < w.max / 2 ? .7 : 1); let x = m.x, y = m.y; const l = hypot(x - w.x, y - w.y), z = min(1, 190 / (l || 1)); x = w.x + (x - w.x) * z; y = w.y + (y - w.y) * z; if (wolno(x, y)) { w.cel = { x, y, t: .7 }; S.kregi.push({ x, y, r: w.m.promien, t: 0, typ: 'uwaga', d: 1.25, w }); return; } } }
   w.czeka -= dt * wol; if (w.czeka > 0) return;
   let ku = kat; if (w.m.dystans) ku = d < w.m.dystans - 30 ? kat + PI : d > w.m.dystans + 45 ? kat : kat + PI / 2 * (w.waga * 1e3 % 2 ? 1 : random() < .5 ? 1 : -1);
-  for (const o of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const k = w.m.krok * los(.85, 1.1), x = w.x + cos(ku + o) * k, y = w.y + sin(ku + o) * k * .8; if (wolno(x, y) && S.wrogowie.every(q => q === w || q.pada || hypot(x - q.x, (y - q.y) * FL) > (q.r + w.r) * .92)) return skocz(w, x, y, .36 * w.waga ** .3, w.m.h); }
+  for (const o of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const k = w.m.krok * los(.85, 1.1), x = w.x + cos(ku + o) * k, y = w.y + sin(ku + o) * k * .8; if (wolno(x, y) && S.wrogowie.every(q => q === w || q.pada || hypot(x - q.x, (y - q.y) * FL) > (q.r + w.r) * .92)) { w.noga = -(w.noga || 1); if (w.m.ruch === 'sun') dzw('sun'); return skocz(w, x, y, CZAS[w.m.ruch] * w.waga ** .3, w.m.h); } }
   w.czeka = .25;
 }
 function wstrzas(k) { trzes = max(trzes, k); for (const f of [S.mag, S.szop, ...S.wrogowie]) if (!f.pada && !f.skacze) { f.pod = .001; bujnij(f, los(-6, 6)); } }
@@ -200,7 +219,7 @@ const ster = { x: 0, y: 0 }, klaw = {};
 function krok(dt) {
   S.t += dt; trzes *= exp(-9 * dt); const m = S.mag, p = S.mapa[S.nr];
   for (const [id, k] of S.kafle) {
-    if (k.stan === 'spada') { const q = k.t; k.t += dt; if (k.t >= .3) { k.stan = 'lezy'; k.t = 0; dzw('kafel'); if (!S.pokaz) trzes = max(trzes, 1.4); kurz(k.c * TW, k.r * TH + 50, 1.3); } }
+    if (k.stan === 'spada') { const q = k.t; k.t += dt; if (k.t >= .3) { k.stan = 'lezy'; k.t = 0; dzw('kafel'); if (!S.pokaz) trzes = max(trzes, 1.4); kurz(hx(k.c), hy(k.j) + 48, 1.3); } }
     else if (k.stan === 'wraca') { k.t += dt; if (k.t > .5) { S.kafle.delete(id); k.stan = 'pudelko'; } }
   }
   if (p.ognisko && p.stan === 'lezy' && !S.ogn) S.ogn = { ...srodek(p), t: -.6 };
@@ -212,7 +231,7 @@ function krok(dt) {
   else if (m.pada) m.pada += dt;
   else {
     let x = ster.x + (klaw.p ? 1 : 0) - (klaw.l ? 1 : 0), y = ster.y + (klaw.d ? 1 : 0) - (klaw.g ? 1 : 0); const l = hypot(x, y); if (S.pokaz) x = y = 0;
-    if (l > .12 && !S.pokaz) { const v = 158 * min(1, l) / l * dt; if (wolno(m.x + x * v, m.y)) m.x += x * v; if (wolno(m.x, m.y + y * v * .85)) m.y += y * v * .85; m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
+    if (l > .12 && !S.pokaz) { const v = 158 * min(1, l) / l * dt; for (const o of [0, .5, -.5, 1.05, -1.05]) { const a = x * cos(o) - y * sin(o), b = x * sin(o) + y * cos(o), q = v * cos(o); if (wolno(m.x + a * q, m.y + b * q * .85)) { m.x += a * q; m.y += b * q * .85; break; } } m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
     m.z = m.idzie ? abs(sin(m.idzie * 11)) * 7 : 0; m.a = m.idzie ? 4 * sin(m.idzie * 11) : 0;
     m.strzal -= dt; if (m.strzal <= 0 && strzel()) m.strzal = W[rozdzka].co;
   }
@@ -220,8 +239,11 @@ function krok(dt) {
   // przebieg: polana, walka, następne kafle
   const lezy = p.kafle.every(k => k.stan === 'lezy');
   if (S.pokaz) { if (lezy && m.t >= .34 && S.wrogowie.filter(w => !w.pada).length < 3) { const s = srodek(p); const x = s.x + los(-160, 160), y = s.y + los(-130, 60); if (hypot(x - m.x, (y - m.y) * FL) > 95 && S.wrogowie.every(w => hypot(x - w.x, (y - w.y) * FL) > 62)) wrog(random() < .7 ? 'slime' : 'grzyb', x, y, .1); } }
-  else if (p.stan === 'lezy' && lezy && m.t >= .34 && (S.nr === 0 || m.y < (p.dol + .35) * TH)) {
-    if (S.nr > 0) { S.kafle.forEach(k => { if (!p.kafle.includes(k) || k.r > p.dol) { k.stan = 'wraca'; k.t = -random() * .25; } }); S.monety.forEach(q => { if (q.y > (p.dol + .5) * TH) q.zab = 1; }); }
+  else if (p.stan === 'lezy' && lezy && m.t >= .34 && (S.nr === 0 || m.y < p.we.y + 12)) {
+    if (S.nr > 0) { S.kafle.forEach(k => { if (!p.kafle.includes(k) || k.kor) { k.stan = 'wraca'; k.t = -random() * .25; } });
+      const c = round(p.we.x / CW), j = round(p.we.y / (HH / 2)) + 2; S.kafle.set(klucz(c, j), { c, j, img: 'hl0', mur: true, t: -.3, stan: 'spada', obr: .08 }); // las zamyka wejście
+      S.szop.skacze = null; if (S.szop.y > p.we.y + 30) { S.szop.x = p.we.x + 50; S.szop.y = p.we.y - 20; S.szop.t = 0; }
+      S.monety.forEach(q => { if (q.y > p.we.y + 70) q.zab = 1; }); }
     p.stan = 'walka'; p.fala = 0; p.przerwa = .4;
   } else if (p.stan === 'walka') {
     if (p.ognisko) { if (S.ogn && S.ogn.t > .5 && odl(m, S.ogn) < 105) { m.hp = m.max; S.kregi.push({ x: S.ogn.x, y: S.ogn.y, r: 110, t: 0, typ: 'ogien' }); dzw('moneta'); dalej(p); } }
@@ -274,7 +296,8 @@ function ruszSzopa(dt, p) {
   const h = s.skacze; if (h) { h.t += dt; const f = min(1, h.t / h.d), e = f * f * (3 - 2 * f); s.x = h.x0 + (h.x - h.x0) * e; s.y = h.y0 + (h.y - h.y0) * e; s.z = h.h * sin(f * PI) ** .75; s.a = 8 * sign(h.x - h.x0) * sin(f * PI); if (f >= 1) { s.skacze = null; s.z = s.a = 0; s.czeka = .1; bujnij(s, 5); } return; }
   if ((s.czeka -= dt) > 0 || S.pokaz) return;
   let c = null, d = 260; for (const q of S.monety) if (q.t > .6) { const o = odl(q, s); if (o < d) { d = o; c = q; } }
-  if (!c) c = p.stan === 'lezy' && S.nr > 0 && odl(s, m) < 150 && m.y > (p.dol + .3) * TH ? { x: p.kol * TW, y: p.dol * TH } : odl(s, m) > 82 ? m : null; // gdy droga wolna, szop biegnie przodem
+  if (!c) c = p.stan === 'lezy' && S.nr > 0 && odl(s, m) < 150 && m.y > p.we.y + 20 ? p.we : odl(s, m) > 82 ? m : null; // gdy droga wolna, szop biegnie przodem
+  if (!c && odl(s, m) < 56) c = { x: s.x + (s.x >= m.x ? 70 : -70), y: s.y - 24 }; // nie zasłania maga
   if (!c) return;
   if (odl(s, m) > 420) { s.x = m.x + 40; s.y = m.y + 10; s.t = 0; return; }
   const k = atan2(c.y - s.y, c.x - s.x), l = min(46, hypot(c.x - s.x, c.y - s.y));
@@ -300,15 +323,22 @@ function rysFig(f, img) {
   const [bx, by, br, k] = FIG[f.k], r = br * k, s = 1 + z / 900, n = V[img || f.img || f.k], ob = abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6);
   g.globalAlpha = 1;
   g.save(); g.translate(x + ob * r, y - z); g.rotate(a * PI / 180); g.scale(s, s); g.globalAlpha = al;
-  const o = f.blysk > 0 ? n.b : f.lod > 0 ? n.z : f.pali > 0 ? n.o : n.n; if (f.nietyk > 0 && !f.pada && floor(f.nietyk * 12) % 2 && f.blysk <= 0) g.globalAlpha = .55;
+  const o = f.blysk > 0 ? n.b : n.n; if (f.nietyk > 0 && !f.pada && floor(f.nietyk * 12) % 2 && f.blysk <= 0) g.globalAlpha = .55;
   g.drawImage(o, (-bx) * k - ob * r, -by * k, o.width * k, o.height * k);
-  if (!lez && f.t >= .34 && (f.m ? f.hp < f.max : f.k === 'mag_jasny' && !S.pokaz)) { // życie: obręcz podstawki, której ubywa
-    const q = max(0, f.hp / f.max), t = f.m ? 3.2 : 4.5, yy = f.k === 'mag_jasny' ? 7 : 5; g.lineCap = 'round';
-    g.lineWidth = t + 2.4; g.strokeStyle = '#0b0818'; g.beginPath(); g.ellipse(-ob * r, yy, r + 1.5, r * .4, 0, .06, PI - .06); g.stroke();
-    if (q > 0) { g.lineWidth = t; g.strokeStyle = f.m ? '#f2e4c4' : q <= .34 ? '#ff9d3c' : '#fff3d2'; g.beginPath(); g.ellipse(-ob * r, yy, r + 1.5, r * .4, 0, PI - .06 - (PI - .12) * q, PI - .06); g.stroke(); }
-  }
   g.restore(); g.globalAlpha = 1;
-  if (f.m && !f.pada && (f.pali > 0 || f.zimno > 0 || f.lod > 0)) { const i = f.pali > 0 ? I.ogien : I.lod, w = 20; g.save(); g.translate(x + r * .95, y + 4 - z); g.rotate(-PI / 2); g.drawImage(i, -w / 2, -w * i.height / i.width / 2, w, w * i.height / i.width); g.restore(); }
+}
+/* wskaźniki: ikonki nad głową, nigdy na podstawce ani jako filtr */
+const SERCE = new Path2D('M0 3.200C-1.200-1-7-.6-7 4-7 8 -2.500 10.500 0 13 2.500 10.500 7 8 7 4 7-.6 1.200-1 0 3.200Z');
+function serce(x, y, ile) { g.save(); g.translate(x, y); g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0b0818'; g.stroke(SERCE); g.fillStyle = '#4a4164'; g.fill(SERCE); if (ile > 0) { g.beginPath(); g.rect(-8, -2, 16 * ile, 17); g.clip(); g.fillStyle = '#ffe2a6'; g.fill(SERCE); } g.restore(); }
+function znak(x, y, r, img, kol, ile) { // żeton stanu z obwódką, która pokazuje, ile jeszcze potrwa
+  g.fillStyle = '#120d24'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#3d3459'; g.stroke(); g.strokeStyle = kol; g.beginPath(); g.arc(x, y, r, -PI / 2, -PI / 2 + 2 * PI * min(1, ile)); g.stroke();
+  const w = r * 1.75; g.save(); g.translate(x, y); g.rotate(-PI / 2); g.drawImage(img, -w / 2, -w * img.height / img.width / 2, w, w * img.height / img.width); g.restore();
+}
+function ikonki(f) {
+  if (!f.m || f.pada || f.t < .34) return; const [, by, , k] = FIG[f.k]; let y = f.y - f.z - by * k - 16;
+  if (f.hp < f.max) { const n = f.m.serca, d = 15; for (let i = 0; i < n; i++) serce(f.x + (i - (n - 1) / 2) * d, y, min(1, max(0, f.hp / f.max * n - i))); y -= 17; }
+  const l = []; if (f.lod > 0) l.push([15, I.lod, '#9fdcff', f.lod / 1.8]); else if (f.zimno > 0 && f.wolny > 0) l.push([10, I.lod, '#5aa6d6', f.zimno / 3]); if (f.pali > 0) l.push([13, I.ogien, '#ff9a3c', f.pali / 3]);
+  l.forEach((q, i) => znak(f.x + (i - (l.length - 1) / 2) * 32, y - 4, ...q));
 }
 function cienFig(f) { if (f.t < 0) return; let z = f.z, x = f.x, r = f.r; if (f.t < .34) z = (1 - (f.t / .34) ** 2) * 330; if (f.pada) { const q = min(1, f.pada / .3); if (f.m && f.pada > .85) return; x += f.pk * q * f.r * 1.5; r *= 1 + .3 * q; } rysCien(x, f.y, z, r); }
 function rysuj() {
@@ -317,14 +347,14 @@ function rysuj() {
   const st = 420, ox = ((tx % st) + st) % st - st, oy = ((ty % st) + st) % st - st; for (let y = oy; y < h; y += st) for (let x = ox; x < w; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5);
   g.save(); g.translate(tx, ty);
   const wi = (x, y, r) => abs(x - kam.x) < w / 2 + r && y > kam.y - h / 2 - r - 60 && y < kam.y + h / 2 + r + dol;
-  const kaf = [...S.kafle.values()].sort((a, b) => a.r - b.r);
-  for (const k of kaf) if (k.stan === 'lezy' && wi(k.c * TW, k.r * TH, 100)) { g.fillStyle = '#04030c90'; g.fillRect(k.c * TW - 70, k.r * TH - 50, TW + 1, TH + 6); }
-  for (const k of kaf) {
-    if (!wi(k.c * TW, k.r * TH, 100)) continue; const x = k.c * TW, y = k.r * TH; let z = 0, al = 1, o = 0;
+  const kaf = [...S.kafle.values()].sort((a, b) => a.j - b.j), pole = (x, y, kol) => { g.save(); g.translate(x, y); g.fillStyle = kol; g.fill(HEKS); g.restore(); };
+  for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) pole(hx(k.c) + 7, hy(k.j) + 19, '#04030c80');
+  for (const k of kaf) if (wi(hx(k.c), hy(k.j), 100)) {
+    const x = hx(k.c), y = hy(k.j); let z = 0, al = 1, o = 0;
     if (k.stan === 'spada') { if (k.t < 0) continue; const f = k.t / .3; z = (1 - f * f) * 260; al = min(1, f * 3); o = k.obr * (1 - f); } else if (k.stan === 'wraca') { const f = max(0, k.t / .5); z = f * f * 260; al = 1 - f; o = .1 * f; }
-    if (z > 4) { g.globalAlpha = al * .5; g.fillStyle = '#04030c'; g.fillRect(x - 70 + z * .15, y - 55 + z * .1, 140, 112); }
-    g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; g.fillStyle = '#17112b'; g.beginPath(); g.roundRect(-74, -50, 148, 118, 7); g.fill(); g.fillStyle = '#3b2f56'; g.fillRect(-69, 59.5, 138, 1.5);
-    g.drawImage(I[k.img], -TW / 2 + .5, -TH / 2, TW - 1, TH - .5); g.restore(); g.globalAlpha = 1;
+    if (z > 4) { g.globalAlpha = al * .5; pole(x + z * .15, y + z * .1, '#04030c'); }
+    g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; g.translate(0, 11); g.fillStyle = '#1b1430'; g.fill(HEKS); g.translate(0, -2); g.fillStyle = '#3a2f55'; g.fill(HEKS); g.translate(0, -9);
+    g.drawImage(I[k.img], -HW / 2, -HH / 2, HW, HH); g.restore(); g.globalAlpha = 1;
   }
   // rzeczy płaskie na planszy
   for (const k of S.kregi) {
@@ -340,13 +370,13 @@ function rysuj() {
   for (const k of S.kulki) { rysCien(k.x, k.y, k.z, 8); lista.push([k.y + 8, () => { g.globalAlpha = k.t > 3 ? max(0, 1 - (k.t - 3) / .4) : 1; g.drawImage(I.pocisk_potwora, k.x - 9, k.y - k.z - 12, 18, 17.6); g.globalAlpha = 1; }]); }
   for (const q of S.monety) { rysCien(q.x, q.y, q.z, 9); lista.push([q.y, () => g.drawImage(I.monety, q.x - 12, q.y - q.z - 15, 24, 22.5)]); }
   for (const k of S.kurz) lista.push([k.y - 1, () => { const f = k.t / .4; g.fillStyle = 'rgba(158,152,182,' + .3 * (1 - f) + ')'; for (let j = 0; j < 8; j++) { const a = j / 8 * 2 * PI + j, r = (20 + 26 * f ** .5) * k.k ** .45; g.beginPath(); g.ellipse(k.x + r * cos(a), k.y + r * .42 * sin(a) - 6 * f, 4 + 4 * f, 3 + 3 * f, 0, 0, 7); g.fill(); } }]);
-  lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1]();
+  lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1](); S.wrogowie.forEach(ikonki);
   g.restore(); g.fillStyle = winieta; g.fillRect(0, 0, w, h);
   if (palec) { const p = palec, k = 1 / s; g.lineWidth = 2.5; g.strokeStyle = '#e9dcc055'; g.fillStyle = '#e9dcc033'; g.beginPath(); g.arc(p.x0 * k, p.y0 * k, 46, 0, 7); g.stroke(); g.beginPath(); g.arc(p.x0 * k + ster.x * 40, p.y0 * k + ster.y * 40, 19, 0, 7); g.fill(); }
 }
 
 /* ---------- ekrany ---------- */
-function droga() { $('droga').hidden = tryb === 'wybor'; $('droga').innerHTML = POKOJE.map((p, i) => `<li class="${p.boss ? 'boss ' : ''}${S && i === S.od + S.nr ? 'jest' : S && i < S.od + S.nr ? 'byl' : ''}"></li>`).join(''); }
+function droga() { $('zycie').hidden = tryb === 'wybor'; $('droga').hidden = tryb === 'wybor'; $('droga').innerHTML = POKOJE.map((p, i) => `<li class="${p.boss ? 'boss ' : ''}${S && i === S.od + S.nr ? 'jest' : S && i < S.od + S.nr ? 'byl' : ''}"></li>`).join(''); }
 function wybor() { tryb = 'wybor'; $('koniec').hidden = $('ratunek').hidden = true; $('wybor').hidden = false; palec = null; ster.x = ster.y = 0; nowa(0, true); }
 function graj(od) { tryb = 'gra'; $('wybor').hidden = $('koniec').hidden = true; $('ratunek').hidden = false; nowa(od); }
 function pokazKoniec() { tryb = 'koniec'; $('ratunek').hidden = true; palec = null; ster.x = ster.y = 0; $('koniec').hidden = false; $('koniec').querySelector('h2').textContent = S.wygrana ? 'Królowa leży' : 'Mag leży'; $('wynik').querySelector('b').textContent = S.ile; $('jeszcze').textContent = S.wygrana ? 'Od nowa' : 'Jeszcze raz'; $('jeszcze').focus({ preventScroll: true }); }
@@ -376,8 +406,11 @@ document.addEventListener('visibilitychange', () => { pauza = document.hidden; i
 for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
 addEventListener('resize', rozmiar);
 
+let bylZyc = -1;
+function zycie() { const h = max(0, S.mag.hp); if (h === bylZyc) return; bylZyc = h; $('zycie').innerHTML = Array.from({ length: S.mag.max }, (_, i) => `<svg viewBox="-9 -2 18 17" class="${i < h ? '' : 'puste'}"><path d="M0 3.200C-1.200-1-7-.6-7 4-7 8-2.500 10.500 0 13 2.500 10.500 7 8 7 4 7-.6 1.200-1 0 3.200Z"/></svg>`).join(''); $('zycie').setAttribute('aria-label', 'Życie: ' + h); }
+
 /* ---------- pętla ---------- */
 let bylo = 0;
-function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) / 1000 || 0); bylo = t; if (pauza) return; while (dt > 0) { krok(min(dt, .017)); dt -= .017; } rysuj(); const b = $('ratunek'); if (!b.hidden) b.style.setProperty('--ile', (100 - max(0, S.mag.ratunek) / 9 * 100) + '%'); }
+function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) / 1000 || 0); bylo = t; if (pauza) return; while (dt > 0) { krok(min(dt, .017)); dt -= .017; } rysuj(); const b = $('ratunek'); if (!b.hidden) zycie(); b.style.setProperty('--ile', (100 - max(0, S.mag.ratunek) / 9 * 100) + '%'); }
 laduj().then(() => { robCien(); rozmiar(); zaznacz(); if (Q.has('pokoj')) graj(start); else wybor(); $('laduje').remove(); requestAnimationFrame(petla); })
   .catch(e => { $('laduje').textContent = 'Nie udało się wczytać gry. Odśwież stronę.'; console.error(e); });
