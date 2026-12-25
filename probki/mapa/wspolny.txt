@@ -1,0 +1,16 @@
+Create ONE image with your built-in image generation tool, portrait format 1024 x 1536: a believable in-game screenshot of a top-down arena game for a phone, for players aged 16 and up. Mood: dark fantasy with dry black humour. It must not look like a children's cartoon, a toy or a casual mobile ad: no candy colors, no huge shiny eyes, no cheerful smiles.
+Reference images: the first is the slime monster (keep its silhouette and its bored half-closed eyes, but redraw it in the new style, not pixelated), the second shows the color mood (deep navy, violet, teal, a little warm gold).
+
+THE MAP, seen from high above at a slight angle, fills the whole image: a clearing in a dark forest at night. A winding dirt path, short grass, twisted roots, a few stones, a broken old statue, a small campfire with embers, dense trees and bushes only along the edges. The ground is dark, calm and low in contrast, so that everything on it is easy to see. The middle is open space for fighting.
+
+ON THE MAP, small like in a real game, every figure about one tenth of the image height, with a soft shadow under it and clear space around it:
+- in the center the hero: a worn-out young adult wizard apprentice with a big head, small body, bags under the eyes, singed violet robe with a pale edge light, bent pointy hat, one wand in each hand and a third wand clenched sideways in the teeth;
+- next to the hero a shady raccoon with a torn ear;
+- three acid green slimes, two hunched mushroom monsters with ochre caps and bone-white stems, one pale mint ghost with torn edges and hollow eyes;
+- the hero's magic flying at the monsters: one orange fire bolt, one pale blue ice shard, one yellow lightning bolt;
+- two small glowing red projectiles flying from the ghost, and one thin red warning circle on the ground.
+In the bottom right corner two round game buttons: a worn brass sun with a flame and a worn brass shield with a snowflake.
+
+Rules: monsters clearly brighter than the ground. Red is used only for the ghost's projectiles and the warning circle. No blood, no gore. No pixel art, no thick outlines, no text, no letters, no numbers, no other interface. Everything, map, figures and buttons, in exactly the same style. Original characters only, do not copy characters from any existing game.
+
+STYLE:

@@ -1,7 +1,8 @@
 """Robi próbki stylu w Codexie, po jednym obrazku na styl. Działa na Windows, Macu i Linuksie.
 
-    python probki/zrob.py        wszystkie style
-    python probki/zrob.py 3      tylko styl 3
+    python probki/zrob.py opisy        same postacie, wszystkie style
+    python probki/zrob.py mapa         sceny na mapie, wszystkie style
+    python probki/zrob.py mapa 07      tylko styl 07
 
 Codex musi być zalogowany kontem ChatGPT. Każdy obrazek zużywa limit tego konta.
 """
@@ -23,10 +24,11 @@ def images():
 
 def make(codex, f):
     """One style. Returns (style, image or None, last words of Codex)."""
-    prompt = (HERE / "opisy" / "wspolny.txt").read_text("utf-8") + f.read_text("utf-8")
+    prompt = (f.parent / "wspolny.txt").read_text("utf-8") + f.read_text("utf-8")
     prompt += "\nUse the image generation tool. Do not write code and do not change any files.\n"
     cmd = [codex, "exec", "--skip-git-repo-check", "-s", "read-only"]
-    for r in REFS:
+    same = HERE / "6_komiks.png" # the comic scene follows the sheet that already exists
+    for r in REFS + ([same] if f.stem == "06_komiks" and same.exists() else []):
         cmd += ["-i", str(r)]
     try: # the prompt goes through stdin: Windows cuts a multi-line argument
         r = subprocess.run(cmd, input=prompt.encode("utf-8"), timeout=270, **OPT)
@@ -48,21 +50,23 @@ def main():
     if subprocess.run([codex, "login", "status"], **OPT).returncode:
         print("Codex nie jest zalogowany. Wpisz: codex login")
         return 1
-    nr = sys.argv[1] if len(sys.argv) > 1 else "[0-9]"
-    styles = [f for f in sorted((HERE / "opisy").glob(f"{nr}_*.txt")) if not (HERE / f"{f.stem}.png").exists()]
+    kind = sys.argv[1] if len(sys.argv) > 1 else "opisy"
+    nr = sys.argv[2] if len(sys.argv) > 2 else "[0-9]*"
+    to = HERE if kind == "opisy" else HERE / kind
+    styles = [f for f in sorted((HERE / kind).glob(f"{nr}_*.txt")) if not (to / f"{f.stem}.png").exists()]
     before, used, bad = images(), set(), []
-    with ThreadPoolExecutor(3) as pool: # three at a time
+    with ThreadPoolExecutor(4) as pool: # four at a time
         for f, src, why in pool.map(lambda f: make(codex, f), styles):
             if src:
                 used.add(src)
-                shutil.copy(src, HERE / f"{f.stem}.png")
+                shutil.copy(src, to / f"{f.stem}.png")
                 print(f"Gotowe: {f.stem}", flush=True)
             else:
                 bad.append(f.stem)
                 print(f"Nie wyszło: {f.stem}\n{why}", flush=True)
     if bad: # an image that could not be matched to its style is kept, so it does not go to waste
         for k, p in enumerate(sorted(p for p, t in images().items() if before.get(p) != t and p not in used)):
-            shutil.copy(p, HERE / f"nieprzypisany_{k + 1}.png")
+            shutil.copy(p, to / f"nieprzypisany_{k + 1}.png")
             print(f"Obrazek bez stylu: nieprzypisany_{k + 1}.png")
     return 1 if bad else 0
 
