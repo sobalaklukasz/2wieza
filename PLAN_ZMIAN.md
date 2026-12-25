@@ -87,7 +87,8 @@ Dwa główne sposoby gry:
 - [x] Puste różdżki: walka wręcz czy słaby efekt? **Walka wręcz.**
 - [x] Z iloma różdżkami zaczyna się kampania? **Z jedną.**
 - [x] Czy główna różdżka jest zawsze w zębach? **W solo tak.**
-- [ ] Ryzykowne fale i przeklęte różdżki: bez decyzji, do powrotu później.
+- [ ] Przeklęte różdżki: bez decyzji, do powrotu później.
+- [ ] Ryzykowne fale: podobny pomysł był już odrzucony (patrz sekcja 8). Skreślamy?
 - [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
 - [ ] Czy wybór postaci zostaje w menu głównym i jak ma wyglądać?
 - [ ] Jaka nazwa zamiast "kampania"?
@@ -189,7 +190,7 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 
 **Bez decyzji, na później**
 
-- **Ryzykowne fale:** utrudnienie za lepszą nagrodę i więcej punktów do rankingu.
+- **Ryzykowne fale:** utrudnienie za lepszą nagrodę i więcej punktów do rankingu. Uwaga: podobne do odrzuconego wcześniej wyboru następnej fali.
 - **Przeklęte różdżki:** silne, z wadą, tylko w trybie nieskończonym.
 
 **Kolejne sugestie (ZATWIERDZONE)**
@@ -213,3 +214,33 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 3. Przebudowa kampanii pod gotowe solo, usunięcie Akademii.
 4. Rankingi, poziomy trudności, tryb nieskończony.
 5. Multiplayer.
+
+## 8. Co jest w kodzie (sprawdzone 2026-12-25)
+
+Kod gry: prywatne repo `sobalaklukasz/wieza-src`, gałąź `2wieza`, commit `e75f3dd` (z niego zbudowano obecną wersję). Gałąź `main` jest starsza.
+
+**Przepisy łączenia, czyli gotowa baza reakcji żywiołów**
+
+| Żywioły | Efekt |
+|---|---|
+| ogień + burza | Wybuchowy piorun (Piorun kulisty jest w kodzie ukryty) |
+| ogień + lód | Szok termiczny |
+| ogień + woda | Para |
+| lód + burza | Zamrożony piorun |
+| lód + woda | Kruszący lód |
+| burza + woda | Burzowa fala |
+| trucizna + natura | Trujący ogród |
+| światło + natura | Słoneczny rozbłysk |
+| światło + trucizna | Zatruty promień |
+
+Żywioły leśne (ogień, lód, burza, woda) i bagienne (trucizna, natura, światło) nie mają wspólnych par. Przy reakcjach trzeba je dodać albo zdecydować, że takie pary nie reagują.
+
+**Różnice względem planu**
+
+- **Fale:** jest 7 (`LAST_WAVE`), plan mówi o 15.
+- **Skalowanie:** życie potworów szybko rośnie do ok. połowy gry, a potem prawie wcale. Plan chce odwrotnie: stałego nacisku do końca.
+- **Kapelusze:** mają już cechy z plusem i minusem oraz pole `stats`, więc statystyki bazowe łatwo dodać. Każdy ma też własny zestaw run.
+- **Kapelusz burzy** ma tylko 2 różdżki, a **Kapelusz lodu** zasila runami wszystkie 3. Trzeba je dopasować do startu z trzema różdżkami.
+- **Walka wręcz:** zasady projektu mówią "tylko dystans", a stara broń wręcz jest wyłączona (`MELEE_ON`). Nowa decyzja o pustych różdżkach to zmienia.
+- **Ryzykowne fale:** na liście odrzuconych pomysłów jest wybór następnej fali z ryzykiem i nagrodą.
+- **Akademia:** od niej zależy też biblioteka (doświadczenie zbierane poza grą) i limity trenowania.
