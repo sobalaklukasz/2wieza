@@ -41,7 +41,7 @@ function filtr(i, kol, moc, sk = 1) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=17'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=18'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -204,11 +204,11 @@ function zalesienie(gleb, zb, mapa) {
       if (gl > 1 || !oz.some(q => q.z === DRZ)) sadz(DRZ, 40, 0, 40, 9, .19); if (gl < 3) sadz(random() < .5 ? DRZ : NIZ, 62, -36, 50, 7, .24);
       mapa[et].las.push({ c, j, et, mur: 1, gl, oz, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + mapa[et].dal([c, j]) / 1300 });
   }
-  // na koniec gęste krzaki w lukach dwóch pierwszych rzędów
-  for (const p of mapa) for (const k of p.las) if (k.gl < 3) {
+  // na koniec gęste krzaki w lukach, najgęściej tuż przy krawędzi
+  for (const p of mapa) for (const k of p.las) if (k.gl < 4) {
     const x = hx(k.c), y = hy(k.j), stoja = wszystko.filter(q => abs(q.x - x) < 300 && abs(q.y - y) < 300);
-    for (let m = 0; m < 3; m++) { const n = losuj(KRZ, stoja.filter(q => q.z === KRZ).slice(-6).map(q => q.n)), i = I['l_' + n];
-      for (let t = 0; t < 20; t++) { const w = KRZ[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-75, 75), Y = y + los(-45, 60), l = random() < .5 ? 1 : -1; if (stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * .14) || !bez(zb, n, X, Y, w, h, l)) continue; const q = { n, z: KRZ, w, h, x: X, y: Y, l }; k.oz.push(q); stoja.push(q); wszystko.push(q); break; } }
+    for (let m = 0; m < [0, 6, 5, 2][k.gl]; m++) { const n = losuj(KRZ, stoja.filter(q => q.z === KRZ).slice(-6).map(q => q.n)), i = I['l_' + n];
+      for (let t = 0; t < 20; t++) { const w = KRZ[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-82, 82), Y = y + los(-55, 62), l = random() < .5 ? 1 : -1; if (stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * (q.z === KRZ ? .2 : .1)) || !bez(zb, n, X, Y, w, h, l)) continue; const q = { n, z: KRZ, w, h, x: X, y: Y, l }; k.oz.push(q); stoja.push(q); wszystko.push(q); break; } }
   }
 }
 function spusc(k, op) { S.kafle.set(klucz(k.c, k.j), k); k.stan = 'spada'; k.t = -(op + k.op); k.obr = los(-.12, .12); }
@@ -621,6 +621,7 @@ let bylZyc = -1;
 function zycie() { // jedno serce maga: ubywa z niego żywicy
   const h = max(0, S.mag.hp); if (h === bylZyc) return; const z = $('zycie'), spadlo = h < bylZyc; bylZyc = h;
   z.style.setProperty('--gora', (h >= S.mag.max ? 0 : h <= 0 ? 100 : (DNO[1] - (DNO[1] - DNO[0]) * h / S.mag.max) * 100) + '%'); z.setAttribute('aria-label', 'Życie: ' + h);
+  const et = min(5, Math.ceil((1 - h / S.mag.max) * 5 - 1e-6)); z.querySelectorAll('.pek').forEach((i, n) => { i.hidden = n + 1 !== et; }); // serce pęka co 20% życia, każdy etap ma więcej pęknięć
   if (spadlo) { z.classList.remove('bol'); void z.offsetWidth; z.classList.add('bol'); }
 }
 

@@ -42,6 +42,7 @@ h1{font-size:25px}h2{font-size:34px}
 @media (prefers-reduced-motion:reduce){.karta,#ratunek{transition:none}#koniec{animation:none}}
 #zycie{position:fixed;top:calc(62px + env(safe-area-inset-top));left:10px;width:88px;height:88px;pointer-events:none}
 #zycie img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#zycie img[hidden]{display:none}
 #zycie .pelne{clip-path:inset(var(--gora,0%) 0 0 0);transition:clip-path .25s}
 #zycie.bol{animation:bol .35s}
 @keyframes bol{25%{transform:translateX(-5px) scale(1.25)}60%{transform:translateX(5px) scale(1.15)}}
