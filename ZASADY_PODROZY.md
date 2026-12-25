@@ -30,7 +30,7 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 
 - Gładki, jak próba 1 w `style_proby.png`, ale z zupełnie nowymi postaciami.
 - Kierunek Brotato lub Isaac: proste, śmieszne kształty, duża głowa, małe nogi, wyraźna mina. Własne projekty, bez kopiowania ich postaci.
-- Obie te gry mają gruby ciemny obrys, a autorowi gruby obrys się nie podoba. W próbkach będą więc dwie wersje: bez obrysu i z cienkim obrysem.
+- Obie te gry mają gruby ciemny obrys, a autorowi gruby obrys się nie podoba. W próbkach są więc style bez obrysu i z cienkim, kolorowym obrysem.
 - Jedna paleta z tła menu: granat, fiolet, morska zieleń, złoto. Każdy żywioł ma jeden odcień.
 - Slime ma zachować kształt modelu z obecnej gry, który autor lubi.
 
@@ -99,7 +99,7 @@ Egzamin działa na zasadach Próby, więc powstanie razem z nią. Na razie Podr�
 
 ## Codex
 
-**Kolejność (propozycja):** najpierw 3 próbki stylu, każda z tym samym zestawem: mag, slime, inny potwór, przycisk i kawałek krainy. Autor wybiera jedną, a dopiero potem powstaje reszta. We wszystkich próbkach zostają kolory tła menu, slime o podobnym kształcie, jasne potwory i czerwone ataki potworów.
+**Kolejność (propozycja):** najpierw 6 próbek stylu (`CODEX_PROBKI.md`), każda z tym samym zestawem: mag, slime, grzyb, duch, szop oraz przycisk z runą. Autor wybiera jedną, a dopiero potem powstaje reszta. We wszystkich próbkach zostają kolory tła menu, slime o podobnym kształcie, jasne potwory i czerwone ataki potworów.
 
 Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma programu, a serwery OpenAI są zablokowane, więc grafiki powstaną dopiero po połączeniu z komputerem.
 
