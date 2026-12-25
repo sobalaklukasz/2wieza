@@ -4,11 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Wieża Maga: test Figurek</title>
-<link rel="stylesheet" href="styl.css?v=31">
+<title>WIZZZRD: test Figurek</title>
+<link rel="preload" as="image" href="g/lad.webp?v=32">
+<link rel="preload" as="font" type="font/ttf" href="g/tytul.ttf?v=32" crossorigin>
+<link rel="stylesheet" href="styl.css?v=32">
 </head>
 <body>
 <canvas id="c"></canvas>
+
+<main id="start" hidden>
+  <div class="scena"><img class="tlo" src="g/menu.webp?v=32" alt=""><i class="blask kamien"></i><i class="blask kamien dwa"></i>
+    <div class="bohater"><img src="g/mag_menu.webp?v=32" alt=""><i class="blask lod"></i><i class="blask ogien"></i><i class="blask piorun"></i></div>
+    <img class="szop" src="g/szop.webp" alt=""><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
+  <h1 class="tytul" aria-label="WIZZZRD"><span aria-hidden="true" data-c="W">W</span><span aria-hidden="true" data-c="I">I</span><span aria-hidden="true" data-c="Z">Z</span><span aria-hidden="true" data-c="Z">Z</span><span aria-hidden="true" data-c="Z">Z</span><span aria-hidden="true" data-c="R">R</span><span aria-hidden="true" data-c="D">D</span></h1>
+  <button id="podroz" class="plyta zloto">Podróż</button>
+  <button id="walka" class="plyta drewno">Szybka walka</button>
+  <div id="miejsca" role="group" aria-label="Test: zacznij Podróż od miejsca"></div>
+</main>
 
 <header id="gora">
   <button id="wroc" class="ikona" aria-label="Wróć do gry">
@@ -17,16 +29,9 @@
   <button id="dzwiek" class="ikona" aria-label="Dźwięk">
     <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="fala" d="M16 9c1.600 1.600 1.600 4.400 0 6M18.500 6.500c3 3 3 8 0 11"/><path class="cisza" d="m17 9 5 6m0-6-5 6"/></svg></button>
 </header>
-<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=31" alt=""><img src="g/w_serce1.webp?v=31" alt="" hidden><img src="g/w_serce2.webp?v=31" alt="" hidden><img src="g/w_serce3.webp?v=31" alt="" hidden><img src="g/w_serce4.webp?v=31" alt="" hidden><img src="g/w_serce5.webp?v=31" alt="" hidden></div>
+<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=32" alt=""><img src="g/w_serce1.webp?v=32" alt="" hidden><img src="g/w_serce2.webp?v=32" alt="" hidden><img src="g/w_serce3.webp?v=32" alt="" hidden><img src="g/w_serce4.webp?v=32" alt="" hidden><img src="g/w_serce5.webp?v=32" alt="" hidden></div>
 
 <button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img src="g/przycisk_ratunek.webp" alt=""><i></i></button>
-
-<main id="start" hidden>
-  <h1>Wieża Maga</h1>
-  <button id="podroz" class="glowny">Podróż</button>
-  <button id="walka" class="drugi">Szybka walka</button>
-  <div id="miejsca" role="group" aria-label="Test: zacznij Podróż od miejsca"></div>
-</main>
 
 <main id="wybor" hidden>
   <h1>Wybierz kryształ</h1>
@@ -36,18 +41,18 @@
 </main>
 
 <section id="sklep" hidden aria-label="Sklep">
-  <p class="portfel"><img src="g/moneta3.webp?v=31" alt="Monety"><b id="kasa"></b></p>
+  <p class="portfel"><img src="g/moneta3.webp?v=32" alt="Monety"><b id="kasa"></b></p>
   <div id="pudlo"><div id="towary" role="radiogroup" aria-label="Towary"></div></div>
   <p id="znizka" aria-live="polite"></p>
   <div id="lada">
-    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=31" alt="" class="s1"><img src="g/kosc2.webp?v=31" alt="" class="s2"><img src="g/kosc3.webp?v=31" alt="" class="s3"><img src="g/kosc4.webp?v=31" alt="" class="s4"><img src="g/kosc5.webp?v=31" alt="" class="s5"><img src="g/kosc6.webp?v=31" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=31" alt="Cena rzutu:"><b></b></i></button>
+    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=32" alt="" class="s1"><img src="g/kosc2.webp?v=32" alt="" class="s2"><img src="g/kosc3.webp?v=32" alt="" class="s3"><img src="g/kosc4.webp?v=32" alt="" class="s4"><img src="g/kosc5.webp?v=32" alt="" class="s5"><img src="g/kosc6.webp?v=32" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=32" alt="Cena rzutu:"><b></b></i></button>
     <button id="kup" class="glowny"></button>
   </div>
   <button id="dalej" class="drugi">W drogę</button>
 </section>
 
 <section id="palenisko" hidden aria-label="Ognisko">
-  <p class="portfel"><img src="g/moneta3.webp?v=31" alt="Monety"><b id="kasa2"></b></p>
+  <p class="portfel"><img src="g/moneta3.webp?v=32" alt="Monety"><b id="kasa2"></b></p>
   <h1>Wzmocnij kryształ</h1>
   <div id="krysztaly" role="radiogroup" aria-label="Kryształ"></div>
   <div id="ulepszenia" role="radiogroup" aria-label="Ulepszenie"></div>
@@ -72,9 +77,11 @@
   <button id="inna" class="drugi">Inny kryształ</button>
 </section>
 
-<p id="laduje">Rozkładam planszę…</p>
-<script src="kafle.js?v=31"></script>
-<script src="podroz.js?v=31"></script>
-<script src="gra.js?v=31"></script>
+<div id="ladowanie"><div class="scena"><img class="tlo" src="g/lad.webp?v=32" alt=""><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
+  <p class="tytul" aria-label="WIZZZRD"><span aria-hidden="true" data-c="W">W</span><span aria-hidden="true" data-c="I">I</span><span aria-hidden="true" data-c="Z">Z</span><span aria-hidden="true" data-c="Z">Z</span><span aria-hidden="true" data-c="Z">Z</span><span aria-hidden="true" data-c="R">R</span><span aria-hidden="true" data-c="D">D</span></p>
+  <p id="laduje" role="status" hidden></p></div>
+<script src="kafle.js?v=32"></script>
+<script src="podroz.js?v=32"></script>
+<script src="gra.js?v=32"></script>
 </body>
 </html>
