@@ -370,19 +370,7 @@ Pomysł autora: 2 przyciski na 2 umiejętności, które zależą od run włożon
 
 ## 13. Czego i kiedy uczy kampania
 
-Zasada autora: **po kampanii gracz musi wszystko umieć.** Kolejność niżej to propozycja (NIEZATWIERDZONA): jedna nowa rzecz naraz, od razu użyta w walce.
-
-| Etap | Żywioły | Czego uczy |
-|---|---|---|
-| Początek | ogień | chodzenie, jedna różdżka, runa obok różdżki |
-| 1. Las | burza, lód, woda | ulepszanie różdżki, kapelusze |
-| Po lesie | | druga różdżka, pierwsza reakcja, przycisk ataku |
-| 2. Bagno | trucizna, natura, światło | trzecia różdżka, dwie takie same runy, więcej reakcji |
-| Po bagnie | | przycisk ratunku |
-| 3. Trzecia kraina | śmierć, kamień, pustka | czysta magia, przebudzenie |
-| Egzamin | wszystkie | 5 fal na zasadach solo: sklep z przedmiotami, bez ekwipunku z kampanii |
-
-Egzamin jest potrzebny, bo w kampanii przedmioty się zdobywa, a kupowanie ich między falami jest tylko w solo. Zdany egzamin odblokowuje solo i ranking.
+Zasada autora: **po kampanii gracz musi wszystko umieć.** Pełny scenariusz, kolejność nauki i diagramy są w pliku `PODROZ.md` (propozycja).
 
 ## 14. Kampania ciągła: wędrówka (ZATWIERDZONE, szczegóły do testów)
 
