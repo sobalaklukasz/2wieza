@@ -7,6 +7,7 @@
     python probki/zrob.py puste        same mapy, bez postaci
     python probki/zrob.py drzeworyt    warianty drzeworytu
     python probki/zrob.py inne         kolejne style na tej samej scenie
+    python probki/zrob.py figurki      osobne figurki, żetony i pusta plansza
 
 Codex musi być zalogowany kontem ChatGPT. Każdy obrazek zużywa limit tego konta.
 """
@@ -39,6 +40,8 @@ def make(codex, f):
     elif f.parent.name == "inne": # one layout for all, the mix follows its two parents
         w = HERE / "drzeworyt"
         same = [w / "19_jeden_kolor.png", w / "18_slowianski.png"] if f.stem == "20_mieszanka" else [HERE / "mapa" / "11_ksztalty.png"]
+    elif f.parent.name == "figurki": # the separate pieces of one scene
+        same = [HERE / "inne" / "27_figurki.png"]
     for r in REFS + [q for q in same if q.exists()]:
         cmd += ["-i", str(r)]
     try: # the prompt goes through stdin: Windows cuts a multi-line argument
