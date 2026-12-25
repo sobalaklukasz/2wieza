@@ -41,7 +41,7 @@ function filtr(i, kol, moc, sk = 1) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=12'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=13'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -60,6 +60,7 @@ function budzik() {
 }
 function ton(f, f2, t, g, typ = 'sine', op = 0) { const n = AC.currentTime + op, o = AC.createOscillator(), a = AC.createGain(); o.type = typ; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f2, n + t); a.gain.setValueAtTime(g, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(a).connect(AC.destination); o.start(n); o.stop(n + t); }
 function szmer(f, q, t, g, op = 0) { const n = AC.currentTime + op, s = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); s.buffer = szum; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; a.gain.setValueAtTime(g, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(b).connect(a).connect(AC.destination); s.start(n, random() * .2, t); }
+function wiew(f1, f2, f3, q, t, g, op = 0) { const n = AC.currentTime + op, s = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); s.buffer = szum; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f1, n); b.frequency.exponentialRampToValueAtTime(f2, n + t * .35); b.frequency.exponentialRampToValueAtTime(f3, n + t); a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(g, n + t * .25); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(b).connect(a).connect(AC.destination); s.start(n, random() * .3); s.stop(n + t); } // szum, który przepływa przez trzy wysokości
 const DZW = {
   stuk: k => { ton(210 / k, 90 / k, .07, .13 * k); szmer(1500 / k, 1.5, .04, .13); },
   // częste dźwięki są ciche i miękkie: pękanie i rozpad to głuche tąpnięcia, bez brzęku
@@ -71,7 +72,17 @@ const DZW = {
     a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(v, n + .015); a.gain.exponentialRampToValueAtTime(v * .35, n + .1); a.gain.exponentialRampToValueAtTime(v * .7, n + .14); a.gain.exponentialRampToValueAtTime(.0001, n + .34);
     o.connect(a).connect(AC.destination); o.start(n); o.stop(n + .35); szmer(330, .9, .06, .035 * k); },
   kafel: () => { ton(150, 70, .1, .2); szmer(900, 1, .06, .2); },
-  ogien: () => szmer(700, .8, .22, .16), zimno: () => { ton(1900, 900, .09, .045, 'triangle'); szmer(5000, 3, .06, .06); }, piorun: () => { ton(900, 160, .08, .035, 'square'); szmer(3000, 1, .05, .08); },
+  // ogień: narastający podmuch, trzaskanie i głuche uderzenie przy wybuchu
+  ogien: () => { wiew(240, 950, 320, .7, .36, .17); ton(95, 58, .24, .05); for (let i = 0; i < 4; i++) szmer(los(1100, 2400), 3, .014, .06, los(.04, .3)); },
+  wybuch: () => { ton(125, 40, .26, .13); wiew(700, 420, 140, .6, .34, .16); for (let i = 0; i < 4; i++) szmer(los(900, 2000), 3, .016, .05, los(.05, .32)); },
+  // zimno: mroźny świst i pękający lód, bez dzwonienia
+  zimno: () => { wiew(3200, 6800, 4200, 1.6, .3, .07); szmer(2300, 5, .02, .08); szmer(3100, 6, .016, .06, .035); szmer(1700, 5, .02, .05, .06); ton(520, 300, .12, .012); },
+  // piorun: poszarpany trzask, buczenie prądu i cichy grzmot
+  piorun: () => {
+    for (let i = 0; i < 6; i++) szmer(los(1800, 6000), .7, .016, .16 * (1 - i / 9), i * .02 + random() * .012);
+    const n = AC.currentTime, o = AC.createOscillator(), b = AC.createBiquadFilter(), a = AC.createGain(); o.type = 'sawtooth'; for (let i = 0; i < 12; i++) o.frequency.setValueAtTime(los(60, 330), n + i * .013); b.type = 'bandpass'; b.frequency.value = 1300; b.Q.value = .6;
+    a.gain.setValueAtTime(.1, n); a.gain.exponentialRampToValueAtTime(.0001, n + .17); o.connect(b).connect(a).connect(AC.destination); o.start(n); o.stop(n + .18); ton(85, 42, .3, .07, 'sine', .03); szmer(170, .8, .3, .1, .04);
+  },
   sun: () => szmer(420, 1.2, .4, .05),
   kulka: () => ton(700, 520, .05, .05), moneta: () => ton(740, 700, .11, .016),
   bol: () => { ton(240, 80, .2, .2, 'triangle'); szmer(500, 1, .12, .2); }, ratunek: () => { ton(300, 1200, .3, .07, 'triangle'); szmer(4000, .7, .35, .12); }, bum: () => { ton(110, 38, .3, .34); szmer(260, .7, .25, .34); }
@@ -116,16 +127,16 @@ function nowaMapa(od) {
     const kafle = [];
     if (we >= 0) for (const [c, j] of kor) kafle.push({ c, j, droga: 1 << we | 1 << (we + 3) % 6, kor: 1 });
     const dal = q => hypot(hx(q[0] - wej[0]), hy(q[1] - wej[1]) * 1.3);
-    lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => kafle.push({ c, j, droga: we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0, wyjscie: (maska.get(klucz(c, j)) || 0) & ~(we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0) }));
+    lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => kafle.push({ c, j, droga: maska.get(klucz(c, j)) || 0 }));
     kafle.forEach((k, n) => { k.ziemia = floor(random() * 12); k.t = 0; k.stan = 'pudelko'; k.op = n * .03; });
     const poz = q => ({ x: hx(q[0]), y: hy(q[1]) }), kr = we < 0 ? { x: 0, y: -1 } : { x: hx(SASIAD[we][0]), y: hy(SASIAD[we][1]) }, l = hypot(kr.x, kr.y) || 1;
-    mapa.push({ ...p, nr: i, szlak: tr.map(q => klucz(...q)), pola: lista, zbior: pola, kafle, kor, korWy, dal, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
+    mapa.push({ ...p, nr: i, pola: lista, zbior: pola, kafle, kor, korWy, dal, scieg: new Map([...kor.map(q => [klucz(...q), 1 << we | 1 << (we + 3) % 6]), ...korWy.map(q => [klucz(...q), 1 << kier | 1 << (kier + 3) % 6])]), stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
     if (!ost) { let x = wyj; const n = POKOJE[i + 1]; for (let q = 4 + promien(n, (kier + 3) % 6); q > 0; q--) x = obok(...x, kier); [c0, j0] = x; we = kier; }
   }
   const wolne = new Set(mapa.flatMap(p => p.kafle.map(k => klucz(k.c, k.j))));
   const gleb = new Map(); let fr = mapa.flatMap(p => p.kafle.map(k => [k.c, k.j])); // jak daleko stąd do najbliższego pola, po którym się chodzi (polana albo droga)
   for (let d = 1; d <= GLAB; d++) { const n = []; for (const [c, j] of fr) for (let q = 0; q < 6; q++) { const o = obok(c, j, q), k = klucz(...o); if (!wolne.has(k) && !gleb.has(k)) { gleb.set(k, d); n.push(o); } } fr = n; }
-  for (const p of mapa) { const st = []; p.las = zalesienie(p.pola, p.zbior, wolne, p.zbior, GLAB, p.dal, gleb, st); p.pas = zalesienie(p.kor, new Set([...p.zbior.keys(), ...p.kor.map(q => klucz(...q)), ...p.las.map(k => klucz(k.c, k.j))]), wolne, p.zbior, 3, p.dal, gleb, st); }
+  for (const p of mapa) { const st = []; p.las = zalesienie(p.pola, p.zbior, wolne, p.zbior, GLAB, p.dal, gleb, st, p.scieg); p.pas = zalesienie(p.kor, new Set([...p.zbior.keys(), ...p.kor.map(q => klucz(...q)), ...p.las.map(k => klucz(k.c, k.j))]), wolne, p.zbior, 3, p.dal, gleb, st, p.scieg); }
   return mapa;
 }
 function nieregularna(p, pola, c0, j0, stale, drogi) { // wyrywa i dokłada po kilka kafli na brzegu
@@ -138,7 +149,7 @@ function nieregularna(p, pola, c0, j0, stale, drogi) { // wyrywa i dokłada po k
 /* Las wokół pól. Pierwszy rząd ma tę samą podłogę co polana, a kraniec pokazują drzewa, skały i krzaki ustawione wzdłuż samej krawędzi:
    każdy kawałek krawędzi dostaje coś, co dosuwa się do niej własnym kształtem i najwyżej lekko na nią nachodzi. [szerokość, waga] */
 const DRZ = { d1: [150, 1], d2: [150, 1], d3: [160, 1], d4: [150, .8], d5: [150, 1], d6: [165, 1], d7: [172, 1], d8: [112, 1], d9: [128, .5], d10: [165, 1], d11: [168, 1] };
-const NIZ = { k1: [88, 1], k2: [106, .8], gl: [82, .8], k3: [104, 1], k4: [88, 1], g2: [100, .8], g3: [106, .7], g4: [98, 1] };
+const NIZ = { k1: [88, 1], k2: [106, .8], gl: [82, .8], k4: [88, 1], g2: [100, .8], g3: [106, .7], g4: [98, 1] };
 function losuj(z, bez) { const l = Object.keys(z).filter(k => !bez.includes(k)); let q = random() * l.reduce((a, k) => a + z[k][1], 0); for (const k of l) if ((q -= z[k][1]) <= 0) return k; return l[0]; }
 const SYL = {};
 function sylwetka(n) { // rzadka siatka punktów, w których obrazek naprawdę coś ma: [część szerokości od środka, część wysokości od dołu]
@@ -147,7 +158,7 @@ function sylwetka(n) { // rzadka siatka punktów, w których obrazek naprawdę c
   return SYL[n] = w.filter(([a, b]) => ![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([p, q]) => w.some(o => abs(o[0] - a - p / W) < .01 && abs(o[1] - b - q / H) < .01))); // wystarczy obrys
 }
 const ROGI = [[-42.5, -58, 42.5, -58], [42.5, -58, 85, 0], [85, 0, 42.5, 58], [42.5, 58, -42.5, 58], [-42.5, 58, -85, 0], [-85, 0, -42.5, -58]];
-function zalesienie(lista, zajete, wolne, swoje, rzedy, dal, gleb, stoja) {
+function zalesienie(lista, zajete, wolne, swoje, rzedy, dal, gleb, stoja, scieg) {
   const byl = new Set([...zajete.keys()]), las = []; let front = lista;
   const bez = (zb, n, x, y, w, h, l) => sylwetka(n).every(([a, b]) => !zb.has(poleNa(x + a * w * l, y + 8 - b * h)));
   const wokol = (x, y, z) => stoja.filter(q => q.z === z && hypot(q.x - x, q.y - y) < 330).sort((a, b) => hypot(b.x - x, b.y - y) - hypot(a.x - x, a.y - y)).map(q => q.n).slice(z === DRZ ? -7 : -5);
@@ -156,6 +167,11 @@ function zalesienie(lista, zajete, wolne, swoje, rzedy, dal, gleb, stoja) {
     for (const [c, j] of nast) {
       const oz = [], x = hx(c), y = hy(j), zb = wolne.has(klucz(c, j)) ? swoje : wolne, gl = gleb.get(klucz(c, j)) || rz; // tu, gdzie później będzie droga, las rośnie tylko na czas walki
       const stan = (z, n, w, h, X, Y, l) => { const q = { n, z, w, h, x: X, y: Y, l }; oz.push(q); stoja.push(q); return true; };
+      const dr = zb === swoje && scieg.get(klucz(c, j)); // ścieżka biegnie dalej w las; póki trwa walka, przejście zamykają ciernie (rosną tylko tutaj)
+      if (dr) {
+        if (rz === 1) { const q = [0, 1, 2, 3, 4, 5].find(q => swoje.has(klucz(...obok(c, j, q))) && dr >> q & 1), [x1, y1, x2, y2] = ROGI[q], L = hypot(x1 + x2, y1 + y2), nx = -(x1 + x2) / L, ny = -(y1 + y2) / L, i = I.l_k3, w = 128, h = w * i.height / i.width, l = random() < .5 ? 1 : -1; let d = 0; while (d < 98 && !bez(swoje, 'k3', x + (x1 + x2) / 2 + nx * d, y + (y1 + y2) / 2 + ny * d, w, h, l)) d += 7; stan(NIZ, 'k3', w, h, x + (x1 + x2) / 2 + nx * (d - 8), y + (y1 + y2) / 2 + ny * (d - 8), l); }
+        las.push({ c, j, mur: 1, gl: rz, oz, droga: dr, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + dal([c, j]) / 1300 }); continue;
+      }
       if (gl === 1) for (let q = 0; q < 6; q++) if (zb.has(klucz(...obok(c, j, q)))) {
         const [x1, y1, x2, y2] = ROGI[q], L = hypot(x1 + x2, y1 + y2), nx = -(x1 + x2) / L, ny = -(y1 + y2) / L;
         for (const t of [.25, .75]) {
@@ -182,9 +198,9 @@ function poloz(p, op = 0) {
   zasiej(p.las, op); zasiej(p.pas, op); p.stan = 'lezy';
 }
 function poleNa(x, y) { // klucz kafla pod punktem
-  let naj = null, d = 1e9; const c0 = round(x / CW);
-  for (let c = c0 - 1; c <= c0 + 1; c++) { let j = round(y / (HH / 2)); for (const q of [j - 1, j, j + 1]) if ((c + q) % 2 === 0) { const o = hypot(x - hx(c), (y - hy(q)) * 1.27); if (o < d) { d = o; naj = klucz(c, q); } } }
-  return naj;
+  let nc = 0, nj = 0, d = 1e9; const c0 = round(x / CW), j = round(y / (HH / 2));
+  for (let c = c0 - 1; c <= c0 + 1; c++) for (let q = j - 1; q <= j + 1; q++) if ((c + q) % 2 === 0) { const a = x - hx(c), b = (y - hy(q)) * 1.27, o = a * a + b * b; if (o < d) { d = o; nc = c; nj = q; } }
+  return klucz(nc, nj);
 }
 function stoi(x, y) { const k = S.kafle.get(poleNa(x, y)); return k && !k.mur && k.stan === 'lezy' ? k : null; }
 const NORM = [[0, -1], [.866, -.5], [.866, .5], [0, 1], [-.866, .5], [-.866, -.5]];
@@ -280,7 +296,7 @@ function strzel() {
 }
 function zetonTrafil(z, w) {
   const b = z.b, k = sign(cos(z.kat)) || 1; z.byl.push(w); traf(w, z.sila, k);
-  if (b.wybuch) { S.kregi.push({ x: w.x, y: w.y, r: b.wybuch, t: 0, typ: 'ogien' }); for (const o of S.wrogowie) if (zywy(o) && odl(o, w) < b.wybuch + o.r * .5) { o.pali = 3; if (o !== w) traf(o, z.sila * .55, sign(o.x - w.x) || 1); } }
+  if (b.wybuch) { dzw('wybuch'); S.kregi.push({ x: w.x, y: w.y, r: b.wybuch, t: 0, typ: 'ogien' }); for (const o of S.wrogowie) if (zywy(o) && odl(o, w) < b.wybuch + o.r * .5) { o.pali = 3; if (o !== w) traf(o, z.sila * .55, sign(o.x - w.x) || 1); } }
   if (b.przebija) { w.zimno++; w.wolny = 1.8; if (w.zimno >= 3) zamroz(w, 1.7); }
   if (b.skoki) {
     w.porazenie = .14; let n = null, d = 135;
@@ -329,11 +345,14 @@ function ruszWroga(w, dt) {
     } return;
   }
   if (S.pokaz || m.pada) { if (!S.pokaz) return; }
-  const d = odl(w, m), kat = atan2(m.y - w.y, m.x - w.x);
+  const d = odl(w, m); let kat = atan2(m.y - w.y, m.x - w.x);
   if (w.m.strzal && !S.pokaz) { w.strzal -= dt * wol; if (w.strzal <= 0 && d < 340) { w.strzal = w.m.strzal * los(.9, 1.2); bujnij(w, 14 * (sign(w.x - m.x) || 1)); dzw('kulka'); if (w.k === 'grzyb') for (const q of [-.32, 0, .32]) kulka(w, kat + q, 105); else kulka(w, kat); } }
   if (w.cel) { w.cel.t -= dt * wol; if (w.cel.t <= 0) { skocz(w, w.cel.x, w.cel.y, .55, 120, 1); w.cel = null; } return; }
   if (w.m.skok && !S.pokaz) { w.skok -= dt * wol; if (w.skok <= 0 && d < 260) { w.skok = w.m.skok * (w.m.boss && w.hp < w.max / 2 ? .7 : 1); let x = m.x, y = m.y; const l = hypot(x - w.x, y - w.y), z = min(1, 190 / (l || 1)); x = w.x + (x - w.x) * z; y = w.y + (y - w.y) * z; if (wolno(x, y)) { w.cel = { x, y, t: .7 }; S.kregi.push({ x, y, r: w.m.promien, t: 0, typ: 'uwaga', d: 1.25, w }); return; } } }
   w.czeka -= dt * wol; if (w.czeka > 0) return;
+  if (d > 290 && !S.pokaz) { // daleko: idzie po kaflach, żeby nie utknąć za wyrwą w brzegu polany
+    const pola = S.mapa[S.nr].zbior, a = pola.get(poleNa(w.x, w.y)), b = pola.get(poleNa(m.x, m.y)), t = a && b && trasa(pola, a, b, new Set()); if (t && t.length > 2) kat = atan2(hy(t[1][1]) - w.y, hx(t[1][0]) - w.x);
+  }
   let ku = kat; if (w.m.dystans) ku = d < w.m.dystans - 30 ? kat + PI : d > w.m.dystans + 45 ? kat : kat + PI / 2 * (w.waga * 1e3 % 2 ? 1 : random() < .5 ? 1 : -1);
   for (const o of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const k = w.m.krok * los(.85, 1.1), x = w.x + cos(ku + o) * k, y = w.y + sin(ku + o) * k * .8; if (wolno(x, y) && S.wrogowie.every(q => q === w || q.pada || hypot(x - q.x, (y - q.y) * FL) > (q.r + w.r) * .92)) { w.noga = -(w.noga || 1); if (w.m.ruch === 'sun') dzw('sun'); return skocz(w, x, y, CZAS[w.m.ruch] * w.waga ** .3, w.m.h); } }
   w.czeka = .25;
@@ -346,7 +365,6 @@ const ster = { x: 0, y: 0 }, klaw = {};
 function krok(dt) {
   S.t += dt; trzes *= exp(-9 * dt); const m = S.mag, p = S.mapa[S.nr];
   for (const k of S.kafle.values()) if (k.stan === 'spada') { k.t += dt; if (k.t >= .3) { k.stan = 'lezy'; k.t = 0; if (!(k.gl > 1)) { dzw('kafel'); kurz(hx(k.c), hy(k.j) + 48, 1.3); } if (!S.pokaz && !k.mur) trzes = max(trzes, 1.4); } }
-  for (const k of S.kafle.values()) if (k.odkryj > 0 && (k.odkryj -= dt) <= 0) { k.droga = k.wyjscie; kurz(hx(k.c), hy(k.j) + 14, 1); dzw('kafel'); }
   for (const k of S.lecace) k.t += dt; S.lecace = S.lecace.filter(k => k.t < .5);
   if (p.ognisko && p.stan === 'lezy' && !S.ogn) S.ogn = { ...srodek(p), t: -.6 };
   if (S.ogn) { const q = S.ogn.t; S.ogn.t += dt; if (q < .34 && S.ogn.t >= .34) { dzw('stuk', 1.4); kurz(S.ogn.x, S.ogn.y, 1.4); } }
@@ -370,7 +388,7 @@ function krok(dt) {
       const swoje = new Set([...p.kafle.filter(k => !k.kor), ...p.las]); [...S.kafle.values()].forEach(k => { if (!swoje.has(k)) zdejmij(k); }); p.las.forEach(k => { k.op *= .5; }); zasiej(p.las, .1); dzw('kafel'); // las zarasta wejście
       S.monety.forEach(q => { if (!wPolanie(p, q)) q.zab = 1; }); const z = S.szop; if (!wPolanie(p, z) || z.skacze) { z.skacze = null; z.x = p.we.x + p.kr.x * 30 + 34; z.y = p.we.y + p.kr.y * 20 + 8; z.t = 0; z.z = z.a = 0; }
     }
-    p.kafle.forEach(k => { if (!k.kor) k.droga = 0; }); p.stan = 'walka'; p.fala = 0; p.przerwa = .4;
+    p.stan = 'walka'; p.fala = 0; p.przerwa = .4;
   } else if (p.stan === 'walka') {
     if (p.ognisko) { if (S.ogn && S.ogn.t > .5 && odl(m, S.ogn) < 105) { m.hp = m.max; S.kregi.push({ x: S.ogn.x, y: S.ogn.y, r: 110, t: 0, typ: 'ogien' }); dzw('moneta'); dalej(p); } }
     else if (!S.wrogowie.some(w => !w.pada)) { p.przerwa -= dt; if (p.przerwa <= 0 && !m.pada) { if (p.fala < p.fale.length) { fala(p); p.przerwa = .7; } else dalej(p); } }
@@ -415,8 +433,7 @@ function krok(dt) {
 }
 function dalej(p) {
   p.stan = 'gotowe'; if (S.nr + 1 >= S.mapa.length) { S.koniec = .001; S.wygrana = 1; return; }
-  p.szlak.forEach((k, i) => { const q = S.kafle.get(k); if (q) q.odkryj = .15 + i * .09; }); // droga pojawia się kafel po kaflu, aż do wyjścia
-  S.nr++; droga(); poloz(S.mapa[S.nr], .25 + p.szlak.length * .09);
+  S.nr++; droga(); poloz(S.mapa[S.nr], .25);
 }
 function ruszSzopa(dt, p) {
   const s = S.szop, m = S.mag; s.blysk -= dt; s.tr += dt;
@@ -435,13 +452,14 @@ function ruszSzopa(dt, p) {
 }
 
 /* ---------- rysowanie ---------- */
-const cv = $('c'), g = cv.getContext('2d', { alpha: false }); let winieta = null, cien = null;
+const cv = $('c'), g = cv.getContext('2d', { alpha: false }); let winieta = null, cien = null, mgla = null;
 function rozmiar() {
   const d = min(2.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight, s = max(.72, min(1.5, min(w / 390, h / 640))); wid = { w: w / s, h: h / s, s, d }; cv.width = round(w * d); cv.height = round(h * d);
   winieta = g.createRadialGradient(wid.w / 2, wid.h * .47, min(wid.w, wid.h) * .42, wid.w / 2, wid.h / 2, hypot(wid.w, wid.h) * .56); winieta.addColorStop(0, '#05031200'); winieta.addColorStop(1, '#050312d0');
 }
 const round = Math.round;
-function robCien() { cien = document.createElement('canvas'); cien.width = 128; cien.height = 64; const c = cien.getContext('2d'); c.scale(1, .5); const q = c.createRadialGradient(64, 64, 20, 64, 64, 64); q.addColorStop(0, '#02030ed8'); q.addColorStop(.6, '#02030e90'); q.addColorStop(1, '#02030e00'); c.fillStyle = q; c.fillRect(0, 0, 128, 128); }
+function robCien() { cien = document.createElement('canvas'); cien.width = 128; cien.height = 64; const c = cien.getContext('2d'); c.scale(1, .5); const q = c.createRadialGradient(64, 64, 20, 64, 64, 64); q.addColorStop(0, '#02030ed8'); q.addColorStop(.6, '#02030e90'); q.addColorStop(1, '#02030e00'); c.fillStyle = q; c.fillRect(0, 0, 128, 128);
+  mgla = document.createElement('canvas'); mgla.width = 128; mgla.height = 64; const m = mgla.getContext('2d'); m.scale(1, .5); const p = m.createRadialGradient(64, 64, 0, 64, 64, 64); p.addColorStop(0, '#0b1129e0'); p.addColorStop(.45, '#0b112999'); p.addColorStop(1, '#0b112900'); m.fillStyle = p; m.fillRect(0, 0, 128, 128); }
 function rysCien(x, y, z, r) { const k = r * (1.22 + z / 260); g.globalAlpha = 1 / (1 + z / 70); g.drawImage(cien, x + 4 + z * .35 - k, y + 3 + z * .16 - k * .46, k * 2, k * .92); g.globalAlpha = 1; }
 const koly = f => f.tr < 1.2 ? f.ar * exp(-6.5 * f.tr) * cos(25 * f.tr / f.waga ** .35) : 0;
 function rysFig(f, img) {
@@ -515,10 +533,15 @@ function rysuj() {
     if (k.stan === 'spada') { if (k.t < 0) continue; const f = k.t / .3; z = (1 - f * f) * 260; al = min(1, f * 3); o = k.obr * (1 - f); } else if (k.stan === 'wraca') { const f = max(0, k.t / .5); z = f * f * 260; al = 1 - f; o = .1 * f; }
     if (z > 4) { g.globalAlpha = al * .5; pole(x + z * .15, y + z * .1, '#04030c'); }
     g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; g.translate(0, 11); g.fillStyle = '#1b1430'; g.fill(HEKS); g.translate(0, -2); g.fillStyle = '#3a2f55'; g.fill(HEKS); g.translate(0, -9);
-    g.drawImage(k.mur ? I['f' + k.gl + '_' + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); g.restore(); g.globalAlpha = 1;
+    g.drawImage(k.mur ? I['f' + k.gl + '_' + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2);
+    if (k.mur && k.droga) { g.globalAlpha = al * [0, .9, .5, .2, 0][k.gl]; g.drawImage(I.drogi, k.droga % 8 * 340, (k.droga >> 3) * 232, 340, 232, -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); }
+    g.restore(); g.globalAlpha = 1;
+    if (k.gl > 1) lista.push([y + 42, () => { g.globalAlpha = al * .62; g.drawImage(mgla, x - 135, y - 48 - z, 270, 140); g.globalAlpha = 1; }]); // mgła między rzędami drzew
     if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + '_' + k.gl], hh = q.w * i.height / i.width; lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al; g.translate(q.x, q.y - z); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); }]); });
   }
   for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) laczenia(k);
+  // pod każdym drzewem i skałą: cień, ściółka i ciemna ziemia, żeby wyrastały z podłoża, a nie leżały na nim
+  for (const k of kaf) if (k.oz && k.gl < 3 && k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) for (const q of k.oz) { const h = q.w * I['l_' + q.n].height / I['l_' + q.n].width; g.save(); g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -h * .3, q.w * 1.5, h * .72); g.restore(); }
   // rzeczy płaskie na planszy
   if (S.nr && !S.pokaz && S.mapa[S.nr].stan === 'lezy') slad();
   for (const k of S.kregi) {
