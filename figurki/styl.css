@@ -40,7 +40,7 @@ h1{font-size:25px}h2{font-size:34px}
 @keyframes wejdz{from{opacity:0}}
 @media (max-height:640px){.karta svg{height:60px}#wybor{gap:9px}h1{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.karta,#ratunek{transition:none}#koniec{animation:none}}
-#zycie{position:fixed;top:calc(62px + env(safe-area-inset-top));left:8px;width:52px;height:52px;pointer-events:none}
+#zycie{position:fixed;top:calc(62px + env(safe-area-inset-top));left:10px;width:88px;height:88px;pointer-events:none}
 #zycie img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #zycie .pelne{clip-path:inset(var(--gora,0%) 0 0 0);transition:clip-path .25s}
 #zycie.bol{animation:bol .35s}

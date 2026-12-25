@@ -33,17 +33,19 @@ const POKOJE = [ // c, j: połowa szerokości i wysokości polany w polach
 const FIG = { mag: [152.4, 303.2, 90, .3], szop: [78.5, 159.1, 76.3, .29], slime: [89.6, 151.9, 83.2, .32], grzyb: [95.8, 189.4, 79.2, .333],
   duch: [70.9, 241.2, 59.4, .333], golem: [114.5, 239.8, 110.2, .333], krolowa: [189.6, 348.8, 178.4, .3], ognisko: [100.1, 205.2, 94.3, .36] };
 for (const n of ['slime', 'grzyb', 'duch', 'golem']) FIG[n + '_zloty'] = FIG[n];
-const I = {}, V = {};
-function filtr(i, kol, moc) {
-  const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d');
-  g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = moc; g.fillStyle = kol; g.fillRect(0, 0, c.width, c.height); return c;
+const I = {}, V = {}, GLAB = 4; // GLAB = ile rzędów lasu rośnie wokół polany
+function filtr(i, kol, moc, sk = 1) {
+  const c = document.createElement('canvas'); c.width = Math.ceil(i.width * sk); c.height = Math.ceil(i.height * sk); const g = c.getContext('2d');
+  g.drawImage(i, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = moc; g.fillStyle = kol; g.fillRect(0, 0, c.width, c.height); return c;
 }
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=9'; }))).then(() => {
-    for (let i = 0; i < 12; i++) { I['c' + i] = filtr(I['h0_' + i], '#0c2028', .16); I['m' + i] = filtr(I['h0_' + i], '#0a1a24', .3); }
-    for (const k in I) if (/^l_/.test(k)) I[k + 'm'] = filtr(I[k], '#070817', .5); // głębiej w lesie jest ciemniej
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=10'; }))).then(() => {
+    for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
+      for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, .32, .56, .75, .89][gl], gl > 1 ? .5 : 1);
+      for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .42, .64, .82][gl], .5) : I[k];
+    }
     for (const k of [...Object.keys(FIG), ...pek]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
   });
 }
@@ -108,11 +110,12 @@ function nowaMapa(od) {
     const dal = q => hypot(hx(q[0] - wej[0]), hy(q[1] - wej[1]) * 1.3);
     lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => kafle.push({ c, j, droga: we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0, wyjscie: (maska.get(klucz(c, j)) || 0) & ~(we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0) }));
     kafle.forEach((k, n) => { k.ziemia = floor(random() * 12); k.t = 0; k.stan = 'pudelko'; k.op = n * .03; });
-    const las = zalesienie(lista, pola, [...kor, ...korWy], 3, dal), pas = zalesienie(kor, new Set([...pola.keys(), ...kor.map(q => klucz(...q)), ...las.map(k => klucz(k.c, k.j))]), [...lista, ...kor], 2, dal);
     const poz = q => ({ x: hx(q[0]), y: hy(q[1]) }), kr = we < 0 ? { x: 0, y: -1 } : { x: hx(SASIAD[we][0]), y: hy(SASIAD[we][1]) }, l = hypot(kr.x, kr.y) || 1;
-    mapa.push({ ...p, nr: i, szlak: tr.map(q => klucz(...q)), pola: lista, zbior: pola, kafle, las, pas, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
+    mapa.push({ ...p, nr: i, szlak: tr.map(q => klucz(...q)), pola: lista, zbior: pola, kafle, kor, korWy, dal, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
     if (!ost) { let x = wyj; const n = POKOJE[i + 1]; for (let q = 4 + promien(n, (kier + 3) % 6); q > 0; q--) x = obok(...x, kier); [c0, j0] = x; we = kier; }
   }
+  const wolne = new Set(mapa.flatMap(p => p.kafle.map(k => klucz(k.c, k.j))));
+  for (const p of mapa) { p.las = zalesienie(p.pola, p.zbior, wolne, p.zbior, GLAB, p.dal); p.pas = zalesienie(p.kor, new Set([...p.zbior.keys(), ...p.kor.map(q => klucz(...q)), ...p.las.map(k => klucz(k.c, k.j))]), wolne, p.zbior, 3, p.dal); }
   return mapa;
 }
 function nieregularna(p, pola, c0, j0, stale, drogi) { // wyrywa i dokłada po kilka kafli na brzegu
@@ -122,15 +125,23 @@ function nieregularna(p, pola, c0, j0, stale, drogi) { // wyrywa i dokłada po k
   n = 3 + floor(random() * 3); const kand = new Set(); for (const [c, j] of pola.values()) for (let q = 0; q < 6; q++) kand.add(klucz(...obok(c, j, q)));
   for (const k of tasuj([...kand])) { if (!n) break; const [c, j] = k.split(',').map(Number); if (pola.has(k) || drogi.has(k) || abs(c - c0) > p.c + 1 || abs(j - j0) > p.j + 1 || ile(k) < 2) continue; let zle = false; for (let q = 0; q < 6; q++) if (drogi.has(klucz(...obok(c, j, q)))) zle = true; if (!zle) { pola.set(k, [c, j]); n--; } }
 }
-/* rzędy lasu wokół pól; drzewo staje tylko tam, gdzie korona nie zasłoni polany ani drogi, inaczej niski krzak */
-function zalesienie(lista, zajete, drogi, rzedy, dal) {
-  const byl = new Set([...zajete.keys()]), wolne = new Set([...lista, ...drogi].map(q => klucz(...q))), las = []; let front = lista, posag = floor(random() * 5) + 2;
+/* Rzędy lasu wokół pól. Każda roślina szuka miejsca, w którym ani jej brzeg, ani korona nie wchodzi na pola do chodzenia,
+   a rodzaj losuje się tak, żeby nie powtórzyć niczego, co rośnie obok. [szerokość, waga]: rzeczy charakterystyczne są rzadkie. */
+const NIZ = { n1: [78, 3], n2: [70, 3], n3: [70, 3], n4: [88, 2.5], n5: [84, 2.5], n6: [70, 1.5], n7: [86, 1.5], n8: [80, .35], n9: [50, 1.2], n10: [64, .3], n11: [82, 2.5], n12: [86, 2.5], k1: [92, 1], k2: [104, .5], gl: [70, .35] };
+const DRZ = { d1: [160, 1], d2: [160, 1], d3: [168, 1], d4: [160, .6] };
+function losuj(z, bez) { const l = Object.keys(z).filter(k => !bez.includes(k)); let q = random() * l.reduce((a, k) => a + z[k][1], 0); for (const k of l) if ((q -= z[k][1]) <= 0) return k; return l[0]; }
+function zalesienie(lista, zajete, wolne, swoje, rzedy, dal) {
+  const byl = new Set([...zajete.keys()]), las = [], stoja = []; let front = lista;
+  const bez = (zb, x, y, w, h) => [[-.44, 0], [.44, 0], [0, 0], [-.45, .5], [.45, .5], [-.32, .88], [.32, .88], [0, 1]].every(([a, b]) => !zb.has(poleNa(x + a * w, y + 6 - b * h)));
   for (let gl = 1; gl <= rzedy; gl++) {
     const nast = []; for (const [c, j] of front) for (let q = 0; q < 6; q++) { const o = obok(c, j, q), k = klucz(...o); if (!byl.has(k)) { byl.add(k); nast.push(o); } }
     for (const [c, j] of nast) {
-      const nad = [[0, -2], [1, -1], [-1, -1]].some(([a, b]) => wolne.has(klucz(c + a, j + b))), oz = [], x = hx(c), y = hy(j), daj = (n, w, dx, dy) => oz.push({ n, w: w * los(.92, 1.08), x: x + dx + los(-7, 7), y: y + dy + los(-4, 4), l: random() < .5 ? -1 : 1 });
-      if (nad) { daj(random() < .5 ? 'k2' : 'k1', 118, -26, 14); daj(['k1', 'k2', 'gl'][floor(random() * 3)], 92, 38, 40); }
-      else { if (gl === 1 && rzedy > 2 && --posag === 0) daj('po', 92, 0, 26); else daj('d' + (1 + floor(random() * 4)), gl === 1 ? 158 : 176, los(-16, 16), 18); if (gl < 3) daj(random() < .75 ? 'k1' : 'gl', 84, los(-45, 45), 46); }
+      const oz = [], x = hx(c), y = hy(j), zb = wolne.has(klucz(c, j)) ? swoje : wolne; // tu, gdzie później będzie droga, las rośnie tylko na czas walki
+      const sadz = (z, sx, y0, y1, prob, gest) => { const blisko = stoja.filter(q => hypot(q.x - x, q.y - y) < 250).map(q => q.n), n = losuj(z, z === DRZ ? blisko.slice(-2) : blisko.slice(-9)), i = I['l_' + n];
+        for (let t = 0; t < prob; t++) { const w = z[n][0] * los(.8, 1.12) * (1 - .3 * t / prob), h = w * i.height / i.width, X = x + los(-sx, sx), Y = y + los(y0, y1);
+          if (!bez(zb, X, Y, w, h) || stoja.some(q => q.niz === (z === NIZ) && hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * gest)) continue; const q = { n, w, x: X, y: Y, l: random() < .5 ? -1 : 1, niz: z === NIZ }; oz.push(q); stoja.push(q); return true; } return false; };
+      const jest = (gl > 1 || random() < .7) && sadz(DRZ, 38, 0, 38, gl === 1 ? 14 : 8, .2);
+      for (let n = gl === 1 ? (jest ? 2 : 4) : gl === 2 ? (jest ? 1 : 3) : jest ? 0 : 1; n > 0; n--) sadz(NIZ, 66, -40, 52, 12, .3);
       las.push({ c, j, mur: 1, gl, oz, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + dal([c, j]) / 1300 });
     }
     front = nast;
@@ -144,11 +155,12 @@ function poloz(p, op = 0) {
   p.kafle.forEach(k => { const st = S.kafle.get(klucz(k.c, k.j)); if (st) zdejmij(st); spusc(k, op); });
   zasiej(p.las, op); zasiej(p.pas, op); p.stan = 'lezy';
 }
-function stoi(x, y) {
+function poleNa(x, y) { // klucz kafla pod punktem
   let naj = null, d = 1e9; const c0 = round(x / CW);
   for (let c = c0 - 1; c <= c0 + 1; c++) { let j = round(y / (HH / 2)); for (const q of [j - 1, j, j + 1]) if ((c + q) % 2 === 0) { const o = hypot(x - hx(c), (y - hy(q)) * 1.27); if (o < d) { d = o; naj = klucz(c, q); } } }
-  const k = S.kafle.get(naj); return k && !k.mur && k.stan === 'lezy' ? k : null;
+  return naj;
 }
+function stoi(x, y) { const k = S.kafle.get(poleNa(x, y)); return k && !k.mur && k.stan === 'lezy' ? k : null; }
 const NORM = [[0, -1], [.866, -.5], [.866, .5], [0, 1], [-.866, .5], [-.866, -.5]];
 function wolno(x, y, r = 20) { // na kaflu i nie w lesie ani nad stołem
   const k = stoi(x, y); if (!k) return false; const X = x - hx(k.c), Y = (y - hy(k.j)) * 1.27;
@@ -388,16 +400,18 @@ function dalej(p) {
 }
 function ruszSzopa(dt, p) {
   const s = S.szop, m = S.mag; s.blysk -= dt; s.tr += dt;
+  if (s.mx !== undefined && !S.pokaz) { const x = m.x - s.mx, y = m.y - s.my, l = hypot(x, y); if (l > .3 && l < 40) { const q = min(1, dt * 7); s.kx = (s.kx || 0) * (1 - q) + x / l * q; s.ky = (s.ky || 0) * (1 - q) + y / l * q; } } s.mx = m.x; s.my = m.y; // dokąd idzie mag
   if (s.t < .34) { const q = s.t; s.t += dt; if (s.t >= .34 && q < .34) { bujnij(s, 7); kurz(s.x, s.y, .9); dzw('stuk'); } return; }
   const h = s.skacze; if (h) { h.t += dt; const f = min(1, h.t / h.d), e = f * f * (3 - 2 * f); s.x = h.x0 + (h.x - h.x0) * e; s.y = h.y0 + (h.y - h.y0) * e; s.z = h.h * sin(f * PI) ** .75; s.a = 8 * sign(h.x - h.x0) * sin(f * PI); if (f >= 1) { s.skacze = null; s.z = s.a = 0; s.czeka = .1; bujnij(s, 5); } return; }
   if ((s.czeka -= dt) > 0 || S.pokaz) return;
-  let c = null, d = 260; for (const q of S.monety) if (q.t > .6) { const o = odl(q, s); if (o < d) { d = o; c = q; } }
-  if (!c) c = p.stan === 'lezy' && S.nr > 0 && odl(s, m) < 170 && !wPolanie(p, s) ? (stoi(s.x, s.y)?.kor || odl(s, S.mapa[S.nr - 1].wy) < 85 ? p.we : S.mapa[S.nr - 1].wy) : odl(s, m) > 82 ? m : null; // gdy droga wolna, szop biegnie przodem
-  if (!c && odl(s, m) < 56) c = { x: s.x + (s.x >= m.x ? 70 : -70), y: s.y - 24 }; // nie zasłania maga
+  // szop trzyma się za plecami maga i nigdy nie skacze przez niego
+  const mija = (x, y) => { const ax = s.x - m.x, ay = (s.y - m.y) * 1.3, bx = x - m.x, by = (y - m.y) * 1.3, X = bx - ax, Y = by - ay, t = max(0, min(1, -(ax * X + ay * Y) / (X * X + Y * Y || 1))), n = hypot(ax + X * t, ay + Y * t); return n > 58 || (hypot(bx, by) > hypot(ax, ay) && t < .05); };
+  let c = null, d = 200; for (const q of S.monety) if (q.t > .6 && mija(q.x, q.y)) { const o = odl(q, s); if (o < d) { d = o; c = q; } }
+  if (!c) { const k = hypot(s.kx || 0, s.ky || 0) > .1 ? atan2(-s.ky, -s.kx) : atan2(s.y - m.y, s.x - m.x); for (const o of [0, .5, -.5, 1, -1, 1.5, -1.5, 2.1, -2.1]) { const x = m.x + cos(k + o) * 84, y = m.y + sin(k + o) * 66; if (wolno(x, y, 12)) { c = { x, y }; break; } } if (c && hypot(c.x - s.x, c.y - s.y) < 40) c = null; }
   if (!c) return;
-  if (odl(s, m) > 420) { s.x = m.x + 40; s.y = m.y + 10; s.t = 0; return; }
-  const k = atan2(c.y - s.y, c.x - s.x), l = min(46, hypot(c.x - s.x, c.y - s.y));
-  for (const o of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9]) { const x = s.x + cos(k + o) * l, y = s.y + sin(k + o) * l; if (wolno(x, y, 12)) return skocz(s, x, y, .3, 24); } s.czeka = .2;
+  if (odl(s, m) > 420) { s.x = c.x; s.y = c.y; if (!wolno(s.x, s.y, 12)) { s.x = m.x; s.y = m.y; } s.t = 0; return; }
+  const k = atan2(c.y - s.y, c.x - s.x), l = min(odl(s, m) > 150 ? 80 : 48, hypot(c.x - s.x, c.y - s.y));
+  for (const o of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9]) { const x = s.x + cos(k + o) * l, y = s.y + sin(k + o) * l; if (wolno(x, y, 12) && mija(x, y)) return skocz(s, x, y, .3, 24); } s.czeka = .2;
 }
 
 /* ---------- rysowanie ---------- */
@@ -481,8 +495,8 @@ function rysuj() {
     if (k.stan === 'spada') { if (k.t < 0) continue; const f = k.t / .3; z = (1 - f * f) * 260; al = min(1, f * 3); o = k.obr * (1 - f); } else if (k.stan === 'wraca') { const f = max(0, k.t / .5); z = f * f * 260; al = 1 - f; o = .1 * f; }
     if (z > 4) { g.globalAlpha = al * .5; pole(x + z * .15, y + z * .1, '#04030c'); }
     g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; g.translate(0, 11); g.fillStyle = '#1b1430'; g.fill(HEKS); g.translate(0, -2); g.fillStyle = '#3a2f55'; g.fill(HEKS); g.translate(0, -9);
-    g.drawImage(k.mur ? I[(k.gl > 1 ? 'm' : 'c') + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); g.restore(); g.globalAlpha = 1;
-    if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + (k.gl > 1 ? 'm' : '')], hh = q.w * i.height / i.width; lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al; g.translate(q.x, q.y - z); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); }]); });
+    g.drawImage(k.mur ? I['f' + k.gl + '_' + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); g.restore(); g.globalAlpha = 1;
+    if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + '_' + k.gl], hh = q.w * i.height / i.width; lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al; g.translate(q.x, q.y - z); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); }]); });
   }
   for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) laczenia(k);
   // rzeczy płaskie na planszy
