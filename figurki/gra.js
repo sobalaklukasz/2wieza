@@ -41,7 +41,7 @@ function filtr(i, kol, moc, sk = 1) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=16'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=17'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -66,11 +66,9 @@ const DZW = {
   // częste dźwięki są ciche i miękkie: pękanie i rozpad to głuche tąpnięcia, bez brzęku
   pek: k => szmer(620, .8, .05, .05 * k),
   rozpad: k => { ton(120, 55, .14, .07 * k); for (let i = 0; i < 3; i++) szmer(los(300, 620), .8, .08, .045 * k, .03 + i * .07); },
-  galareta: k => { // miękkie pacnięcie i mokre mlaśnięcie: szum przez rezonujący filtr, który opada i lekko wraca
-    const n = AC.currentTime, d = los(.9, 1.12) / k ** .35, o = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); o.buffer = szum; b.type = 'lowpass'; b.Q.value = 7;
-    b.frequency.setValueAtTime(950 * d, n); b.frequency.exponentialRampToValueAtTime(230 * d, n + .07); b.frequency.exponentialRampToValueAtTime(480 * d, n + .13); b.frequency.exponentialRampToValueAtTime(200 * d, n + .2);
-    a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(.055 * min(1.5, k), n + .012); a.gain.exponentialRampToValueAtTime(.018, n + .08); a.gain.exponentialRampToValueAtTime(.032, n + .12); a.gain.exponentialRampToValueAtTime(.0001, n + .21);
-    o.connect(b).connect(a).connect(AC.destination); o.start(n, random() * .2, .22); ton(105 * d, 52 * d, .1, .075 * min(1.5, k)); },
+  galareta: k => { // plusk: głuche pacnięcie, rozbryzg i kilka spadających kropel
+    const g = min(1.5, k), d = los(.9, 1.12) / k ** .35; ton(120 * d, 50 * d, .11, .11 * g); wiew(700 * d, 2300 * d, 480 * d, .8, .24, .19 * g); szmer(1500 * d, 1.2, .05, .12 * g);
+    for (let i = 0; i < 4; i++) { const f = los(260, 520) * d; ton(f, f * 1.9, .045, .022 * g, 'sine', .07 + i * .04 + random() * .03); } },
   ciernie: () => { wiew(420, 900, 380, .9, .42, .1); for (let i = 0; i < 5; i++) szmer(los(500, 1300), 4, .02, .05, los(.02, .34)); }, // skrzypienie gałęzi
   kafel: () => { ton(150, 70, .1, .2); szmer(900, 1, .06, .2); },
   // ogień: narastający podmuch, trzaskanie i głuche uderzenie przy wybuchu
@@ -177,6 +175,7 @@ function nieregularna(p, pola, c0, j0, stale, drogi) { // wyrywa i dokłada po k
    każdy kawałek krawędzi dostaje coś, co dosuwa się do niej własnym kształtem i najwyżej lekko na nią nachodzi. [szerokość, waga] */
 const DRZ = { d1: [150, 1], d2: [150, 1], d3: [160, 1], d4: [150, .8], d5: [150, 1], d6: [165, 1], d7: [172, 1], d8: [112, 1], d9: [128, .5], d10: [165, 1], d11: [168, 1] };
 const NIZ = { k1: [88, 1], k2: [106, .8], gl: [82, .8], k4: [88, 1], g2: [100, .8], g3: [106, .7], g4: [98, 1] };
+const KRZ = { s1: [88, 1], s2: [60, .8], s3: [66, .7], s4: [92, .9], s5: [56, 1], s6: [96, 1], s7: [70, .7], s8: [84, .8] }; // krzaki: wypełniają luki między drzewami
 function losuj(z, bez) { const l = Object.keys(z).filter(k => !bez.includes(k)); let q = random() * l.reduce((a, k) => a + z[k][1], 0); for (const k of l) if ((q -= z[k][1]) <= 0) return k; return l[0]; }
 const SYL = {};
 function sylwetka(n) { // rzadka siatka punktów, w których obrazek naprawdę coś ma: [część szerokości od środka, część wysokości od dołu]
@@ -204,6 +203,12 @@ function zalesienie(gleb, zb, mapa) {
         for (let t = 0; t < prob; t++) { const w = z[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-sx, sx), Y = y + los(y0, y1); if (!stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * gest) && bez(zb, n, X, Y, w, h, l)) return stan(z, n, w, h, X, Y, l); } return false; };
       if (gl > 1 || !oz.some(q => q.z === DRZ)) sadz(DRZ, 40, 0, 40, 9, .19); if (gl < 3) sadz(random() < .5 ? DRZ : NIZ, 62, -36, 50, 7, .24);
       mapa[et].las.push({ c, j, et, mur: 1, gl, oz, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + mapa[et].dal([c, j]) / 1300 });
+  }
+  // na koniec gęste krzaki w lukach dwóch pierwszych rzędów
+  for (const p of mapa) for (const k of p.las) if (k.gl < 3) {
+    const x = hx(k.c), y = hy(k.j), stoja = wszystko.filter(q => abs(q.x - x) < 300 && abs(q.y - y) < 300);
+    for (let m = 0; m < 3; m++) { const n = losuj(KRZ, stoja.filter(q => q.z === KRZ).slice(-6).map(q => q.n)), i = I['l_' + n];
+      for (let t = 0; t < 20; t++) { const w = KRZ[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-75, 75), Y = y + los(-45, 60), l = random() < .5 ? 1 : -1; if (stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * .14) || !bez(zb, n, X, Y, w, h, l)) continue; const q = { n, z: KRZ, w, h, x: X, y: Y, l }; k.oz.push(q); stoja.push(q); wszystko.push(q); break; } }
   }
 }
 function spusc(k, op) { S.kafle.set(klucz(k.c, k.j), k); k.stan = 'spada'; k.t = -(op + k.op); k.obr = los(-.12, .12); }
