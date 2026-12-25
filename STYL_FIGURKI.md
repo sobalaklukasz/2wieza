@@ -108,9 +108,9 @@ Każda figurka: widoczna cała podstawka, ten sam kąt patrzenia, światło z le
 
 ## 6. Do sprawdzenia
 
-- [ ] Tłum: 20 figurek naraz na telefonie.
-- [ ] Przemalowanie jednej figurki na inne kolory.
-- [ ] Osobny kapelusz na figurce maga.
+- [x] Tłum: 20 figurek naraz (`ruch_tlum.gif`, test poza grą). Mieszczą się, ale gdy otoczą maga, robi się ciasno i mag ginie między nimi. Wniosek: ok. 15 naraz, mag z jaśniejszą podstawką. Zostaje sprawdzenie w grze na telefonie.
+- [x] Przemalowanie jednej figurki na inne kolory: działa dla glutka, grzyba i ducha (kod w `makiety/tlum.py`). Fioletowe potwory mylą się z fioletowym magiem, więc ich unikamy.
+- [ ] Osobny kapelusz na figurce maga. Opis dla Codexa jest gotowy (`probki/figurki/4_kapelusze.txt`), obrazek jeszcze nie powstał.
 - [ ] Czy skoki potworów nie męczą wzroku po kilku minutach.
 - [ ] Korona w pliku `krolowa.png` ma jeszcze czerwone klejnoty. W animacji kod zmienia je na złote, w pliku trzeba je poprawić.
 
