@@ -41,7 +41,7 @@ function filtr(i, kol, moc, sk = 1) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=15'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=16'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -71,6 +71,7 @@ const DZW = {
     b.frequency.setValueAtTime(950 * d, n); b.frequency.exponentialRampToValueAtTime(230 * d, n + .07); b.frequency.exponentialRampToValueAtTime(480 * d, n + .13); b.frequency.exponentialRampToValueAtTime(200 * d, n + .2);
     a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(.055 * min(1.5, k), n + .012); a.gain.exponentialRampToValueAtTime(.018, n + .08); a.gain.exponentialRampToValueAtTime(.032, n + .12); a.gain.exponentialRampToValueAtTime(.0001, n + .21);
     o.connect(b).connect(a).connect(AC.destination); o.start(n, random() * .2, .22); ton(105 * d, 52 * d, .1, .075 * min(1.5, k)); },
+  ciernie: () => { wiew(420, 900, 380, .9, .42, .1); for (let i = 0; i < 5; i++) szmer(los(500, 1300), 4, .02, .05, los(.02, .34)); }, // skrzypienie gałęzi
   kafel: () => { ton(150, 70, .1, .2); szmer(900, 1, .06, .2); },
   // ogień: narastający podmuch, trzaskanie i głuche uderzenie przy wybuchu
   ogien: () => { wiew(240, 950, 320, .7, .36, .17); ton(95, 58, .24, .05); for (let i = 0; i < 4; i++) szmer(los(1100, 2400), 3, .014, .06, los(.04, .3)); },
@@ -108,35 +109,61 @@ function trasa(pola, a, b, zak) { // najkrótsza droga, ale w losowej kolejnośc
   while (kol.length) { const q = kol.shift(); if (q[0] === b[0] && q[1] === b[1]) { const w = []; for (let x = q; x; x = od.get(klucz(...x))) w.unshift(x); return w; } for (const i of tasuj([0, 1, 2, 3, 4, 5])) { const n = obok(...q, i), k = klucz(...n); if (pola.has(k) && !od.has(k) && !zak.has(k)) { od.set(k, q); kol.push(n); } } }
   return null;
 }
-function nowaMapa(od) {
-  const mapa = [], ile = POKOJE.length; let c0 = 0, j0 = 0, we = -1;
+/* Cała wyprawa powstaje naraz i nic się w niej potem nie podmienia: każde miejsce ma jeden kafel na zawsze.
+   Etap = polana i kręta droga, która z niej wychodzi. Na końcach drogi stoją bramy z cierni: rosną na czas walki i chowają się po niej. */
+const SKRETY = [[0, 1, 1, 0, -1, -1], [0, 1, 1, 0, -1], [0, 1, 0, -1, -1], [0, 1, 1, 1, 0, -1, -1], [0, 1, 0, -1, 0, 1]]; // kolejne kroki względem kierunku wyjścia; ostatni krok na polanę jest prosto
+const obokSiebie = (a, b) => SASIAD.some(([x, y]) => a[0] + x === b[0] && a[1] + y === b[1]);
+const zwarta = t => t.some((a, i) => t.some((b, k) => k > i + 1 && obokSiebie(a, b))); // droga ociera się sama o siebie
+function kretaTrasa(pola, a, b) { // przez polanę też nie najkrócej, ale bez kręcenia się w kółko
+  const pr = trasa(pola, a, b, new Set()) || [a], l = [...pola.values()];
+  for (let n = 0; n < 40; n++) { const x = l[floor(random() * l.length)], t1 = trasa(pola, a, x, new Set([klucz(...b)])), t2 = t1 && t1.length > 1 && trasa(pola, x, b, new Set(t1.slice(0, -1).map(q => klucz(...q)))); if (!t2 || t2.length < 2) continue; const t = [...t1, ...t2.slice(1)]; if (t.length > pr.length && t.length <= pr.length + 3 && !zwarta(t)) return t; }
+  return pr;
+}
+function brama(k, q, x, y) { // ciernie w poprzek drogi, na boku q polany o środku x, y
+  const [x1, y1, x2, y2] = ROGI[q], L = hypot(x1 + x2, y1 + y2), n = q % 3 ? (random() < .5 ? 'b1' : 'b2') : 'b3', i = I['l_' + n], w = q % 3 ? 132 : 150, h = w * i.height / i.width, d = q === 3 ? h * .62 : q === 2 || q === 4 ? 30 : 9;
+  const X = x + (x1 + x2) / 2 * (1 + d * 2 / L), Y = y + (y1 + y2) / 2 * (1 + d * 2 / L); return k.brama = { n, w, h, x: X, y: Y + (q % 3 ? 40 : 0), sy: Y, l: q % 3 ? (q === 1 || q === 4 ? 1 : -1) : random() < .5 ? 1 : -1, zamk: 0, f: 0 };
+}
+function nowaMapa(od) { for (let n = 0; ; n++) { const m = ulozMape(od, n > 250); if (m) return m; } }
+function ulozMape(od, byle) {
+  const mapa = [], ile = POKOJE.length, wolne = new Set(); let c0 = 0, j0 = 0, we = -1, kor = [], korK = [];
+  const blisko = (q, zb) => { for (let c = -2; c <= 2; c++) for (let j = -4 + abs(c); j <= 4 - abs(c); j += 2) if (zb.has(klucz(q[0] + c, q[1] + j))) return true; return false; };
   for (let i = od; i < ile; i++) {
-    const p = POKOJE[i], ost = i === ile - 1, pola = new Map(), kor = [];
-    for (let c = -p.c; c <= p.c; c++) for (let j = -p.j; j <= p.j; j++) if ((c + j) % 2 === 0 && wPokoju(p, c, j)) pola.set(klucz(c0 + c, j0 + j), [c0 + c, j0 + j]);
+    const p = POKOJE[i], ost = i === ile - 1, pola = new Map(); let razem = 0; const wczesniej = new Set(wolne); kor.forEach(q => wczesniej.delete(klucz(...q)));
+    for (let c = -p.c; c <= p.c; c++) for (let j = -p.j; j <= p.j; j++) if ((c + j) % 2 === 0 && wPokoju(p, c, j)) { razem++; const q = [c0 + c, j0 + j]; if (blisko(q, wczesniej)) { if (!byle && (c === 0 && j === 0)) return null; continue; } pola.set(klucz(...q), q); }
+    for (const a of kor.slice(0, -1)) { pola.delete(klucz(...a)); for (const [x, y] of SASIAD) pola.delete(klucz(a[0] + x, a[1] + y)); } // polana cofa się przed drogą, która do niej prowadzi
     const skraj = q => { let x = [c0, j0]; for (let n = promien(p, q); n > 0; n--) x = obok(...x, q); return x; };
-    const wej = skraj(we < 0 ? 3 : (we + 3) % 6), kier = ost ? -1 : tasuj([0, 0, 1, 1, 5, 5, 2, 4].filter(q => we < 0 || q !== (we + 3) % 6))[0], wyj = ost ? [c0, j0] : skraj(kier);
-    const korWy = []; if (!ost) { let x = wyj; for (let q = 0; q < 3; q++) { x = obok(...x, kier); korWy.push(x); } }
-    if (we >= 0) { let x = wej; for (let q = 0; q < 3; q++) { x = obok(...x, (we + 3) % 6); kor.unshift(x); } }
-    nieregularna(p, pola, c0, j0, new Set([[c0, j0], wej, wyj].map(q => klucz(...q))), new Set([...kor, ...korWy].map(q => klucz(...q))));
+    const wej = skraj(we < 0 ? 3 : (we + 3) % 6); if (!byle && (!pola.has(klucz(...wej)) || pola.size < .72 * razem)) return null; let kier = -1, wyj = [c0, j0], korWy = [], kroki = [];
+    if (!ost) {
+      for (const q of tasuj([0, 0, 1, 1, 5, 5, 2, 4].filter(q => we < 0 || q !== (we + 3) % 6))) { for (const w of tasuj([...SKRETY, ...SKRETY.map(w => w.map(a => -a))])) {
+        let x = skraj(q); if (!pola.has(klucz(...x))) continue; const t = [], kr = w.map(a => (q + a + 6) % 6); for (const a of kr) t.push(x = obok(...x, a));
+        if (t.slice(1).some(a => SASIAD.some(([x, y]) => pola.has(klucz(a[0] + x, a[1] + y)))) || t.some(a => pola.has(klucz(...a)) || blisko(a, wolne)) || zwarta(t)) continue;
+        kier = q; wyj = skraj(q); korWy = t; kroki = [...kr, q]; break; } if (kier >= 0) break; }
+      if (kier < 0) return null;
+    }
+    for (const [t, q] of [[kor[kor.length - 1], wej], [korWy[0], wyj]]) if (t) for (const [x, y] of SASIAD) { const k = klucz(t[0] + x, t[1] + y); if (k !== klucz(...q)) pola.delete(k); } // kafel bramy styka się z polaną tylko jednym bokiem, więc ciernie zamykają ją całą
+    if (!byle && ![...pola.values()].every(q => trasa(pola, [c0, j0], q, new Set()))) return null;
+    nieregularna(p, pola, c0, j0, new Set([[c0, j0], wej, wyj].map(q => klucz(...q))), new Set([...kor, ...korWy, ...(byle ? [] : wczesniej)].map(q => typeof q === 'string' ? q : klucz(...q))));
     const maska = new Map(), lacz = (a, b) => { for (let q = 0; q < 6; q++) { const n = obok(...a, q); if (n[0] === b[0] && n[1] === b[1]) { maska.set(klucz(...a), maska.get(klucz(...a)) | 1 << q); maska.set(klucz(...b), maska.get(klucz(...b)) | 1 << (q + 3) % 6); } } };
-    const lista = [...pola.values()], w = klucz(...wyj), z = klucz(...wej); let tr = null;
-    tr = tr || trasa(pola, wej, wyj, new Set()) || [wej];
+    const lista = [...pola.values()], w = klucz(...wyj), z = klucz(...wej), tr = kretaTrasa(pola, wej, wyj);
     for (let q = 1; q < tr.length; q++) lacz(tr[q - 1], tr[q]);
     if (we >= 0) maska.set(z, maska.get(z) | 1 << (we + 3) % 6);
     if (!ost) maska.set(w, maska.get(w) | 1 << kier);
-    const kafle = [];
-    if (we >= 0) for (const [c, j] of kor) kafle.push({ c, j, droga: 1 << we | 1 << (we + 3) % 6, kor: 1 });
-    const dal = q => hypot(hx(q[0] - wej[0]), hy(q[1] - wej[1]) * 1.3);
-    lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => kafle.push({ c, j, droga: maska.get(klucz(c, j)) || 0 }));
-    kafle.forEach((k, n) => { k.ziemia = floor(random() * 12); k.t = 0; k.stan = 'pudelko'; k.op = n * .03; });
+    const dal = q => hypot(hx(q[0] - wej[0]), hy(q[1] - wej[1]) * 1.3), nowy = (c, j, dr) => ({ c, j, droga: dr, et: i - od, ziemia: floor(random() * 12), t: 0, stan: 'pudelko' });
+    const kafle = lista.sort((a, b) => dal(a) - dal(b)).map(([c, j], n) => ({ ...nowy(c, j, maska.get(klucz(c, j)) || 0), op: n * .03 }));
+    const dalej = korWy.map(([c, j], n) => ({ ...nowy(c, j, 1 << (kroki[n] + 3) % 6 | 1 << kroki[n + 1]), kor: 1, op: kafle.length * .03 + n * .04 }));
     const poz = q => ({ x: hx(q[0]), y: hy(q[1]) }), kr = we < 0 ? { x: 0, y: -1 } : { x: hx(SASIAD[we][0]), y: hy(SASIAD[we][1]) }, l = hypot(kr.x, kr.y) || 1;
-    mapa.push({ ...p, nr: i, pola: lista, zbior: pola, kafle, kor, korWy, dal, scieg: new Map([...kor.map(q => [klucz(...q), 1 << we | 1 << (we + 3) % 6]), ...korWy.map(q => [klucz(...q), 1 << kier | 1 << (kier + 3) % 6])]), stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
-    if (!ost) { let x = wyj; const n = POKOJE[i + 1]; for (let q = 4 + promien(n, (kier + 3) % 6); q > 0; q--) x = obok(...x, kier); [c0, j0] = x; we = kier; }
+    const bWe = kor.length ? brama(korK[korK.length - 1], (we + 3) % 6, hx(wej[0]), hy(wej[1])) : null, bWy = ost ? null : brama(dalej[0], kier, hx(wyj[0]), hy(wyj[1])); if (bWy) bWy.zamk = bWy.f = 1;
+    mapa.push({ ...p, nr: i, pola: lista, zbior: pola, kafle, dalej, las: [], bWe, bWy, dal, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
+    for (const q of [...lista, ...korWy]) wolne.add(klucz(...q));
+    if (!ost) { let x = obok(...korWy[korWy.length - 1], kier); for (let q = promien(POKOJE[i + 1], (kier + 3) % 6); q > 0; q--) x = obok(...x, kier); [c0, j0] = x; we = kier; kor = korWy; korK = dalej; }
   }
-  const wolne = new Set(mapa.flatMap(p => p.kafle.map(k => klucz(k.c, k.j))));
-  const gleb = new Map(); let fr = mapa.flatMap(p => p.kafle.map(k => [k.c, k.j])); // jak daleko stąd do najbliższego pola, po którym się chodzi (polana albo droga)
-  for (let d = 1; d <= GLAB; d++) { const n = []; for (const [c, j] of fr) for (let q = 0; q < 6; q++) { const o = obok(c, j, q), k = klucz(...o); if (!wolne.has(k) && !gleb.has(k)) { gleb.set(k, d); n.push(o); } } fr = n; }
-  for (const p of mapa) { const st = []; p.las = zalesienie(p.pola, p.zbior, wolne, p.zbior, GLAB, p.dal, gleb, st, p.scieg); p.pas = zalesienie(p.kor, new Set([...p.zbior.keys(), ...p.kor.map(q => klucz(...q)), ...p.las.map(k => klucz(k.c, k.j))]), wolne, p.zbior, 3, p.dal, gleb, st, p.scieg); }
+  // las: jak daleko stąd do najbliższego pola, po którym się chodzi, i w którym etapie to miejsce ma się pojawić
+  const gleb = new Map(); let fr = mapa.flatMap(p => [...p.kafle, ...p.dalej].map(k => [k.c, k.j, k.et]));
+  for (let d = 1; d <= GLAB; d++) { const n = new Map(); for (const [c, j, et] of fr) for (let q = 0; q < 6; q++) { const o = obok(c, j, q), k = klucz(...o), s = n.get(k); if (s) s[2] = min(s[2], et); else if (!wolne.has(k) && !gleb.has(k)) n.set(k, [...o, et]); } fr = [...n.values()]; for (const [c, j, et] of fr) gleb.set(klucz(c, j), { c, j, et, gl: d }); }
+  const maEtap = new Set(); for (const p of mapa) { // las należy do najwcześniejszego etapu, przy którym go widać
+    let fr = [...p.kafle, ...p.dalej].map(k => [k.c, k.j]); const b = new Set(); for (let d = 1; d <= GLAB; d++) { const n = []; for (const [c, j] of fr) for (let q = 0; q < 6; q++) { const o = obok(c, j, q), k = klucz(...o); if (b.has(k) || wolne.has(k)) continue; b.add(k); n.push(o); if (!maEtap.has(k)) { maEtap.add(k); gleb.get(k).et = p.nr - od; } } fr = n; }
+  }
+  zalesienie(gleb, wolne, mapa);
   return mapa;
 }
 function nieregularna(p, pola, c0, j0, stale, drogi) { // wyrywa i dokłada po kilka kafli na brzegu
@@ -158,20 +185,12 @@ function sylwetka(n) { // rzadka siatka punktów, w których obrazek naprawdę c
   return SYL[n] = w.filter(([a, b]) => ![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([p, q]) => w.some(o => abs(o[0] - a - p / W) < .01 && abs(o[1] - b - q / H) < .01))); // wystarczy obrys
 }
 const ROGI = [[-42.5, -58, 42.5, -58], [42.5, -58, 85, 0], [85, 0, 42.5, 58], [42.5, 58, -42.5, 58], [-42.5, 58, -85, 0], [-85, 0, -42.5, -58]];
-function zalesienie(lista, zajete, wolne, swoje, rzedy, dal, gleb, stoja, scieg) {
-  const byl = new Set([...zajete.keys()]), las = []; let front = lista;
-  const bez = (zb, n, x, y, w, h, l) => sylwetka(n).every(([a, b]) => !zb.has(poleNa(x + a * w * l, y + 8 - b * h)));
-  const wokol = (x, y, z) => stoja.filter(q => q.z === z && hypot(q.x - x, q.y - y) < 330).sort((a, b) => hypot(b.x - x, b.y - y) - hypot(a.x - x, a.y - y)).map(q => q.n).slice(z === DRZ ? -7 : -5);
-  for (let rz = 1; rz <= rzedy; rz++) {
-    const nast = []; for (const [c, j] of front) for (let q = 0; q < 6; q++) { const o = obok(c, j, q), k = klucz(...o); if (!byl.has(k)) { byl.add(k); nast.push(o); } }
-    for (const [c, j] of nast) {
-      const oz = [], x = hx(c), y = hy(j), zb = wolne.has(klucz(c, j)) ? swoje : wolne, gl = gleb.get(klucz(c, j)) || rz; // tu, gdzie później będzie droga, las rośnie tylko na czas walki
-      const stan = (z, n, w, h, X, Y, l) => { const q = { n, z, w, h, x: X, y: Y, l }; oz.push(q); stoja.push(q); return true; };
-      const dr = zb === swoje && scieg.get(klucz(c, j)); // ścieżka biegnie dalej w las; póki trwa walka, przejście zamykają ciernie (rosną tylko tutaj)
-      if (dr) {
-        if (rz === 1) { const q = [0, 1, 2, 3, 4, 5].find(q => swoje.has(klucz(...obok(c, j, q))) && dr >> q & 1), [x1, y1, x2, y2] = ROGI[q], L = hypot(x1 + x2, y1 + y2), nx = -(x1 + x2) / L, ny = -(y1 + y2) / L, i = I.l_k3, w = 128, h = w * i.height / i.width, l = random() < .5 ? 1 : -1; let d = 0; while (d < 98 && !bez(swoje, 'k3', x + (x1 + x2) / 2 + nx * d, y + (y1 + y2) / 2 + ny * d, w, h, l)) d += 7; stan(NIZ, 'k3', w, h, x + (x1 + x2) / 2 + nx * (d - 8), y + (y1 + y2) / 2 + ny * (d - 8), l); }
-        las.push({ c, j, mur: 1, gl: rz, oz, droga: dr, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + dal([c, j]) / 1300 }); continue;
-      }
+function zalesienie(gleb, zb, mapa) {
+  const wszystko = [], bez = (zb, n, x, y, w, h, l) => sylwetka(n).every(([a, b]) => !zb.has(poleNa(x + a * w * l, y + 8 - b * h)));
+  for (const { c, j, et, gl } of gleb.values()) {
+      const oz = [], x = hx(c), y = hy(j), stoja = wszystko.filter(q => abs(q.x - x) < 480 && abs(q.y - y) < 480);
+      const wokol = (x, y, z) => stoja.filter(q => q.z === z && hypot(q.x - x, q.y - y) < 330).sort((a, b) => hypot(b.x - x, b.y - y) - hypot(a.x - x, a.y - y)).map(q => q.n).slice(z === DRZ ? -7 : -5);
+      const stan = (z, n, w, h, X, Y, l) => { const q = { n, z, w, h, x: X, y: Y, l }; oz.push(q); stoja.push(q); wszystko.push(q); return true; };
       if (gl === 1) for (let q = 0; q < 6; q++) if (zb.has(klucz(...obok(c, j, q)))) {
         const [x1, y1, x2, y2] = ROGI[q], L = hypot(x1 + x2, y1 + y2), nx = -(x1 + x2) / L, ny = -(y1 + y2) / L;
         for (const t of [.25, .75]) {
@@ -184,29 +203,21 @@ function zalesienie(lista, zajete, wolne, swoje, rzedy, dal, gleb, stoja, scieg)
       const sadz = (z, sx, y0, y1, prob, gest) => { const n = losuj(z, wokol(x, y, z)), i = I['l_' + n], l = random() < .5 ? -1 : 1;
         for (let t = 0; t < prob; t++) { const w = z[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-sx, sx), Y = y + los(y0, y1); if (!stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * gest) && bez(zb, n, X, Y, w, h, l)) return stan(z, n, w, h, X, Y, l); } return false; };
       if (gl > 1 || !oz.some(q => q.z === DRZ)) sadz(DRZ, 40, 0, 40, 9, .19); if (gl < 3) sadz(random() < .5 ? DRZ : NIZ, 62, -36, 50, 7, .24);
-      las.push({ c, j, mur: 1, gl, oz, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + dal([c, j]) / 1300 });
-    }
-    front = nast;
+      mapa[et].las.push({ c, j, et, mur: 1, gl, oz, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + mapa[et].dal([c, j]) / 1300 });
   }
-  return las;
 }
 function spusc(k, op) { S.kafle.set(klucz(k.c, k.j), k); k.stan = 'spada'; k.t = -(op + k.op); k.obr = los(-.12, .12); }
-function zdejmij(k) { const id = klucz(k.c, k.j); if (S.kafle.get(id) === k) S.kafle.delete(id); if (k.stan === 'spada' && k.t < 0) return; k.stan = 'wraca'; k.t = -random() * .25; S.lecace.push(k); }
-const zasiej = (lista, op) => lista.forEach(k => { if (k.stan === 'pudelko' && !S.kafle.has(klucz(k.c, k.j))) spusc(k, op); });
-function poloz(p, op = 0) {
-  p.kafle.forEach(k => { const st = S.kafle.get(klucz(k.c, k.j)); if (st) zdejmij(st); spusc(k, op); });
-  zasiej(p.las, op); zasiej(p.pas, op); p.stan = 'lezy';
-}
+function poloz(p, op = 0) { for (const k of [...p.kafle, ...p.dalej, ...p.las]) spusc(k, op); p.stan = 'lezy'; }
 function poleNa(x, y) { // klucz kafla pod punktem
   let nc = 0, nj = 0, d = 1e9; const c0 = round(x / CW), j = round(y / (HH / 2));
   for (let c = c0 - 1; c <= c0 + 1; c++) for (let q = j - 1; q <= j + 1; q++) if ((c + q) % 2 === 0) { const a = x - hx(c), b = (y - hy(q)) * 1.27, o = a * a + b * b; if (o < d) { d = o; nc = c; nj = q; } }
   return klucz(nc, nj);
 }
-function stoi(x, y) { const k = S.kafle.get(poleNa(x, y)); return k && !k.mur && k.stan === 'lezy' ? k : null; }
+function stoi(x, y) { const k = S.kafle.get(poleNa(x, y)); return k && !k.mur && !k.brama?.zamk && k.stan === 'lezy' ? k : null; }
 const NORM = [[0, -1], [.866, -.5], [.866, .5], [0, 1], [-.866, .5], [-.866, -.5]];
 function wolno(x, y, r = 20) { // na kaflu i nie w lesie ani nad stołem
   const k = stoi(x, y); if (!k) return false; const X = x - hx(k.c), Y = (y - hy(k.j)) * 1.27;
-  for (let i = 0; i < 6; i++) if (73.6 - X * NORM[i][0] - Y * NORM[i][1] < r * 1.35) { const n = S.kafle.get(klucz(...obok(k.c, k.j, i))); if (!n || n.mur || n.stan !== 'lezy') return false; }
+  for (let i = 0; i < 6; i++) if (73.6 - X * NORM[i][0] - Y * NORM[i][1] < r * 1.35) { const n = S.kafle.get(klucz(...obok(k.c, k.j, i))); if (!n || n.mur || n.brama?.zamk || n.stan !== 'lezy') return false; }
   return true;
 }
 const srodek = p => p.sr;
@@ -215,7 +226,7 @@ const srodek = p => p.sr;
 
 /* ---------- początek ---------- */
 function nowa(od, pokaz) {
-  S = { t: 0, kafle: new Map(), lecace: [], mapa: nowaMapa(od), nr: 0, od, wrogowie: [], zetony: [], kulki: [], kregi: [], monety: [], kurz: [], okruchy: [], ile: S && !pokaz ? S.ile | 0 : 0, pokaz, koniec: 0 };
+  S = { t: 0, kafle: new Map(), mapa: nowaMapa(od), nr: 0, od, wrogowie: [], zetony: [], kulki: [], kregi: [], monety: [], kurz: [], okruchy: [], ile: S && !pokaz ? S.ile | 0 : 0, pokaz, koniec: 0 };
   if (pokaz) S.ile = 0;
   const p = S.mapa[0], x = p.we.x, y = pokaz ? p.sr.y + 30 : p.we.y;
   S.mag = fig('mag', x, y, { hp: 6, max: 6, r: 27, strzal: .6, nietyk: 0, ratunek: 0, t: -.55 });
@@ -370,7 +381,8 @@ const ster = { x: 0, y: 0 }, klaw = {};
 function krok(dt) {
   S.t += dt; trzes *= exp(-9 * dt); const m = S.mag, p = S.mapa[S.nr];
   for (const k of S.kafle.values()) if (k.stan === 'spada') { k.t += dt; if (k.t >= .3) { k.stan = 'lezy'; k.t = 0; if (!(k.gl > 1)) { dzw('kafel'); kurz(hx(k.c), hy(k.j) + 48, 1.3); } if (!S.pokaz && !k.mur) trzes = max(trzes, 1.4); } }
-  for (const k of S.lecace) k.t += dt; S.lecace = S.lecace.filter(k => k.t < .5);
+  for (const q of S.mapa) for (const b of [q.bWe, q.bWy]) if (b && b.f !== b.zamk) b.f = b.zamk ? min(1, b.f + dt / .35) : max(0, b.f - dt / .5); // ciernie wyrastają albo chowają się w ziemię
+  if (S.nr && p.stan === 'czeka' && odl(m, p.we) < 520) poloz(p, .1); // następna polana układa się dopiero na oczach maga
   if (p.ognisko && p.stan === 'lezy' && !S.ogn) S.ogn = { ...srodek(p), t: -.6 };
   if (S.ogn) { const q = S.ogn.t; S.ogn.t += dt; if (q < .34 && S.ogn.t >= .34) { dzw('stuk', 1.4); kurz(S.ogn.x, S.ogn.y, 1.4); } }
 
@@ -390,7 +402,7 @@ function krok(dt) {
   if (S.pokaz) { if (lezy && m.t >= .34 && S.wrogowie.filter(w => !w.pada).length < 3) { const s = srodek(p); const x = s.x + los(-160, 160), y = s.y + los(-130, 60); if (wolno(x, y) && hypot(x - m.x, (y - m.y) * FL) > 95 && S.wrogowie.every(w => hypot(x - w.x, (y - w.y) * FL) > 62)) wrog(random() < .7 ? 'slime' : 'grzyb', x, y, .1); } }
   else if (p.stan === 'lezy' && lezy && m.t >= .34 && (S.nr === 0 || wPolanie(p, m) && (m.x - p.we.x) * p.kr.x + (m.y - p.we.y) * p.kr.y > -16)) {
     if (S.nr > 0) {
-      const swoje = new Set([...p.kafle.filter(k => !k.kor), ...p.las]); [...S.kafle.values()].forEach(k => { if (!swoje.has(k)) zdejmij(k); }); p.las.forEach(k => { k.op *= .5; }); zasiej(p.las, .1); dzw('kafel'); // las zarasta wejście
+p.bWe.zamk = 1; dzw('ciernie'); const R = 700 + max(wid.w, wid.h); for (const [id, k] of S.kafle) if (k.et < S.nr && hypot(hx(k.c) - p.sr.x, hy(k.j) - p.sr.y) > R) S.kafle.delete(id); // to, co zostało daleko w tyle, znika poza ekranem
       S.monety.forEach(q => { if (!wPolanie(p, q)) q.zab = 1; }); const z = S.szop; if (!wPolanie(p, z) || z.skacze) { z.skacze = null; z.x = p.we.x + p.kr.x * 30 + 34; z.y = p.we.y + p.kr.y * 20 + 8; z.t = 0; z.z = z.a = 0; }
     }
     p.stan = 'walka'; p.fala = 0; p.przerwa = .4;
@@ -438,7 +450,7 @@ function krok(dt) {
 }
 function dalej(p) {
   p.stan = 'gotowe'; if (S.nr + 1 >= S.mapa.length) { S.koniec = .001; S.wygrana = 1; return; }
-  S.nr++; droga(); poloz(S.mapa[S.nr], .25);
+  p.bWy.zamk = 0; dzw('ciernie'); S.nr++; droga();
 }
 function ruszSzopa(dt, p) {
   const s = S.szop, m = S.mag; s.blysk -= dt; s.tr += dt;
@@ -503,7 +515,7 @@ function slad() {
 }
 /* gdy wyjście jest poza ekranem, żeton przy krawędzi pokazuje kierunek */
 function kompas(w, h, tx, ty) {
-  if (!S.nr || S.pokaz || S.mapa[S.nr].stan !== 'lezy') return; const p = S.mapa[S.nr], k = stoi(S.mag.x, S.mag.y), c = k && (k.kor || wPolanie(p, S.mag)) ? p.we : S.mapa[S.nr - 1].wy;
+  if (!S.nr || S.pokaz || !/lezy|czeka/.test(S.mapa[S.nr].stan)) return; const p = S.mapa[S.nr], k = stoi(S.mag.x, S.mag.y), c = k && (k.kor || wPolanie(p, S.mag)) ? p.we : S.mapa[S.nr - 1].wy;
   const x = c.x + tx, y = c.y + ty; if (x > 24 && x < w - 24 && y > 110 && y < h - 40) return;
   const X = max(34, min(w - 34, x)), Y = max(140, min(h - 130, y)), z = 1 + .08 * sin(S.t * 6); g.save(); g.translate(X, Y); g.scale(z, z); g.fillStyle = '#0b0818'; g.beginPath(); g.arc(0, 2, 23, 0, 7); g.fill(); g.fillStyle = '#e2b04a'; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = '#8f6521'; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.stroke(); g.rotate(atan2(y - Y, x - X)); g.scale(1.25, 1.25); g.fillStyle = '#2a1d33'; g.translate(2, 0); g.fill(GROT); g.restore();
 }
@@ -531,24 +543,25 @@ function rysuj() {
   const st = 420, ox = ((tx % st) + st) % st - st, oy = ((ty % st) + st) % st - st; for (let y = oy; y < h; y += st) for (let x = ox; x < w; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5);
   g.save(); g.translate(tx, ty);
   const wi = (x, y, r) => abs(x - kam.x) < w / 2 + r + 20 && y > kam.y - h / 2 - r - 60 && y < kam.y + h / 2 + r + 90;
-  const lista = [], kaf = [...S.kafle.values(), ...S.lecace].sort((a, b) => a.j - b.j), pole = (x, y, kol) => { g.save(); g.translate(x, y); g.fillStyle = kol; g.fill(HEKS); g.restore(); };
+  const lista = [], kaf = [...S.kafle.values()].filter(k => wi(hx(k.c), hy(k.j), 200)).sort((a, b) => a.j - b.j), pole = (x, y, kol) => { g.save(); g.translate(x, y); g.fillStyle = kol; g.fill(HEKS); g.restore(); };
   for (const k of kaf) if (k.stan === 'lezy' && !k.mur && wi(hx(k.c), hy(k.j), 100)) pole(hx(k.c) + 7, hy(k.j) + 19, '#04030c80');
   for (const k of kaf) if (wi(hx(k.c), hy(k.j), 100)) {
     const x = hx(k.c), y = hy(k.j); let z = 0, al = 1, o = 0;
-    if (k.stan === 'spada') { if (k.t < 0) continue; const f = k.t / .3; z = (1 - f * f) * 260; al = min(1, f * 3); o = k.obr * (1 - f); } else if (k.stan === 'wraca') { const f = max(0, k.t / .5); z = f * f * 260; al = 1 - f; o = .1 * f; }
+    if (k.stan === 'spada') { if (k.t < 0) continue; const f = k.t / .3; z = (1 - f * f) * 260; al = min(1, f * 3); o = k.obr * (1 - f); }
     if (z > 4) { g.globalAlpha = al * .5; pole(x + z * .15, y + z * .1, '#04030c'); }
     g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; g.translate(0, 11); g.fillStyle = '#1b1430'; g.fill(HEKS); g.translate(0, -2); g.fillStyle = '#3a2f55'; g.fill(HEKS); g.translate(0, -9);
     g.drawImage(k.mur ? I['f' + k.gl + '_' + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2);
-    if (k.mur && k.droga) { g.globalAlpha = al * [0, .9, .5, .2, 0][k.gl]; g.drawImage(I.drogi, k.droga % 8 * 340, (k.droga >> 3) * 232, 340, 232, -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); }
     g.restore(); g.globalAlpha = 1;
     if (k.gl > 1) lista.push([y + 42, () => { g.globalAlpha = al * .62; g.drawImage(mgla, x - 135, y - 48 - z, 270, 140); g.globalAlpha = 1; }]); // mgła między rzędami drzew
+    const b = k.brama; if (b && b.f > 0) lista.push([b.sy, () => { const i = I['l_' + b.n + '_1'], f = 1 - (1 - b.f) ** 2; g.save(); g.globalAlpha = al * min(1, b.f * 2.5); g.translate(b.x, b.y - z); g.scale(b.l * (.7 + .3 * f), f); g.drawImage(i, -b.w / 2, -b.h + 8, b.w, b.h); g.restore(); }]);
     if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + '_' + k.gl], hh = q.w * i.height / i.width; lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al; g.translate(q.x, q.y - z); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); }]); });
   }
   for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) laczenia(k);
   // pod każdym drzewem i skałą: cień, ściółka i ciemna ziemia, żeby wyrastały z podłoża, a nie leżały na nim
   for (const k of kaf) if (k.oz && k.gl < 3 && k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) for (const q of k.oz) { const h = q.w * I['l_' + q.n].height / I['l_' + q.n].width; g.save(); g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -h * .3, q.w * 1.5, h * .72); g.restore(); }
+  for (const k of kaf) if (k.brama?.f > 0 && k.stan === 'lezy') { const q = k.brama; g.save(); g.globalAlpha = q.f; g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -q.h * .3, q.w * 1.5, q.h * .72); g.restore(); }
   // rzeczy płaskie na planszy
-  if (S.nr && !S.pokaz && S.mapa[S.nr].stan === 'lezy') slad();
+  if (S.nr && !S.pokaz && /lezy|czeka/.test(S.mapa[S.nr].stan)) slad();
   for (const k of S.kregi) {
     if (k.typ === 'uwaga') { const f = min(1, k.t / .22), z = (1 - f * f) * 70, i = I.znacznik, q = k.r * 2.12; g.globalAlpha = min(1, k.t / .1); g.fillStyle = '#d0101a2e'; g.beginPath(); g.ellipse(k.x, k.y, k.r, k.r * .42, 0, 0, 7); g.fill(); g.drawImage(i, k.x - q / 2, k.y - z - q * .215, q, q * .43); }
     else { const f = k.t / .4, r = k.r * (1 - (1 - f) ** 3); g.globalAlpha = 1 - f; g.lineWidth = 7 * (1 - f) + 1; g.strokeStyle = k.typ === 'lod' ? '#b7e4ff' : '#ffb14a'; g.beginPath(); g.ellipse(k.x, k.y, r, r * .55, 0, 0, 7); g.stroke(); g.fillStyle = k.typ === 'lod' ? '#8fd0ff40' : '#ff8a2a50'; g.fill(); }
