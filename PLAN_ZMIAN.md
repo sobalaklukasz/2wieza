@@ -56,6 +56,10 @@ Dwa główne sposoby gry:
 
 - **Akademia wylatuje całkiem**, razem ze stałym trenowaniem statystyk.
 - **Różne kapelusze mają różne statystyki bazowe.**
+- **"Wymaksowana postać" = wszystko odblokowane** (kapelusze, różdżki, runy), a nie najwyższe statystyki.
+- **Przedmioty z kampanii nie działają w solo.** Siłę buduje się tam od zera w sklepie.
+- **Reakcje żywiołów** zastępują łączenie różdżek (szczegóły: 7.7).
+- **Przebudzenie** dotyczy różdżki, z którą gracz zaczyna (szczegóły: 7.7).
 
 ## 5. Endgame i łączenie różdżek
 
@@ -73,8 +77,9 @@ Dwa główne sposoby gry:
 - [ ] Ile fal ma mieć gra solo? (wstępnie 15)
 - [ ] Czy dodać tryb nieskończony po ostatniej fali, jak w Brotato?
 - [ ] Jakie proporcje skalowania potworów względem fal?
-- [ ] Jakie mechaniki endgame'owe i co z łączeniem różdżek? (propozycja: 7.7)
-- [ ] Co oznacza "wymaksowana postać" bez Akademii? (propozycja: 7.1)
+- [x] Co z łączeniem różdżek? **Zastępują je reakcje żywiołów, a endgame'em jest przebudzenie różdżki startowej.**
+- [ ] Które dodatki z 7.7 bierzemy?
+- [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
 - [ ] Czy wybór postaci zostaje w menu głównym i jak ma wyglądać?
 - [ ] Jaka nazwa zamiast "kampania"?
 
@@ -143,16 +148,32 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 - Tabele tygodniowe z resetem, żeby nowi gracze mieli szansę.
 - Wyniki z przeglądarki łatwo sfałszować, więc serwer musi je choć podstawowo sprawdzać.
 
-### 7.7 Łączenie różdżek: pomysły do wyboru
+### 7.7 Reakcje żywiołów, przebudzenie i dodatki
 
-Odrzucone przez autora: "Arcyzaklęcie" (dwie różdżki w rękach ładują zaklęcie rzucane przez trzecią).
+**Reakcje żywiołów (ZATWIERDZONE, szczegóły do testów)**
 
-- **A. Reakcje żywiołów** (zamiast łączenia): różdżka zostawia na wrogu znak żywiołu, a trafienie innym żywiołem wywołuje reakcję, np. ogień + lód = Szok termiczny. Obecne efekty połączonych różdżek stają się reakcjami. Działa od pierwszych fal.
-- **B. Przetopienie** (najbliżej obecnego): poświęcasz ulepszoną różdżkę, a druga na stałe przejmuje jej sztuczkę. Miejsce się zwalnia i można tam włożyć nową. Każda różdżka może wchłonąć jedną inną.
-- **C. Przebudzenie** (endgame): po elicie na fali 10 wybierasz jedną różdżkę i jedną z trzech jej legendarnych wersji. Jedno przebudzenie na grę.
-- **D. Przeklęte różdżki** (endgame): boss lub elita upuszcza bardzo silną różdżkę z wadą, np. ogromne obrażenia, ale brak leczenia.
+- Trafienie zostawia na wrogu znak żywiołu na kilka sekund. Trafienie innym żywiołem zużywa znak i wywołuje reakcję, np. ogień + lód = Szok termiczny.
+- Obecne efekty połączonych różdżek stają się reakcjami. Pary bez reakcji nie robią nic dodatkowego.
+- Krótka przerwa między reakcjami na tym samym wrogu, żeby szybkie różdżki nie psuły balansu.
 
-**Rekomendacja: A + C.** Reakcje dają kombinacje przez całą grę, przebudzenie daje mocny moment pod koniec, a mag zawsze ma trzy różdżki.
+**Przebudzenie różdżki startowej (ZATWIERDZONE, szczegóły do testów)**
+
+- Po elicie na fali 10 gracz wybiera jedną z trzech legendarnych wersji różdżki, z którą zaczął.
+- Kapelusz wyznacza różdżkę startową, więc każdy ma własne przebudzenia i powód, żeby nim zagrać.
+- Różdżki startowej nie można sprzedać ani zastąpić, bo gracz straciłby przebudzenie.
+- Na start wystarczy jedna wersja na kapelusz, reszta później.
+
+**Dodatkowe pomysły (NIEZATWIERDZONE)**
+
+- **1. Różdżka startowa w zębach:** to zawsze ona siedzi w zębach, a ręce są na różdżki kupione w sklepie. Po przebudzeniu zmienia się wygląd maga.
+- **2. Czysta magia:** trzy różdżki tego samego żywiołu nie dają reakcji, ale dają własny mocny bonus. Bez tego mieszanie żywiołów byłoby zawsze lepsze.
+- **3. Ryzykowne fale:** przed falą można przyjąć utrudnienie (np. dwie elity) za lepszą nagrodę i więcej punktów do rankingu.
+- **4. Przeklęte różdżki:** silne różdżki z wadą, tylko w trybie nieskończonym po fali 15.
+- **5. Księga reakcji:** reakcja zapisuje się przy pierwszym odkryciu. Kampania uczy kilku, resztę gracz znajduje sam.
+
+Rekomendacja: 1 i 2 od razu, 3 razem z rankingami, 4 i 5 później.
+
+**Odrzucone:** Arcyzaklęcie (dwie różdżki w rękach ładują zaklęcie trzeciej). Przetopienie (jedna różdżka wchłania drugą) nie zostało wybrane.
 
 ### 7.8 Wybór postaci i nazwa trybu
 
@@ -163,7 +184,7 @@ Odrzucone przez autora: "Arcyzaklęcie" (dwie różdżki w rękach ładują zakl
 ### 7.9 Proponowana kolejność prac
 
 1. Solo: 15 fal, skalowanie i sklep. To rdzeń gry, najpierw trzeba sprawdzić, czy bawi.
-2. Statystyki kapeluszy (w miejsce Akademii) i nowe łączenie różdżek (7.7).
+2. Statystyki kapeluszy (w miejsce Akademii) oraz reakcje żywiołów i przebudzenie (7.7).
 3. Przebudowa kampanii pod gotowe solo, usunięcie Akademii.
 4. Rankingi, poziomy trudności, tryb nieskończony.
 5. Multiplayer.
