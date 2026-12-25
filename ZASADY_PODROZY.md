@@ -38,20 +38,24 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 
 Osiem miejsc na runy, układ trójkąta jak w obecnej grze:
 
-- **3 w różdżkach:** runa decyduje, czym różdżka strzela. Druga taka sama ją ulepsza.
+- **3 w różdżkach:** runa decyduje, czym różdżka strzela. **Bez ulepszania drugą taką samą runą** (decyzja autora).
 - **3 między różdżkami:** runa daje efekt obu sąsiednim różdżkom naraz. Każda różdżka ma więc dwa efekty.
 - **2 w przyciskach:** jedna na atak, jedna na ratunek.
 
 Kapelusz daje statystyki i cechę, jak w tabeli z sekcji 11 planu. Reakcje, przebudzenie i czysta magia zostają.
 
-**Na ekranie:** linia łączy runę z dwiema różdżkami, na które działa. Małe znaczki przy różdżce pokazują jej efekty. Gdy gracz przeciąga runę, świeci miejsce docelowe i obie różdżki, które na tym zyskają. Gwiazdka oznacza ulepszoną różdżkę. Zamieniona runa wraca do torby.
+**Druga taka sama runa** nie przepada: można ją włożyć do innej różdżki, między różdżki albo w przycisk. Dwie takie same runy po obu stronach jednej różdżki dają jej mocniejszy efekt, jak w obecnej grze.
+
+**Przebudzenie (propozycja):** dzisiejsze ulepszone strzały (np. większy wybuch ognia, piorun skaczący na 4 wrogów) zostają bez zastosowania. Mogą stać się przebudzeniem głównej różdżki.
+
+**Na ekranie:** linia łączy runę z dwiema różdżkami, na które działa. Małe znaczki przy różdżce pokazują jej efekty. Gdy gracz przeciąga runę, świeci miejsce docelowe i obie różdżki, które na tym zyskają. Zamieniona runa wraca do torby.
 
 **Kolejność nauki w Podróży (propozycja):** miejsca pojawiają się po kolei, więc gracz nigdy nie widzi ośmiu pustych naraz.
 
 | Kraina | Nowe miejsca | Co gracz odkrywa |
 |---|---|---|
 | Wieża | 1 różdżka | strzela sama |
-| Mroczny las | runa obok różdżki, na koniec 2. różdżka | nowa runa to nowy strzał, ta sama ulepsza, runa obok daje efekt |
+| Mroczny las | runa obok różdżki, na koniec 2. różdżka | nowa runa to nowy strzał, runa obok daje efekt |
 | Mgliste bagno | 3. różdżka i pozostałe miejsca między nimi | jedna runa działa na dwie różdżki, dwa żywioły dają reakcję |
 | Lodowa jaskinia | przycisk ataku | ta sama runa w przycisku działa inaczej |
 | Stary cmentarz | przycisk ratunku | jak uciec z tłoku |
@@ -77,7 +81,7 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 
 ## Do decyzji
 
-- [x] Magia: 3 runy w różdżkach, 3 między nimi, 2 w przyciskach.
+- [x] Magia: 3 runy w różdżkach, 3 między nimi, 2 w przyciskach. Bez ulepszania różdżki drugą taką samą runą.
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
 - [x] Gdzie: 2wieza.

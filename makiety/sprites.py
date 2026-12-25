@@ -64,7 +64,7 @@ add('mage_a',(-130,-165,275,320),mage('i','f',None,lv=(1,2,1)))
 add('mage_b',(-130,-165,275,320),mage('i','f','s',lv=(1,2,1)))
 add('mage_1',(-130,-165,275,320),mage(0,'f',0))
 for k in 'fisnw': add('st_'+k,(-34,-34,68,68),stone(k)); add('cr_'+k,(-20,-34,40,58),crystal(k)); add('gl_'+k,(-20,-20,40,40),glyph(k))
-add('wd_f2',(-34,-150,72,194),wand('f',2)); add('wd_i1',(-34,-150,72,194),wand('i',1)); add('wd_0',(-34,-150,72,194),wand(None,1)); add('wd_s1',(-34,-150,72,194),wand('s',1))
+add('wd_f2',(-34,-150,72,194),wand('f',2)); add('wd_f1',(-34,-150,72,194),wand('f',1)); add('wd_i1',(-34,-150,72,194),wand('i',1)); add('wd_0',(-34,-150,72,194),wand(None,1)); add('wd_s1',(-34,-150,72,194),wand('s',1))
 add('slime',(-54,-44,108,92),slime()); add('slime_i',(-54,-44,108,92),slime(('#ffffff','#b4ecff','#5ab4ee','#2c5fb8')))
 add('shroom',(-54,-48,108,96),shroom()); add('coon',(-44,-44,108,92),coon()); add('fire',(-52,-70,104,114),fire())
 add('hat_v',(-54,-56,108,96),hatpic(('#a07cf0','#6a48c0','#3c2478'),'f')); 

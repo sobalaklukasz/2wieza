@@ -25,7 +25,7 @@ Po drodze ratuje postacie, które dołączają do obozu. Na końcu wraca do Wie�
 | 0 | Wieża: kichnięcie | chodzenia, różdżka strzela sama | runa ognia, pierwsza różdżka |
 | | **1. Mroczny las** | | |
 | 1 | Skraj lasu | runa obok różdżki zmienia trafienia | runa burzy |
-| 2 | Stary dąb | ta sama runa ulepsza różdżkę | pierwszy ekwipunek |
+| 2 | Stary dąb | ekwipunku: zakładasz pierwszy przedmiot | pierwszy ekwipunek |
 | 3 | Strumień | dwie takie same runy działają mocniej | runa lodu |
 | 4 | Boss: Królowa glutków | kapeluszy, wybór przed walką | runa wody, druga różdżka |
 | | **2. Mgliste bagno** | | |
@@ -40,7 +40,7 @@ Po drodze ratuje postacie, które dołączają do obozu. Na końcu wraca do Wie�
 | 12 | Boss: Kolos | sprawdza wszystko naraz | runa pustki |
 | 13 | Egzamin w Wieży, 5 fal | kupowania w sklepie między falami | tytuł maga, tryb Próba |
 
-Każda nowa runa odblokowuje też kapelusz swojego żywiołu. Kapelusz ognia otwiera ulepszenie ognistej różdżki.
+Każda nowa runa odblokowuje też kapelusz swojego żywiołu.
 
 ## Jeden odcinek (3-5 minut)
 

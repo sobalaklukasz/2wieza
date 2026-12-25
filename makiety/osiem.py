@@ -22,7 +22,7 @@ def bslot(x,y,k,e):
     return glow(x,y,70,EL[e][1],.35)+svg(f'<g transform="translate({x} {y}) scale(1.6)">{b}</g>')+im('st_'+e,x-30,y-30,60)
 links=svg(ln(T,s1,EL['w'][1])+ln(s1,Lf,EL['w'][1])+ln(Lf,s2,EL['n'][1])+ln(s2,R_,EL['n'][1])+ln(T,s3,'#ffe9a0',6,1)+ln(s3,R_,'#ffe9a0',6,1))
 P1=ph(svg(night(844,470,moon=(336,60,24)))+svg('<rect width=390 height=844 fill="#120f3d" opacity=.42 />')+links
- +node(T,'wd_s1','s',0,[('w',0),('f',1)])+node(Lf,'wd_i1','i',0,[('w',0),('n',0)])+node(R_,'wd_f2','f',1,[('n',0),('f',1)])
+ +node(T,'wd_s1','s',0,[('w',0),('f',1)])+node(Lf,'wd_i1','i',0,[('w',0),('n',0)])+node(R_,'wd_f1','f',0,[('n',0),('f',1)])
  +sock(s1,'w')+sock(s2,'n')+sock(s3,None,1)
  +bslot(118,578,'a','s')+bslot(272,578,'r','i')
  +'<div class=pan style="left:14px;top:716px;width:264px;height:108px"></div>'+stones(26,738,['w','n',''])+f'<div class=go style="left:290px;top:716px;width:86px;height:108px">{arrow()}</div>'

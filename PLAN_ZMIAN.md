@@ -63,6 +63,7 @@ Dwa główne sposoby gry:
 - **Start w solo z 3 różdżkami:** jedna główna, od razu z żywiołem, i dwie puste. Puste służą do walki wręcz: mało obrażeń i odepchnięcie. Główna jest w zębach, puste w rękach.
 - **Kampania** zaczyna się z jedną różdżką, druga po pierwszej krainie, trzecia w trakcie drugiej.
 - **Czysta magia:** własny bonus za trzy różdżki tego samego żywiołu.
+- **Bez ulepszania różdżki drugą taką samą runą.** Sekcje 9 i 11 opisują obecny kod, więc jeszcze to zawierają.
 - **Księga reakcji:** reakcje zapisują się przy pierwszym odkryciu.
 - **Dwa przyciski umiejętności:** jeden na atak, drugi na ratunek. O żywiole decyduje runa w osobnym slocie (szczegóły: sekcja 12).
 - **Umiejętności są też w kampanii.** Po kampanii gracz musi umieć wszystko, co jest potrzebne w solo (szczegóły: sekcja 13).
