@@ -50,20 +50,20 @@ Jedna grafika na postać, **bez klatek animacji**. Cały ruch robi kod. Liczby p
 
 **Mag gracza [propozycja]:** palec steruje nim od razu i płynnie, a małe podskoki są tylko ozdobą. Skokami z przystankami ruszają się potwory. Dzięki temu łatwiej przewidzieć, gdzie będą.
 
-## 4. Uproszczenia gry [propozycja]
+## 4. Uproszczenia gry [ustalone, liczby do testów]
 
 | Teraz | W stylu figurek | Co to daje |
 |---|---|---|
 | do 48 potworów naraz | ok. 15-20, każdy silniejszy | widać każdego, podstawki się mieszczą |
 | obszar trafienia niewidoczny | **podstawka to obszar trafienia** | gracz widzi, kiedy oberwie |
 | elity i odmiany | ta sama figurka na **złotej podstawce** | bez nowych grafik |
-| płomienie, dym i kolory na wrogu | mały żeton stanu przy podstawce (płomień, trucizna) | jeden rzut oka |
+| płomienie i dym na wrogu | podpalony: pomarańczowy filtr na całej figurce, z żetonem płomyka albo bez (autor: "zobaczymy", porównanie w `figurki_podpalenie.jpg`) | jeden rzut oka |
 | ogłuszenie | figurka leży na boku i po chwili wstaje | bez dodatkowej ikony |
 | paski życia | obręcz podstawki, której ubywa (kremowa, nie czerwona) | mniej elementów na ekranie |
 | 11 osobnych wyglądów maga | jedna figurka maga i 11 osobnych kapeluszy | jeden rysunek zamiast wielu |
 | klatki chodzenia i mrugania | nie ma ich | nowy potwór to jeden obrazek |
 
-### Magia jako żetony [propozycja]
+### Magia jako żetony [ustalone]
 
 Każdy żywioł ma jeden kształt i jeden kolor. Ten sam żeton widać na runie, w locie i przy podstawce wroga.
 
@@ -80,7 +80,9 @@ Każdy żywioł ma jeden kształt i jeden kolor. Ten sam żeton widać na runie,
 | Kamień | prawdziwy kamyk, który się toczy |
 | Pustka | duża czarna kula z fioletowym połyskiem, wyraźnie większa od czerwonych kulek |
 
-### Świat i ekrany [propozycja]
+### Świat i ekrany
+
+Ustalone: mapa z kafli i runy jako żetony w tabliczce maga. Reszta to propozycje.
 
 - **Kraina** to nowa plansza. Podczas wędrówki kolejne kafle dokładają się przed magiem, więc długa mapa powstaje z kilku powtarzalnych części.
 - **Ekran run** to drewniana tabliczka maga z ośmioma otworami. Runy to kamienne żetony, które się w nie wkłada. Układ z `ekran_run_8.png` zostaje.

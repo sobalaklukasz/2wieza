@@ -83,7 +83,7 @@ Zasady wspólne:
 ### Potwory
 
 - Figurka jest sztywna, więc każdy potwór to jeden obrazek na podstawce, a ruch robi kod. Nie trzeba już wybierać tylko potworów, które skaczą albo lewitują.
-- Propozycja: mniej potworów naraz, ale silniejszych (szczegóły w `STYL_FIGURKI.md`).
+- Decyzja autora: mniej potworów naraz, ale silniejszych (szczegóły w `STYL_FIGURKI.md`).
 
 ### Wersja testowa
 
@@ -108,5 +108,8 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
 - [x] Gdzie: 2wieza.
 - [x] Wygląd postaci i potworów: styl 27, Figurki.
-- [ ] Uproszczenia gry pod ten styl (`STYL_FIGURKI.md`, sekcja 4).
+- [x] Uproszczenia gry pod ten styl (`STYL_FIGURKI.md`, sekcja 4), także mapa z kafli.
+- [ ] Podpalony potwór: sam filtr czy filtr z płomykiem.
+- [ ] Gra na żywo, bez tur: do potwierdzenia.
+- [ ] Sklep jako pudełko z kartami, rzut kością przy losowaniu towarów.
 - [ ] Znak autora, żeby zacząć pisać kod gry.
