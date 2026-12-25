@@ -273,3 +273,29 @@ Każda runa śmierci w kręgu sprowadza też o 20% więcej wrogów.
 **Dostępność:** ogień jest od początku, las daje burzę, lód i wodę, a bagno truciznę, naturę i światło. Śmierć, kamień i pustka są w kodzie, ale nie należą do żadnej z tych krain. Mogą trafić do trzeciej.
 
 **Do ustalenia przy reakcjach:** znak żywiołu może zostawiać tylko różdżka albo także runa. Propozycja: tylko różdżka, bo runy mają już własne efekty i na ekranie zrobiłby się chaos.
+
+## 10. Kapelusze: 11 (uczeń + po jednym na żywioł)
+
+Założenie autora: 1 kapelusz ucznia i 10 kapeluszy żywiołów.
+
+| Kapelusz | Żywioł | Stan w kodzie |
+|---|---|---|
+| Ucznia | wszystkie | jest w grze |
+| Wybuchów | ogień | jest w grze |
+| Burzy | burza | jest w grze |
+| Lodu | lód | jest w grze |
+| Fal | woda | jest w grze |
+| Trucizny | trucizna | jest w grze |
+| Natury | natura | jest w grze |
+| Światła | światło | jest w grze |
+| Śmierci | śmierć | **brakuje**; ukryty Wampir pasuje: zabójstwa leczą, brak regeneracji |
+| Kamienia | kamień | **brakuje**; ukryty Kowal run ma kamienny wygląd, ale cechę bez związku z kamieniem |
+| Pustki | pustka | **brakuje**; ukryty Mag chaosu ma wygląd pustki, ale cechę bez związku z pustką |
+
+Propozycje cech (NIEZATWIERDZONE):
+
+- **Śmierci:** zabójstwa leczą / brak regeneracji (gotowe, z Wampira).
+- **Kamienia:** dużo życia i mocniejsze odpychanie / wolny ruch.
+- **Pustki:** mocniejsze i szersze wciąganie / mało życia.
+
+Ukryte postacie bez miejsca w tym układzie: Ognisty mistrz, Kupiec, Kowal run, Mag chaosu. Zostają ukryte w kodzie.
