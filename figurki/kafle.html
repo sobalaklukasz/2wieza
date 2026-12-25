@@ -3,10 +3,10 @@
 <style>body{margin:0;padding:16px;background:#0d0a1e;color:#e9dcc0;font:16px/1.4 "Palatino Linotype",Palatino,Georgia,serif}h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 10px}p{margin:0;max-width:60ch}a{color:#e2b04a}
 .s{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px 8px}figure{margin:0;text-align:center;font-size:14px}canvas{width:100%;display:block}</style></head><body>
 <h1>Zestaw kafli</h1><p>Numer przy kaflu wystarczy, żeby wskazać go w uwagach. <a href="./">Wróć do gry</a></p>
-<h2>Drogi</h2><div class="s" id="d"></div><h2>Zakończenia mapy</h2><div class="s" id="b"></div>
-<script src="kafle.js?v=5"></script><script>
-const I={};Promise.all(KAFLE.map(k=>new Promise((ok,z)=>{const i=new Image();i.onload=()=>{I[k]=i;ok()};i.onerror=z;i.src='g/'+k+'.webp?v=5'}))).then(()=>{
+<h2>Drogi</h2><div class="s" id="d"></div><h2>Las na brzegach</h2><div class="s" id="b"></div>
+<script src="kafle.js?v=6"></script><script>
+const I={};Promise.all(KAFLE.map(k=>new Promise((ok,z)=>{const i=new Image();i.onload=()=>{I[k]=i;ok()};i.onerror=z;i.src='g/'+k+'.webp?v=6'}))).then(()=>{
 const ile=m=>m.toString(2).split('1').length-1,w=[...Array(64).keys()].sort((a,b)=>ile(a)-ile(b)||a-b);
 const dodaj=(id,c,t)=>{const f=document.createElement('figure');f.append(c,t);document.getElementById(id).append(f)};
-w.forEach(m=>dodaj('d',zlozKafel(I,m%6,m,0,0),'D'+m));w.slice(1).forEach(m=>dodaj('b',zlozKafel(I,m%6,0,m,m===1?3:m*7%64),'B'+m));});
+w.forEach(m=>dodaj('d',zlozKafel(I,m%6,m),'D'+m));LAS.forEach((n,i)=>{I[n].style.width='100%';dodaj('b',I[n],'L'+(i+1))});});
 </script></body></html>
