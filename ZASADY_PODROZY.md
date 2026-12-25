@@ -61,20 +61,27 @@ Kapelusz daje statystyki i cechę, jak w tabeli z sekcji 11 planu. Reakcje, prze
 | Stary cmentarz | przycisk ratunku | jak uciec z tłoku |
 | Świątynia gwiazd | | czysta magia i przebudzenie |
 
-### Sklep (trzy makiety, czekają na wybór)
+### Sklep: C, krok po kroku (decyzja autora)
 
-Sklep jest w Próbie. W Podróży ten sam ekran otwiera się przy ognisku, tylko bez cen: w miejscu towaru leżą znalezione runy.
+Najpierw wybór towaru na dużych kartach, potem osobny ekran z miejscem (`sklep_B_C.png`). Wersje A i B odpadły.
 
-- **A. Wszystko na jednym ekranie** (`sklep_A.png`, polecany): krąg run, pasek statystyk, trzy karty, dwa przyciski.
-- **B. Stragan** (`sklep_B_C.png`): towar leży na ladzie, opis jest w dymku po dotknięciu.
-- **C. Krok po kroku** (`sklep_B_C.png`): najpierw duże karty towaru, potem osobny ekran z kręgiem.
+**Rozdzielenie run i przedmiotów (autor to rozważa).** Runa wymaga wybrania miejsca, przedmiot nie. Każdy ekran może więc pokazywać tylko to, co potrzebne: przy runach krąg, przy przedmiotach statystyki.
+
+1. **Dwa kroki** (`sklep_dwa_kroki.png`, polecane): po fali wybierasz 1 z 3 run bez monet i wkładasz ją. Potem kupujesz przedmioty za monety.
+   - Na start jest 1 runa, a miejsc 8, więc trzeba jeszcze 7 run. Propozycja: po falach 1, 2, 3, 4, 6, 7 i 9. Krąg jest pełny przed przebudzeniem na fali 10. Do sprawdzenia w testach.
+   - Po pozostałych falach są tylko przedmioty.
+   - Run się nie sprzedaje, można je przekładać. Nowa runa na zajętym miejscu zastępuje starą.
+   - Znika problem z obecnej gry, w której runy trafiają się losowo, a po zapełnieniu miejsc trzeba było czymś zastąpić ich kartę.
+   - Uwaga: darmowa runa była już w grze (`GIFT_ON`) i autor ją wyłączył. Wtedy była dodatkiem do run ze sklepu, tu je zastępuje.
+2. **Dwa stoiska** (`sklep_dwa_stoiska.png`): przełącznik między runami a przedmiotami, wspólne monety.
+
+W Podróży przy ognisku jest ten sam krok z runami, tylko ze znalezionymi runami (propozycja).
 
 Zasady wspólne:
 
 - Zamiast opisu jest mała scenka na tarczy, która pokazuje, co robi runa lub przedmiot. W grze będzie się ruszać.
-- Dotknięta runa: świecą miejsca, do których pasuje, i różdżki, które na tym zyskają. Dotknięcie miejsca kupuje i wkłada.
-- Dotknięty przedmiot: na pasku statystyk od razu widać nowe wartości, zielone w górę, pomarańczowe w dół. Nie czerwone, bo czerwony jest dla pocisków potworów.
-- Dotknięta własna runa: scenka, różdżki, na które działa, i cena sprzedaży.
+- Wybrana runa: świecą miejsca, do których pasuje, i różdżki, które na tym zyskają.
+- Karta przedmiotu od razu pokazuje, które statystyki rosną, a które spadają. Po dotknięciu widać nowe wartości. Zielone w górę, pomarańczowe w dół, nie czerwone, bo czerwony jest dla pocisków potworów.
 - Gdy brakuje monet, cena jest przygaszona.
 - U góry droga przez 15 fal z koronami tam, gdzie elity i boss.
 
@@ -98,7 +105,8 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 
 ## Do decyzji
 
-- [ ] Sklep: A, B czy C.
+- [x] Sklep: C, krok po kroku.
+- [ ] Runy i przedmioty osobno: dwa kroki czy dwa stoiska?
 - [x] Magia: 3 runy w różdżkach, 3 między nimi, 2 w przyciskach. Bez ulepszania różdżki drugą taką samą runą.
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.

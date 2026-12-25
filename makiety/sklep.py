@@ -19,8 +19,9 @@ def pic(k,s):
     if k[:2]=='st': return f'<img src="L_{k}.png" style="width:{s}px;height:{s}px">'
     return f'<svg width={s} height={s} viewBox="-46 -40 92 80">{PIC[k]()}</svg>'
 dummy=lambda f='':f'<g><path d="M0 14V30M-10 30H10" stroke="#8a5a3c" stroke-width=5 stroke-linecap=round /><circle r=17 fill="#e8d3b0"/><circle r=11.500 fill="#8d7be0"/><circle r=5.500 fill="#e8d3b0"/>{f}</g>'
+vine=dummy('<path d="M-20 18C-8 10 20 14 16 2C10 -8 -18 0 -15 -10C-10 -20 12 -12 18 -20" stroke="#5fc77a" stroke-width=5 fill=none stroke-linecap=round /><path d="M16 2Q26 -4 27 5Q20 9 16 2ZM-15 -10Q-26 -12 -25 -3Q-18 0 -15 -10Z" fill="#7de093"/>')
 def demo(k,w=96,h=60):
-    b={'st_f':dummy('<g transform="translate(0 -14) scale(.95)">'+glyph('f')+'</g><g transform="translate(13 -6) scale(.6)">'+glyph('f')+'</g>'),
+    b={'st_n':vine,'st_f':dummy('<g transform="translate(0 -14) scale(.95)">'+glyph('f')+'</g><g transform="translate(13 -6) scale(.6)">'+glyph('f')+'</g>'),
        'st_i':'<g><path d="M-22 -18L0 -27L22 -18V16L0 26L-22 16Z" fill="#a6e8ff" opacity=.55 /></g>'+dummy()+'<path d="M-22 -18L0 -27L22 -18V16L0 26L-22 16Z" fill="#dff6ff" opacity=.35 stroke="#dff6ff" stroke-width=2 />',
        'duck':'<g transform="translate(-26 4) scale(.7)">'+dummy()+'</g><g transform="translate(26 4) scale(.7)">'+dummy()+'</g><path d="M-52 -22L-30 -8Q0 -34 22 -8" stroke="#ffe08a" stroke-width=3.400 fill=none stroke-dasharray="1 7" stroke-linecap=round /><circle cx=22 cy=-9 r=5 fill="#ffe08a"/>',
        'orb':'<g transform="translate(26 -4) scale(.75)">'+dummy()+'</g><path d="M-50 20Q0 26 14 4" stroke="#e6b8ff" stroke-width=3.400 fill=none stroke-dasharray="1 7" stroke-linecap=round /><circle cx=13 cy=5 r=5 fill="#e6b8ff"/>',
@@ -86,7 +87,6 @@ def bar3(ch):
 buy=lambda x,w,p:f'<div class="go" style="left:{x}px;top:716px;width:{w}px;height:92px;gap:12px;background:linear-gradient(#ffd97a,#e59a2c)"><svg width=44 height=40 viewBox="0 0 20 17" fill=none stroke="#4a2a26" stroke-width=3.600 stroke-linecap=round stroke-linejoin=round><path d="M2 9L8 14L18 3"/></svg>{coin(30)}{num(p,34,"#4a2a26")}</div>'
 no=lambda x,w:f'<div class="pan fl" style="left:{x}px;top:716px;width:{w}px;height:92px"><svg width=36 height=36 viewBox="0 0 24 24" stroke="#fff" stroke-width=3.600 stroke-linecap=round><path d="M5 5L19 19M19 5L5 19"/></svg></div>'
 A3=bg()+track()+gold()+ring(0,72).replace('transform-origin:0 0"','transform-origin:0 0;opacity:.45"')+bar3({'crit':14,'spd':4})+cardA(14,'st_f',12,1,'dim')+cardA(262,'st_i',60,0,'dim')+cardA(138,'duck',20,1,'on')+no(14,150)+buy(176,200,20)
-vine=dummy('<path d="M-20 18C-8 10 20 14 16 2C10 -8 -18 0 -15 -10C-10 -20 12 -12 18 -20" stroke="#5fc77a" stroke-width=5 fill=none stroke-linecap=round /><path d="M16 2Q26 -4 27 5Q20 9 16 2ZM-15 -10Q-26 -12 -25 -3Q-18 0 -15 -10Z" fill="#7de093"/>')
 halg=glow(195,348,74,'#ffe9a0',.9)
 hal=svg('<circle cx=195 cy=348 r=30 fill=none stroke="#ffe9a0" stroke-width=3.500 />')
 wnd=lambda n,c:f'<div class=fl style="width:84px;height:84px;border-radius:50%;background:#201a5c;box-shadow:inset 0 0 0 2px {c}"><img src="L_{n}.png" style="height:92px;transform:rotate(38deg);position:static"></div>'
