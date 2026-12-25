@@ -110,6 +110,6 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 - [x] Wygląd postaci i potworów: styl 27, Figurki.
 - [x] Uproszczenia gry pod ten styl (`STYL_FIGURKI.md`, sekcja 4), także mapa z kafli.
 - [ ] Podpalony potwór: sam filtr czy filtr z płomykiem.
-- [ ] Gra na żywo, bez tur: do potwierdzenia.
-- [ ] Sklep jako pudełko z kartami, rzut kością przy losowaniu towarów.
+- [x] Gra na żywo, bez tur.
+- [x] Sklep jako pudełko z kartami, rzut kością przy losowaniu towarów.
 - [ ] Znak autora, żeby zacząć pisać kod gry.

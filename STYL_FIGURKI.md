@@ -10,7 +10,7 @@ Części oznaczone **[ustalone]** wybrał autor. Części **[propozycja]** czeka
 
 Wszystko na ekranie jest przedmiotem, który mógłby leżeć na stole: figurka, żeton, karta, moneta, kulka, plansza. Gdy dochodzi coś nowego, pytamy: "czym to jest w pudełku z grą?". Jeśli nie ma odpowiedzi, upraszczamy to albo wyrzucamy.
 
-Gra zostaje w czasie rzeczywistym. Wygląda i rusza się jak planszówka, ale nie ma tur. **[propozycja, do potwierdzenia]**
+Gra zostaje w czasie rzeczywistym. Wygląda i rusza się jak planszówka, ale nie ma tur. **[ustalone]**
 
 ## 2. Wygląd [ustalone]
 
@@ -82,7 +82,7 @@ Każdy żywioł ma jeden kształt i jeden kolor. Ten sam żeton widać na runie,
 
 ### Świat i ekrany
 
-Ustalone: mapa z kafli i runy jako żetony w tabliczce maga. Reszta to propozycje.
+Ustalone: mapa z kafli, runy jako żetony w tabliczce maga, sklep jako pudełko z kartami i rzut kością. Reszta to propozycje.
 
 - **Kraina** to nowa plansza. Podczas wędrówki kolejne kafle dokładają się przed magiem, więc długa mapa powstaje z kilku powtarzalnych części.
 - **Ekran run** to drewniana tabliczka maga z ośmioma otworami. Runy to kamienne żetony, które się w nie wkłada. Układ z `ekran_run_8.png` zostaje.

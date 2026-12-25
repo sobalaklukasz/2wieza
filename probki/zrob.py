@@ -42,6 +42,8 @@ def make(codex, f):
         same = [w / "19_jeden_kolor.png", w / "18_slowianski.png"] if f.stem == "20_mieszanka" else [HERE / "mapa" / "11_ksztalty.png"]
     elif f.parent.name == "figurki": # the separate pieces of one scene
         same = [HERE / "inne" / "27_figurki.png"]
+        if f.stem[0] not in "123": # later sheets must match the first figures
+            same.append(HERE / "figurki" / "1_postacie.png")
     for r in REFS + [q for q in same if q.exists()]:
         cmd += ["-i", str(r)]
     try: # the prompt goes through stdin: Windows cuts a multi-line argument
