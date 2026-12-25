@@ -52,6 +52,11 @@ Dwa główne sposoby gry:
 - Rodzaj różdżki determinuje typ pocisku.
 - **Runy wspierające**, które dodają efekt różdżce.
 
+### Decyzje autora (2026-12-25)
+
+- **Akademia wylatuje całkiem**, razem ze stałym trenowaniem statystyk.
+- **Różne kapelusze mają różne statystyki bazowe.**
+
 ## 5. Endgame i łączenie różdżek
 
 - Trzeba wymyślić mechaniki endgame'owe.
@@ -63,12 +68,13 @@ Dwa główne sposoby gry:
 ## 6. Otwarte pytania
 
 - [ ] Jak zmusić gracza do maksymalnego ulepszenia postaci i odblokowania wszystkiego w trakcie kampanii?
-- [ ] Co zrobić z obecnym levelowaniem, czyli stałym zwiększaniem statystyk w Akademii?
+- [x] Co zrobić z Akademią? **Usuwamy.** Statystyki bazowe zależą od kapelusza.
 - [ ] Jak dokładnie mają działać przedmioty w kampanii?
 - [ ] Ile fal ma mieć gra solo? (wstępnie 15)
 - [ ] Czy dodać tryb nieskończony po ostatniej fali, jak w Brotato?
 - [ ] Jakie proporcje skalowania potworów względem fal?
-- [ ] Jakie mechaniki endgame'owe i co z łączeniem różdżek?
+- [ ] Jakie mechaniki endgame'owe i co z łączeniem różdżek? (propozycja: 7.7)
+- [ ] Co oznacza "wymaksowana postać" bez Akademii? (propozycja: 7.1)
 - [ ] Czy wybór postaci zostaje w menu głównym i jak ma wyglądać?
 - [ ] Jaka nazwa zamiast "kampania"?
 
@@ -79,17 +85,34 @@ Pomysły inspirowane podobnymi grami. Liczby to punkty startowe do testów.
 ### 7.1 Maksymalne ulepszenie postaci w kampanii
 
 - **Rekomendacja: nie zmuszać, tylko tak ułożyć kampanię, żeby max wychodził sam.**
-  - Każda kraina odblokowuje konkretną porcję: postacie, różdżki, runy i kolejny próg statystyk.
+  - Każda kraina odblokowuje konkretną porcję: kapelusze, różdżki, runy i przedmioty.
+  - Bez Akademii "wymaksowana postać" oznacza: wszystkie kapelusze, różdżki i runy odblokowane oraz komplet ekwipunku kampanii.
   - Suma nagród z jednego normalnego przejścia wystarcza na ok. 90-100% ulepszeń.
   - Ostatni boss jest zbalansowany pod prawie pełną postać, a jego pokonanie odblokowuje resztę.
 - Gra rankingowa otwiera się po finałowym bossie. Wcześniej można dać solo treningowe, bez rankingu, żeby doświadczony gracz się nie nudził.
 - Unikać: powtarzania tych samych etapów tylko po to, by uzbierać walutę.
 
-### 7.2 Akademia i levelowanie
+### 7.2 Kapelusze zamiast Akademii
 
-- **Rekomendacja: Akademia zostaje, ale tylko jako część kampanii**, z limitem poziomu podnoszonym po każdej krainie.
-- W solo każdy startuje z identycznymi, pełnymi statystykami, więc ranking mierzy umiejętności, a nie czas grania. Fala 1 musi być zbalansowana pod pełną postać.
-- Po kampanii Akademia może sprzedawać rzeczy wizualne albo **warianty zamiast mocy**, jak Lustro Nocy w Hades (wybór jednej z dwóch wersji ulepszenia).
+Usunięcie Akademii i statystyki w kapeluszach to decyzja autora. Szczegóły niżej to propozycja.
+
+- Kapelusz = klasa postaci: statystyki bazowe + obecna cecha specjalna. Żaden nie jest po prostu lepszy, każdy ma plus i minus.
+- W solo statystyki startowe wynikają tylko z kapelusza, więc ranking jest uczciwy. Osobna tabela dla każdego kapelusza.
+- Kapelusze wpływają na grę, więc odblokowuje je kampania. Wygląd (kolory, warianty) można odblokowywać osobno.
+- Do sprawdzenia w kodzie: co poza statystykami zależy od Akademii (np. limity poziomów) i na co gracz wyda surowce, które tam szły.
+
+Przykładowe wartości względem Kapelusza ucznia (do testów):
+
+| Kapelusz | Życie | Obrażenia | Szybkość ataku | Szybkość ruchu |
+|---|---|---|---|---|
+| Ucznia | 100% | 100% | 100% | 100% |
+| Wybuchów | 90% | 125% | 85% | 100% |
+| Burzy | 85% | 90% | 125% | 105% |
+| Lodu | 125% | 95% | 95% | 90% |
+| Fal | 110% | 90% | 100% | 110% |
+| Światła | 80% | 120% | 100% | 100% |
+| Trucizny | 100% | 80% | 110% | 115% |
+| Natury | 130% | 85% | 100% | 95% |
 
 ### 7.3 Przedmioty
 
@@ -120,16 +143,45 @@ Pomysły inspirowane podobnymi grami. Liczby to punkty startowe do testów.
 - Tabele tygodniowe z resetem, żeby nowi gracze mieli szansę.
 - Wyniki z przeglądarki łatwo sfałszować, więc serwer musi je choć podstawowo sprawdzać.
 
-### 7.7 Endgame i łączenie różdżek
+### 7.7 Łączenie różdżek: "Arcyzaklęcie" (główna propozycja)
 
-- **Rekomendacja: zostawić łączenie, ale zrobić z niego nagrodę za plan na całą grę**, jak ewolucje broni w Vampire Survivors.
-  - Warunek: dwie różdżki na maksymalnym poziomie + konkretna runa. Dostępne od ok. fali 8-10.
-  - Połączona różdżka zajmuje jeden slot, a zwolnione miejsce można zapełnić nową. Fuzja nie niszczy więc motywu trzech różdżek.
-- **Rola slotu**: różdżka w zębach działa inaczej niż te w rękach, np. strzela wolniej, ale nakłada swój żywioł na pociski z rąk. To najmocniej wykorzystuje wyjątkowy motyw gry.
-- **Reakcje żywiołów** bez łączenia: np. mokry + piorun = porażenie grupy. Daje głębię już od początku gry.
-- **Trójca**: bonus za zestaw trzech różdżek, np. trzy takie same albo trzy różne żywioły.
-- Ukryta księga przepisów, którą gracz sam odkrywa.
-- Na początek wystarczą 1-2 z tych systemów. Proponowane: nowe łączenie + rola slotu w zębach.
+**Dziś:** dwie ulepszone różdżki zamieniają się w jedną. Mag traci różdżkę, więc łączenie osłabia motyw trzech różdżek.
+
+**Pomysł: różdżki się nie zużywają. Dwie w rękach to przepis, a ta w zębach rzuca wspólne zaklęcie.**
+
+1. Wszystkie trzy różdżki strzelają normalnie.
+2. Gdy obie różdżki w rękach są ulepszone i pasują do siebie, ich trafienia ładują pasek.
+3. Pełny pasek = różdżka w zębach sama rzuca Arcyzaklęcie i pasek ładuje się od nowa (na start co ok. 6-8 s).
+
+Sterowanie się nie zmienia. Zamiana różdżek między rękami a zębami między falami zmienia zaklęcie, więc ułożenie staje się decyzją.
+
+**Stopnie:**
+
+| Stopień | Warunek | Efekt |
+|---|---|---|
+| I | dwie ulepszone różdżki z przepisu w rękach | zaklęcie |
+| II | ulepszona także różdżka w zębach | zaklęcie dostaje jej żywioł, np. lód dodatkowo spowalnia |
+| III (tylko po fali 15) | pokonany boss | wybór wzmocnienia: szybsze ładowanie, większy obszar albo podwójne rzucenie |
+
+**Przepisy:** wykorzystujemy obecne efekty z gry. Pary odgadnięte z opisów, do potwierdzenia w kodzie:
+
+| Ręce | Arcyzaklęcie |
+|---|---|
+| ogień + burza | Wybuchowy piorun albo Piorun kulisty |
+| lód + burza | Zamrożony piorun |
+| ogień + lód | Szok termiczny |
+| woda + burza | Burzowa fala |
+| trucizna + natura | Trujący ogród |
+| ogień + światło | Słoneczny rozbłysk |
+| trucizna + światło | Zatruty promień |
+
+W grze są też Kruszący lód i Para. Pary bez przepisu nie ładują paska. Na start wystarczy obecny zestaw efektów.
+
+**Wyjątki:** kapelusz z tylko 2 różdżkami rzuca zaklęcie z prawej ręki, bez stopnia II. Kapelusz, który nie ulepsza różdżek, potrzebuje innego warunku.
+
+**Ryzyko:** Arcyzaklęcie nie może być jedyną dobrą drogą. Trzy takie same żywioły powinny mieć własny bonus.
+
+**Wariant zapasowy (prostszy):** łączenie jak dziś, ale zwolnione miejsce można zapełnić nową różdżką.
 
 ### 7.8 Wybór postaci i nazwa trybu
 
@@ -140,7 +192,7 @@ Pomysły inspirowane podobnymi grami. Liczby to punkty startowe do testów.
 ### 7.9 Proponowana kolejność prac
 
 1. Solo: 15 fal, skalowanie i sklep. To rdzeń gry, najpierw trzeba sprawdzić, czy bawi.
-2. Łączenie różdżek i rola slotu w zębach.
-3. Przebudowa kampanii i Akademii pod gotowe solo.
+2. Statystyki kapeluszy (w miejsce Akademii) i Arcyzaklęcie.
+3. Przebudowa kampanii pod gotowe solo, usunięcie Akademii.
 4. Rankingi, poziomy trudności, tryb nieskończony.
 5. Multiplayer.
