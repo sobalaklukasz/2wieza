@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});for(const n of 'ABCFG'){await p.goto('file://'+__dirname+'/art/p'+n+'.html');await p.waitForTimeout(200);await p.locator('.p').screenshot({path:__dirname+'/art/o'+n+'.png'})}await b.close()})()

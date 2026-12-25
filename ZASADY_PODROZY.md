@@ -9,7 +9,8 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - **Kolorystyka** zostaje obecna, wzorem jest tło menu głównego.
 - **Szop zostaje** i na razie jest jedynym zwierzakiem. Wybór innych może wrócić później.
 - **Nowa wersja trafia na 2wieza,** czyli na obecną stronę testową. Wydana gra (`wizzzrd`) zostaje bez zmian.
-- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Czego nie chce: bardzo widocznych pikseli, niespójnych kolorów i grubego obrysu wokół wszystkiego.
+- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Czego nie chce: bardzo widocznych pikseli, niespójnych kolorów i grubego obrysu wokół wszystkiego. Pixel art może być, ale z większą liczbą detali. Obrazki z Codexa przerabiamy potem na czysty pixel art.
+- **Samouczek płynie w trakcie gry.** Żadnych plansz z tekstem. `magia_komiks.png` to tylko wyjaśnienie dla autora.
 - **Magia z pięcioma miejscami była niezrozumiała** dla autora, więc jest uproszczona (niżej).
 - **Postacie i potwory** można wymienić. Slime się podoba i zostaje. Jeśli Codex nie zrobi reszty w podobnym pikselowym stylu, wolno zmienić styl.
 - **Potwór zawsze wyróżnia się kolorem na tle.**
@@ -26,7 +27,7 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 
 ### Styl grafiki do próbek w Codexie
 
-- Gładki, bez widocznych pikseli.
+- Osiem prób jest w `style_proby.png`. Autor wybiera, polecana jest 5 (nocny, świecący, drobny piksel).
 - Bez obrysu. Potwór odcina się od tła jasnością i lekką poświatą.
 - Jedna paleta z tła menu: granat, fiolet, morska zieleń, złoto. Każdy żywioł ma jeden odcień.
 
@@ -39,6 +40,16 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 Runy mają więc tylko trzy miejsca, po jednym na różdżkę. Lista umiejętności z sekcji 12 planu zostaje, ale żywioł bierze się z kapelusza, a nie z runy w osobnym slocie. Dzięki temu każdy kapelusz gra inaczej. Kapelusz ucznia potrzebuje własnych dwóch prostych umiejętności (do wymyślenia). Reakcje, przebudzenie i czysta magia działają bez zmian i nie wymagają od gracza dodatkowego układania.
 
 W lodowej jaskini gracz dostaje pierwszy przycisk, a na cmentarzu drugi. Wcześniej kapelusz zmienia tylko wygląd i statystyki.
+
+### Ekran, na którym wkłada się runy (`ekran_run.png`)
+
+Otwiera się przy ognisku. Runę z dołu przeciąga się na różdżkę. Trzy pomysły do wyboru:
+
+- **A. Mag:** runy wkłada się prosto w różdżki, które trzyma mag.
+- **B. Różdżki:** trzy duże różdżki obok siebie.
+- **C. Podgląd strzału** (polecany): każda różdżka od razu strzela do glutka, więc skutek widać bez słów.
+
+Kapelusz i jego dwa przyciski są u góry. Romby to poziom różdżki, od 1 do 3. W Próbie ten sam ekran może dostać półkę sklepu.
 
 ### Starszy pomysł: pięć miejsc (`makieta_magia.png`, nieaktualny, jeśli autor przyjmie prostszą magię)
 
@@ -70,6 +81,8 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 
 ## Do decyzji
 
+- [ ] Ekran run: A, B czy C (`ekran_run.png`).
+- [ ] Styl grafiki: 1-8 (`style_proby.png`).
 - [ ] Magia: prostsza wersja z `magia_komiks.png` (runy tylko w różdżkach, przyciski z kapelusza).
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop.
