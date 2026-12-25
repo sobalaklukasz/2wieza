@@ -41,7 +41,7 @@ function filtr(i, kol, moc, sk = 1) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=19'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=20'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -109,13 +109,22 @@ function trasa(pola, a, b, zak) { // najkrótsza droga, ale w losowej kolejnośc
 }
 /* Cała wyprawa powstaje naraz i nic się w niej potem nie podmienia: każde miejsce ma jeden kafel na zawsze.
    Etap = polana i kręta droga, która z niej wychodzi. Na końcach drogi stoją bramy z cierni: rosną na czas walki i chowają się po niej. */
-const SKRETY = [[0, 1, 1, 0, -1, -1], [0, 1, 1, 0, -1], [0, 1, 0, -1, -1], [0, 1, 1, 1, 0, -1, -1], [0, 1, 0, -1, 0, 1]]; // kolejne kroki względem kierunku wyjścia; ostatni krok na polanę jest prosto
+const SKRETY = [[0, 1, 0], [0, 1, 1, 0], [0, 0, 1, 0], [0, 1, 0, 0]]; // kolejne kroki względem kierunku wyjścia; ostatni krok na polanę jest prosto
 const obokSiebie = (a, b) => SASIAD.some(([x, y]) => a[0] + x === b[0] && a[1] + y === b[1]);
 const zwarta = t => t.some((a, i) => t.some((b, k) => k > i + 1 && obokSiebie(a, b))); // droga ociera się sama o siebie
-function kretaTrasa(pola, a, b) { // przez polanę też nie najkrócej, ale bez kręcenia się w kółko
-  const pr = trasa(pola, a, b, new Set()) || [a], l = [...pola.values()];
-  for (let n = 0; n < 40; n++) { const x = l[floor(random() * l.length)], t1 = trasa(pola, a, x, new Set([klucz(...b)])), t2 = t1 && t1.length > 1 && trasa(pola, x, b, new Set(t1.slice(0, -1).map(q => klucz(...q)))); if (!t2 || t2.length < 2) continue; const t = [...t1, ...t2.slice(1)]; if (t.length > pr.length && t.length <= pr.length + 3 && !zwarta(t)) return t; }
-  return pr;
+function kretaTrasa(pola, a, sr, b) { // przez polanę okrężnie i zawsze przez jej środek, ale bez pętli i bez ocierania się o siebie
+  // przeszukiwanie w głąb: każdy krok dotyka drogi tylko poprzednim kaflem, więc droga nigdy nie biegnie sama przy sobie
+  const kon = klucz(...sr) === klucz(...b), S0 = klucz(...sr), B0 = klucz(...b); let naj = null, krokow = 0;
+  for (let n = 0; n < 40 && !(naj && naj.length >= 11); n++) {
+    const t = [a], byl = new Set([klucz(...a)]); let limit = krokow + 160;
+    const idz = () => {
+      if (++krokow > limit) return; const o = t[t.length - 1], ko = klucz(...o), sro = byl.has(S0);
+      if (ko === (kon ? S0 : B0)) { if (sro && (!naj || t.length > naj.length)) { naj = [...t]; limit = min(limit, krokow + 60); } return; }
+      if (t.length >= 13) return;
+      for (const i of tasuj([0, 1, 2, 3, 4, 5])) { const q = obok(...o, i), k = klucz(...q); if (!pola.has(k) || byl.has(k) || (k === B0 && !kon && !sro)) continue; let st = 0; for (let e = 0; e < 6; e++) if (byl.has(klucz(...obok(...q, e)))) st++; if (st > 1) continue; t.push(q); byl.add(k); idz(); t.pop(); byl.delete(k); if (krokow > limit) return; }
+    }; idz();
+  }
+  if (naj) return naj; const p = trasa(pola, a, sr, new Set()) || [a]; return kon ? p : [...p, ...(trasa(pola, sr, b, new Set(p.slice(0, -1).map(q => klucz(...q)))) || trasa(pola, sr, b, new Set())).slice(1)];
 }
 function brama(k, q, x, y) { // ciernie w poprzek drogi, na boku q polany o środku x, y
   const [x1, y1, x2, y2] = ROGI[q], L = hypot(x1 + x2, y1 + y2), n = q % 3 ? (random() < .5 ? 'b1' : 'b2') : 'b3', i = I['l_' + n], w = q % 3 ? 132 : 150, h = w * i.height / i.width, d = q === 3 ? h * .62 : q === 2 || q === 4 ? 30 : 9;
@@ -142,7 +151,7 @@ function ulozMape(od, byle) {
     if (!byle && ![...pola.values()].every(q => trasa(pola, [c0, j0], q, new Set()))) return null;
     nieregularna(p, pola, c0, j0, new Set([[c0, j0], wej, wyj].map(q => klucz(...q))), new Set([...kor, ...korWy, ...(byle ? [] : wczesniej)].map(q => typeof q === 'string' ? q : klucz(...q))));
     const maska = new Map(), lacz = (a, b) => { for (let q = 0; q < 6; q++) { const n = obok(...a, q); if (n[0] === b[0] && n[1] === b[1]) { maska.set(klucz(...a), maska.get(klucz(...a)) | 1 << q); maska.set(klucz(...b), maska.get(klucz(...b)) | 1 << (q + 3) % 6); } } };
-    const lista = [...pola.values()], w = klucz(...wyj), z = klucz(...wej), tr = kretaTrasa(pola, wej, wyj);
+    const lista = [...pola.values()], w = klucz(...wyj), z = klucz(...wej), tr = kretaTrasa(pola, wej, [c0, j0], wyj);
     for (let q = 1; q < tr.length; q++) lacz(tr[q - 1], tr[q]);
     if (we >= 0) maska.set(z, maska.get(z) | 1 << (we + 3) % 6);
     if (!ost) maska.set(w, maska.get(w) | 1 << kier);
@@ -532,16 +541,16 @@ function kompas(w, h, tx, ty) {
    Bok jest wspólny dla dwóch kafli, więc wszystko się schodzi. Do ścieżki należą całe kamienie z obrazka, stąd nierówny brzeg. */
 const los01 = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791) ^ Math.imul(S ? S.mapa.ziarno || 0 : 0, 2654435761); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 function bokDrogi(c, j, i) { // gdzie i pod jakim kątem ścieżka przecina bok i
-  const [x1, y1, x2, y2] = ROGI[i], [a, b, e] = i < 3 ? [c, j, i] : [...obok(c, j, i), i - 3], t = .5 + (i < 3 ? 1 : -1) * (los01(a, b, e) - .5) * .52, L = hypot(x1 + x2, y1 + y2), k = (los01(a, b, e + 7) - .5) * 1.1, nx = -(x1 + x2) / L, ny = -(y1 + y2) / L;
+  const [x1, y1, x2, y2] = ROGI[i], [a, b, e] = i < 3 ? [c, j, i] : [...obok(c, j, i), i - 3], t = .5 + (i < 3 ? 1 : -1) * (los01(a, b, e) - .5) * .34, L = hypot(x1 + x2, y1 + y2), k = (los01(a, b, e + 7) - .5) * .7, nx = -(x1 + x2) / L, ny = -(y1 + y2) / L;
   return { x: hx(c) + x1 + (x2 - x1) * t, y: hy(j) + y1 + (y2 - y1) * t, dx: nx * cos(k) - ny * sin(k), dy: nx * sin(k) + ny * cos(k) };
 }
 function wstega(c, j, m) { // odcinki od każdego boku do środka kafla: { numer boku: punkty }
-  const e = [0, 1, 2, 3, 4, 5].filter(i => m >> i & 1), B = e.map(i => bokDrogi(c, j, i)), w = {}, X = hx(c) + (los01(c, j, 20) - .5) * 46, Y = hy(j) + (los01(c, j, 21) - .5) * 30; let tx = 0, ty = 0;
-  if (e.length === 2) { const a = atan2(B[1].y - B[0].y, B[1].x - B[0].x) + (los01(c, j, 22) - .5) * 1.5; tx = cos(a) * 26; ty = sin(a) * 26; }
+  const e = [0, 1, 2, 3, 4, 5].filter(i => m >> i & 1), B = e.map(i => bokDrogi(c, j, i)), w = {}, X = hx(c) + (los01(c, j, 20) - .5) * 26, Y = hy(j) + (los01(c, j, 21) - .5) * 18; let tx = 0, ty = 0;
+  if (e.length === 2) { const a = atan2(B[1].y - B[0].y, B[1].x - B[0].x) + (los01(c, j, 22) - .5) * .8; tx = cos(a) * 26; ty = sin(a) * 26; }
   e.forEach((i, n) => { const q = B[n], z = n ? -1 : 1, x1 = q.x + q.dx * 30, y1 = q.y + q.dy * 30, x2 = X - tx * z, y2 = Y - ty * z, o = w[i] = []; for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; o.push([u * u * u * q.x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * X, u * u * u * q.y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * Y]); } });
   return w;
 }
-const SKALA = 442 / (HW + 2.4), ODL = 27; // połowa szerokości ścieżki
+const SKALA = 442 / (HW + 2.4), ODL = 33; // połowa szerokości ścieżki
 let kamDane = null;
 function kamienie() { if (kamDane) return kamDane; const wez = n => { const c = document.createElement('canvas'); c.width = I[n].width; c.height = I[n].height; const k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(I[n], 0, 0); return k.getImageData(0, 0, c.width, c.height).data; }; return kamDane = { w: I.bruk.width, h: I.bruk.height, kol: wez('bruk'), nr: wez('bruk_nr') }; }
 function kafelDrogi(k) {
@@ -554,7 +563,7 @@ function kafelDrogi(k) {
     const i = (y * 442 + x) * 4; if (D[i + 3] < 8) continue; const G = (y >> 3) * 57 + (x >> 3), od = gr[G]; if (od > ODL * 2.3) continue;
     const fx = (x & 7) / 8, fy = (y & 7) / 8, dd = (gr[G] * (1 - fx) + gr[G + 1] * fx) * (1 - fy) + (gr[G + 57] * (1 - fx) + gr[G + 58] * fx) * fy;
     const wx = X0 + x, wy = Y0 + y, t = (((wy % h) + h) % h * w + ((wx % w) + w) % w) * 4, sx = wx + nr[t] - 128, sy = wy + nr[t + 1] - 128, id = sx * 1e5 + sy; let v = id === oid ? ov : pam.get(id);
-    if (v === undefined) { const l = los01(sx >> 1, sy >> 1, 40), q = odl2(sx / SKALA, sy / SKALA); v = q < ODL * (.72 + .5 * l) && los01(sx >> 1, sy >> 1, 41) > .05 ? .82 + .18 * l : 0; pam.set(id, v); }
+    if (v === undefined) { const l = los01(sx >> 1, sy >> 1, 40), q = odl2(sx / SKALA, sy / SKALA); v = q < ODL * (.88 + .26 * l) ? 1 : 0; pam.set(id, v); }
     oid = id; ov = v;
     const cie = .34 * max(0, min(1, (ODL * 1.75 - dd) / (ODL * .9))); // udeptana, ciemniejsza ziemia pod kamieniami i tuż obok
     D[i] = D[i] * (1 - cie) + 12 * cie; D[i + 1] = D[i + 1] * (1 - cie) + 12 * cie; D[i + 2] = D[i + 2] * (1 - cie) + 30 * cie;
