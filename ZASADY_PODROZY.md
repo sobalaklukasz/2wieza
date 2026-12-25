@@ -39,6 +39,7 @@ Codex zrobił 6 mrocznych stylów dla 16+: `style16_1-3.jpg`, `style16_4-6.jpg`,
 - Proste kształty są najczytelniejsze, ale wyglądają najbardziej dziecinnie, a gra jest 16+.
 - Potwory nie dostają czerwieni ani mocnego różu, żeby nie myliły się z pociskami.
 - Glutek w klatce lotu ma być mniej rozciągnięty, żeby zachował swój kształt.
+- **Warianty drzeworytu** (autor o nie poprosił): `drzeworyt_1.jpg`, `drzeworyt_2.jpg`, numery 14-19, oryginały w `probki/drzeworyt/`. Polecane: 19 (Jeden kolor) jako podstawa, z wzorami z 18 (Słowiański) na szacie maga i bossach. Tło zostaje granatowe jak w menu, nie czarne.
 - Te sceny to obrazki poglądowe. W grze mapa i każda postać będą osobnymi grafikami.
 - Grzyby wyszły w kilku scenach z nogami. W grze mają być bez nóg, bo skaczą.
 - 4 (Malowany) i 5 (Cienie) są najładniejsze w dużym rozmiarze, więc mogą służyć do teł i ekranu tytułowego.
@@ -123,5 +124,5 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
 - [x] Gdzie: 2wieza.
-- [ ] Wygląd postaci i potworów: wybór stylu 1-13.
+- [ ] Wygląd postaci i potworów: wybór stylu 1-19.
 - [ ] Znak autora, żeby zacząć pisać kod gry.
