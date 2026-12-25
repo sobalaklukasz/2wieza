@@ -299,3 +299,36 @@ Propozycje cech (NIEZATWIERDZONE):
 - **Pustki:** mocniejsze i szersze wciąganie / mało życia.
 
 Ukryte postacie bez miejsca w tym układzie: Ognisty mistrz, Kupiec, Kowal run, Mag chaosu. Zostają ukryte w kodzie.
+
+## 11. Analiza żywiołów i kapeluszy (propozycje, NIEZATWIERDZONE)
+
+Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrubione** = proponowana zmiana lub nowość, reszta jest już w grze. Obraz: `zywioly_i_kapelusze.png`.
+
+| Żywioł | Różdżka | Ulepszona | 1 runa | 2 runy | Kapelusz | Cecha | Plus | Minus |
+|---|---|---|---|---|---|---|---|---|
+| — | dowolna | — | — | — | Ucznia | brak, wszystkie żywioły | — | — |
+| Ogień | wybuchający pocisk | większy wybuch | **podpala: krótko i mocno** | pali mocniej, ogień na ziemi | Wybuchów | większe wybuchy, zabici też wybuchają | **obrażenia** | połowa życia |
+| Lód | **szybkie odłamki, co 3. trafienie w tego samego wroga wbija wielki sopel** | 3 odłamki naraz | spowalnia | zamraża | Lodu | **wrogowie blisko maga są spowolnieni** | **życie** | wolniejszy ruch |
+| Burza | piorun skacze na 2 wrogów | skacze na 4 | wróg dostaje więcej obrażeń | jeszcze więcej obrażeń | Burzy | +2 skoki, każdy mocniejszy | **tempo ataku** | **krótszy zasięg** |
+| Woda | zamyka wroga w bańce, która pęka | 2 bańki | pryska na sąsiadów | **większy prysk i druga fala po chwili** | Fal | **pękająca bańka rani wszystkich obok** | **szybkość ruchu** | **mniejsze obrażenia** |
+| Trucizna | **fiolka rzucana łukiem nad wrogami, zostawia chmurę** | większa chmura, dłużej | **zatruwa: słabo, ale aż do śmierci** | przeskakuje po śmierci wroga | Trucizny | trucizny się sumują | **zasięg** | **wolniejsze tempo ataku** |
+| Natura | walczący duszek | 3 duszki | unieruchamia wroga | unieruchamia też sąsiadów | Natury | **jeden duszek więcej, żyją dłużej** | **regeneracja** | droższe runy |
+| Światło | promień przez całą linię | szerszy i dłuższy | więcej krytyków | krytyki oślepiają | Światła | **krytyki biją dużo mocniej** | szansa na krytyk | **droższe przedmioty** |
+| Śmierć | wiązka w 1 wroga, leczy maga | 2 wiązki | trafienia leczą | zabójstwa też leczą | **Śmierci** | **zabójstwa leczą** | **im mniej życia, tym mocniej bije** | **brak regeneracji** |
+| Kamień | głaz toczy się i odpycha | pęka na kamyki | odpycha | **odepchnięty wróg rani tych, na których wpadnie** | **Kamienia** | **tarcza blokuje 3 pierwsze trafienia w każdej fali** | **mocniejsze odpychanie** | **wolniej awansuje** |
+| Pustka | kula wciąga i wybucha | wciąga mocniej i z daleka | **zabija od razu wroga, któremu zostało mało życia** | **robi to wcześniej, przy większym życiu** | **Pustki** | **wciągnięci wrogowie dostają więcej obrażeń** | **przyciąga złoto z daleka** | **mniej złota z wrogów** |
+
+**Co się powtarzało**
+
+- **Bańki:** woda i trucizna strzelają bańką. Trucizna dostaje fiolkę.
+- **Lód:** różdżka to zwykłe pociski bez własnej sztuczki. Dostaje sopel.
+- **Pustka i woda (runy):** obie ranią wrogów obok trafionego. Pustka dobija osłabionych (nie działa na bossów).
+- **Kamień i pustka (2 runy):** identyczne ogłuszenie. Oba efekty wymienione.
+- **Woda i lód (runy):** oba spowalniają. Woda traci spowolnienie.
+- **Ogień i trucizna (runy):** oba to obrażenia w czasie. Ogień krótko i mocno, trucizna słabo i długo.
+- **Kapelusze wybuchów, fal, trucizny i światła:** wszystkie miały minus "mniej życia". Teraz każdy ma inny.
+- **Kapelusz fal:** jego cecha działa dopiero z runą wody, więc na start nic nie daje.
+- **Kapelusz lodu:** cecha (runy zasilają 3 różdżki) nie ma związku z lodem.
+- **Kapelusz burzy:** tylko 2 różdżki, co kłóci się ze startem z trzema.
+
+**Podobne, ale zostaje:** promień światła (cała linia) i wiązka śmierci (jeden wróg); głaz (odpycha) i kula pustki (wciąga); zamrożenie i pnącza natury.
