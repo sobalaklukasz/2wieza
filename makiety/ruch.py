@@ -38,25 +38,27 @@ COL={'mag':[(None,),(28,1.15,1.45),(200,1.05,1.5),(140,.9,1.25),(48,1.1,1.7),(32
  'grzyb':[(None,),(172,.75,.85),(268,.7,.95),(205,.75,.95),(95,.75,.85),(320,.6,1.0)],
  'duch':[(None,),(205,1,1),(268,1,1.02),(46,1,1.05),(100,1,1),(320,.8,1.02)]}
 WHO=('mag','slime','grzyb','duch')
+def trim(a): i=np.flatnonzero((a[...,3]>90).sum(1)>1); return a[i[0]:i[-1]+1]
 def load(st):
+    PART['slime']=(55,150,.5) if st[:2]=='10' else (62,150,.28); PART['grzyb']=(8,50,.55) if st[:2]=='10' else (22,50,.52)
     c=cells(key(R+f'ruch/{st}.png')); assert [len(r) for r in c]==[4,4],[len(r) for r in c]
-    return {w:(c[0][k],c[1][k]) for k,w in enumerate(WHO)}
+    return {w:(trim(c[0][k]),trim(c[1][k])) for k,w in enumerate(WHO)}
 def font(n):
     f=ImageFont.truetype('mk/Baloo.ttf',n); f.set_variation_by_axes([700]); return f
 def fit(i,h): return i.resize((max(1,round(i.width*h/i.height)),max(1,round(h))),Image.LANCZOS)
-def colours():
+def colours(L,out):
     W=Image.new('RGB',(1240,2*(4*200+90)+20),(16,13,46)); d=ImageDraw.Draw(W); y=0
-    for st,t in (('06_komiks','6. Komiks'),('07_drzeworyt','7. Drzeworyt')):
+    for st,t in L:
         F=load(st); d.text((24,y+48),t,font=font(50),fill=(255,217,138),anchor='lm'); y+=86
         for w in WHO:
             bg=Image.open(R+f'puste/{st}.png').convert('RGB').crop((140,520,880,640)).resize((1200,194)); W.paste(bg,(20,y))
             for k,c in enumerate(COL[w]):
-                s=im(paint(F[w][0],w,*c)); s=s.resize((round(s.width*1.5),s.height)) if w=='slime' else s; s=fit(s,{'mag':176,'slime':140,'grzyb':160,'duch':150}[w]); W.paste(s,(20+100+k*200-s.width//2,y+97-s.height//2),s)
+                s=im(paint(F[w][0],w,*c)); s=s.resize((round(s.width*1.5),s.height)) if w=='slime' and st[:2] in ('06','07') else s; s=fit(s,{'mag':176,'slime':112,'grzyb':150,'duch':140}[w]); W.paste(s,(20+100+k*200-s.width//2,y+97-s.height//2),s)
             y+=200
-    W.save('../kolory_proba.jpg',quality=92)
+    W.save(f'../{out}.jpg',quality=92)
 def movie(st,out):
-    F=load(st); S=2; w,h=390*S,585*S; bg=Image.open(R+f'puste/{st}.png').convert('RGB').resize((w,h),Image.LANCZOS)
-    sc={k:v for k,v in (('mag',92),('slime',68),('grzyb',80),('duch',84))}
+    egg=st[:2] in ('06','07'); F=load(st); S=2; w,h=390*S,585*S; bg=Image.open(R+f'puste/{st}.png').convert('RGB').resize((w,h),Image.LANCZOS)
+    sc={k:v for k,v in (('mag',84),('slime',60 if st[:2] in ('06','07') else 46),('grzyb',66),('duch',62))}
     base={k:F[k][0].shape[0] for k in WHO}
     pre={}
     def spr(who,fr,ci,sx=1,sy=1,flash=0,flip=0):
@@ -73,8 +75,8 @@ def movie(st,out):
             per=.8; u=(t+j*.13)%T; q=int(u/per); f=u/per-q; q%=6
             go=min(1,max(0,(f-.3)/.6)); m=(q+go) if q<3 else (6-q-go); x,y=p[0]+v[0]*m,p[1]+v[1]*m
             if f<.3: # on the ground: frame B, eases back up
-                e=math.sin(f/.3*math.pi); g=(.86,1.25) if who=='slime' else (1,1); s=spr(who,1,ci,g[0]*(1+.05*e),g[1]*(1-.08*e),flash=1 if (j==1 and q==2) else 2 if (j==3 and q in(3,4)) else 0); z=0
-            else: z=math.sin(go*math.pi)*(26 if who=='slime' else 18); e=math.sin(go*math.pi); g=(1.22,.8) if who=='slime' else (1.04,.9); s=spr(who,0,ci,g[0]*(1.06-.08*e),g[1]*(.94+.08*e),flash=2 if (j==3 and q in(3,4)) else 0)
+                e=math.sin(f/.3*math.pi); g=(.86,1.25) if egg and who=='slime' else (1,1); s=spr(who,1,ci,g[0]*(1+.05*e),g[1]*(1-.08*e),flash=1 if (j==1 and q==2) else 2 if (j==3 and q in(3,4)) else 0); z=0
+            else: z=math.sin(go*math.pi)*(26 if who=='slime' else 18); e=math.sin(go*math.pi); g=(1.22,.8) if egg and who=='slime' else (1.02,.98); s=spr(who,0,ci,g[0]*(1.06-.08*e),g[1]*(.94+.08*e),flash=2 if (j==3 and q in(3,4)) else 0)
             items.append((y,x,z,s))
         a=t/T*2*math.pi
         for j,(ci,p) in enumerate(((0,(300,95)),(2,(75,290)))):
@@ -90,4 +92,7 @@ def movie(st,out):
     for q,k in enumerate((4,30,58,66)): W.paste(Image.open(f'{D}/{k:03d}.png').resize((w//2,h//2)),(q*w//2,0))
     W.save(f'chk_{out}.jpg')
 if __name__=='__main__':
-    {'kolory':colours,'komiks':lambda:movie('06_komiks','ruch_komiks'),'drzeworyt':lambda:movie('07_drzeworyt','ruch_drzeworyt')}[sys.argv[1]]()
+    a=sys.argv[1]
+    if a=='kolory1': colours((('06_komiks','6. Komiks'),('07_drzeworyt','7. Drzeworyt')),'kolory_proba')
+    elif a=='kolory2': colours((('10_lalki','10. Lalki'),('11_ksztalty','11. Proste kształty')),'kolory_proba_2')
+    else: movie(a,'ruch_'+a[3:])

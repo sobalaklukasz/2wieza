@@ -33,8 +33,10 @@ Codex zrobił 6 mrocznych stylów dla 16+: `style16_1-3.jpg`, `style16_4-6.jpg`,
 
 - **Polecany: 6, Komiks.** W małym rozmiarze jest najczytelniejszy: jasne potwory, mocne czarne cienie, mało szczegółów. Najłatwiej też utrzymać go tak samo w wielu obrazkach.
 - **Sceny na mapie:** `mapa_style_1.jpg` i `mapa_style_2.jpg`, 8 stylów (Komiks oraz 7 nowych, numery 7-13). Oryginały są w `probki/mapa/`. Najczytelniejsze są 6 (Komiks) i 11 (Proste kształty), najbardziej efektowny jest 10 (Lalki).
-- **Próba ruchu i kolorów** dla stylów 6 i 7: `ruch_komiks.gif`, `ruch_drzeworyt.gif`, `kolory_proba.jpg`. Codex rysuje 2 klatki na jaskraworóżowym tle, skrypt `makiety/ruch.py` je wycina. Resztę ruchu (skok, zgniecenie, kołysanie) robi kod.
+- **Próba ruchu i kolorów** dla stylów 6, 7, 10 i 11: `ruch_komiks`, `ruch_drzeworyt`, `ruch_lalki`, `ruch_ksztalty` (pliki `.gif` i `.mp4`), `kolory_proba.jpg`, `kolory_proba_2.jpg`. Codex rysuje 2 klatki na jaskraworóżowym tle, skrypt `makiety/ruch.py` je wycina. Resztę ruchu (skok, zgniecenie, kołysanie) robi kod.
 - Kolor zmienia się tylko na wybranej części: szata maga, ciało glutka, kapelusz grzyba. Kości, oczy i cienie zostają. Jeden rysunek wystarcza więc na wiele odmian, kolory kapeluszy oraz stany (trafiony biały, zamrożony niebieski).
+- W Lalkach zmiana koloru zostawia plamy starego koloru (grzyb, góra glutka). Jeśli ten styl wygra, Codex narysuje te części w szarości, a kolor nada kod.
+- Proste kształty są najczytelniejsze, ale wyglądają najbardziej dziecinnie, a gra jest 16+.
 - Potwory nie dostają czerwieni ani mocnego różu, żeby nie myliły się z pociskami.
 - Glutek w klatce lotu ma być mniej rozciągnięty, żeby zachował swój kształt.
 - Te sceny to obrazki poglądowe. W grze mapa i każda postać będą osobnymi grafikami.
