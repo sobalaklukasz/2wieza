@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Wieża Maga: test Figurek</title>
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<header id="gora">
+  <button id="wroc" class="ikona" aria-label="Wróć do gry">
+    <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <ol id="droga" aria-hidden="true"></ol>
+  <button id="dzwiek" class="ikona" aria-label="Dźwięk">
+    <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="fala" d="M16 9c1.600 1.600 1.600 4.400 0 6M18.500 6.500c3 3 3 8 0 11"/><path class="cisza" d="m17 9 5 6m0-6-5 6"/></svg></button>
+</header>
+
+<button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img src="g/przycisk_ratunek.webp" alt=""><i></i></button>
+
+<main id="wybor" hidden>
+  <h1>Wybierz różdżkę</h1>
+  <div id="karty" role="radiogroup" aria-label="Różdżka"></div>
+  <button id="graj" class="glowny">Ruszaj</button>
+  <div id="etapy" role="radiogroup" aria-label="Test: od którego miejsca zacząć"></div>
+</main>
+
+<section id="koniec" hidden>
+  <h2></h2>
+  <p id="wynik"><img src="g/monety.webp" alt="Monety"><b></b></p>
+  <button id="jeszcze" class="glowny"></button>
+  <button id="inna" class="drugi">Inna różdżka</button>
+</section>
+
+<p id="laduje">Rozkładam planszę…</p>
+<script src="gra.js"></script>
+</body>
+</html>

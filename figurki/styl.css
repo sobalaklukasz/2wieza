@@ -1,0 +1,42 @@
+:root{--noc:#0d0a1e;--papier:#e9dcc0;--tusz:#2a1d33;--zloto:#e2b04a;--braz:#6d4b2c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:var(--noc);color:var(--papier);font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;touch-action:none}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--zloto);outline-offset:3px}
+#gora{position:fixed;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.ikona{width:44px;height:44px;border-radius:50%;background:#1c1533e0;box-shadow:inset 0 0 0 2px var(--braz),0 3px 8px #0008;pointer-events:auto}
+.ikona svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:var(--papier);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#dzwiek .cisza,#dzwiek.nie .fala{display:none}#dzwiek.nie .cisza{display:inline}
+#droga{display:flex;gap:7px;list-style:none;padding:0}
+#droga li{width:18px;height:18px;border-radius:4px;background:#1c1533d0;box-shadow:inset 0 0 0 1.500px #6d6390}
+#droga li.byl{background:#6d6390}#droga li.jest{background:var(--zloto);box-shadow:0 0 0 2px #0d0a1e,0 0 0 3.500px var(--zloto)}
+#droga li.boss{width:24px;clip-path:polygon(0 15%,25% 50%,50% 0,75% 50%,100% 15%,92% 100%,8% 100%);background:#6d6390}
+#droga li.boss.jest,#droga li.boss.byl{background:var(--zloto)}
+#ratunek{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:88px;height:88px;padding:0;border-radius:50%;filter:drop-shadow(0 5px 5px #000a);transition:transform .1s}
+#ratunek img{width:100%;height:100%;display:block;pointer-events:none}
+#ratunek i{position:absolute;inset:2px;border-radius:50%;background:conic-gradient(#0000 var(--ile,100%),#0d0a1ecc 0);pointer-events:none}
+#ratunek:active,#ratunek.wcisk{transform:scale(.88)}
+#wybor{position:fixed;inset:auto 0 0;padding:44px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;background:linear-gradient(#0d0a1e00,#0d0a1ee8 60px)}
+h1,h2{font-weight:700;text-wrap:balance;text-shadow:0 2px 6px #000}
+h1{font-size:25px}h2{font-size:34px}
+#karty{display:flex;gap:10px;width:100%;max-width:460px}
+.karta{flex:1;min-width:0;padding:8px 6px 12px;border-radius:10px;background:var(--papier);color:var(--tusz);box-shadow:inset 0 0 0 4px var(--papier),inset 0 0 0 5.500px #b59d72,0 5px 0 #a48d64,0 10px 14px #000a;transition:transform .16s,box-shadow .16s}
+.karta svg{display:block;width:100%;height:92px}
+.karta b{display:block;font-size:19px;line-height:1.200}
+.karta span{display:block;font-size:14px;line-height:1.250;margin-top:2px}
+.karta[aria-checked=true]{transform:translateY(-10px) rotate(-1.200deg);box-shadow:inset 0 0 0 4px var(--papier),inset 0 0 0 7px var(--kol),0 8px 0 #a48d64,0 18px 20px #000a}
+.glowny{min-width:210px;padding:13px 28px 14px;border-radius:9px;background:var(--zloto);color:var(--tusz);font-size:22px;font-weight:700;box-shadow:0 5px 0 #8f6521,0 10px 14px #0009}
+.glowny:active{transform:translateY(4px);box-shadow:0 1px 0 #8f6521}
+.drugi{padding:12px 20px;font-size:18px;text-decoration:underline;text-underline-offset:4px}
+#etapy{display:flex;gap:6px}
+#etapy button{width:46px;height:46px;border-radius:9px;background:#1c1533;box-shadow:inset 0 0 0 1.500px #4a406e;opacity:.7}
+#etapy img{width:34px;height:34px;object-fit:contain;display:block;margin:auto;pointer-events:none}
+#etapy [aria-checked=true]{opacity:1;box-shadow:inset 0 0 0 2.500px var(--zloto)}
+#koniec{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d0a1eb8;animation:wejdz .35s}
+#wynik{display:flex;align-items:center;gap:10px;font-size:28px}#wynik img{width:52px}
+#laduje{position:fixed;inset:0;display:grid;place-items:center;font-size:20px;pointer-events:none}
+@keyframes wejdz{from{opacity:0}}
+@media (max-height:640px){.karta svg{height:60px}#wybor{gap:9px}h1{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.karta,#ratunek{transition:none}#koniec{animation:none}}
