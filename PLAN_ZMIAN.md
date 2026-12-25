@@ -2,6 +2,8 @@
 
 Notatki projektowe do późniejszych zmian w grze. Spisane 2026-12-25 na podstawie wypowiedzi autora.
 
+> Aktualne ustalenia: `ZASADY_PODROZY.md`. Styl gry (Figurki): `STYL_FIGURKI.md`.
+
 ## 1. Tryby gry (menu główne)
 
 Dwa główne sposoby gry:

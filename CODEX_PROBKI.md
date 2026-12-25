@@ -1,5 +1,7 @@
 # Zlecenie: próbki stylu z Codexa
 
+> **Nieaktualne:** styl jest już wybrany (Figurki). Obecny sposób pracy opisuje `STYL_FIGURKI.md`, sekcja 5.
+
 Dla Claude Code albo Codexa uruchomionego **na komputerze autora**. Autorowi odpowiadaj po polsku, krótko i prosto. **Nie pisz kodu gry.**
 
 1. Repo `sobalaklukasz/2wieza`, gałąź `claude/intelligent-tesla-ns7tvq`.

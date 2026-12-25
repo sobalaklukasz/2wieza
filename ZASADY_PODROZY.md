@@ -10,11 +10,9 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - **Kolorystyka** zostaje obecna, wzorem jest tło menu głównego.
 - **Szop zostaje** i na razie jest jedynym zwierzakiem. Wybór innych może wrócić później.
 - **Nowa wersja trafia na 2wieza,** czyli na obecną stronę testową. Wydana gra (`wizzzrd`) zostaje bez zmian.
-- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Czego nie chce: bardzo widocznych pikseli, niespójnych kolorów i grubego obrysu wokół wszystkiego. Najpierw próbujemy styl gładki. Gdyby się nie sprawdził, wracamy do pixel artu z większą liczbą detali.
+- **Styl grafiki: Figurki** (decyzja autora). Gra wygląda i rusza się jak nocna gra planszowa z malowanymi figurkami. Przerabiamy grę pod ten styl i upraszczamy ją. Wszystkie zasady są w **`STYL_FIGURKI.md`**. Wszystkie grafiki powstają od nowa w Codexie. Czego autor nie chce: widocznych pikseli, niespójnych kolorów i grubego obrysu.
 - **Samouczek płynie w trakcie gry.** Żadnych plansz z tekstem. `magia_komiks.png` to tylko wyjaśnienie dla autora.
 - **Magia: runy w różdżkach, między różdżkami i w przyciskach** (niżej). Odrzucone: pięć miejsc oraz przyciski zależne od kapelusza.
-- **Styl grafiki:** próbujemy gładki. Mag, glutek, grzyb i szop z moich prób się nie podobają. Codex zrobi nowe, w kierunku Brotato lub The Binding of Isaac.
-- **Postacie i potwory** można wymienić. Slime się podoba i zostaje. Jeśli Codex nie zrobi reszty w podobnym pikselowym stylu, wolno zmienić styl.
 - **Potwór zawsze wyróżnia się kolorem na tle.**
 - **Czerwony jest dla wszystkich pocisków potworów,** żeby gracz wiedział, czego unikać.
 - **Wersja testowa** ma reset postępu i ustawianie konta na wybrany etap, np. po pierwszej krainie.
@@ -29,30 +27,7 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 
 ### Styl grafiki
 
-Codex zrobił 6 mrocznych stylów dla 16+: `style16_1-3.jpg`, `style16_4-6.jpg`, a w wielkości z gry `style16_male.jpg`. Oryginały są w `probki/`.
-
-- **Polecany: 6, Komiks.** W małym rozmiarze jest najczytelniejszy: jasne potwory, mocne czarne cienie, mało szczegółów. Najłatwiej też utrzymać go tak samo w wielu obrazkach.
-- **Sceny na mapie:** `mapa_style_1.jpg` i `mapa_style_2.jpg`, 8 stylów (Komiks oraz 7 nowych, numery 7-13). Oryginały są w `probki/mapa/`. Najczytelniejsze są 6 (Komiks) i 11 (Proste kształty), najbardziej efektowny jest 10 (Lalki).
-- **Próba ruchu i kolorów** dla stylów 6, 7, 10 i 11: `ruch_komiks`, `ruch_drzeworyt`, `ruch_lalki`, `ruch_ksztalty` (pliki `.gif` i `.mp4`), `kolory_proba.jpg`, `kolory_proba_2.jpg`. Codex rysuje 2 klatki na jaskraworóżowym tle, skrypt `makiety/ruch.py` je wycina. Resztę ruchu (skok, zgniecenie, kołysanie) robi kod.
-- Kolor zmienia się tylko na wybranej części: szata maga, ciało glutka, kapelusz grzyba. Kości, oczy i cienie zostają. Jeden rysunek wystarcza więc na wiele odmian, kolory kapeluszy oraz stany (trafiony biały, zamrożony niebieski).
-- W Lalkach zmiana koloru zostawia plamy starego koloru (grzyb, góra glutka). Jeśli ten styl wygra, Codex narysuje te części w szarości, a kolor nada kod.
-- Proste kształty są najczytelniejsze, ale wyglądają najbardziej dziecinnie, a gra jest 16+.
-- Potwory nie dostają czerwieni ani mocnego różu, żeby nie myliły się z pociskami.
-- Glutek w klatce lotu ma być mniej rozciągnięty, żeby zachował swój kształt.
-- **Warianty drzeworytu** (autor o nie poprosił): `drzeworyt_1.jpg`, `drzeworyt_2.jpg`, numery 14-19, oryginały w `probki/drzeworyt/`. Polecane: 19 (Jeden kolor) jako podstawa, z wzorami z 18 (Słowiański) na szacie maga i bossach. Tło zostaje granatowe jak w menu, nie czarne.
-- **Kolejne style:** `inne_style_1.jpg`, `inne_style_2.jpg`, numery 20-27, oryginały w `probki/inne/`. Krótka lista do wyboru: 23 (Teatr cieni), 20 (Mieszanka drzeworytów), 10 (Lalki), 6 (Komiks). Polecany: 23, bo ma kolory menu, postacie świecą na ciemnym tle, a skromna animacja pasuje do teatru z papieru.
-- Do poprawy: w 20 las jest za jasny, w 23 czerwone pociski dostały wzór płatka śniegu (mają być gładkie).
-- **Test stylu 27 (Figurki), autor o niego poprosił:** `ruch_figurki.gif` / `.mp4`, osobne grafiki w `probki/figurki/osobno/` (podgląd: `figurki_osobno.jpg`), pusta plansza `probki/figurki/3_plansza.png`.
-  - Jeden rysunek na postać, żadnych klatek. Ruch robi kod: figurka jest przestawiana skokami, stuka o planszę i chwieje się; przy strzale przechyla się w stronę celu; pokonana przewraca się i jest zabierana z planszy; ciężki boss spada, a inne figurki podskakują.
-  - Magia to plastikowe żetony, pocisk potwora to czerwona kulka, która się toczy, miejsce lądowania bossa pokazuje czerwony pierścień.
-  - Do sprawdzenia: tłum potworów naraz (podstawki zajmują miejsce) i zmiana kolorów figurek.
-  - Pomysły, jeszcze bez decyzji: kraina to nowa plansza rozkładana na stole, sklep jako pudełko z przegródkami, losowanie nowych towarów rzutem kością.
-- Te sceny to obrazki poglądowe. W grze mapa i każda postać będą osobnymi grafikami.
-- Grzyby wyszły w kilku scenach z nogami. W grze mają być bez nóg, bo skaczą.
-- 4 (Malowany) i 5 (Cienie) są najładniejsze w dużym rozmiarze, więc mogą służyć do teł i ekranu tytułowego.
-- Mag jest fioletowy i na granatowej ścieżce trochę ginie. Dostanie jaśniejszą krawędź albo jaśniejszy akcent.
-- Paleta z tła menu, każdy żywioł ma jeden odcień, czerwony jest tylko dla ataków potworów.
-- Oczy glutka wyszły kanciaste, bo wzór jest z pikseli. W ostatecznej wersji będą gładkie.
+Wybrany: **27, Figurki** (`STYL_FIGURKI.md`). Pozostałe próby zostają w repozytorium tylko jako historia: `style16_*.jpg`, `mapa_style_*.jpg`, `drzeworyt_*.jpg`, `inne_style_*.jpg`, `ruch_*.gif` innych stylów.
 
 ### Magia (`ekran_run_8.png`, decyzja autora)
 
@@ -107,7 +82,8 @@ Zasady wspólne:
 
 ### Potwory
 
-- Generator obrazków słabo radzi sobie z klatkami chodzenia. Wybieramy więc potwory, które ruszają się jak slime: skaczą, lewitują albo się toczą. Wystarcza im jeden obrazek, a ruch robi kod.
+- Figurka jest sztywna, więc każdy potwór to jeden obrazek na podstawce, a ruch robi kod. Nie trzeba już wybierać tylko potworów, które skaczą albo lewitują.
+- Propozycja: mniej potworów naraz, ale silniejszych (szczegóły w `STYL_FIGURKI.md`).
 
 ### Wersja testowa
 
@@ -119,7 +95,7 @@ Egzamin działa na zasadach Próby, więc powstanie razem z nią. Na razie Podr�
 
 ## Codex
 
-**Kolejność (propozycja):** najpierw 6 próbek stylu (`CODEX_PROBKI.md`), każda z tym samym zestawem: mag, slime, grzyb, duch, szop oraz przycisk z runą. Autor wybiera jedną, a dopiero potem powstaje reszta. We wszystkich próbkach zostają kolory tła menu, slime o podobnym kształcie, jasne potwory i czerwone ataki potworów.
+Styl jest wybrany, więc kolejne zlecenia to figurki, żetony i plansze (sposób pracy: `STYL_FIGURKI.md`, sekcja 5).
 
 Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma programu, a serwery OpenAI są zablokowane, więc obrazki powstają na komputerze autora. Połączenie działa od 2026-12-25: osobny folder `wieza-probki`, skrypt `probki/zrob.py`, wyniki trafiają na tę gałąź.
 
@@ -131,5 +107,6 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
 - [x] Gdzie: 2wieza.
-- [ ] Wygląd postaci i potworów: wybór stylu 1-27, najlepiej z krótkiej listy: 23, 20, 10, 6.
+- [x] Wygląd postaci i potworów: styl 27, Figurki.
+- [ ] Uproszczenia gry pod ten styl (`STYL_FIGURKI.md`, sekcja 4).
 - [ ] Znak autora, żeby zacząć pisać kod gry.
