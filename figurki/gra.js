@@ -41,8 +41,8 @@ function filtr(i, kol, moc) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=7'; }))).then(() => {
-    for (let i = 0; i < 6; i++) { I['c' + i] = filtr(I['h0_' + i], '#0c2028', .16); I['m' + i] = filtr(I['h0_' + i], '#0a1a24', .3); }
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=8'; }))).then(() => {
+    for (let i = 0; i < 12; i++) { I['c' + i] = filtr(I['h0_' + i], '#0c2028', .16); I['m' + i] = filtr(I['h0_' + i], '#0a1a24', .3); }
     for (const k in I) if (/^l_/.test(k)) I[k + 'm'] = filtr(I[k], '#070817', .5); // głębiej w lesie jest ciemniej
     for (const k of [...Object.keys(FIG), ...pek]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
   });
@@ -107,7 +107,7 @@ function nowaMapa(od) {
     if (we >= 0) for (const [c, j] of kor) kafle.push({ c, j, droga: 1 << we | 1 << (we + 3) % 6, kor: 1 });
     const dal = q => hypot(hx(q[0] - wej[0]), hy(q[1] - wej[1]) * 1.3);
     lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => kafle.push({ c, j, droga: we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0, wyjscie: (maska.get(klucz(c, j)) || 0) & ~(we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0) }));
-    kafle.forEach((k, n) => { k.ziemia = floor(random() * 6); k.t = 0; k.stan = 'pudelko'; k.op = n * .03; });
+    kafle.forEach((k, n) => { k.ziemia = floor(random() * 12); k.t = 0; k.stan = 'pudelko'; k.op = n * .03; });
     const las = zalesienie(lista, pola, [...kor, ...korWy], 3, dal), pas = zalesienie(kor, new Set([...pola.keys(), ...kor.map(q => klucz(...q)), ...las.map(k => klucz(k.c, k.j))]), [...lista, ...kor], 2, dal);
     const poz = q => ({ x: hx(q[0]), y: hy(q[1]) }), kr = we < 0 ? { x: 0, y: -1 } : { x: hx(SASIAD[we][0]), y: hy(SASIAD[we][1]) }, l = hypot(kr.x, kr.y) || 1;
     mapa.push({ ...p, nr: i, szlak: tr.map(q => klucz(...q)), pola: lista, zbior: pola, kafle, las, pas, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
@@ -131,7 +131,7 @@ function zalesienie(lista, zajete, drogi, rzedy, dal) {
       const nad = [[0, -2], [1, -1], [-1, -1]].some(([a, b]) => wolne.has(klucz(c + a, j + b))), oz = [], x = hx(c), y = hy(j), daj = (n, w, dx, dy) => oz.push({ n, w: w * los(.92, 1.08), x: x + dx + los(-7, 7), y: y + dy + los(-4, 4), l: random() < .5 ? -1 : 1 });
       if (nad) { daj(random() < .5 ? 'k2' : 'k1', 118, -26, 14); daj(['k1', 'k2', 'gl'][floor(random() * 3)], 92, 38, 40); }
       else { if (gl === 1 && rzedy > 2 && --posag === 0) daj('po', 92, 0, 26); else daj('d' + (1 + floor(random() * 4)), gl === 1 ? 158 : 176, los(-16, 16), 18); if (gl < 3) daj(random() < .75 ? 'k1' : 'gl', 84, los(-45, 45), 46); }
-      las.push({ c, j, mur: 1, gl, oz, ziemia: floor(random() * 6), t: 0, stan: 'pudelko', op: .1 + dal([c, j]) / 1300 });
+      las.push({ c, j, mur: 1, gl, oz, ziemia: floor(random() * 12), t: 0, stan: 'pudelko', op: .1 + dal([c, j]) / 1300 });
     }
     front = nast;
   }
@@ -447,7 +447,17 @@ function kompas(w, h, tx, ty) {
   const X = max(34, min(w - 34, x)), Y = max(140, min(h - 130, y)), z = 1 + .08 * sin(S.t * 6); g.save(); g.translate(X, Y); g.scale(z, z); g.fillStyle = '#0b0818'; g.beginPath(); g.arc(0, 2, 23, 0, 7); g.fill(); g.fillStyle = '#e2b04a'; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = '#8f6521'; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.stroke(); g.rotate(atan2(y - Y, x - X)); g.scale(1.25, 1.25); g.fillStyle = '#2a1d33'; g.translate(2, 0); g.fill(GROT); g.restore();
 }
 const gotowe = new Map();
-function obrazKafla(k) { const id = k.ziemia * 64 + k.droga; let o = gotowe.get(id); if (!o) { if (gotowe.size > 60) gotowe.clear(); gotowe.set(id, o = zlozKafel(I, k.ziemia, k.droga)); } return o; }
+/* łączenia: każdy bok między dwoma kaflami losuje własną szczelinę (12 wzorów, odbicia, różna siła), raz na zawsze dla tego miejsca */
+const BOK = [[0, -58, 0, 85], [63.75, -29, atan2(58, 42.5), 71.9], [63.75, 29, atan2(58, -42.5), 71.9]];
+function laczenia(k) {
+  for (let i = 0; i < 3; i++) {
+    const [c, j] = obok(k.c, k.j, i), n = S.kafle.get(klucz(c, j)); if (!n || n.stan !== 'lezy' || (k.mur && n.mur)) continue;
+    let h = Math.imul(k.c + 511, 73856093) ^ Math.imul(k.j + 977, 19349663) ^ Math.imul(i + 3, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); h = (h ^ h >>> 16) >>> 0;
+    const [x, y, o, dl] = BOK[i]; g.save(); g.translate(hx(k.c) + x, hy(k.j) + y); g.rotate(o); g.scale(h & 1 ? -1 : 1, h & 2 ? -1 : 1);
+    g.globalAlpha = (.6 + (h >> 4 & 7) / 18) * (k.droga >> i & 1 ? .35 : 1); g.drawImage(I.laczenia, 0, (h >>> 8) % 12 * 52, 256, 52, -dl / 2 - 1, -9, dl + 2, 18); g.restore();
+  }
+}
+function obrazKafla(k) { if (!k.droga) return I['h0_' + k.ziemia]; const id = k.ziemia * 64 + k.droga; let o = gotowe.get(id); if (!o) { if (gotowe.size > 60) gotowe.clear(); gotowe.set(id, o = zlozKafel(I, k.ziemia, k.droga)); } return o; }
 /* rozmyte gałęzie tuż przed "kamerą": rama ekranu, która lekko płynie za ruchem */
 function rama(w, h) {
   const k = min(1.25, max(.8, min(w / 390, h / 760))), px = sin(kam.x / 210) * 9, py = sin(kam.y / 260) * 9, sz = (n, W) => [W * k, W * k * I[n].height / I[n].width];
@@ -467,9 +477,10 @@ function rysuj() {
     if (k.stan === 'spada') { if (k.t < 0) continue; const f = k.t / .3; z = (1 - f * f) * 260; al = min(1, f * 3); o = k.obr * (1 - f); } else if (k.stan === 'wraca') { const f = max(0, k.t / .5); z = f * f * 260; al = 1 - f; o = .1 * f; }
     if (z > 4) { g.globalAlpha = al * .5; pole(x + z * .15, y + z * .1, '#04030c'); }
     g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; g.translate(0, 11); g.fillStyle = '#1b1430'; g.fill(HEKS); g.translate(0, -2); g.fillStyle = '#3a2f55'; g.fill(HEKS); g.translate(0, -9);
-    g.drawImage(k.mur ? I[(k.gl > 1 ? 'm' : 'c') + k.ziemia] : obrazKafla(k), -HW / 2, -HH / 2, HW, HH); g.restore(); g.globalAlpha = 1;
+    g.drawImage(k.mur ? I[(k.gl > 1 ? 'm' : 'c') + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); g.restore(); g.globalAlpha = 1;
     if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + (k.gl > 1 ? 'm' : '')], hh = q.w * i.height / i.width; lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al; g.translate(q.x, q.y - z); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); }]); });
   }
+  for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) laczenia(k);
   // rzeczy płaskie na planszy
   if (S.nr && !S.pokaz && S.mapa[S.nr].stan === 'lezy') slad();
   for (const k of S.kregi) {
