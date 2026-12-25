@@ -9,7 +9,7 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - **Kolorystyka** zostaje obecna, wzorem jest tło menu głównego.
 - **Szop zostaje** i na razie jest jedynym zwierzakiem. Wybór innych może wrócić później.
 - **Nowa wersja trafia na 2wieza,** czyli na obecną stronę testową. Wydana gra (`wizzzrd`) zostaje bez zmian.
-- **Brakujące grafiki** generuje Codex.
+- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Makieta pokazuje tylko układ i działanie, nie wygląd.
 - **Postacie i potwory** można wymienić. Slime się podoba i zostaje. Jeśli Codex nie zrobi reszty w podobnym pikselowym stylu, wolno zmienić styl.
 - **Potwór zawsze wyróżnia się kolorem na tle.**
 - **Czerwony jest dla wszystkich pocisków potworów,** żeby gracz wiedział, czego unikać.
@@ -46,6 +46,8 @@ Panel "Testy" już jest w grze i ma reset postępu oraz ułatwienia. Dochodzi li
 Egzamin działa na zasadach Próby, więc powstanie razem z nią. Na razie Podróż kończy się Kolosem i powrotem do Wieży.
 
 ## Codex
+
+**Kolejność (propozycja):** najpierw 3 próbki stylu, każda z tym samym zestawem: mag, slime, inny potwór, przycisk i kawałek krainy. Autor wybiera jedną, a dopiero potem powstaje reszta. We wszystkich próbkach zostają kolory tła menu, slime o podobnym kształcie, jasne potwory i czerwone ataki potworów.
 
 Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma programu, a serwery OpenAI są zablokowane, więc grafiki powstaną dopiero po połączeniu z komputerem.
 
