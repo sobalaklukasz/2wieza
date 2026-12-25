@@ -1,0 +1,12 @@
+Create ONE image with your built-in image generation tool, landscape 1536 x 1024: an animation sheet for a top-down arena game for players aged 16 and up, dark fantasy with dry black humour.
+The third reference image is a scene from this game: match its drawing style and its characters exactly. The first reference is the original shape of the slime. Ignore the second one.
+
+Exactly 4 columns and 2 rows, eight separate figures. The top row is movement frame A, the bottom row is movement frame B of the SAME figure: same design, same colors, same size, same viewing angle, only the pose changes. Wide empty gaps between all figures, nothing touches or overlaps, nothing is cropped.
+Column 1, hero: worn-out young adult wizard apprentice, front view, big head, small body, one wand in each hand and a third wand clenched sideways in the teeth. His robe is a lighter violet with a pale edge so he stands out in the dark. A: left foot forward. B: right foot forward, robe and hat tip swing the other way.
+Column 2, acid green slime with bored half-closed eyes and a few bones inside. Smooth eyes, not pixelated. A: stretched tall, just leaving the ground. B: squashed wide and flat, just landed.
+Column 3, spiteful mushroom monster with an ochre cap and a bone-white stem, NO legs and no arms. A: stretched up, cap raised. B: crouched, cap pressed down.
+Column 4, gaunt pale mint ghost with torn edges and hollow eyes. A: tail swings to the left. B: tail swings to the right.
+
+The background is one perfectly flat, even, bright magenta (#FF00FF), without shadows, gradients, texture or ground. No magenta or pink inside the figures. Nothing is red. No thick outlines, no text, no letters, no numbers, no grid lines. Original characters only.
+
+STYLE:

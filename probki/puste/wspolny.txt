@@ -1,0 +1,6 @@
+Create ONE image with your built-in image generation tool, portrait 1024 x 1536: an empty map for a top-down arena game for players aged 16 and up, dark fantasy.
+The third reference image is a scene from this game: match its drawing style, colors and viewing angle exactly. Ignore the first one.
+Show only the ground and scenery: a clearing in a dark forest at night, a winding dirt path, short grass, twisted roots, a few stones, a broken old statue and a small campfire near the edges, dense trees and bushes only along the edges. The ground is dark, calm and low in contrast. The middle is wide open empty space.
+NO characters, NO monsters, NO animals, NO projectiles, NO circles, NO buttons, no text, no letters, no numbers, nothing red.
+
+STYLE:

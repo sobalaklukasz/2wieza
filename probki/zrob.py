@@ -3,6 +3,8 @@
     python probki/zrob.py opisy        same postacie, wszystkie style
     python probki/zrob.py mapa         sceny na mapie, wszystkie style
     python probki/zrob.py mapa 07      tylko styl 07
+    python probki/zrob.py ruch         dwie klatki ruchu
+    python probki/zrob.py puste        same mapy, bez postaci
 
 Codex musi być zalogowany kontem ChatGPT. Każdy obrazek zużywa limit tego konta.
 """
@@ -27,8 +29,10 @@ def make(codex, f):
     prompt = (f.parent / "wspolny.txt").read_text("utf-8") + f.read_text("utf-8")
     prompt += "\nUse the image generation tool. Do not write code and do not change any files.\n"
     cmd = [codex, "exec", "--skip-git-repo-check", "-s", "read-only"]
-    same = HERE / "6_komiks.png" # the comic scene follows the sheet that already exists
-    for r in REFS + ([same] if f.stem == "06_komiks" and same.exists() else []):
+    same = HERE / "mapa" / f"{f.stem}.png" # frames and empty maps follow the scene in the same style
+    if f.parent.name == "mapa":
+        same = HERE / "6_komiks.png" if f.stem == "06_komiks" else None
+    for r in REFS + ([same] if same and same.exists() else []):
         cmd += ["-i", str(r)]
     try: # the prompt goes through stdin: Windows cuts a multi-line argument
         r = subprocess.run(cmd, input=prompt.encode("utf-8"), timeout=270, **OPT)
