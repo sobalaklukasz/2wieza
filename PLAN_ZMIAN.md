@@ -90,7 +90,8 @@ Dwa główne sposoby gry:
 - [x] Z iloma różdżkami zaczyna się kampania? **Z jedną.**
 - [x] Czy główna różdżka jest zawsze w zębach? **W solo tak.**
 - [ ] Tabela żywiołów, umiejętności i kapeluszy (sekcja 11): przyjęta wstępnie, **do przemyślenia**.
-- [ ] Kampania ciągła zamiast fal? (sekcja 14)
+- [x] Kampania ciągła zamiast fal? **Tak, wędrówka (sekcja 14).**
+- [ ] Co z miastem? (propozycja: sekcja 15)
 - [ ] Przeklęte różdżki: bez decyzji, do powrotu później.
 - [x] Ryzykowne fale? **Skreślone.**
 - [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
@@ -383,21 +384,40 @@ Zasada autora: **po kampanii gracz musi wszystko umieć.** Kolejność niżej to
 
 Egzamin jest potrzebny, bo w kampanii przedmioty się zdobywa, a kupowanie ich między falami jest tylko w solo. Zdany egzamin odblokowuje solo i ranking.
 
-## 14. Kampania ciągła zamiast fal (pomysł autora, szczegóły NIEZATWIERDZONE)
+## 14. Kampania ciągła: wędrówka (ZATWIERDZONE, szczegóły do testów)
 
 Pomysł autora: kampania nie na fale, tylko bardziej ciągła gra.
 
-**Propozycja: wędrówka.** Mag idzie w górę ekranu przez krainę, od początku ścieżki do bossa. Pasuje to do słowa "podróż" i do pionowego ekranu telefonu.
+**Wędrówka.** Mag idzie w górę ekranu przez krainę, od początku ścieżki do bossa. Pasuje to do słowa "podróż" i do pionowego ekranu telefonu.
 
 - Kraina = 3-4 odcinki po ok. 3-5 minut, z zapisem po każdym.
 - Na ścieżce: grupy potworów, skrzynie z przedmiotami, boczne odnogi z lepszą nagrodą.
 - Ognisko między odcinkami: leczenie, zmiana run i ekwipunku. Sklepu z przedmiotami nie ma, jest dopiero w solo.
 - Nowa rzecz (runa, różdżka, przycisk) leży na drodze, a zaraz za nią jest walka, w której się przydaje.
 - Boss na końcu krainy walczy na zamkniętej arenie.
+- **Po śmierci (ZATWIERDZONE):** powrót do ostatniego ogniska, bez utraty przedmiotów.
 - Egzamin zostaje na fale, żeby nauczyć zasad solo.
 
 **Zalety:** kampania i solo są naprawdę różne, a nauka jest naturalna. **Wady:** trzeba zrobić mapy i rozmieścić potwory, a balans jest osobny od solo.
 
-**Wariant tańszy:** obecna arena bez przerw. Potwory napływają stale, a cele zmieniają się w trakcie (zniszcz gniazdo, obroń kryształ, pokonaj bossa).
+**Wariant tańszy (niewybrany):** obecna arena bez przerw. Potwory napływają stale, a cele zmieniają się w trakcie (zniszcz gniazdo, obroń kryształ, pokonaj bossa).
 
 **Kolejność:** najpierw jeden odcinek lasu na próbę. Dopiero jeśli się spodoba, reszta.
+
+## 15. Miasto (propozycja, NIEZATWIERDZONA)
+
+**Rekomendacja: usunąć miasto, a jego potrzebne części przenieść do ogniska i menu.** Akademia już znika, a wędrówka daje większość rzeczy na ścieżce, więc miasto głównie odrywałoby od gry.
+
+| Dziś w mieście | Po zmianie |
+|---|---|
+| Akademia z biblioteką | usunięta (decyzja autora) |
+| Zbrojownia | ekwipunek przy ognisku |
+| Pracownia run | runy i różdżki znajdowane na ścieżce |
+| Komnata maga | wybór kapelusza przy ognisku i przed solo |
+| Kopalnia, drewno, żelazo | znikają razem z budowaniem |
+| Studnia życzeń | znika albo zostaje jako rzadkie miejsce na ścieżce |
+| Brama wypraw | mapa podróży w menu |
+
+**Wariant pośredni:** ognisko z czasem zamienia się w obóz. Uratowane po drodze postacie dołączają do niego, ale niczego się nie buduje ani nie zbiera.
+
+**Do pilnowania:** kod miasta ukryć, a nie kasować (zasada projektu). Ustalić, co z zapisami obecnych graczy.
