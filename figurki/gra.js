@@ -41,7 +41,7 @@ function filtr(i, kol, moc, sk = 1) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=13'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=14'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -250,7 +250,12 @@ function peka(w) { // figurka przechodzi w bardziej popękany model i sypie okru
 }
 const KOL = { slime: '#5d7a22', grzyb: '#a86a1e', duch: '#8fb0ae', golem: '#77717a', krolowa: '#5d7a22' };
 /* figurkę tnie się raz na nieregularne kawałki (komórki wokół losowych punktów) z jasnym przełomem na krawędzi */
-const KAW = {};
+const KAW = {}, ZAPAS = .45; // ZAPAS: ile miejsca na rozmycie dookoła kawałka
+function miekkiCien(c) { // rozmycie bez ctx.filter (Safari go nie ma): kilka przesuniętych, bladych odbitek w małym obrazku, który potem się powiększa
+  const sk = min(1, 22 / max(c.width, c.height)), w = c.width * sk, h = c.height * sk, m = max(w, h) * ZAPAS, o = document.createElement('canvas'); o.width = Math.ceil(w + 2 * m); o.height = Math.ceil(h + 2 * m);
+  const k = o.getContext('2d'), z = filtr(c, '#02030e', 1); for (const [R, n, a] of [[0, 1, .3], [.3, 8, .13], [.62, 12, .07]]) for (let i = 0; i < n; i++) { k.globalAlpha = a; k.drawImage(z, m + cos(i / n * 2 * PI) * m * R, m + sin(i / n * 2 * PI) * m * R, w, h); }
+  return o;
+}
 function kawalki(img, ile) {
   if (KAW[img]) return KAW[img]; const i = I[img], w = i.width, h = i.height, sr = [];
   for (let n = 0; n < 400 && sr.length < ile; n++) { const q = [random() * w, random() * h]; if (sr.every(o => hypot(o[0] - q[0], o[1] - q[1]) > .72 * (w * h / ile) ** .5)) sr.push(q); }
@@ -261,7 +266,7 @@ function kawalki(img, ile) {
     if (wiel.length < 3) return null; const xs = wiel.map(q => q[0]), ys = wiel.map(q => q[1]), x0 = min(...xs), y0 = min(...ys), W = Math.ceil(max(...xs) - x0), H = Math.ceil(max(...ys) - y0); if (W < 3 || H < 3) return null;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'); k.translate(-x0, -y0); k.beginPath(); wiel.forEach((q, j) => k[j ? 'lineTo' : 'moveTo'](q[0], q[1])); k.closePath(); k.save(); k.clip(); k.drawImage(i, 0, 0); k.restore();
     k.globalCompositeOperation = 'source-atop'; k.lineJoin = 'round'; k.lineWidth = 4; k.strokeStyle = '#c3b59d'; k.stroke(); k.lineWidth = 1.5; k.strokeStyle = '#3a322c'; k.stroke();
-    return { c, cien: filtr(c, '#02030e', 1), x: x0 + W / 2, y: y0 + H / 2, w: W, h: H };
+    return { c, cien: miekkiCien(c), x: x0 + W / 2, y: y0 + H / 2, w: W, h: H };
   }).filter(Boolean);
 }
 const PEKA = .3; // tyle trwa pękanie, zanim figurka się rozsypie
@@ -275,7 +280,7 @@ function ruszKawalki(w, dt) {
 }
 function cienKawalkow(w) { // każdy kawałek rzuca cień we własnym kształcie: w locie dalej i słabszy, na ziemi tuż pod nim
   const al = (1 - max(0, (w.pada - 1.5) / .5)) * min(1, (w.pada - PEKA) / .12); if (al <= 0) return;
-  for (const q of w.kaw) { const z = max(0, q.z - q.g), W = q.q.w * q.k * 1.16, H = q.q.h * q.k * 1.16; g.save(); g.globalAlpha = al * .72 / (1 + z / 60); g.translate(w.x + q.x + q.dx * .09 + 3 + z * .35, w.y + q.y - q.g + 5 + z * .16); g.scale(1, 1 - .4 * min(1, z / 30)); g.rotate(q.o); g.drawImage(q.q.cien, -W / 2, -H / 2, W, H); g.restore(); }
+  for (const q of w.kaw) { const z = max(0, q.z - q.g), zp = 2 * ZAPAS * max(q.q.w, q.q.h) * q.k, W = q.q.w * q.k + zp, H = q.q.h * q.k + zp; g.save(); g.globalAlpha = al * .95 / (1 + z / 60); g.translate(w.x + q.x + q.dx * .09 + 3 + z * .35, w.y + q.y - q.g + 5 + z * .16); g.scale(1, 1 - .4 * min(1, z / 30)); g.rotate(q.o); g.drawImage(q.q.cien, -W / 2, -H / 2, W, H); g.restore(); }
 }
 function rysKawalki(w) {
   const f = min(1, w.pada / PEKA), dr = w.pada < PEKA ? 2.4 * f : 0, al = 1 - max(0, (w.pada - 1.5) / .5), x = w.x + sin(w.pada * 95) * dr; if (al <= 0) return;
