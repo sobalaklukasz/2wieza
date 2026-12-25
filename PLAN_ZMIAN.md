@@ -421,3 +421,7 @@ Pomysł autora: kampania nie na fale, tylko bardziej ciągła gra.
 **Obóz:** ognisko z czasem zamienia się w obóz. Uratowane po drodze postacie dołączają do niego, ale niczego się nie buduje ani nie zbiera. Najpierw samo ognisko, postacie później.
 
 **Do pilnowania:** kod miasta ukryć, a nie kasować (zasada projektu). Nikt jeszcze nie ma zapisanego postępu, więc starych zapisów nie trzeba przenosić.
+
+## 16. Tryb Próba (solo) na jednej grafice
+
+Obraz: `tryb_proba.png`. Gwiazdka oznacza propozycje, których autor jeszcze nie zatwierdził: 15 fal, elity i boss na falach 5, 10 i 15, tryb bez końca, przyciski po falach 3 i 6, przedmioty z plusem i minusem, ranking osobny dla kapelusza oraz nazwa trybu.
