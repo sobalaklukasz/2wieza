@@ -9,7 +9,7 @@ const Q = new URLSearchParams(location.search);
 
 /* ---------- różdżki, potwory, pokoje ---------- */
 const W = {
-  ogien:  { nazwa: 'Ogień',  opis: 'wybucha i podpala',     kol: '#e8742a', img: 'ogien',  dl: 40, co: .9,  sila: 15, v: 330, wybuch: 58 },
+  ogien:  { nazwa: 'Ogień',  opis: 'wybucha i podpala',     kol: '#e8742a', img: 'ogien',  dl: 40, co: .9,  sila: 15, v: 330, wybuch: 0 },
   zimno:  { nazwa: 'Zimno',  opis: 'przebija i zamraża',    kol: '#5aa6d6', img: 'lod',    dl: 42, co: .68, sila: 12, v: 400, przebija: 3 },
   piorun: { nazwa: 'Piorun', opis: 'skacze po wrogach',     kol: '#d9a514', img: 'piorun', dl: 46, co: .55, sila: 9,  v: 620, skoki: 2 }
 };
@@ -17,8 +17,8 @@ const M = {
   slime:   { ruch: 'skok', hp: 34,  krok: 36, czeka: .5,  h: 26, waga: 1 },
   grzyb:   { ruch: 'sun', hp: 62, krok: 48, czeka: .7, h: 0, waga: 1.2, strzal: 3.4 },
   duch:    { ruch: 'zawis', hp: 36, krok: 74, czeka: .55, h: 40, waga: .8, strzal: 2.5, dystans: 165 },
-  golem:   { ruch: 'kolysz', hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, promien: 56 },
-  krolowa: { ruch: 'skok', hp: 780, krok: 42, czeka: 1.2, h: 24, waga: 3, skok: 4.4, promien: 80, boss: 1 }
+  golem:   { ruch: 'kolysz', hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, pole: 0 },
+  krolowa: { ruch: 'skok', hp: 780, krok: 42, czeka: 1.2, h: 24, waga: 3, skok: 4.4, pole: 3, boss: 1 }
 };
 const POKOJE = [ // c, j: połowa szerokości i wysokości polany w polach
   { c: 2, j: 4, fale: [['slime', 'slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime', 'slime']], ik: 'slime' },
@@ -30,7 +30,7 @@ const POKOJE = [ // c, j: połowa szerokości i wysokości polany w polach
 ];
 
 /* ---------- obrazki ---------- */
-const FIG = { mag_jasny: [152.4, 303.2, 90, .3], szop: [78.5, 159.1, 76.3, .29], slime: [89.6, 151.9, 83.2, .32], grzyb: [95.8, 189.4, 79.2, .333],
+const FIG = { mag: [152.4, 303.2, 90, .3], szop: [78.5, 159.1, 76.3, .29], slime: [89.6, 151.9, 83.2, .32], grzyb: [95.8, 189.4, 79.2, .333],
   duch: [70.9, 241.2, 59.4, .333], golem: [114.5, 239.8, 110.2, .333], krolowa: [189.6, 348.8, 178.4, .3], ognisko: [100.1, 205.2, 94.3, .36] };
 for (const n of ['slime', 'grzyb', 'duch', 'golem']) FIG[n + '_zloty'] = FIG[n];
 const I = {}, V = {};
@@ -39,11 +39,12 @@ function filtr(i, kol, moc) {
   g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = moc; g.fillStyle = kol; g.fillRect(0, 0, c.width, c.height); return c;
 }
 function laduj() {
-  const n = [...Object.keys(FIG), ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=6'; }))).then(() => {
-    for (let i = 0; i < 6; i++) { I['c' + i] = filtr(I['h0_' + i], '#05050f', .5); I['m' + i] = filtr(I['h0_' + i], '#05050f', .72); }
+  const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
+  const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=7'; }))).then(() => {
+    for (let i = 0; i < 6; i++) { I['c' + i] = filtr(I['h0_' + i], '#0c2028', .16); I['m' + i] = filtr(I['h0_' + i], '#0a1a24', .3); }
     for (const k in I) if (/^l_/.test(k)) I[k + 'm'] = filtr(I[k], '#070817', .5); // głębiej w lesie jest ciemniej
-    for (const k in FIG) if (I[k]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
+    for (const k of [...Object.keys(FIG), ...pek]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
   });
 }
 
@@ -59,6 +60,8 @@ function ton(f, f2, t, g, typ = 'sine', op = 0) { const n = AC.currentTime + op,
 function szmer(f, q, t, g, op = 0) { const n = AC.currentTime + op, s = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); s.buffer = szum; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; a.gain.setValueAtTime(g, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(b).connect(a).connect(AC.destination); s.start(n, random() * .2, t); }
 const DZW = {
   stuk: k => { ton(210 / k, 90 / k, .07, .13 * k); szmer(1500 / k, 1.5, .04, .13); },
+  pek: k => { for (let i = 0; i < 4; i++) szmer(los(1800, 4200), 3, .03, .16 * k, i * .025 + random() * .015); ton(420, 160, .05, .05 * k, 'triangle'); },
+  rozpad: k => { for (let i = 0; i < 9; i++) szmer(los(700, 3200), 2.5, .05, .2 * k * (1 - i / 12), .02 + i * .045 + random() * .03); ton(150, 60, .16, .16 * k); },
   kafel: () => { ton(150, 70, .1, .2); szmer(900, 1, .06, .2); },
   ogien: () => szmer(700, .8, .22, .16), zimno: () => { ton(1900, 900, .09, .045, 'triangle'); szmer(5000, 3, .06, .06); }, piorun: () => { ton(900, 160, .08, .035, 'square'); szmer(3000, 1, .05, .08); },
   sun: () => szmer(420, 1.2, .4, .05),
@@ -103,11 +106,11 @@ function nowaMapa(od) {
     const kafle = [];
     if (we >= 0) for (const [c, j] of kor) kafle.push({ c, j, droga: 1 << we | 1 << (we + 3) % 6, kor: 1 });
     const dal = q => hypot(hx(q[0] - wej[0]), hy(q[1] - wej[1]) * 1.3);
-    lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => kafle.push({ c, j, droga: maska.get(klucz(c, j)) || 0 }));
+    lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => kafle.push({ c, j, droga: we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0, wyjscie: (maska.get(klucz(c, j)) || 0) & ~(we >= 0 && klucz(c, j) === z ? 1 << (we + 3) % 6 : 0) }));
     kafle.forEach((k, n) => { k.ziemia = floor(random() * 6); k.t = 0; k.stan = 'pudelko'; k.op = n * .03; });
     const las = zalesienie(lista, pola, [...kor, ...korWy], 3, dal), pas = zalesienie(kor, new Set([...pola.keys(), ...kor.map(q => klucz(...q)), ...las.map(k => klucz(k.c, k.j))]), [...lista, ...kor], 2, dal);
     const poz = q => ({ x: hx(q[0]), y: hy(q[1]) }), kr = we < 0 ? { x: 0, y: -1 } : { x: hx(SASIAD[we][0]), y: hy(SASIAD[we][1]) }, l = hypot(kr.x, kr.y) || 1;
-    mapa.push({ ...p, nr: i, pola: lista, zbior: pola, kafle, las, pas, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
+    mapa.push({ ...p, nr: i, szlak: tr.map(q => klucz(...q)), pola: lista, zbior: pola, kafle, las, pas, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), wy: poz(wyj), kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
     if (!ost) { let x = wyj; const n = POKOJE[i + 1]; for (let q = 4 + promien(n, (kier + 3) % 6); q > 0; q--) x = obok(...x, kier); [c0, j0] = x; we = kier; }
   }
   return mapa;
@@ -153,13 +156,21 @@ function wolno(x, y, r = 20) { // na kaflu i nie w lesie ani nad stołem
   return true;
 }
 const srodek = p => p.sr;
+/* REGUŁA: atak obszarowy trafia zawsze w całe kafle, nigdy w okrąg.
+   ile: 0 = sam kafel, 3 = kafel i co drugi sąsiad, 6 = kafel i wszyscy sąsiedzi. Trafiony jest ten, kto na nich stoi. */
+function polaRazenia(x, y, ile) {
+  const k = stoi(x, y), w = []; if (!k) return w; w.push(k); const o = floor(random() * 2);
+  if (ile) for (let i = 0; i < 6; i++) if (ile === 6 || i % 2 === o) { const n = S.kafle.get(klucz(...obok(k.c, k.j, i))); if (n && !n.mur && n.stan === 'lezy') w.push(n); }
+  return w;
+}
+const naPolach = (f, pola) => pola.includes(stoi(f.x, f.y));
 
 /* ---------- początek ---------- */
 function nowa(od, pokaz) {
-  S = { t: 0, kafle: new Map(), lecace: [], mapa: nowaMapa(od), nr: 0, od, wrogowie: [], zetony: [], kulki: [], kregi: [], monety: [], kurz: [], ile: S && !pokaz ? S.ile | 0 : 0, pokaz, koniec: 0 };
+  S = { t: 0, kafle: new Map(), lecace: [], mapa: nowaMapa(od), nr: 0, od, wrogowie: [], zetony: [], kulki: [], kregi: [], monety: [], kurz: [], okruchy: [], ile: S && !pokaz ? S.ile | 0 : 0, pokaz, koniec: 0 };
   if (pokaz) S.ile = 0;
   const p = S.mapa[0], x = p.we.x, y = pokaz ? p.sr.y + 30 : p.we.y;
-  S.mag = fig('mag_jasny', x, y, { hp: 6, max: 6, r: 27, strzal: .6, nietyk: 0, ratunek: 0, t: -.55 });
+  S.mag = fig('mag', x, y, { hp: 6, max: 6, r: 27, strzal: .6, nietyk: 0, ratunek: 0, t: -.55 });
   S.szop = fig('szop', x + 52, y + 14, { r: 22, t: -.75, czeka: 1 });
   if (p.ognisko) S.ogn = null;
   poloz(p); if (pokaz) p.stan = 'pokaz';
@@ -184,9 +195,44 @@ function fala(p) {
 function bujnij(f, a) { f.tr = 0; f.ar = a / f.waga ** .5; }
 function kurz(x, y, k) { if (S.kurz.length < 40) S.kurz.push({ x, y, k, t: 0 }); }
 const zywy = w => !w.pada && w.t > .34;
+const stopien = w => { const h = w.hp / w.max; return h <= 1 / 3 ? 2 : h <= 2 / 3 ? 1 : 0; };
+function peka(w) { // figurka przechodzi w bardziej popękany model i sypie okruchami
+  const n = stopien(w); if (n <= (w.st || 0)) return; w.st = n; dzw('pek', min(1.6, w.waga ** .5)); const H = FIG[w.k][1] * FIG[w.k][3];
+  for (let i = 0; i < 5 + 3 * n; i++) S.okruchy.push({ x: w.x + los(-.6, .6) * w.r, y: w.y + los(-3, 6), z: w.z + los(.2, .85) * H, vx: los(-80, 80), vy: los(-25, 35), vz: los(40, 150), o: los(0, 6), vo: los(-9, 9), r: los(2, 4.5) * w.waga ** .3, kol: random() < .55 ? '#cdbfa8' : KOL[w.k], t: 0 });
+}
+const KOL = { slime: '#5d7a22', grzyb: '#a86a1e', duch: '#8fb0ae', golem: '#77717a', krolowa: '#5d7a22' };
+/* figurkę tnie się raz na nieregularne kawałki (komórki wokół losowych punktów) z jasnym przełomem na krawędzi */
+const KAW = {};
+function kawalki(img, ile) {
+  if (KAW[img]) return KAW[img]; const i = I[img], w = i.width, h = i.height, sr = [];
+  for (let n = 0; n < 400 && sr.length < ile; n++) { const q = [random() * w, random() * h]; if (sr.every(o => hypot(o[0] - q[0], o[1] - q[1]) > .72 * (w * h / ile) ** .5)) sr.push(q); }
+  return KAW[img] = sr.map((a, m) => {
+    let wiel = [[0, 0], [w, 0], [w, h], [0, h]];
+    sr.forEach((b, n) => { if (n === m) return; const X = b[0] - a[0], Y = b[1] - a[1], c = (b[0] ** 2 + b[1] ** 2 - a[0] ** 2 - a[1] ** 2) / 2, d = q => q[0] * X + q[1] * Y - c, nw = [];
+      wiel.forEach((q, j) => { const o = wiel[(j + 1) % wiel.length], e = d(q), f = d(o); if (e <= 0) nw.push(q); if (e < 0 !== f < 0) { const t = e / (e - f); nw.push([q[0] + (o[0] - q[0]) * t, q[1] + (o[1] - q[1]) * t]); } }); wiel = nw; });
+    if (wiel.length < 3) return null; const xs = wiel.map(q => q[0]), ys = wiel.map(q => q[1]), x0 = min(...xs), y0 = min(...ys), W = Math.ceil(max(...xs) - x0), H = Math.ceil(max(...ys) - y0); if (W < 3 || H < 3) return null;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'); k.translate(-x0, -y0); k.beginPath(); wiel.forEach((q, j) => k[j ? 'lineTo' : 'moveTo'](q[0], q[1])); k.closePath(); k.save(); k.clip(); k.drawImage(i, 0, 0); k.restore();
+    k.globalCompositeOperation = 'source-atop'; k.lineJoin = 'round'; k.lineWidth = 4; k.strokeStyle = '#c3b59d'; k.stroke(); k.lineWidth = 1.5; k.strokeStyle = '#3a322c'; k.stroke();
+    return { c, x: x0 + W / 2, y: y0 + H / 2, w: W, h: H };
+  }).filter(Boolean);
+}
+const PEKA = .3; // tyle trwa pękanie, zanim figurka się rozsypie
+function rozpad(w) {
+  const [bx, by, br, k] = FIG[w.k], z = w.z; w.st = 2; w.a = 0;
+  w.kaw = kawalki((w.img || w.k) + '_p2', w.m.boss ? 30 : w.k === 'golem' ? 20 : 15).map(q => { const dx = (q.x - bx) * k, up = (by - q.y) * k; return { q, k, x: dx, y: 0, z: z + up, g: max(1, min(q.w, q.h) * k * .22), vx: dx * los(.8, 2.2) + w.pk * los(5, 45), vy: los(-32, 38), vz: los(-10, 70) + up * .5, o: 0, vo: los(-7, 7), op: los(0, .1) + max(0, up) / 900, dx, up }; });
+}
+function ruszKawalki(w, dt) {
+  const t = w.pada - PEKA; if (t < 0) return; if (!w.runal) { w.runal = 1; dzw('rozpad', min(1.5, w.waga ** .5)); kurz(w.x, w.y, w.waga * 1.3); if (w.m.boss) trzes = max(trzes, 9); }
+  for (const q of w.kaw) if (t > q.op) { q.vz -= 720 * dt; q.z += q.vz * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.o += q.vo * dt; if (q.z < q.g) { q.z = q.g; if (q.vz < -70) { q.vz *= -.32; q.vx *= .6; q.vy *= .6; q.vo *= .55; } else { q.vz = 0; q.vx *= .8; q.vy *= .8; q.vo *= .7; } } }
+}
+function rysKawalki(w) {
+  const f = min(1, w.pada / PEKA), dr = w.pada < PEKA ? 2.4 * f : 0, al = 1 - max(0, (w.pada - 1.5) / .5), x = w.x + sin(w.pada * 95) * dr; if (al <= 0) return;
+  const l = w.pada < PEKA ? w.kaw : [...w.kaw].sort((a, b) => a.y - b.y);
+  for (const q of l) { const s = 1 + (w.pada < PEKA ? .09 * f * f : .09); g.save(); g.globalAlpha = al; g.translate(x + (w.pada < PEKA ? q.dx * s : q.x + q.dx * .09), w.y + q.y - q.z - (w.pada < PEKA ? q.up * (s - 1) : 0)); g.rotate(q.o); g.drawImage(q.q.c, -q.q.w * q.k / 2, -q.q.h * q.k / 2, q.q.w * q.k, q.q.h * q.k); g.restore(); }
+}
 function traf(w, ile, kier = 1) {
-  if (w.pada) return; w.hp -= ile; w.widac = 2.2; w.blysk = .1; bujnij(w, -kier * 15);
-  if (w.hp <= 0) { w.pada = .001; w.pk = kier; w.skacze = null; dzw('stuk', 1.3); const n = w.m.boss ? 14 : w.zl ? 5 : w.k === 'golem' ? 4 : 1; for (let i = 0; i < n; i++) S.monety.push({ x: w.x, y: w.y, vx: los(-60, 60) * (n > 1 ? 1.4 : .5), vy: los(-40, 40), z: 24, vz: los(90, 170), t: 0 }); }
+  if (w.pada) return; w.hp -= ile; w.blysk = .1; bujnij(w, -kier * 15); peka(w);
+  if (w.hp <= 0) { w.pada = .001; w.pk = kier; w.skacze = null; w.cel = null; rozpad(w); dzw('pek', 1.3); const n = w.m.boss ? 14 : w.zl ? 5 : w.k === 'golem' ? 4 : 1; for (let i = 0; i < n; i++) S.monety.push({ x: w.x, y: w.y, vx: los(-60, 60) * (n > 1 ? 1.4 : .5), vy: los(-40, 40), z: 24, vz: los(90, 170), t: 0 }); }
 }
 function zamroz(w, t) { w.lod = max(w.lod, w.m.boss ? t * .35 : t); w.zimno = 0; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = 0; } }
 function strzel() {
@@ -198,7 +244,7 @@ function strzel() {
 }
 function zetonTrafil(z, w) {
   const b = z.b, k = sign(cos(z.kat)) || 1; z.byl.push(w); traf(w, z.sila, k);
-  if (b.wybuch) { S.kregi.push({ x: w.x, y: w.y, r: b.wybuch, t: 0, typ: 'ogien' }); for (const o of S.wrogowie) if (zywy(o) && odl(o, w) < b.wybuch + o.r * .5) { o.pali = 3; if (o !== w) traf(o, z.sila * .55, sign(o.x - w.x) || 1); } }
+  if (b.wybuch !== undefined) { const pola = polaRazenia(w.x, w.y, b.wybuch); S.kregi.push({ pola, t: 0, typ: 'ogien' }); for (const o of S.wrogowie) if (zywy(o) && (o === w || naPolach(o, pola))) { o.pali = 3; if (o !== w) traf(o, z.sila * .55, sign(o.x - w.x) || 1); } }
   if (b.przebija) { w.zimno++; w.wolny = 1.8; if (w.zimno >= 3) zamroz(w, 1.7); }
   if (b.skoki) {
     w.porazenie = .14; let n = null, d = 135;
@@ -214,9 +260,9 @@ function boli(kier) {
 }
 function ratunek() {
   const m = S && S.mag; if (tryb !== 'gra' || !m || m.pada || m.ratunek > 0 || pauza) return; m.ratunek = 9; m.nietyk = max(m.nietyk, 1.2); dzw('ratunek'); trzes = 3;
-  S.kregi.push({ x: m.x, y: m.y, r: 130, t: 0, typ: 'lod' });
-  for (const w of S.wrogowie) if (zywy(w) && odl(w, m) < 150) { const k = atan2(w.y - m.y, w.x - m.x), q = w.m.boss ? 20 : 58; for (let j = q; j > 0; j -= 8) if (wolno(w.x + cos(k) * j, w.y + sin(k) * j * .7)) { w.x += cos(k) * j; w.y += sin(k) * j * .7; break; } zamroz(w, 1.8); traf(w, 6, sign(cos(k)) || 1); }
-  S.kulki = S.kulki.filter(q => odl(q, m) > 160); const b = $('ratunek'); b.classList.add('wcisk'); setTimeout(() => b.classList.remove('wcisk'), 140);
+  const pola = polaRazenia(m.x, m.y, 6); S.kregi.push({ pola, t: 0, typ: 'lod' });
+  for (const w of S.wrogowie) if (zywy(w) && naPolach(w, pola)) { const k = atan2(w.y - m.y, w.x - m.x), q = w.m.boss ? 20 : 58; for (let j = q; j > 0; j -= 8) if (wolno(w.x + cos(k) * j, w.y + sin(k) * j * .7)) { w.x += cos(k) * j; w.y += sin(k) * j * .7; break; } zamroz(w, 1.8); traf(w, 6, sign(cos(k)) || 1); }
+  S.kulki = S.kulki.filter(q => !naPolach(q, pola)); const b = $('ratunek'); b.classList.add('wcisk'); setTimeout(() => b.classList.remove('wcisk'), 140);
 }
 function skocz(w, x, y, d, h, duzy) { w.skacze = { x0: w.x, y0: w.y, x, y, t: 0, d, h, duzy }; }
 /* każdy gatunek rusza się inaczej: skok, sunięcie, zawis w powietrzu, kołysanie z nogi na nogę */
@@ -231,10 +277,10 @@ function ruchFigurki(w, s, f, e) {
 const CZAS = { skok: .36, sun: .75, zawis: 1.5, kolysz: .36 };
 function ruszWroga(w, dt) {
   const m = S.mag, wol = w.wolny > 0 ? .55 : 1;
-  w.blysk -= dt; w.tr += dt; w.wolny -= dt; w.widac -= dt; w.porazenie -= dt;
+  w.blysk -= dt; w.tr += dt; w.wolny -= dt; w.porazenie -= dt;
   if (w.t < .34) { const p = w.t; w.t += dt; if (p < .34 && w.t >= .34) { bujnij(w, 8); kurz(w.x, w.y, w.waga); dzw(w.m.boss ? 'bum' : 'stuk', w.waga); if (w.m.boss) wstrzas(9); } return; }
-  if (w.pada) { w.pada += dt; return; }
-  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { w.hp -= 2.5; w.widac = max(w.widac || 0, .8); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
+  if (w.pada) { w.pada += dt; ruszKawalki(w, dt); return; }
+  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { w.hp -= 2.5; peka(w); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
   if (w.lod > 0) { w.lod -= dt; return; }
   if (w.porazenie > 0) return;
   const s = w.skacze;
@@ -242,15 +288,15 @@ function ruszWroga(w, dt) {
     s.t += dt * (s.duzy ? 1 : wol); const f = min(1, s.t / s.d), e = f * f * (3 - 2 * f); ruchFigurki(w, s, f, e);
     if (f >= 1) {
       w.skacze = null; w.z = w.a = 0; bujnij(w, (w.m.ruch === 'skok' || s.duzy ? 6 : 3) * sign(s.x - s.x0 || 1)); if (w.m.ruch !== 'sun' && w.m.ruch !== 'kolysz') kurz(w.x, w.y, w.waga * .8); w.czeka = w.m.czeka * los(.85, 1.3);
-      if (s.duzy) { dzw('bum'); wstrzas(w.m.boss ? 10 : 6); if (odl(w, m) < w.m.promien + 14) boli(sign(w.x - m.x) || 1); if (w.m.boss) { const o = random(); for (let j = 0; j < 9; j++) kulka(w, (j + o) / 9 * 2 * PI, 120); w.czeka = 1.6; if (w.hp < w.max * .8 && S.wrogowie.filter(q => !q.pada).length < 6) for (const q of [-1, 1]) { const x = w.x + q * 80; if (wolno(x, w.y)) wrog('slime', x, w.y, .2); } } }
+      if (s.duzy) { dzw('bum'); wstrzas(w.m.boss ? 10 : 6); if (naPolach(m, s.duzy)) boli(sign(w.x - m.x) || 1); if (w.m.boss) { const o = random(); for (let j = 0; j < 9; j++) kulka(w, (j + o) / 9 * 2 * PI, 120); w.czeka = 1.6; if (w.hp < w.max * .8 && S.wrogowie.filter(q => !q.pada).length < 6) for (const q of [-1, 1]) { const x = w.x + q * 80; if (wolno(x, w.y)) wrog('slime', x, w.y, .2); } } }
       else if (w.m.ruch !== 'sun') dzw('stuk', w.waga * .7);
     } return;
   }
   if (S.pokaz || m.pada) { if (!S.pokaz) return; }
   const d = odl(w, m), kat = atan2(m.y - w.y, m.x - w.x);
   if (w.m.strzal && !S.pokaz) { w.strzal -= dt * wol; if (w.strzal <= 0 && d < 340) { w.strzal = w.m.strzal * los(.9, 1.2); bujnij(w, 14 * (sign(w.x - m.x) || 1)); dzw('kulka'); if (w.k === 'grzyb') for (const q of [-.32, 0, .32]) kulka(w, kat + q, 105); else kulka(w, kat); } }
-  if (w.cel) { w.cel.t -= dt * wol; if (w.cel.t <= 0) { skocz(w, w.cel.x, w.cel.y, .55, 120, 1); w.cel = null; } return; }
-  if (w.m.skok && !S.pokaz) { w.skok -= dt * wol; if (w.skok <= 0 && d < 260) { w.skok = w.m.skok * (w.m.boss && w.hp < w.max / 2 ? .7 : 1); let x = m.x, y = m.y; const l = hypot(x - w.x, y - w.y), z = min(1, 190 / (l || 1)); x = w.x + (x - w.x) * z; y = w.y + (y - w.y) * z; if (wolno(x, y)) { w.cel = { x, y, t: .7 }; S.kregi.push({ x, y, r: w.m.promien, t: 0, typ: 'uwaga', d: 1.25, w }); return; } } }
+  if (w.cel) { w.cel.t -= dt * wol; if (w.cel.t <= 0) { skocz(w, w.cel.x, w.cel.y, .55, 120, w.cel.pola); w.cel = null; } return; }
+  if (w.m.skok && !S.pokaz) { w.skok -= dt * wol; if (w.skok <= 0 && d < 260) { w.skok = w.m.skok * (w.m.boss && w.hp < w.max / 2 ? .7 : 1); let x = m.x, y = m.y; const l = hypot(x - w.x, y - w.y), z = min(1, 190 / (l || 1)); x = w.x + (x - w.x) * z; y = w.y + (y - w.y) * z; const pola = wolno(x, y) ? polaRazenia(x, y, w.m.pole) : []; if (pola.length) { w.cel = { x: hx(pola[0].c), y: hy(pola[0].j), t: .7, pola }; S.kregi.push({ pola, t: 0, typ: 'uwaga', d: 1.25, w }); return; } } }
   w.czeka -= dt * wol; if (w.czeka > 0) return;
   let ku = kat; if (w.m.dystans) ku = d < w.m.dystans - 30 ? kat + PI : d > w.m.dystans + 45 ? kat : kat + PI / 2 * (w.waga * 1e3 % 2 ? 1 : random() < .5 ? 1 : -1);
   for (const o of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const k = w.m.krok * los(.85, 1.1), x = w.x + cos(ku + o) * k, y = w.y + sin(ku + o) * k * .8; if (wolno(x, y) && S.wrogowie.every(q => q === w || q.pada || hypot(x - q.x, (y - q.y) * FL) > (q.r + w.r) * .92)) { w.noga = -(w.noga || 1); if (w.m.ruch === 'sun') dzw('sun'); return skocz(w, x, y, CZAS[w.m.ruch] * w.waga ** .3, w.m.h); } }
@@ -264,6 +310,7 @@ const ster = { x: 0, y: 0 }, klaw = {};
 function krok(dt) {
   S.t += dt; trzes *= exp(-9 * dt); const m = S.mag, p = S.mapa[S.nr];
   for (const k of S.kafle.values()) if (k.stan === 'spada') { k.t += dt; if (k.t >= .3) { k.stan = 'lezy'; k.t = 0; if (!(k.gl > 1)) { dzw('kafel'); kurz(hx(k.c), hy(k.j) + 48, 1.3); } if (!S.pokaz && !k.mur) trzes = max(trzes, 1.4); } }
+  for (const k of S.kafle.values()) if (k.odkryj > 0 && (k.odkryj -= dt) <= 0) { k.droga = k.wyjscie; kurz(hx(k.c), hy(k.j) + 14, 1); dzw('kafel'); }
   for (const k of S.lecace) k.t += dt; S.lecace = S.lecace.filter(k => k.t < .5);
   if (p.ognisko && p.stan === 'lezy' && !S.ogn) S.ogn = { ...srodek(p), t: -.6 };
   if (S.ogn) { const q = S.ogn.t; S.ogn.t += dt; if (q < .34 && S.ogn.t >= .34) { dzw('stuk', 1.4); kurz(S.ogn.x, S.ogn.y, 1.4); } }
@@ -287,9 +334,9 @@ function krok(dt) {
       const swoje = new Set([...p.kafle.filter(k => !k.kor), ...p.las]); [...S.kafle.values()].forEach(k => { if (!swoje.has(k)) zdejmij(k); }); p.las.forEach(k => { k.op *= .5; }); zasiej(p.las, .1); dzw('kafel'); // las zarasta wejście
       S.monety.forEach(q => { if (!wPolanie(p, q)) q.zab = 1; }); const z = S.szop; if (!wPolanie(p, z) || z.skacze) { z.skacze = null; z.x = p.we.x + p.kr.x * 30 + 34; z.y = p.we.y + p.kr.y * 20 + 8; z.t = 0; z.z = z.a = 0; }
     }
-    p.stan = 'walka'; p.fala = 0; p.przerwa = .4;
+    p.kafle.forEach(k => { if (!k.kor) k.droga = 0; }); p.stan = 'walka'; p.fala = 0; p.przerwa = .4;
   } else if (p.stan === 'walka') {
-    if (p.ognisko) { if (S.ogn && S.ogn.t > .5 && odl(m, S.ogn) < 105) { m.hp = m.max; S.kregi.push({ x: S.ogn.x, y: S.ogn.y, r: 110, t: 0, typ: 'ogien' }); dzw('moneta'); dalej(p); } }
+    if (p.ognisko) { if (S.ogn && S.ogn.t > .5 && odl(m, S.ogn) < 105) { m.hp = m.max; S.kregi.push({ pola: polaRazenia(S.ogn.x, S.ogn.y, 6), t: 0, typ: 'ogien' }); dzw('moneta'); dalej(p); } }
     else if (!S.wrogowie.some(w => !w.pada)) { p.przerwa -= dt; if (p.przerwa <= 0 && !m.pada) { if (p.fala < p.fale.length) { fala(p); p.przerwa = .7; } else dalej(p); } }
   }
   if (S.koniec) { S.koniec += dt; if (S.koniec > 1.5 && tryb === 'gra') pokazKoniec(); }
@@ -298,7 +345,7 @@ function krok(dt) {
     ruszWroga(w, dt);
     if (zywy(w) && w.lod <= 0 && w.z < 9 && odl(w, m) < (w.r + m.r) * .88) boli(sign(w.x - m.x) || 1);
   }
-  S.wrogowie = S.wrogowie.filter(w => !(w.pada > 1.05));
+  S.wrogowie = S.wrogowie.filter(w => !(w.pada > 2));
 
   // żetony magii
   for (const z of S.zetony) {
@@ -322,6 +369,7 @@ function krok(dt) {
   S.monety = S.monety.filter(q => !q.zab);
   ruszSzopa(dt, p);
   for (const k of S.kregi) { k.t += dt; if (k.w && (k.w.pada || (!k.w.cel && !k.w.skacze?.duzy))) k.t = 99; } S.kregi = S.kregi.filter(k => k.t < (k.d || .4));
+  for (const k of S.okruchy) { k.t += dt; k.vz -= 620 * dt; k.z += k.vz * dt; if (k.z < 1) { k.z = 1; k.vz *= -.3; k.vx *= .5; k.vy *= .5; k.vo *= .5; } k.x += k.vx * dt; k.y += k.vy * dt; k.o += k.vo * dt; } S.okruchy = S.okruchy.filter(k => k.t < 1.3).slice(-90);
   for (const k of S.kurz) k.t += dt; S.kurz = S.kurz.filter(k => k.t < .4);
   for (const f of [m, S.szop, ...S.wrogowie]) if (f.pod) { f.pod += dt; if (f.pod > .24) f.pod = 0; }
 
@@ -331,7 +379,8 @@ function krok(dt) {
 }
 function dalej(p) {
   p.stan = 'gotowe'; if (S.nr + 1 >= S.mapa.length) { S.koniec = .001; S.wygrana = 1; return; }
-  S.nr++; droga(); poloz(S.mapa[S.nr], .25);
+  p.szlak.forEach((k, i) => { const q = S.kafle.get(k); if (q) q.odkryj = .15 + i * .09; }); // droga pojawia się kafel po kaflu, aż do wyjścia
+  S.nr++; droga(); poloz(S.mapa[S.nr], .25 + p.szlak.length * .09);
 }
 function ruszSzopa(dt, p) {
   const s = S.szop, m = S.mag; s.blysk -= dt; s.tr += dt;
@@ -359,33 +408,29 @@ function rysCien(x, y, z, r) { const k = r * (1.22 + z / 260); g.globalAlpha = 1
 const koly = f => f.tr < 1.2 ? f.ar * exp(-6.5 * f.tr) * cos(25 * f.tr / f.waga ** .35) : 0;
 function rysFig(f, img) {
   let z = f.z, a = f.a + koly(f), al = 1, x = f.x; const y = f.y;
+  if (f.kaw) return rysKawalki(f);
   if (f.t < 0) return; if (f.t < .34) { const q = f.t / .34; z = (1 - q * q) * 330; al = min(1, f.t / .12); a = 5 * (1 - q); }
   if (f.pod) z += 11 * sin(f.pod / .24 * PI);
   if (f.ts < .3) a += f.ks * 15 * sin(f.ts / .3 * PI);
-  let lez = 0; if (f.pada) { const q = min(1, f.pada / .3); lez = q; a = f.pk * (88 * q ** 2.2 - (q >= 1 ? 9 * sin(min(1, (f.pada - .3) / .16) * PI) : 0)); x += f.pk * 10 * q; if (f.m) al = 1 - max(0, (f.pada - .8) / .25); }
-  const [bx, by, br, k] = FIG[f.k], r = br * k, s = 1 + z / 900, n = V[img || f.img || f.k], ob = abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6);
+  let lez = 0; if (f.pada) { const q = min(1, f.pada / .3); lez = q; a = f.pk * (88 * q ** 2.2 - (q >= 1 ? 9 * sin(min(1, (f.pada - .3) / .16) * PI) : 0)); x += f.pk * 10 * q; }
+  const [bx, by, br, k] = FIG[f.k], r = br * k, s = 1 + z / 900, n = V[(img || f.img || f.k) + (f.st ? '_p' + f.st : '')], ob = abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6);
   g.globalAlpha = 1;
   g.save(); g.translate(x + ob * r, y - z); g.rotate(a * PI / 180); g.scale(s, s); g.globalAlpha = al;
   const o = f.blysk > 0 ? n.b : n.n; if (f.nietyk > 0 && !f.pada && floor(f.nietyk * 12) % 2 && f.blysk <= 0) g.globalAlpha = .55;
   g.drawImage(o, (-bx) * k - ob * r, -by * k, o.width * k, o.height * k);
   g.restore(); g.globalAlpha = 1;
 }
-/* wskaźniki: małe malowane żetony nad głową. Jedno serce, z którego ubywa żywicy, a obok stan. */
-const DNO = [.16, .87]; // wnętrze serca w obrazku: góra i dół
+/* stany potwora: małe malowane żetony nad głową. Ile zostało życia, widać po pęknięciach figurki. */
+const DNO = [.16, .87]; // wnętrze serca maga w obrazku: góra i dół
 function zeton(img, x, y, h, al = 1) { const w = h * img.width / img.height; g.globalAlpha = al; g.drawImage(img, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1; }
-function serce(x, y, h, ile, al) {
-  zeton(I.w_serce_puste, x, y, h, al); const i = I.w_serce, w = h * i.width / i.height, gora = DNO[1] - (DNO[1] - DNO[0]) * max(.08, ile), t = ile >= 1 ? 0 : gora;
-  g.globalAlpha = al; g.drawImage(i, 0, i.height * t, i.width, i.height * (1 - t), x - w / 2, y - h / 2 + h * t, w, h * (1 - t)); g.globalAlpha = 1;
-}
 function ikonki(f) {
   if (!f.m || f.pada || f.t < .34) return; const [, by, , k] = FIG[f.k], b = f.m.boss ? 34 : 24, y = f.y - f.z - by * k - b * .6, l = [];
   const kon = t => t < .6 ? .45 + .55 * abs(cos(t * 16)) : 1; // pod koniec miga
-  if (f.hp < f.max && (f.m.boss || f.widac > 0)) l.push([b, h => (x) => serce(x, y, h, f.hp / f.max, f.m.boss ? 1 : min(1, f.widac * 3))]);
   if (f.lod > 0) l.push([b + 2, h => x => zeton(I.w_lod, x, y, h, kon(f.lod))]); else if (f.zimno > 0 && f.wolny > 0) l.push([b - 5, h => x => zeton(I.w_zimno, x, y, h, min(1, f.wolny * 2))]);
   if (f.pali > 0) l.push([b + 2, h => x => zeton(I.w_ogien, x, y, h, kon(f.pali))]);
   const od = b + 1; l.forEach(([h, rys], i) => rys(h)(f.x + (i - (l.length - 1) / 2) * od));
 }
-function cienFig(f) { if (f.t < 0) return; let z = f.z, x = f.x, r = f.r; if (f.t < .34) z = (1 - (f.t / .34) ** 2) * 330; if (f.pada) { const q = min(1, f.pada / .3); if (f.m && f.pada > .85) return; x += f.pk * q * f.r * 1.5; r *= 1 + .3 * q; } rysCien(x, f.y, z, r); }
+function cienFig(f) { if (f.t < 0) return; let z = f.z, x = f.x, r = f.r; if (f.t < .34) z = (1 - (f.t / .34) ** 2) * 330; if (f.kaw) { const q = f.pada / .6; if (q < 1) { g.save(); rysCien(x, f.y, z + q * 90, r); g.restore(); } return; } if (f.pada) { const q = min(1, f.pada / .3); x += f.pk * q * f.r * 1.5; r *= 1 + .3 * q; } rysCien(x, f.y, z, r); }
 /* po wygranej walce po drodze biegną jasne strzałki, od maga do następnej polany */
 const GROT = new Path2D('M-9-9 5 0-9 9-4 0Z');
 function slad() {
@@ -428,8 +473,13 @@ function rysuj() {
   // rzeczy płaskie na planszy
   if (S.nr && !S.pokaz && S.mapa[S.nr].stan === 'lezy') slad();
   for (const k of S.kregi) {
-    if (k.typ === 'uwaga') { const f = min(1, k.t / .22), z = (1 - f * f) * 70, i = I.znacznik, q = k.r * 2.12; g.globalAlpha = min(1, k.t / .1); g.fillStyle = '#d0101a2e'; g.beginPath(); g.ellipse(k.x, k.y, k.r, k.r * .42, 0, 0, 7); g.fill(); g.drawImage(i, k.x - q / 2, k.y - z - q * .215, q, q * .43); }
-    else { const f = k.t / .4, r = k.r * (1 - (1 - f) ** 3); g.globalAlpha = 1 - f; g.lineWidth = 7 * (1 - f) + 1; g.strokeStyle = k.typ === 'lod' ? '#b7e4ff' : '#ffb14a'; g.beginPath(); g.ellipse(k.x, k.y, r, r * .55, 0, 0, 7); g.stroke(); g.fillStyle = k.typ === 'lod' ? '#8fd0ff40' : '#ff8a2a50'; g.fill(); }
+    const uw = k.typ === 'uwaga', f = min(1, k.t / (uw ? k.d : .4)), kol = uw ? '#e0202c' : k.typ === 'lod' ? '#9ed8ff' : '#ffd257';
+    for (const q of k.pola) {
+      g.save(); g.translate(hx(q.c), hy(q.j)); g.fillStyle = g.strokeStyle = kol; g.lineJoin = 'round';
+      if (uw) { g.globalAlpha = .2 * min(1, k.t / .1); g.fill(HEKS); g.globalAlpha = min(1, k.t / .1); g.save(); g.scale(.94, .94); g.lineWidth = 4; g.stroke(HEKS); g.restore(); g.globalAlpha = .38; g.scale(f * .94, f * .94); g.fill(HEKS); } // wypełnia się do chwili uderzenia
+      else { const z = .7 + .28 * (1 - (1 - f) ** 3); g.scale(z, z); g.globalAlpha = .5 * (1 - f); g.fill(HEKS); g.globalAlpha = 1 - f; g.lineWidth = 6 * (1 - f) + 1; g.stroke(HEKS); }
+      g.restore();
+    }
     g.globalAlpha = 1;
   }
   const og = S.ogn && S.ogn.t > 0 ? S.ogn : null; if (og) { const r = 190 + 9 * sin(S.t * 9) + 6 * sin(S.t * 23), q = g.createRadialGradient(og.x, og.y, 8, og.x, og.y, r); q.addColorStop(0, '#ff9b3a66'); q.addColorStop(1, '#ff7a1a00'); g.fillStyle = q; g.fillRect(og.x - r, og.y - r, r * 2, r * 2); }
@@ -438,6 +488,7 @@ function rysuj() {
   for (const z of S.zetony) { const r = z.b.dl; rysCien(z.x, z.y, z.z, r * .3); lista.push([z.y + 12, () => { const i = I[z.b.img], hh = r * i.height / i.width; g.save(); g.translate(z.x, z.y - z.z); g.rotate(z.kat); g.globalAlpha = z.odbity ? 1 - max(0, (z.odbity - .8) / .5) : 1; g.drawImage(i, -r / 2, -hh / 2, r, hh); g.restore(); }]); }
   for (const k of S.kulki) { rysCien(k.x, k.y, k.z, 8); lista.push([k.y + 8, () => { g.globalAlpha = k.t > 3 ? max(0, 1 - (k.t - 3) / .4) : 1; g.drawImage(I.pocisk_potwora, k.x - 9, k.y - k.z - 12, 18, 17.6); g.globalAlpha = 1; }]); }
   for (const q of S.monety) { rysCien(q.x, q.y, q.z, 9); lista.push([q.y, () => g.drawImage(I.monety, q.x - 12, q.y - q.z - 15, 24, 22.5)]); }
+  for (const k of S.okruchy) lista.push([k.y, () => { g.save(); g.translate(k.x, k.y - k.z); g.rotate(k.o); g.globalAlpha = min(1, (1.3 - k.t) * 3); g.fillStyle = '#1a1420'; g.beginPath(); g.moveTo(-k.r - 1, -k.r * .4); g.lineTo(k.r * .3, -k.r - 1); g.lineTo(k.r + 1, k.r * .5); g.lineTo(-k.r * .4, k.r + 1); g.fill(); g.fillStyle = k.kol; g.beginPath(); g.moveTo(-k.r, -k.r * .4); g.lineTo(k.r * .3, -k.r); g.lineTo(k.r, k.r * .5); g.lineTo(-k.r * .4, k.r); g.fill(); g.restore(); }]);
   for (const k of S.kurz) lista.push([k.y - 1, () => { const f = k.t / .4; g.fillStyle = 'rgba(158,152,182,' + .3 * (1 - f) + ')'; for (let j = 0; j < 8; j++) { const a = j / 8 * 2 * PI + j, r = (20 + 26 * f ** .5) * k.k ** .45; g.beginPath(); g.ellipse(k.x + r * cos(a), k.y + r * .42 * sin(a) - 6 * f, 4 + 4 * f, 3 + 3 * f, 0, 0, 7); g.fill(); } }]);
   lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1](); S.wrogowie.forEach(ikonki);
   g.restore(); g.fillStyle = winieta; g.fillRect(0, 0, w, h); rama(w, h); if (tryb === 'gra') kompas(w, h, tx, ty);
@@ -476,9 +527,9 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventLi
 addEventListener('resize', rozmiar);
 
 let bylZyc = -1;
-function zycie() { // jedno serce maga: ubywa z niego żywicy, liczba mówi ile zostało
+function zycie() { // jedno serce maga: ubywa z niego żywicy
   const h = max(0, S.mag.hp); if (h === bylZyc) return; const z = $('zycie'), spadlo = h < bylZyc; bylZyc = h;
-  z.style.setProperty('--gora', (h >= S.mag.max ? 0 : h <= 0 ? 100 : (DNO[1] - (DNO[1] - DNO[0]) * h / S.mag.max) * 100) + '%'); z.querySelector('b').textContent = h; z.setAttribute('aria-label', 'Życie: ' + h);
+  z.style.setProperty('--gora', (h >= S.mag.max ? 0 : h <= 0 ? 100 : (DNO[1] - (DNO[1] - DNO[0]) * h / S.mag.max) * 100) + '%'); z.setAttribute('aria-label', 'Życie: ' + h);
   if (spadlo) { z.classList.remove('bol'); void z.offsetWidth; z.classList.add('bol'); }
 }
 
