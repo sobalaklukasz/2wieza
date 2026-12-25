@@ -43,7 +43,17 @@ h1{font-size:25px}h2{font-size:34px}
 #zycie{position:fixed;top:calc(62px + env(safe-area-inset-top));left:10px;width:88px;height:88px;pointer-events:none}
 #zycie img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #zycie img[hidden]{display:none}
-#zycie .pelne{clip-path:inset(var(--gora,0%) 0 0 0);transition:clip-path .25s}
 #zycie.bol{animation:bol .35s}
 @keyframes bol{25%{transform:translateX(-5px) scale(1.25)}60%{transform:translateX(5px) scale(1.15)}}
-@media (prefers-reduced-motion:reduce){#zycie.bol{animation:none}#zycie .pelne{transition:none}}
+@media (prefers-reduced-motion:reduce){#zycie.bol{animation:none}}
+
+#sklep{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#0d0a1ecc;animation:wejdz .25s}
+#portfel{display:flex;align-items:center;gap:8px;font-size:28px}#portfel img{width:44px}
+#towary{display:flex;flex-direction:column;gap:14px;width:100%;max-width:420px;margin:4px 0 8px}#towary p{text-align:center;font-size:19px}
+.towar{display:flex;align-items:center;gap:12px;padding:12px 14px 14px;border-radius:12px;text-align:left;background:var(--papier);color:var(--tusz);box-shadow:inset 0 0 0 4px var(--papier),inset 0 0 0 5.500px #b59d72,0 5px 0 #a48d64,0 10px 14px #000a;transition:transform .16s,box-shadow .16s}
+.towar>img{width:64px;height:112px;object-fit:contain;transform:rotate(14deg);filter:drop-shadow(0 3px 2px #0006)}
+.towar span{flex:1;font-size:17px;line-height:1.250}.towar b{display:block;font-size:24px}
+.towar i{display:flex;flex-direction:column;align-items:center;font-style:normal;font-weight:700;font-size:23px;line-height:1;padding:4px 14px 10px;border-radius:9px;background:#2a1d33;color:var(--papier)}.towar i img{width:38px}
+.towar.drogo i{opacity:.45}
+.towar[aria-checked=true]{transform:translateY(-4px);box-shadow:inset 0 0 0 4px var(--papier),inset 0 0 0 7px var(--kol),0 8px 0 #a48d64,0 18px 20px #000a}
+.glowny:disabled{background:#6d6390;color:#d8cfe6;box-shadow:0 5px 0 #453b66;cursor:default}
