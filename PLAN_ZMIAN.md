@@ -65,6 +65,7 @@ Dwa główne sposoby gry:
 - **Czysta magia:** własny bonus za trzy różdżki tego samego żywiołu.
 - **Księga reakcji:** reakcje zapisują się przy pierwszym odkryciu.
 - **Dwa przyciski umiejętności:** jeden na atak, drugi na ratunek. O żywiole decyduje runa w osobnym slocie (szczegóły: sekcja 12).
+- **Umiejętności są też w kampanii.** Po kampanii gracz musi umieć wszystko, co jest potrzebne w solo (szczegóły: sekcja 13).
 - **Szybka pierwsza reakcja, podsumowanie po grze i wyzwanie dnia** (szczegóły: 7.7).
 
 ## 5. Endgame i łączenie różdżek
@@ -363,3 +364,19 @@ Pomysł autora: 2 przyciski na 2 umiejętności, które zależą od run włożon
 **Kolejność:** najpierw ogień, lód, burza i woda. Reszta, jeśli przyciski się sprawdzą.
 
 **Do pilnowania:** meteor jest zajęty przez umiejętność, więc przebudzona różdżka ognia potrzebuje innego pomysłu.
+
+## 13. Czego i kiedy uczy kampania
+
+Zasada autora: **po kampanii gracz musi wszystko umieć.** Kolejność niżej to propozycja (NIEZATWIERDZONA): jedna nowa rzecz naraz, od razu użyta w walce.
+
+| Etap | Żywioły | Czego uczy |
+|---|---|---|
+| Początek | ogień | chodzenie, jedna różdżka, runa obok różdżki |
+| 1. Las | burza, lód, woda | ulepszanie różdżki, kapelusze |
+| Po lesie | | druga różdżka, pierwsza reakcja, przycisk ataku |
+| 2. Bagno | trucizna, natura, światło | trzecia różdżka, dwie takie same runy, więcej reakcji |
+| Po bagnie | | przycisk ratunku |
+| 3. Trzecia kraina | śmierć, kamień, pustka | czysta magia, przebudzenie |
+| Egzamin | wszystkie | 5 fal na zasadach solo: sklep z przedmiotami, bez ekwipunku z kampanii |
+
+Egzamin jest potrzebny, bo w kampanii przedmioty się zdobywa, a kupowanie ich między falami jest tylko w solo. Zdany egzamin odblokowuje solo i ranking.
