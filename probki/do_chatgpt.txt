@@ -1,20 +1,22 @@
 I need the same style sheet drawn in six different styles, as six separate images. Make style 1 now. When I write "dalej", make the next style. Answer in Polish, very short.
 
-It is a style sheet for a 2D top-down mobile arena game for kids around 12. The attached image is the current slime: keep its silhouette and bored half-closed eyes, but redraw it in the new style, not pixelated. Color mood: deep navy, violet, teal, warm gold.
+It is a style sheet for a top-down arena game for players aged 16 and up. Mood: dark fantasy with dry black humour.
+It must NOT look like a children's cartoon, a toy or a casual mobile ad: no candy colors, no glossy highlights, no huge shiny eyes, no cheerful smiles.
+The attached image is the current slime: keep its silhouette and bored half-closed eyes, but redraw it in the new style, not pixelated. Color mood: deep navy, violet, teal, a little warm gold.
 
 Exactly six separate items in a grid of 3 columns and 2 rows, on a plain dark navy background, equal size, clear space around each, nothing cropped:
-1. Hero: a clumsy young wizard apprentice, front view, oversized head, big pointy hat, tiny legs, one wand in each hand and a third wand clenched sideways in the teeth.
-2. The green slime from the reference.
-3. An angry mushroom monster without legs, it hops.
-4. A floating ghost monster, with one small glowing red projectile next to it.
-5. A friendly raccoon companion, sitting.
-6. A round golden game button shaped like a sun with a flame in the middle, and next to it a magic stone with a snowflake.
+1. Hero: a worn-out wizard apprentice, a young adult, front view, big head and small body, bags under the eyes, deadpan look, singed robe, bent pointy hat, one wand in each hand and a third wand clenched sideways in the teeth.
+2. The green slime from the reference, with a few half-dissolved bones floating inside.
+3. A spiteful hunched mushroom monster without legs, cracked cap, drifting spores.
+4. A gaunt drifting ghost monster with torn edges and hollow eyes, with one small glowing red projectile next to it.
+5. A shady raccoon companion with a torn ear and a smug look, sitting.
+6. A round game button made of worn brass, shaped like a sun with a flame in the middle, and next to it a chipped rune stone with a carved glowing snowflake.
 
-Rules: simple funny shapes that stay readable at 60 pixels tall. Monsters bright so they stand out from the dark background. Nothing is red except the ghost's projectile. No pixel art, no thick outlines, no text, no letters, no numbers. Original characters only, do not copy characters from any existing game.
+Rules: strong simple silhouettes that stay readable at 60 pixels tall. Monsters clearly brighter than the background so they stand out. Nothing is red except the ghost's projectile. No blood, no gore. No pixel art, no thick outlines, no text, no letters, no numbers. Original characters only, do not copy characters from any existing game.
 
-STYLE 1: Clean smooth flat cartoon with NO outlines. Shapes are separated only by light, soft shading and a faint rim glow. Few colors, very tidy.
-STYLE 2: Chunky round potato-like bodies, big expressive eyes, tiny feet, flat colors with one soft shadow tone. Thin even outline in a darker tint of each color, never black.
-STYLE 3: Weird and goofy: exaggerated huge round heads, tiny bodies, worried or grumpy faces, slightly wobbly thin hand-drawn line. A bit strange but friendly, no gore.
-STYLE 4: Soft 3D clay toy look: rounded matte plasticine figures, gentle studio light, small fingerprints and soft shadows. No outlines.
-STYLE 5: Painted storybook look: soft visible brush strokes, warm lantern light from one side, rich but calm colors. No outlines.
-STYLE 6: Paper cut-out look: layered colored paper with small drop shadows between layers, crisp simple shapes, subtle paper texture. No outlines.
+STYLE 1: Dark fairy tale: clean rounded shapes with a sinister charm, flat muted colors, thin uneven ink line, a few glowing accents. Innocent at first glance, unsettling at the second.
+STYLE 2: Grotesque black humour: lumpy asymmetrical bodies, big tired heads, sickly colors, twitchy thin ink line, uneasy faces. Disturbing but funny.
+STYLE 3: Rough and punk: blunt simple bodies, fast dirty brush line in dark violet, scratchy shading, cynical faces, slight paper grain.
+STYLE 4: Painterly dark fantasy: confident visible brushwork, deep shadows, cold moonlight and one warm light from the side, textured cloth, stone and metal. No outlines.
+STYLE 5: Shadow figures: almost black bodies described only by a strong bright rim light, glowing eyes and glowing magic. Every monster has its own rim color, so it is easy to see. Elegant and mysterious. No outlines.
+STYLE 6: Graphic novel: hard black shadows, angular shapes, very limited palette, one accent color per figure, crisp clean print look, thin sharp line.

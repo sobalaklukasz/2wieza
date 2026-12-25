@@ -2,7 +2,7 @@
 
 Status: propozycja z 2026-12-25. Autor zdecydował, że powstaje cała Podróż ze wszystkimi krainami, a Próba później, więc kolejność z sekcji 5 jest nieaktualna. Nowe zasady i ustalenia są w `ZASADY_PODROZY.md`. **Magia rozstrzygnięta: wariant A** (runy w różdżkach, między nimi i w przyciskach), więc wariant D, pięć miejsc i poziomy różdżek z sekcji 1, 3, 4 i 5 są nieaktualne. Różdżki nie ulepsza się drugą taką samą runą. Diagramy: `strategia_magia.png` i `strategia_krainy.png`.
 
-**Cel:** prosta w nauce gra, w której każda nowa rzecz zmienia to, co widać na ekranie. Gracz ma ok. 12 lat, gra jednym kciukiem i nie czyta instrukcji.
+**Cel:** prosta w nauce gra, w której każda nowa rzecz zmienia to, co widać na ekranie. Gracz ma 16 lat lub więcej, gra jednym kciukiem i nie czyta instrukcji.
 
 ## 1. Wniosek w skrócie
 

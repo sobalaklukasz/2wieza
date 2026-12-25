@@ -16,14 +16,16 @@ To samo da się zrobić w aplikacji ChatGPT na telefonie: dołącz `probki/wzory
 
 ## Style
 
+Gra jest dla graczy 16+: mroczne fantasy z czarnym humorem. Pierwsza próba (styl dziecięcy) odpadła.
+
 | Nr | Nazwa | Opis |
 |---|---|---|
-| 1 | Czysty | gładki, płaski, bez obrysu |
-| 2 | Kluski | okrągłe, grube postacie, cienki kolorowy obrys, w stronę Brotato |
-| 3 | Dziwaki | wielkie głowy, małe ciała, śmieszne miny, w stronę Isaaca |
-| 4 | Plastelina | miękkie figurki jak z modeliny |
-| 5 | Bajka | malowane pędzlem, ciepłe światło |
-| 6 | Wycinanka | warstwy kolorowego papieru |
+| 1 | Mroczna baśń | ładne kształty, ale coś w nich niepokoi |
+| 2 | Groteska | krzywe, zmęczone postacie, czarny humor, w stronę Isaaca |
+| 3 | Brudna kreska | szybki, szorstki pędzel, cyniczne miny, w stronę Brotato |
+| 4 | Malowany | mroczne fantasy, światło księżyca, wyraźny pędzel |
+| 5 | Cienie | prawie czarne sylwetki, świecą krawędzie, oczy i magia |
+| 6 | Komiks | ostre cienie, mało kolorów, komiks dla dorosłych |
 
 ## Lista kontrolna
 

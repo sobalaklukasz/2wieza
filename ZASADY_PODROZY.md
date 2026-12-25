@@ -4,6 +4,7 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 
 ## Ustalone przez autora
 
+- **Gra jest dla graczy 16+,** nie dla małych dzieci. Mroczne fantasy z czarnym humorem, bez krwi. Dotyczy też czcionki, przycisków i żartów.
 - **Teraz tylko Podróż,** cała, ze wszystkimi krainami. Próba będzie później.
 - **Interfejs** ma być bardzo czytelny i oparty na obrazkach. Tekstu mało, bo nikt go nie czyta. Wolno zmienić wszystko: czcionkę, przyciski, układ.
 - **Kolorystyka** zostaje obecna, wzorem jest tło menu głównego.

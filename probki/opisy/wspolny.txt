@@ -1,14 +1,15 @@
-Create ONE image with your built-in image generation tool: a style sheet for a 2D top-down mobile arena game for kids around 12.
-Reference images: the first is the current slime (keep its silhouette and its bored half-closed eyes, but redraw it in the new style, not pixelated), the second is the menu background (take the color mood from it: deep navy, violet, teal, warm gold).
+Create ONE image with your built-in image generation tool: a style sheet for a top-down arena game for players aged 16 and up. Mood: dark fantasy with dry black humour.
+It must NOT look like a children's cartoon, a toy or a casual mobile ad: no candy colors, no glossy highlights, no huge shiny eyes, no cheerful smiles.
+Reference images: the first is the current slime (keep its silhouette and its bored half-closed eyes, but redraw it in the new style, not pixelated), the second is the menu background (take the color mood from it: deep navy, violet, teal, a little warm gold).
 
 Exactly six separate items in a grid of 3 columns and 2 rows, on a plain dark navy background, equal size, clear space around each, nothing cropped:
-1. Hero: a clumsy young wizard apprentice, front view, oversized head, big pointy hat, tiny legs, one wand in each hand and a third wand clenched sideways in the teeth.
-2. The green slime from the reference.
-3. An angry mushroom monster without legs, it hops.
-4. A floating ghost monster, with one small glowing red projectile next to it.
-5. A friendly raccoon companion, sitting.
-6. A round golden game button shaped like a sun with a flame in the middle, and next to it a magic stone with a snowflake.
+1. Hero: a worn-out wizard apprentice, a young adult, front view, big head and small body, bags under the eyes, deadpan look, singed robe, bent pointy hat, one wand in each hand and a third wand clenched sideways in the teeth.
+2. The green slime from the reference, with a few half-dissolved bones floating inside.
+3. A spiteful hunched mushroom monster without legs, cracked cap, drifting spores.
+4. A gaunt drifting ghost monster with torn edges and hollow eyes, with one small glowing red projectile next to it.
+5. A shady raccoon companion with a torn ear and a smug look, sitting.
+6. A round game button made of worn brass, shaped like a sun with a flame in the middle, and next to it a chipped rune stone with a carved glowing snowflake.
 
-Rules: simple funny shapes that stay readable at 60 pixels tall. Monsters bright so they stand out from the dark background. Nothing is red except the ghost's projectile. No pixel art, no thick outlines, no text, no letters, no numbers. Original characters only, do not copy characters from any existing game.
+Rules: strong simple silhouettes that stay readable at 60 pixels tall. Monsters clearly brighter than the background so they stand out. Nothing is red except the ghost's projectile. No blood, no gore. No pixel art, no thick outlines, no text, no letters, no numbers. Original characters only, do not copy characters from any existing game.
 
 STYLE:
