@@ -24,7 +24,7 @@ const M = {
 };
 const POKOJE = [ // c, j: połowa szerokości i wysokości polany w polach
   { c: 2, j: 4, fale: [['slime', 'slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime', 'slime']], ik: 'slime' },
-  { c: 2, j: 5, fale: [['grzyb', 'slime', 'slime', 'slime'], ['grzyb', 'grzyb', 'ropucha', 'slime', 'slime', 'slime']], ik: 'grzyb' },
+  { c: 2, j: 5, fale: [['grzyb', 'slime', 'slime', 'slime'], ['grzyb', 'grzyb', 'ropucha', 'slime', 'slime', 'slime']], sklep: 1, ik: 'grzyb' },
   { c: 3, j: 5, fale: [['duch', 'ropucha', 'slime', 'slime'], ['duch', 'duch', 'ropucha', 'ropucha', 'slime', 'slime']], ik: 'duch' },
   { c: 2, j: 5, fale: [['golem', 'slime', 'slime', 'slime'], ['golem', '+grzyb', 'ropucha', 'duch', 'slime']], ik: 'golem' },
   { c: 2, j: 4, fale: [], ognisko: 1, ik: 'ognisko' },
@@ -32,7 +32,7 @@ const POKOJE = [ // c, j: połowa szerokości i wysokości polany w polach
 ];
 
 /* ---------- obrazki ---------- */
-const FIG = { mag: [222.4, 303.2, 90, .3], szop: [78.5, 159.1, 76.3, .29], slime: [89.6, 151.9, 83.2, .32], grzyb: [95.8, 189.4, 79.2, .333],
+const FIG = { mag: [302.4, 413.2, 90, .3], szop: [78.5, 159.1, 76.3, .29], slime: [89.6, 151.9, 83.2, .32], grzyb: [95.8, 189.4, 79.2, .333],
   duch: [70.9, 241.2, 59.4, .333], golem: [114.5, 239.8, 110.2, .333], krolowa: [189.6, 348.8, 178.4, .3], ognisko: [101.3, 243, 94.3, .36], ropucha: [96.9, 195.4, 95, .33], stragan: [129.4, 250.4, 110, .4], golemik: [114.5, 239.8, 110.2, .21] };
 for (const n of ['slime', 'grzyb', 'duch', 'golem']) FIG[n + '_zloty'] = FIG[n];
 /* mag trzyma swoje różdżki: jedną w obu dłoniach, dwie po jednej w dłoni, trzecią w zębach */
@@ -51,7 +51,7 @@ function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem(?!ik)|krolowa|ropucha)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const reszta = ['mag_cialo', ...Object.keys(W).flatMap(k => ['mr_l_' + k, 'mr_p_' + k, 'mr_u_' + k]), 'moneta1', 'moneta2', 'moneta3', 'kruk1', 'kruk2', 'kruk3', 'pekniecie'], fig = [...Object.keys(FIG).filter(k => !/^(mag|ognisko|golemik)$/.test(k)), 'ognisko1', 'ognisko2', 'ognisko3'];
   const n = [...fig, ...pek, ...reszta, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'stol', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=23'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=24'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -93,6 +93,8 @@ const DZW = {
     const n = AC.currentTime, o = AC.createOscillator(), b = AC.createBiquadFilter(), a = AC.createGain(); o.type = 'sawtooth'; for (let i = 0; i < 12; i++) o.frequency.setValueAtTime(los(60, 330), n + i * .013); b.type = 'bandpass'; b.frequency.value = 1300; b.Q.value = .6;
     a.gain.setValueAtTime(.1, n); a.gain.exponentialRampToValueAtTime(.0001, n + .17); o.connect(b).connect(a).connect(AC.destination); o.start(n); o.stop(n + .18); ton(85, 42, .3, .07, 'sine', .03); szmer(170, .8, .3, .1, .04);
   },
+  kosc: () => { for (const [o, k] of [[0, 1], [.13, .8], [.27, .9], [.39, .55], [.5, .6], [.6, .35], [.68, .25]]) { ton(los(380, 520), 190, .035, .07 * k, 'triangle', o); szmer(los(1300, 2000), 2, .03, .13 * k, o); } },
+  karta: () => { for (const o of [0, .09, .18]) szmer(2600, .8, .07, .06, o); },
   rechot: () => { for (const o of [0, .13]) { ton(135, 88, .1, .06, 'triangle', o); szmer(420, 4, .09, .07, o); } },
   zryw: () => wiew(260, 820, 240, .8, .36, .1),
   kulka: () => ton(700, 520, .05, .05), moneta: () => ton(740, 700, .11, .016),
@@ -255,7 +257,7 @@ function nowa(od, pokaz) {
   S = { t: 0, kafle: new Map(), mapa: nowaMapa(od), nr: 0, od, wrogowie: [], zetony: [], kulki: [], kregi: [], monety: [], kurz: [], okruchy: [], kruki: [], ile: S && !pokaz ? S.ile | 0 : 0, pokaz, koniec: 0 };
   if (pokaz) S.ile = 0;
   const p = S.mapa[0], x = p.we.x, y = pokaz ? p.sr.y + 30 : p.we.y;
-  S.mag = fig('mag', x, y, { hp: 6, max: 6, r: 27, strzal: .6, nietyk: 0, ratunek: 0, t: -.55 });
+  S.mag = fig('mag', x, y, { hp: pokaz ? 6 : pelnia(), max: pokaz ? 6 : pelnia(), r: 27, strzal: .6, nietyk: 0, ratunek: 0, t: -.55 });
   S.szop = fig('szop', x + 52, y + 14, { r: 22, t: -.75, czeka: 1 });
   if (p.ognisko) S.ogn = null;
   poloz(p); if (pokaz) p.stan = 'pokaz';
@@ -330,12 +332,23 @@ function traf(w, ile, kier = 1) {
     const n = w.m.boss ? 14 : w.zl ? 3 : w.k === 'golem' ? 2 : 1; for (let i = 0; i < n; i++) S.monety.push({ ile: 1 + floor(random() * 3), x: w.x, y: w.y, vx: los(-60, 60) * (n > 1 ? 1.4 : .5), vy: los(-40, 40), z: 24, vz: los(90, 170), t: 0 }); }
 }
 function zamroz(w, t) { w.lod = max(w.lod, w.m.boss ? t * .35 : t); w.zimno = 0; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = 0; } }
+/* przedmioty ze sklepu */
+let przedmioty = [];
+const ma = k => przedmioty.includes(k), pelnia = () => 6 + (ma('bursztyn') ? 2 : 0) - (ma('kula') ? 1 : 0), czasTarczy = () => ma('klepsydra') ? 5.5 : 9;
+const T = {
+  kaczka:    { nazwa: 'Kaczka',      plus: 'czar odbija się w drugiego wroga', cena: 26 },
+  kula:      { nazwa: 'Mętna kula',  plus: 'czary o ¼ mocniejsze', minus: 'krótsze życie', cena: 28 },
+  papryczka: { nazwa: 'Papryczka',   plus: 'różdżki strzelają szybciej', cena: 30 },
+  buty:      { nazwa: 'Stare buty',  plus: 'szybszy krok', cena: 18 },
+  klepsydra: { nazwa: 'Klepsydra',   plus: 'tarcza wraca szybciej', cena: 20 },
+  bursztyn:  { nazwa: 'Bursztyn',    plus: 'dłuższe życie', cena: 24 }
+};
 function strzel(roz, nr) {
   const m = S.mag, b = W[roz]; let cel = null, d = 330;
   for (const w of S.wrogowie) if (zywy(w)) { const q = odl(w, m); if (q < d) { d = q; cel = w; } }
   if (!cel) return false;
-  const k = sign(cel.x - m.x) || 1, x = m.x + (nr === 2 ? 14 : dodatkowe.length ? (nr ? -44 : 44) : k * 44), y = m.y; m.ts = 0; m.ks = k; dzw(roz);
-  S.zetony.push({ b, x, y, z: nr === 2 ? 48 : 66, cel, v: b.v, kat: atan2(cel.y - y, cel.x - x), byl: [], skoki: b.skoki || 0, przebija: b.przebija || 1, sila: b.sila, t: 0 }); return true;
+  const k = sign(cel.x - m.x) || 1, x = m.x + (nr === 2 ? 46 : dodatkowe.length ? (nr ? -61 : 63) : k * 62), y = m.y; m.ts = 0; m.ks = k; dzw(roz);
+  S.zetony.push({ b, x, y, z: nr === 2 ? 45 : 89, cel, v: b.v, kat: atan2(cel.y - y, cel.x - x), byl: [], skoki: b.skoki || 0, przebija: b.przebija || 1, sila: b.sila * (ma('kula') ? 1.25 : 1), t: 0 }); return true;
 }
 function zetonTrafil(z, w) {
   const b = z.b, k = sign(cos(z.kat)) || 1; z.byl.push(w); traf(w, z.sila, k);
@@ -346,6 +359,7 @@ function zetonTrafil(z, w) {
     if (z.skoki > 0) for (const o of S.wrogowie) if (zywy(o) && !z.byl.includes(o)) { const q = odl(o, w); if (q < d) { d = q; n = o; } }
     if (n) { z.skoki--; z.sila *= .8; z.cel = n; z.kat = atan2(n.y - z.y, n.x - z.x); return; }
   } else if (--z.przebija > 0) { z.cel = null; return; }
+  if (ma('kaczka') && !z.kaczka) { let n = null, d = 150; for (const o of S.wrogowie) if (zywy(o) && !z.byl.includes(o)) { const q = odl(o, w); if (q < d) { d = q; n = o; } } if (n) { z.kaczka = 1; z.cel = n; z.sila *= .6; z.przebija = 1; z.t = .3; z.kat = atan2(n.y - z.y, n.x - z.x); return; } }
   z.odbity = .001; z.vx = -cos(z.kat) * 30 + los(-22, 22); z.vy = los(10, 32); z.vz = 90; // plastik odbija się i spada na planszę
 }
 function kulka(w, kat, v = 135) { S.kulki.push({ x: w.x, y: w.y, z: 30, vx: cos(kat) * v, vy: sin(kat) * v / 1.25, t: 0 }); }
@@ -354,7 +368,7 @@ function boli(kier) {
   if (m.hp <= 0) { m.pada = .001; m.pk = kier; S.koniec = .001; $('ratunek').hidden = true; }
 }
 function ratunek() {
-  const m = S && S.mag; if (tryb !== 'gra' || !m || m.pada || m.ratunek > 0 || pauza) return; m.ratunek = 9; m.nietyk = max(m.nietyk, 1.2); dzw('ratunek'); trzes = 3;
+  const m = S && S.mag; if (tryb !== 'gra' || !m || m.pada || m.ratunek > 0 || pauza) return; m.ratunek = czasTarczy(); m.nietyk = max(m.nietyk, 1.2); dzw('ratunek'); trzes = 3;
   S.kregi.push({ x: m.x, y: m.y, r: 130, t: 0, typ: 'lod' });
   for (const w of S.wrogowie) if (zywy(w) && odl(w, m) < 150) { const k = atan2(w.y - m.y, w.x - m.x), q = w.m.boss ? 20 : 58; for (let j = q; j > 0; j -= 8) if (wolno(w.x + cos(k) * j, w.y + sin(k) * j * .7)) { w.x += cos(k) * j; w.y += sin(k) * j * .7; break; } zamroz(w, 1.8); traf(w, 6, sign(cos(k)) || 1); }
   S.kulki = S.kulki.filter(q => odl(q, m) > 160); const b = $('ratunek'); b.classList.add('wcisk'); setTimeout(() => b.classList.remove('wcisk'), 140);
@@ -421,7 +435,7 @@ function krok(dt) {
   if (p.ognisko && p.stan === 'lezy' && !S.ogn) { S.ogn = { x: p.sr.x - 46, y: p.sr.y, t: -.6 }; S.stragan = fig('stragan', p.sr.x + 74, p.sr.y - 26, { t: -.8 }); }
   if (S.ogn) { const q = S.ogn.t; S.ogn.t += dt; if (q < .34 && S.ogn.t >= .34) { dzw('stuk', 1.4); kurz(S.ogn.x, S.ogn.y, 1.4); } }
 
-  if (S.stragan) { const s = S.stragan; s.t += dt; s.tr += dt; const o = odl(m, s); if (o > 120) s.byl = 0; else if (o < 88 && s.t > .6 && !s.byl && tryb === 'gra' && !m.pada) { s.byl = 1; otworzSklep(); } }
+  if (S.stragan) { const s = S.stragan; const q = s.t; s.t += dt; s.tr += dt; if (q < .34 && s.t >= .34) { bujnij(s, 6); kurz(s.x, s.y, 1.5); dzw('stuk', 1.3); } const o = odl(m, s); if (o > 120) s.byl = 0; else if (o < 88 && s.t > .6 && !s.byl && tryb === 'gra' && !m.pada) { s.byl = 1; otworzSklep(); } }
 
   // mag: rusza się od razu i płynnie
   m.blysk -= dt; m.tr += dt; m.nietyk -= dt; m.ratunek -= dt; m.ts = (m.ts ?? 9) + dt;
@@ -429,9 +443,9 @@ function krok(dt) {
   else if (m.pada) m.pada += dt;
   else {
     let x = ster.x + (klaw.p ? 1 : 0) - (klaw.l ? 1 : 0), y = ster.y + (klaw.d ? 1 : 0) - (klaw.g ? 1 : 0); const l = hypot(x, y); if (S.pokaz) x = y = 0;
-    if (l > .12 && !S.pokaz) { const v = 178 * min(1, l) / l * dt; for (const o of [0, .5, -.5, 1.05, -1.05]) { const a = x * cos(o) - y * sin(o), b = x * sin(o) + y * cos(o), q = v * cos(o); if (wolno(m.x + a * q, m.y + b * q * .85)) { m.x += a * q; m.y += b * q * .85; break; } } m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
+    if (l > .12 && !S.pokaz) { const v = 178 * (ma('buty') ? 1.15 : 1) * min(1, l) / l * dt; for (const o of [0, .5, -.5, 1.05, -1.05]) { const a = x * cos(o) - y * sin(o), b = x * sin(o) + y * cos(o), q = v * cos(o); if (wolno(m.x + a * q, m.y + b * q * .85)) { m.x += a * q; m.y += b * q * .85; break; } } m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
     m.z = m.idzie ? abs(sin(m.idzie * 11)) * 7 : 0; m.a = m.idzie ? 4 * sin(m.idzie * 11) : 0;
-    m.co ??= {}; rozdzki().forEach((n, i) => { m.co[n] = (m.co[n] ?? .6 + i * .25) - dt; if (m.co[n] <= 0 && strzel(n, i)) m.co[n] = W[n].co; });
+    m.co ??= {}; rozdzki().forEach((n, i) => { m.co[n] = (m.co[n] ?? .6 + i * .25) - dt; if (m.co[n] <= 0 && strzel(n, i)) m.co[n] = W[n].co * (ma('papryczka') ? .8 : 1); });
   }
 
   // przebieg: polana, walka, następne kafle
@@ -491,6 +505,10 @@ p.bWe.zamk = 1; dzw('ciernie'); const R = 700 + max(wid.w, wid.h); for (const [i
 }
 function dalej(p) {
   p.stan = 'gotowe'; if (S.nr + 1 >= S.mapa.length) { S.koniec = .001; S.wygrana = 1; return; }
+  if (p.sklep) { // stragan spada obok maga, w zasięgu wzroku, ale nie pod nogi
+    const m = S.mag, w = atan2(p.wy.y - m.y, p.wy.x - m.x); let c = null; for (const d of [150, 175, 130, 205]) { for (const o of [.7, -.7, 1.2, -1.2, .2, -1.8, 1.8, 2.5, -2.5, 3.1]) { const x = m.x + cos(w + o) * d, y = m.y + sin(w + o) * d * .8; if (wolno(x, y, 40) && wPolanie(p, { x, y })) { c = { x, y }; break; } } if (c) break; }
+    if (c) S.stragan = fig('stragan', c.x, c.y, { t: -.4 });
+  }
   p.bWy.zamk = 0; dzw('ciernie'); S.nr++; droga();
 }
 function ruszSzopa(dt, p) {
@@ -646,33 +664,57 @@ function rysuj() {
 
 /* ---------- ekrany ---------- */
 function droga() { $('zycie').hidden = tryb === 'wybor'; $('droga').hidden = tryb === 'wybor'; $('droga').innerHTML = POKOJE.map((p, i) => `<li class="${p.boss ? 'boss ' : ''}${S && i === S.od + S.nr ? 'jest' : S && i < S.od + S.nr ? 'byl' : ''}"></li>`).join(''); }
-function wybor() { tryb = 'wybor'; dodatkowe = []; $('sklep').hidden = true; $('koniec').hidden = $('ratunek').hidden = true; $('wybor').hidden = false; palec = null; ster.x = ster.y = 0; nowa(0, true); }
+function wybor() { tryb = 'wybor'; dodatkowe = []; przedmioty = []; $('sklep').hidden = true; $('koniec').hidden = $('ratunek').hidden = true; $('wybor').hidden = false; palec = null; ster.x = ster.y = 0; nowa(0, true); }
 function graj(od) { tryb = 'gra'; $('wybor').hidden = $('koniec').hidden = true; $('ratunek').hidden = false; nowa(od); }
 function pokazKoniec() { tryb = 'koniec'; $('ratunek').hidden = true; palec = null; ster.x = ster.y = 0; $('koniec').hidden = false; $('koniec').querySelector('h2').textContent = S.wygrana ? 'Królowa leży' : 'Mag leży'; $('wynik').querySelector('b').textContent = S.ile; $('jeszcze').textContent = S.wygrana ? 'Od nowa' : 'Jeszcze raz'; $('jeszcze').focus({ preventScroll: true }); }
-$('karty').innerHTML = Object.entries(W).map(([k, b]) => `<button class="karta" role="radio" data-r="${k}" style="--kol:${b.kol}"><img src="g/r_${k}.webp?v=23" alt=""><b>${b.nazwa}</b><span>${b.opis}</span></button>`).join('');
+$('karty').innerHTML = Object.entries(W).map(([k, b]) => `<button class="karta" role="radio" data-r="${k}" style="--kol:${b.kol}"><img src="g/r_${k}.webp?v=24" alt=""><b>${b.nazwa}</b><span>${b.opis}</span></button>`).join('');
 $('etapy').innerHTML = POKOJE.map((p, i) => `<button role="radio" data-e="${i}" aria-label="Start od miejsca ${i + 1}"><img src="g/${p.ik}.webp" alt=""></button>`).join('');
 function zaznacz() { document.querySelectorAll('.karta').forEach(k => k.setAttribute('aria-checked', k.dataset.r === rozdzka)); document.querySelectorAll('#etapy button').forEach(k => k.setAttribute('aria-checked', +k.dataset.e === start)); $('dzwiek').classList.toggle('nie', !gra_dzw); }
 $('karty').onclick = e => { const k = e.target.closest('.karta'); if (k) { rozdzka = k.dataset.r; if (S) { S.zetony = []; S.mag.co = {}; } zaznacz(); } };
 $('etapy').onclick = e => { const k = e.target.closest('button'); if (k) { start = +k.dataset.e; zaznacz(); } };
-$('graj').onclick = () => { dodatkowe = []; S.ile = POKOJE.slice(0, start).flatMap(p => p.fale.flat()).length * 2; graj(start); }; // start dalej: tyle monet, ile zwykle ma się w tym miejscu
-$('jeszcze').onclick = () => { if (S.wygrana) { S.ile = 0; dodatkowe = []; } graj(S.wygrana ? 0 : S.od + S.nr); };
+$('graj').onclick = () => { dodatkowe = []; przedmioty = []; S.ile = POKOJE.slice(0, start).flatMap(p => p.fale.flat()).length * 2; graj(start); }; // start dalej: tyle monet, ile zwykle ma się w tym miejscu
+$('jeszcze').onclick = () => { if (S.wygrana) { S.ile = 0; dodatkowe = []; przedmioty = []; } graj(S.wygrana ? 0 : S.od + S.nr); };
 $('inna').onclick = wybor;
 $('wroc').onclick = () => { if (tryb === 'wybor') location.href = '../'; else wybor(); };
 $('dzwiek').onclick = () => { gra_dzw = !gra_dzw; store.set('fig_dzwiek', gra_dzw ? '1' : '0'); budzik(); zaznacz(); };
 $('ratunek').addEventListener('pointerdown', e => { e.preventDefault(); ratunek(); });
 
-/* ---------- sklep przy ognisku ----------
-   Duże karty: dotknięcie wybiera towar, osobny przycisk kupuje. Gdy brakuje monet, cena jest przygaszona. */
-const CENY = [45, 60]; let towar = null;
-function otworzSklep() { tryb = 'sklep'; towar = null; palec = null; ster.x = ster.y = 0; for (const k in klaw) klaw[k] = 0; $('ratunek').hidden = true; $('sklep').hidden = false; rysSklep(); }
-function rysSklep() {
-  const cena = CENY[dodatkowe.length], l = Object.keys(W).filter(k => !rozdzki().includes(k)), stac = S.ile >= cena; $('kasa').textContent = S.ile;
-  $('towary').innerHTML = l.map(k => `<button class="towar${stac ? '' : ' drogo'}" role="radio" data-r="${k}" aria-checked="${towar === k}" style="--kol:${W[k].kol}"><img src="g/r_${k}.webp?v=23" alt=""><span><b>${W[k].nazwa}</b>${W[k].opis}</span><i><img src="g/moneta1.webp?v=23" alt="Cena:">${cena}</i></button>`).join('') || '<p>Masz już wszystkie różdżki.</p>';
-  $('kup').disabled = !towar || !stac; $('kup').hidden = !l.length; $('kup').textContent = !stac ? 'Za mało monet' : towar ? 'Kup za ' + cena : 'Wybierz różdżkę';
+/* ---------- sklep ----------
+   Pudełko z trzema kartami. Dotknięcie wybiera kartę, osobny przycisk kupuje. Rzut kością wykłada nowe towary,
+   a liczba oczek to zniżka na każdą z nich. Każdy następny rzut w tym samym sklepie jest droższy. */
+const CENY = [30, 45]; let towar = null, toczy = 0, obrX = 0, obrY = 0;
+const pula = () => [...Object.keys(W).filter(k => !rozdzki().includes(k)), ...Object.keys(T).filter(k => !ma(k))];
+const cenaT = k => max(5, (W[k] ? CENY[min(1, dodatkowe.length)] : T[k].cena) - S.stragan.of.zn), cenaRzutu = () => 3 + 2 * S.stragan.of.rz;
+const tasujKarty = l => l.map(k => [random(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+function wyloz(stare = []) { // najpierw to, czego przed chwilą nie było; w pierwszym rozdaniu zawsze jest różdżka
+  const p = pula(); let l = [...tasujKarty(p.filter(k => !stare.includes(k))), ...tasujKarty(p.filter(k => stare.includes(k)))];
+  if (!stare.length) { const r = l.find(k => W[k]); if (r) l = [r, ...l.filter(k => k !== r)]; } return tasujKarty(l.slice(0, 3));
 }
-$('towary').onclick = e => { const k = e.target.closest('.towar'); if (k) { towar = towar === k.dataset.r ? null : k.dataset.r; rysSklep(); } };
-$('kup').onclick = () => { const c = CENY[dodatkowe.length]; if (!towar || S.ile < c) return; S.ile -= c; dodatkowe.push(towar); dzw(towar); dzw('moneta'); S.mag.co = {}; bujnij(S.mag, 9); towar = null; rysSklep(); };
-$('dalej').onclick = () => { $('sklep').hidden = true; $('ratunek').hidden = false; tryb = 'gra'; };
+function otworzSklep() {
+  tryb = 'sklep'; towar = null; toczy = 0; palec = null; ster.x = ster.y = 0; for (const k in klaw) klaw[k] = 0;
+  S.stragan.of ??= { karty: wyloz(), zn: 0, rz: 0 }; $('ratunek').hidden = true; $('sklep').hidden = false; dzw('karta'); rysSklep(true);
+}
+function rysSklep(nowe) {
+  const of = S.stragan.of, k0 = towar; $('kasa').textContent = S.ile;
+  $('towary').innerHTML = [0, 1, 2].map(n => { const k = of.karty[n]; if (!k) return '<i class="puste"></i>'; const o = W[k] || T[k], c = cenaT(k);
+    return `<button class="towar${S.ile < c ? ' drogo' : ''}${nowe ? ' nowa' : ''}${W[k] ? ' roz' : ''}" role="radio" data-r="${k}" aria-checked="${k0 === k}" style="--kol:${o.kol || '#8a6bb8'};--n:${n}"><img src="g/${W[k] ? 'r_' : 't_'}${k}.webp?v=24" alt=""><span><b>${o.nazwa}</b><em>${o.plus || o.opis}</em>${o.minus ? `<em class="minus">${o.minus}</em>` : ''}</span><i class="${of.zn ? 'taniej' : ''}"><img src="g/moneta1.webp?v=24" alt="Cena:">${c}</i></button>`; }).join('');
+  const c = k0 && cenaT(k0), rz = cenaRzutu(), jest = pula().some(k => !of.karty.includes(k));
+  $('kup').disabled = !k0 || S.ile < c || toczy; $('kup').textContent = !k0 ? 'Wybierz kartę' : S.ile < c ? 'Brak monet' : 'Kup za ' + c;
+  $('rzut').disabled = toczy || S.ile < rz || !jest; $('rzut').querySelector('b').textContent = rz; $('znizka').textContent = toczy ? 'Kość się toczy…' : of.zn ? `Taniej o ${of.zn}` : 'Rzut: nowe towary, taniej o liczbę oczek';
+}
+$('towary').onclick = e => { const k = e.target.closest('.towar'); if (k && !toczy) { towar = towar === k.dataset.r ? null : k.dataset.r; rysSklep(); } };
+$('kup').onclick = () => {
+  const k = towar; if (!k || toczy) return; const c = cenaT(k), of = S.stragan.of, m = S.mag; if (S.ile < c) return; S.ile -= c; of.karty = of.karty.map(q => q === k ? null : q); towar = null;
+  if (W[k]) { dodatkowe.push(k); m.co = {}; dzw(k); } else { const b = m.max; przedmioty.push(k); m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b))); } dzw('moneta'); bujnij(m, 9); zycie(); rysSklep();
+};
+const SCIANY = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] }; // obrót, przy którym dana ściana patrzy na gracza
+$('rzut').onclick = () => {
+  const of = S.stragan.of, c = cenaRzutu(); if (toczy || S.ile < c) return; S.ile -= c; of.rz++; toczy = 1; towar = null; dzw('kosc');
+  const n = 1 + floor(random() * 6), [x, y] = SCIANY[n]; obrX = (floor(obrX / 360) + 2) * 360 + x; obrY = (floor(obrY / 360) + 2) * 360 + y; if (random() < .5) obrX -= 1440;
+  $('kosc').style.transform = `rotateX(${obrX}deg) rotateY(${obrY}deg)`; const b = $('rzut'); b.classList.remove('leci'); void b.offsetWidth; b.classList.add('leci'); $('towary').classList.add('zbiera'); rysSklep(); $('towary').classList.add('zbiera');
+  const st = S; setTimeout(() => { if (S !== st) { toczy = 0; return; } of.zn = n; of.karty = wyloz(of.karty.filter(Boolean)); toczy = 0; $('towary').classList.remove('zbiera'); dzw('karta'); rysSklep(true); }, 950);
+};
+$('dalej').onclick = () => { if (toczy) return; $('sklep').hidden = true; $('ratunek').hidden = false; tryb = 'gra'; };
 
 /* ---------- sterowanie ---------- */
 let palec = null, pauza = false;
@@ -698,6 +740,6 @@ function zycie() { // jedno serce maga: ubywa z niego żywicy
 
 /* ---------- pętla ---------- */
 let bylo = 0;
-function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) / 1000 || 0); bylo = t; if (pauza) return; if (tryb === 'sklep') { rysuj(); return; } while (dt > 0) { krok(min(dt, .017)); dt -= .017; } rysuj(); const b = $('ratunek'); if (!b.hidden) zycie(); b.style.setProperty('--ile', (100 - max(0, S.mag.ratunek) / 9 * 100) + '%'); }
+function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) / 1000 || 0); bylo = t; if (pauza) return; if (tryb === 'sklep') { rysuj(); return; } while (dt > 0) { krok(min(dt, .017)); dt -= .017; } rysuj(); const b = $('ratunek'); if (!b.hidden) zycie(); b.style.setProperty('--ile', (100 - max(0, S.mag.ratunek) / czasTarczy() * 100) + '%'); }
 laduj().then(() => { robCien(); rozmiar(); zaznacz(); if (Q.has('pokoj')) graj(start); else wybor(); $('laduje').remove(); requestAnimationFrame(petla); })
   .catch(e => { $('laduje').textContent = 'Nie udało się wczytać gry. Odśwież stronę.'; console.error(e); });
