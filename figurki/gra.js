@@ -41,7 +41,7 @@ function filtr(i, kol, moc) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=8'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=9'; }))).then(() => {
     for (let i = 0; i < 12; i++) { I['c' + i] = filtr(I['h0_' + i], '#0c2028', .16); I['m' + i] = filtr(I['h0_' + i], '#0a1a24', .3); }
     for (const k in I) if (/^l_/.test(k)) I[k + 'm'] = filtr(I[k], '#070817', .5); // głębiej w lesie jest ciemniej
     for (const k of [...Object.keys(FIG), ...pek]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
@@ -213,7 +213,7 @@ function kawalki(img, ile) {
     if (wiel.length < 3) return null; const xs = wiel.map(q => q[0]), ys = wiel.map(q => q[1]), x0 = min(...xs), y0 = min(...ys), W = Math.ceil(max(...xs) - x0), H = Math.ceil(max(...ys) - y0); if (W < 3 || H < 3) return null;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'); k.translate(-x0, -y0); k.beginPath(); wiel.forEach((q, j) => k[j ? 'lineTo' : 'moveTo'](q[0], q[1])); k.closePath(); k.save(); k.clip(); k.drawImage(i, 0, 0); k.restore();
     k.globalCompositeOperation = 'source-atop'; k.lineJoin = 'round'; k.lineWidth = 4; k.strokeStyle = '#c3b59d'; k.stroke(); k.lineWidth = 1.5; k.strokeStyle = '#3a322c'; k.stroke();
-    return { c, x: x0 + W / 2, y: y0 + H / 2, w: W, h: H };
+    return { c, cien: filtr(c, '#02030e', 1), x: x0 + W / 2, y: y0 + H / 2, w: W, h: H };
   }).filter(Boolean);
 }
 const PEKA = .3; // tyle trwa pękanie, zanim figurka się rozsypie
@@ -224,6 +224,10 @@ function rozpad(w) {
 function ruszKawalki(w, dt) {
   const t = w.pada - PEKA; if (t < 0) return; if (!w.runal) { w.runal = 1; dzw('rozpad', min(1.5, w.waga ** .5)); kurz(w.x, w.y, w.waga * 1.3); if (w.m.boss) trzes = max(trzes, 9); }
   for (const q of w.kaw) if (t > q.op) { q.vz -= 720 * dt; q.z += q.vz * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.o += q.vo * dt; if (q.z < q.g) { q.z = q.g; if (q.vz < -70) { q.vz *= -.32; q.vx *= .6; q.vy *= .6; q.vo *= .55; } else { q.vz = 0; q.vx *= .8; q.vy *= .8; q.vo *= .7; } } }
+}
+function cienKawalkow(w) { // każdy kawałek rzuca cień we własnym kształcie: w locie dalej i słabszy, na ziemi tuż pod nim
+  const al = (1 - max(0, (w.pada - 1.5) / .5)) * min(1, (w.pada - PEKA) / .12); if (al <= 0) return;
+  for (const q of w.kaw) { const z = max(0, q.z - q.g), W = q.q.w * q.k * 1.16, H = q.q.h * q.k * 1.16; g.save(); g.globalAlpha = al * .72 / (1 + z / 60); g.translate(w.x + q.x + q.dx * .09 + 3 + z * .35, w.y + q.y - q.g + 5 + z * .16); g.scale(1, 1 - .4 * min(1, z / 30)); g.rotate(q.o); g.drawImage(q.q.cien, -W / 2, -H / 2, W, H); g.restore(); }
 }
 function rysKawalki(w) {
   const f = min(1, w.pada / PEKA), dr = w.pada < PEKA ? 2.4 * f : 0, al = 1 - max(0, (w.pada - 1.5) / .5), x = w.x + sin(w.pada * 95) * dr; if (al <= 0) return;
@@ -430,7 +434,7 @@ function ikonki(f) {
   if (f.pali > 0) l.push([b + 2, h => x => zeton(I.w_ogien, x, y, h, kon(f.pali))]);
   const od = b + 1; l.forEach(([h, rys], i) => rys(h)(f.x + (i - (l.length - 1) / 2) * od));
 }
-function cienFig(f) { if (f.t < 0) return; let z = f.z, x = f.x, r = f.r; if (f.t < .34) z = (1 - (f.t / .34) ** 2) * 330; if (f.kaw) { const q = f.pada / .6; if (q < 1) { g.save(); rysCien(x, f.y, z + q * 90, r); g.restore(); } return; } if (f.pada) { const q = min(1, f.pada / .3); x += f.pk * q * f.r * 1.5; r *= 1 + .3 * q; } rysCien(x, f.y, z, r); }
+function cienFig(f) { if (f.t < 0) return; let z = f.z, x = f.x, r = f.r; if (f.t < .34) z = (1 - (f.t / .34) ** 2) * 330; if (f.kaw) { const q = f.pada / .6; if (q < 1) rysCien(x, f.y, z + q * 90, r); if (f.pada >= PEKA) cienKawalkow(f); return; } if (f.pada) { const q = min(1, f.pada / .3); x += f.pk * q * f.r * 1.5; r *= 1 + .3 * q; } rysCien(x, f.y, z, r); }
 /* po wygranej walce po drodze biegną jasne strzałki, od maga do następnej polany */
 const GROT = new Path2D('M-9-9 5 0-9 9-4 0Z');
 function slad() {
@@ -499,6 +503,7 @@ function rysuj() {
   for (const z of S.zetony) { const r = z.b.dl; rysCien(z.x, z.y, z.z, r * .3); lista.push([z.y + 12, () => { const i = I[z.b.img], hh = r * i.height / i.width; g.save(); g.translate(z.x, z.y - z.z); g.rotate(z.kat); g.globalAlpha = z.odbity ? 1 - max(0, (z.odbity - .8) / .5) : 1; g.drawImage(i, -r / 2, -hh / 2, r, hh); g.restore(); }]); }
   for (const k of S.kulki) { rysCien(k.x, k.y, k.z, 8); lista.push([k.y + 8, () => { g.globalAlpha = k.t > 3 ? max(0, 1 - (k.t - 3) / .4) : 1; g.drawImage(I.pocisk_potwora, k.x - 9, k.y - k.z - 12, 18, 17.6); g.globalAlpha = 1; }]); }
   for (const q of S.monety) { rysCien(q.x, q.y, q.z, 9); lista.push([q.y, () => g.drawImage(I.monety, q.x - 12, q.y - q.z - 15, 24, 22.5)]); }
+  for (const k of S.okruchy) { g.globalAlpha = .6 * min(1, (1.3 - k.t) * 3) / (1 + k.z / 50); g.fillStyle = '#02030e'; g.beginPath(); g.ellipse(k.x + 2 + k.z * .35, k.y + 2 + k.z * .16, k.r * 1.3, k.r * .75, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
   for (const k of S.okruchy) lista.push([k.y, () => { g.save(); g.translate(k.x, k.y - k.z); g.rotate(k.o); g.globalAlpha = min(1, (1.3 - k.t) * 3); g.fillStyle = '#1a1420'; g.beginPath(); g.moveTo(-k.r - 1, -k.r * .4); g.lineTo(k.r * .3, -k.r - 1); g.lineTo(k.r + 1, k.r * .5); g.lineTo(-k.r * .4, k.r + 1); g.fill(); g.fillStyle = k.kol; g.beginPath(); g.moveTo(-k.r, -k.r * .4); g.lineTo(k.r * .3, -k.r); g.lineTo(k.r, k.r * .5); g.lineTo(-k.r * .4, k.r); g.fill(); g.restore(); }]);
   for (const k of S.kurz) lista.push([k.y - 1, () => { const f = k.t / .4; g.fillStyle = 'rgba(158,152,182,' + .3 * (1 - f) + ')'; for (let j = 0; j < 8; j++) { const a = j / 8 * 2 * PI + j, r = (20 + 26 * f ** .5) * k.k ** .45; g.beginPath(); g.ellipse(k.x + r * cos(a), k.y + r * .42 * sin(a) - 6 * f, 4 + 4 * f, 3 + 3 * f, 0, 0, 7); g.fill(); } }]);
   lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1](); S.wrogowie.forEach(ikonki);
