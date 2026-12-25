@@ -9,7 +9,7 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - **Kolorystyka** zostaje obecna, wzorem jest tło menu głównego.
 - **Szop zostaje** i na razie jest jedynym zwierzakiem. Wybór innych może wrócić później.
 - **Nowa wersja trafia na 2wieza,** czyli na obecną stronę testową. Wydana gra (`wizzzrd`) zostaje bez zmian.
-- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Czego nie chce: bardzo widocznych pikseli, niespójnych kolorów i grubego obrysu wokół wszystkiego. Pixel art może być, ale z większą liczbą detali. Obrazki z Codexa przerabiamy potem na czysty pixel art.
+- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Czego nie chce: bardzo widocznych pikseli, niespójnych kolorów i grubego obrysu wokół wszystkiego. Najpierw próbujemy styl gładki. Gdyby się nie sprawdził, wracamy do pixel artu z większą liczbą detali.
 - **Samouczek płynie w trakcie gry.** Żadnych plansz z tekstem. `magia_komiks.png` to tylko wyjaśnienie dla autora.
 - **Magia: runy w różdżkach, między różdżkami i w przyciskach** (niżej). Odrzucone: pięć miejsc oraz przyciski zależne od kapelusza.
 - **Styl grafiki:** próbujemy gładki. Mag, glutek, grzyb i szop z moich prób się nie podobają. Codex zrobi nowe, w kierunku Brotato lub The Binding of Isaac.
@@ -65,17 +65,17 @@ Kapelusz daje statystyki i cechę, jak w tabeli z sekcji 11 planu. Reakcje, prze
 
 Najpierw wybór towaru na dużych kartach, potem osobny ekran z miejscem (`sklep_B_C.png`). Wersje A i B odpadły.
 
-**Rozdzielenie run i przedmiotów (autor to rozważa).** Runa wymaga wybrania miejsca, przedmiot nie. Każdy ekran może więc pokazywać tylko to, co potrzebne: przy runach krąg, przy przedmiotach statystyki.
+**Runy i przedmioty osobno, w dwóch krokach** (`sklep_dwa_kroki.png`, decyzja autora). Wersja z dwoma stoiskami odpadła.
 
-1. **Dwa kroki** (`sklep_dwa_kroki.png`, polecane): po fali wybierasz 1 z 3 run bez monet i wkładasz ją. Potem kupujesz przedmioty za monety.
-   - Na start jest 1 runa, a miejsc 8, więc trzeba jeszcze 7 run. Propozycja: po falach 1, 2, 3, 4, 6, 7 i 9. Krąg jest pełny przed przebudzeniem na fali 10. Do sprawdzenia w testach.
-   - Po pozostałych falach są tylko przedmioty.
-   - Run się nie sprzedaje, można je przekładać. Nowa runa na zajętym miejscu zastępuje starą.
-   - Znika problem z obecnej gry, w której runy trafiają się losowo, a po zapełnieniu miejsc trzeba było czymś zastąpić ich kartę.
-   - Uwaga: darmowa runa była już w grze (`GIFT_ON`) i autor ją wyłączył. Wtedy była dodatkiem do run ze sklepu, tu je zastępuje.
-2. **Dwa stoiska** (`sklep_dwa_stoiska.png`): przełącznik między runami a przedmiotami, wspólne monety.
+1. Po fali gracz wybiera 1 z 3 run, **za darmo**, i wkłada ją w miejsce. Pod kartami widać krąg.
+2. Potem kupuje przedmioty za monety. Pod kartami widać statystyki.
 
-W Podróży przy ognisku jest ten sam krok z runami, tylko ze znalezionymi runami (propozycja).
+- Na start jest 1 runa, a miejsc 8, więc trzeba jeszcze 7 run. Propozycja: po falach 1, 2, 3, 4, 6, 7 i 9. Krąg jest pełny przed przebudzeniem na fali 10. Do sprawdzenia w testach.
+- Po pozostałych falach są tylko przedmioty.
+- Run się nie sprzedaje, można je przekładać. W Próbie nowa runa na zajętym miejscu zastępuje starą.
+- W pierwszym wyborze zawsze jest runa, która daje reakcję z główną różdżką.
+
+**Podróż, przy ognisku** (decyzja autora): ten sam ekran run, tylko ze znalezionymi runami. Zamieniona runa wraca do torby.
 
 Zasady wspólne:
 
@@ -106,7 +106,7 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 ## Do decyzji
 
 - [x] Sklep: C, krok po kroku.
-- [ ] Runy i przedmioty osobno: dwa kroki czy dwa stoiska?
+- [x] Runy i przedmioty osobno, w dwóch krokach. Runa za darmo. Przy ognisku ten sam ekran run.
 - [x] Magia: 3 runy w różdżkach, 3 między nimi, 2 w przyciskach. Bez ulepszania różdżki drugą taką samą runą.
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.

@@ -203,7 +203,7 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 
 **Kolejne sugestie (ZATWIERDZONE)**
 
-- **Szybka pierwsza reakcja:** pierwszy sklep zawsze oferuje tanią runę, która daje reakcję z główną różdżką. Gracz widzi najciekawszą mechanikę już na fali 2.
+- **Szybka pierwsza reakcja:** w pierwszym wyborze run (za darmo, po fali 1) zawsze jest taka, która daje reakcję z główną różdżką. Gracz widzi najciekawszą mechanikę już na fali 2.
 - **Podsumowanie po grze:** obrażenia każdej różdżki, liczba reakcji i co zabiło gracza. Pomaga zrozumieć przegraną i zachęca do kolejnej próby.
 - **Wyzwanie dnia:** wszyscy grają tym samym kapeluszem z tymi samymi ofertami w sklepie.
 
