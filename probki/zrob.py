@@ -6,6 +6,7 @@
     python probki/zrob.py ruch         dwie klatki ruchu
     python probki/zrob.py puste        same mapy, bez postaci
     python probki/zrob.py drzeworyt    warianty drzeworytu
+    python probki/zrob.py inne         kolejne style na tej samej scenie
 
 Codex musi być zalogowany kontem ChatGPT. Każdy obrazek zużywa limit tego konta.
 """
@@ -30,12 +31,15 @@ def make(codex, f):
     prompt = (f.parent / "wspolny.txt").read_text("utf-8") + f.read_text("utf-8")
     prompt += "\nUse the image generation tool. Do not write code and do not change any files.\n"
     cmd = [codex, "exec", "--skip-git-repo-check", "-s", "read-only"]
-    same = HERE / "mapa" / f"{f.stem}.png" # frames and empty maps follow the scene in the same style
+    same = [HERE / "mapa" / f"{f.stem}.png"] # frames and empty maps follow the scene in the same style
     if f.parent.name == "mapa":
-        same = HERE / "6_komiks.png" if f.stem == "06_komiks" else None
+        same = [HERE / "6_komiks.png"] if f.stem == "06_komiks" else []
     elif f.parent.name == "drzeworyt": # variants of one scene
-        same = HERE / "mapa" / "07_drzeworyt.png"
-    for r in REFS + ([same] if same and same.exists() else []):
+        same = [HERE / "mapa" / "07_drzeworyt.png"]
+    elif f.parent.name == "inne": # one layout for all, the mix follows its two parents
+        w = HERE / "drzeworyt"
+        same = [w / "19_jeden_kolor.png", w / "18_slowianski.png"] if f.stem == "20_mieszanka" else [HERE / "mapa" / "11_ksztalty.png"]
+    for r in REFS + [q for q in same if q.exists()]:
         cmd += ["-i", str(r)]
     try: # the prompt goes through stdin: Windows cuts a multi-line argument
         r = subprocess.run(cmd, input=prompt.encode("utf-8"), timeout=270, **OPT)
