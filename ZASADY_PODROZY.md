@@ -42,6 +42,11 @@ Codex zrobił 6 mrocznych stylów dla 16+: `style16_1-3.jpg`, `style16_4-6.jpg`,
 - **Warianty drzeworytu** (autor o nie poprosił): `drzeworyt_1.jpg`, `drzeworyt_2.jpg`, numery 14-19, oryginały w `probki/drzeworyt/`. Polecane: 19 (Jeden kolor) jako podstawa, z wzorami z 18 (Słowiański) na szacie maga i bossach. Tło zostaje granatowe jak w menu, nie czarne.
 - **Kolejne style:** `inne_style_1.jpg`, `inne_style_2.jpg`, numery 20-27, oryginały w `probki/inne/`. Krótka lista do wyboru: 23 (Teatr cieni), 20 (Mieszanka drzeworytów), 10 (Lalki), 6 (Komiks). Polecany: 23, bo ma kolory menu, postacie świecą na ciemnym tle, a skromna animacja pasuje do teatru z papieru.
 - Do poprawy: w 20 las jest za jasny, w 23 czerwone pociski dostały wzór płatka śniegu (mają być gładkie).
+- **Test stylu 27 (Figurki), autor o niego poprosił:** `ruch_figurki.gif` / `.mp4`, osobne grafiki w `probki/figurki/osobno/` (podgląd: `figurki_osobno.jpg`), pusta plansza `probki/figurki/3_plansza.png`.
+  - Jeden rysunek na postać, żadnych klatek. Ruch robi kod: figurka jest przestawiana skokami, stuka o planszę i chwieje się; przy strzale przechyla się w stronę celu; pokonana przewraca się i jest zabierana z planszy; ciężki boss spada, a inne figurki podskakują.
+  - Magia to plastikowe żetony, pocisk potwora to czerwona kulka, która się toczy, miejsce lądowania bossa pokazuje czerwony pierścień.
+  - Do sprawdzenia: tłum potworów naraz (podstawki zajmują miejsce) i zmiana kolorów figurek.
+  - Pomysły, jeszcze bez decyzji: kraina to nowa plansza rozkładana na stole, sklep jako pudełko z przegródkami, losowanie nowych towarów rzutem kością.
 - Te sceny to obrazki poglądowe. W grze mapa i każda postać będą osobnymi grafikami.
 - Grzyby wyszły w kilku scenach z nogami. W grze mają być bez nóg, bo skaczą.
 - 4 (Malowany) i 5 (Cienie) są najładniejsze w dużym rozmiarze, więc mogą służyć do teł i ekranu tytułowego.
