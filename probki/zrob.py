@@ -5,6 +5,7 @@
     python probki/zrob.py mapa 07      tylko styl 07
     python probki/zrob.py ruch         dwie klatki ruchu
     python probki/zrob.py puste        same mapy, bez postaci
+    python probki/zrob.py drzeworyt    warianty drzeworytu
 
 Codex musi być zalogowany kontem ChatGPT. Każdy obrazek zużywa limit tego konta.
 """
@@ -32,6 +33,8 @@ def make(codex, f):
     same = HERE / "mapa" / f"{f.stem}.png" # frames and empty maps follow the scene in the same style
     if f.parent.name == "mapa":
         same = HERE / "6_komiks.png" if f.stem == "06_komiks" else None
+    elif f.parent.name == "drzeworyt": # variants of one scene
+        same = HERE / "mapa" / "07_drzeworyt.png"
     for r in REFS + ([same] if same and same.exists() else []):
         cmd += ["-i", str(r)]
     try: # the prompt goes through stdin: Windows cuts a multi-line argument
@@ -59,7 +62,7 @@ def main():
     to = HERE if kind == "opisy" else HERE / kind
     styles = [f for f in sorted((HERE / kind).glob(f"{nr}_*.txt")) if not (to / f"{f.stem}.png").exists()]
     before, used, bad = images(), set(), []
-    with ThreadPoolExecutor(4) as pool: # four at a time
+    with ThreadPoolExecutor(6) as pool: # six at a time
         for f, src, why in pool.map(lambda f: make(codex, f), styles):
             if src:
                 used.add(src)
