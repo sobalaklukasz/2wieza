@@ -60,10 +60,11 @@ Dwa główne sposoby gry:
 - **Przedmioty z kampanii nie działają w solo.** Siłę buduje się tam od zera w sklepie.
 - **Reakcje żywiołów** zastępują łączenie różdżek (szczegóły: 7.7).
 - **Przebudzenie** dotyczy różdżki, z którą gracz zaczyna (szczegóły: 7.7).
-- **Start w solo z 3 różdżkami:** jedna główna, od razu z żywiołem, i dwie puste. Puste służą do walki wręcz albo mają prosty, słaby efekt (do wyboru).
-- **Kampania** prawdopodobnie zacznie się inaczej (do ustalenia).
+- **Start w solo z 3 różdżkami:** jedna główna, od razu z żywiołem, i dwie puste. Puste służą do walki wręcz: mało obrażeń i odepchnięcie. Główna jest w zębach, puste w rękach.
+- **Kampania** zaczyna się z jedną różdżką, druga po pierwszej krainie, trzecia w trakcie drugiej.
 - **Czysta magia:** własny bonus za trzy różdżki tego samego żywiołu.
 - **Księga reakcji:** reakcje zapisują się przy pierwszym odkryciu.
+- **Szybka pierwsza reakcja, podsumowanie po grze i wyzwanie dnia** (szczegóły: 7.7).
 
 ## 5. Endgame i łączenie różdżek
 
@@ -83,9 +84,9 @@ Dwa główne sposoby gry:
 - [ ] Jakie proporcje skalowania potworów względem fal?
 - [x] Co z łączeniem różdżek? **Zastępują je reakcje żywiołów, a endgame'em jest przebudzenie różdżki startowej.**
 - [x] Które dodatki z 7.7 bierzemy? **Start z 3 różdżkami, czysta magia, księga reakcji.**
-- [ ] Puste różdżki: walka wręcz czy słaby efekt? (propozycja: 7.7)
-- [ ] Z iloma różdżkami zaczyna się kampania? (propozycja: 7.7)
-- [ ] Czy główna różdżka jest zawsze w zębach?
+- [x] Puste różdżki: walka wręcz czy słaby efekt? **Walka wręcz.**
+- [x] Z iloma różdżkami zaczyna się kampania? **Z jedną.**
+- [x] Czy główna różdżka jest zawsze w zębach? **W solo tak.**
 - [ ] Ryzykowne fale i przeklęte różdżki: bez decyzji, do powrotu później.
 - [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
 - [ ] Czy wybór postaci zostaje w menu głównym i jak ma wyglądać?
@@ -171,12 +172,12 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 - Różdżki startowej nie można sprzedać ani zastąpić, bo gracz straciłby przebudzenie.
 - Na start wystarczy jedna wersja na kapelusz, reszta później.
 
-**Różdżki na start (ZATWIERDZONE dla solo)**
+**Różdżki na start (ZATWIERDZONE)**
 
 - Główna różdżka ma żywioł od początku, dwie pozostałe są puste. Runa zamienia pustą w różdżkę żywiołu.
-- Propozycja: pusta różdżka **uderza wręcz** wroga, który podejdzie blisko, zadaje mało obrażeń i go odpycha. Nie zostawia znaku, więc nie wywołuje reakcji.
-- Propozycja: główna różdżka siedzi w zębach, puste są w rękach (nimi mag okłada wrogów).
-- Propozycja dla kampanii: start z jedną różdżką, druga po pierwszej krainie, trzecia w trakcie drugiej. Gracz uczy się po kolei, a trzecia różdżka w zębach jest nagrodą.
+- Pusta różdżka **uderza wręcz** wroga, który podejdzie blisko, zadaje mało obrażeń i go odpycha. Nie zostawia znaku, więc nie wywołuje reakcji.
+- Główna różdżka siedzi w zębach, puste są w rękach (nimi mag okłada wrogów).
+- Kampania: start z jedną różdżką, druga po pierwszej krainie, trzecia w trakcie drugiej. Gracz uczy się po kolei, a trzecia różdżka w zębach jest nagrodą.
 
 **Czysta magia (ZATWIERDZONE)**
 
@@ -191,7 +192,7 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 - **Ryzykowne fale:** utrudnienie za lepszą nagrodę i więcej punktów do rankingu.
 - **Przeklęte różdżki:** silne, z wadą, tylko w trybie nieskończonym.
 
-**Kolejne sugestie (NIEZATWIERDZONE)**
+**Kolejne sugestie (ZATWIERDZONE)**
 
 - **Szybka pierwsza reakcja:** pierwszy sklep zawsze oferuje tanią runę, która daje reakcję z główną różdżką. Gracz widzi najciekawszą mechanikę już na fali 2.
 - **Podsumowanie po grze:** obrażenia każdej różdżki, liczba reakcji i co zabiło gracza. Pomaga zrozumieć przegraną i zachęca do kolejnej próby.
