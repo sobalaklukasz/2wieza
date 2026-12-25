@@ -27,13 +27,15 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - Czerwone są też znaki na ziemi, które ostrzegają przed atakiem. Dziś w kodzie są różowe (`DANGER`), a pociski potworów są już czerwone.
 - Nic, co należy do gracza, nie jest czerwone. Promień różdżki śmierci jest dziś czerwony, więc zmienia się na białoczarny. Ogień jest pomarańczowo-żółty.
 
-### Styl grafiki do próbek w Codexie
+### Styl grafiki
 
-- Gładki, jak próba 1 w `style_proby.png`, ale z zupełnie nowymi postaciami.
-- Kierunek Brotato lub Isaac: proste, śmieszne kształty, duża głowa, małe nogi, wyraźna mina. Własne projekty, bez kopiowania ich postaci.
-- Obie te gry mają gruby ciemny obrys, a autorowi gruby obrys się nie podoba. W próbkach są więc style bez obrysu i z cienkim, kolorowym obrysem.
-- Jedna paleta z tła menu: granat, fiolet, morska zieleń, złoto. Każdy żywioł ma jeden odcień.
-- Slime ma zachować kształt modelu z obecnej gry, który autor lubi.
+Codex zrobił 6 mrocznych stylów dla 16+: `style16_1-3.jpg`, `style16_4-6.jpg`, a w wielkości z gry `style16_male.jpg`. Oryginały są w `probki/`.
+
+- **Polecany: 6, Komiks.** W małym rozmiarze jest najczytelniejszy: jasne potwory, mocne czarne cienie, mało szczegółów. Najłatwiej też utrzymać go tak samo w wielu obrazkach.
+- 4 (Malowany) i 5 (Cienie) są najładniejsze w dużym rozmiarze, więc mogą służyć do teł i ekranu tytułowego.
+- Mag jest fioletowy i na granatowej ścieżce trochę ginie. Dostanie jaśniejszą krawędź albo jaśniejszy akcent.
+- Paleta z tła menu, każdy żywioł ma jeden odcień, czerwony jest tylko dla ataków potworów.
+- Oczy glutka wyszły kanciaste, bo wzór jest z pikseli. W ostatecznej wersji będą gładkie.
 
 ### Magia (`ekran_run_8.png`, decyzja autora)
 
@@ -102,7 +104,7 @@ Egzamin działa na zasadach Próby, więc powstanie razem z nią. Na razie Podr�
 
 **Kolejność (propozycja):** najpierw 6 próbek stylu (`CODEX_PROBKI.md`), każda z tym samym zestawem: mag, slime, grzyb, duch, szop oraz przycisk z runą. Autor wybiera jedną, a dopiero potem powstaje reszta. We wszystkich próbkach zostają kolory tła menu, slime o podobnym kształcie, jasne potwory i czerwone ataki potworów.
 
-Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma programu, a serwery OpenAI są zablokowane, więc grafiki powstaną dopiero po połączeniu z komputerem.
+Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma programu, a serwery OpenAI są zablokowane, więc obrazki powstają na komputerze autora. Połączenie działa od 2026-12-25: osobny folder `wieza-probki`, skrypt `probki/zrob.py`, wyniki trafiają na tę gałąź.
 
 ## Do decyzji
 
@@ -112,5 +114,5 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
 - [x] Gdzie: 2wieza.
-- [ ] Wygląd postaci i potworów: po próbkach z Codexa.
+- [ ] Wygląd postaci i potworów: wybór stylu 1-6.
 - [ ] Znak autora, żeby zacząć pisać kod gry.
