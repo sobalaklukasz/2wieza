@@ -91,7 +91,7 @@ Dwa główne sposoby gry:
 - [x] Czy główna różdżka jest zawsze w zębach? **W solo tak.**
 - [ ] Tabela żywiołów, umiejętności i kapeluszy (sekcja 11): przyjęta wstępnie, **do przemyślenia**.
 - [x] Kampania ciągła zamiast fal? **Tak, wędrówka (sekcja 14).**
-- [ ] Co z miastem? (propozycja: sekcja 15)
+- [x] Co z miastem? **Usuwamy, zamiast niego ognisko, które zmienia się w obóz (sekcja 15).**
 - [ ] Przeklęte różdżki: bez decyzji, do powrotu później.
 - [x] Ryzykowne fale? **Skreślone.**
 - [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
@@ -404,9 +404,9 @@ Pomysł autora: kampania nie na fale, tylko bardziej ciągła gra.
 
 **Kolejność:** najpierw jeden odcinek lasu na próbę. Dopiero jeśli się spodoba, reszta.
 
-## 15. Miasto (propozycja, NIEZATWIERDZONA)
+## 15. Ognisko i obóz zamiast miasta (ZATWIERDZONE)
 
-**Rekomendacja: usunąć miasto, a jego potrzebne części przenieść do ogniska i menu.** Akademia już znika, a wędrówka daje większość rzeczy na ścieżce, więc miasto głównie odrywałoby od gry.
+**Usuwamy miasto, a jego potrzebne części przenosimy do ogniska i menu.** Akademia już znika, a wędrówka daje większość rzeczy na ścieżce, więc miasto głównie odrywałoby od gry.
 
 | Dziś w mieście | Po zmianie |
 |---|---|
@@ -418,6 +418,6 @@ Pomysł autora: kampania nie na fale, tylko bardziej ciągła gra.
 | Studnia życzeń | znika albo zostaje jako rzadkie miejsce na ścieżce |
 | Brama wypraw | mapa podróży w menu |
 
-**Wariant pośredni:** ognisko z czasem zamienia się w obóz. Uratowane po drodze postacie dołączają do niego, ale niczego się nie buduje ani nie zbiera.
+**Obóz:** ognisko z czasem zamienia się w obóz. Uratowane po drodze postacie dołączają do niego, ale niczego się nie buduje ani nie zbiera. Najpierw samo ognisko, postacie później.
 
-**Do pilnowania:** kod miasta ukryć, a nie kasować (zasada projektu). Ustalić, co z zapisami obecnych graczy.
+**Do pilnowania:** kod miasta ukryć, a nie kasować (zasada projektu). Nikt jeszcze nie ma zapisanego postępu, więc starych zapisów nie trzeba przenosić.
