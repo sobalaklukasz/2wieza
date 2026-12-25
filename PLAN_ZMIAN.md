@@ -64,6 +64,7 @@ Dwa główne sposoby gry:
 - **Kampania** zaczyna się z jedną różdżką, druga po pierwszej krainie, trzecia w trakcie drugiej.
 - **Czysta magia:** własny bonus za trzy różdżki tego samego żywiołu.
 - **Księga reakcji:** reakcje zapisują się przy pierwszym odkryciu.
+- **Dwa przyciski umiejętności:** jeden na atak, drugi na ratunek. O żywiole decyduje runa w osobnym slocie (szczegóły: sekcja 12).
 - **Szybka pierwsza reakcja, podsumowanie po grze i wyzwanie dnia** (szczegóły: 7.7).
 
 ## 5. Endgame i łączenie różdżek
@@ -304,19 +305,19 @@ Ukryte postacie bez miejsca w tym układzie: Ognisty mistrz, Kupiec, Kowal run, 
 
 Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrubione** = proponowana zmiana lub nowość, reszta jest już w grze. Obraz: `zywioly_i_kapelusze.png`.
 
-| Żywioł | Różdżka | Ulepszona | 1 runa | 2 runy | Kapelusz | Cecha | Plus | Minus |
-|---|---|---|---|---|---|---|---|---|
-| — | dowolna | — | — | — | Ucznia | brak, wszystkie żywioły | — | — |
-| Ogień | wybuchający pocisk | większy wybuch | **podpala: krótko i mocno** | pali mocniej, ogień na ziemi | Wybuchów | większe wybuchy, zabici też wybuchają | **obrażenia** | połowa życia |
-| Lód | **szybkie odłamki, co 3. trafienie w tego samego wroga wbija wielki sopel** | 3 odłamki naraz | spowalnia | zamraża | Lodu | **wrogowie blisko maga są spowolnieni** | **życie** | wolniejszy ruch |
-| Burza | piorun skacze na 2 wrogów | skacze na 4 | wróg dostaje więcej obrażeń | jeszcze więcej obrażeń | Burzy | +2 skoki, każdy mocniejszy | **tempo ataku** | **krótszy zasięg** |
-| Woda | zamyka wroga w bańce, która pęka | 2 bańki | pryska na sąsiadów | **większy prysk i druga fala po chwili** | Fal | **pękająca bańka rani wszystkich obok** | **szybkość ruchu** | **mniejsze obrażenia** |
-| Trucizna | pocisk pęka w trującą chmurę | większa chmura, dłużej | **zatruwa: słabo, ale aż do śmierci** | przeskakuje po śmierci wroga | Trucizny | trucizny się sumują | **zasięg** | **wolniejsze tempo ataku** |
-| Natura | walczący duszek | 3 duszki | unieruchamia wroga | unieruchamia też sąsiadów | Natury | **jeden duszek więcej, żyją dłużej** | **regeneracja** | droższe runy |
-| Światło | promień przez całą linię | szerszy i dłuższy | więcej krytyków | krytyki oślepiają | Światła | **krytyki biją dużo mocniej** | szansa na krytyk | **droższe przedmioty** |
-| Śmierć | wiązka w 1 wroga, leczy maga | 2 wiązki | trafienia leczą | zabójstwa też leczą | **Śmierci** | **zabójstwa leczą** | **im mniej życia, tym mocniej bije** | **brak regeneracji** |
-| Kamień | głaz toczy się i odpycha | pęka na kamyki | odpycha | **odepchnięty wróg rani tych, na których wpadnie** | **Kamienia** | **tarcza blokuje 3 pierwsze trafienia w każdej fali** | **mocniejsze odpychanie** | **wolniej awansuje** |
-| Pustka | kula wciąga i wybucha | wciąga mocniej i z daleka | **zabija od razu wroga, któremu zostało mało życia** | **robi to wcześniej, przy większym życiu** | **Pustki** | **wciągnięci wrogowie dostają więcej obrażeń** | **przyciąga złoto z daleka** | **mniej złota z wrogów** |
+| Żywioł | Różdżka | Ulepszona | 1 runa | 2 runy | Atak (przycisk 1) | Ratunek (przycisk 2) | Kapelusz | Cecha | Plus | Minus |
+|---|---|---|---|---|---|---|---|---|---|---|
+| — | dowolna | — | — | — | zależy od runy | zależy od runy | Ucznia | brak, wszystkie żywioły | — | — |
+| Ogień | wybuchający pocisk | większy wybuch | **podpala: krótko i mocno** | pali mocniej, ogień na ziemi | **meteor spada na największą grupę** | **wybuch wokół maga odpycha wrogów** | Wybuchów | większe wybuchy, zabici też wybuchają | **obrażenia** | połowa życia |
+| Lód | **szybkie odłamki, co 3. trafienie w tego samego wroga wbija wielki sopel** | 3 odłamki naraz | spowalnia | zamraża | **kolce wyrastają z ziemi w linii** | **zamraża wszystkich obok** | Lodu | **wrogowie blisko maga są spowolnieni** | **życie** | wolniejszy ruch |
+| Burza | piorun skacze na 2 wrogów | skacze na 4 | wróg dostaje więcej obrażeń | jeszcze więcej obrażeń | **grzmot w najsilniejszego wroga** | **przez 4 s razi każdego, kto podejdzie** | Burzy | +2 skoki, każdy mocniejszy | **tempo ataku** | **krótszy zasięg** |
+| Woda | zamyka wroga w bańce, która pęka | 2 bańki | pryska na sąsiadów | **większy prysk i druga fala po chwili** | **fala zmiata wrogów przed magiem** | **bańka blokuje trafienia przez 3 s** | Fal | **pękająca bańka rani wszystkich obok** | **szybkość ruchu** | **mniejsze obrażenia** |
+| Trucizna | pocisk pęka w trującą chmurę | większa chmura, dłużej | **zatruwa: słabo, ale aż do śmierci** | przeskakuje po śmierci wroga | **trujący deszcz na dużym obszarze** | **dym, w którym wrogowie gubią maga** | Trucizny | trucizny się sumują | **zasięg** | **wolniejsze tempo ataku** |
+| Natura | walczący duszek | 3 duszki | unieruchamia wroga | unieruchamia też sąsiadów | **wielki duch walczy przez 6 s** | **leczący kwiat** | Natury | **jeden duszek więcej, żyją dłużej** | **regeneracja** | droższe runy |
+| Światło | promień przez całą linię | szerszy i dłuższy | więcej krytyków | krytyki oślepiają | **słup światła sunie po wrogach** | **błysk oślepia wszystkich obok** | Światła | **krytyki biją dużo mocniej** | szansa na krytyk | **droższe przedmioty** |
+| Śmierć | wiązka w 1 wroga, leczy maga | 2 wiązki | trafienia leczą | zabójstwa też leczą | **klątwa: najsilniejszy wróg dostaje podwójne obrażenia** | **wysysa życie z wrogów obok** | **Śmierci** | **zabójstwa leczą** | **im mniej życia, tym mocniej bije** | **brak regeneracji** |
+| Kamień | głaz toczy się i odpycha | pęka na kamyki | odpycha | **odepchnięty wróg rani tych, na których wpadnie** | **trzęsienie ziemi ogłusza** | **kamienna skóra: 2 s bez obrażeń** | **Kamienia** | **tarcza blokuje 3 pierwsze trafienia w każdej fali** | **mocniejsze odpychanie** | **wolniej awansuje** |
+| Pustka | kula wciąga i wybucha | wciąga mocniej i z daleka | **zabija od razu wroga, któremu zostało mało życia** | **robi to wcześniej, przy większym życiu** | **pochłania zwykłe potwory i pociski** | **teleport kawałek dalej** | **Pustki** | **wciągnięci wrogowie dostają więcej obrażeń** | **przyciąga złoto z daleka** | **mniej złota z wrogów** |
 
 **Co się powtarzało**
 
@@ -333,13 +334,13 @@ Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrub
 
 **Podobne, ale zostaje:** promień światła (cała linia) i wiązka śmierci (jeden wróg); głaz (odpycha) i kula pustki (wciąga); zamrożenie i pnącza natury.
 
-## 12. Umiejętności z przyciskami (pomysł autora, szczegóły to propozycja, NIEZATWIERDZONE)
+## 12. Umiejętności z przyciskami (2 przyciski: atak i ratunek ZATWIERDZONE, lista umiejętności i liczby do testów)
 
 Pomysł autora: 2 przyciski na 2 umiejętności, które zależą od run włożonych do osobnych slotów (amuletów).
 
 **Co już jest w kodzie** (ukryte, `POWERS_ON = false`, opis w `docs/POWERS.md` w `wieza-src`): 2 osobne gniazda na runy w sklepie, przycisk z zegarem odnowienia, statystyka "Odnowienie". Z 10 żywiołów gotowy jest tylko ogień. Pierwszy plan miał 2 przyciski, a tego samego dnia zmieniono go na 1 przycisk i 1 moc pasywną.
 
-**Propozycja:** każdy przycisk ma stałą rolę, żeby gracz nie musiał się zastanawiać.
+**Ustalone:** każdy przycisk ma stałą rolę, żeby gracz nie musiał się zastanawiać.
 
 - **Atak:** długie odnowienie, ok. 12 s.
 - **Ratunek:** pomaga uciec lub przeżyć, ok. 15 s.
