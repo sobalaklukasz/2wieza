@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Wieża Maga: test Figurek</title>
-<link rel="stylesheet" href="styl.css?v=30">
+<link rel="stylesheet" href="styl.css?v=31">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -17,9 +17,16 @@
   <button id="dzwiek" class="ikona" aria-label="Dźwięk">
     <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="fala" d="M16 9c1.600 1.600 1.600 4.400 0 6M18.500 6.500c3 3 3 8 0 11"/><path class="cisza" d="m17 9 5 6m0-6-5 6"/></svg></button>
 </header>
-<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=30" alt=""><img src="g/w_serce1.webp?v=30" alt="" hidden><img src="g/w_serce2.webp?v=30" alt="" hidden><img src="g/w_serce3.webp?v=30" alt="" hidden><img src="g/w_serce4.webp?v=30" alt="" hidden><img src="g/w_serce5.webp?v=30" alt="" hidden></div>
+<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=31" alt=""><img src="g/w_serce1.webp?v=31" alt="" hidden><img src="g/w_serce2.webp?v=31" alt="" hidden><img src="g/w_serce3.webp?v=31" alt="" hidden><img src="g/w_serce4.webp?v=31" alt="" hidden><img src="g/w_serce5.webp?v=31" alt="" hidden></div>
 
 <button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img src="g/przycisk_ratunek.webp" alt=""><i></i></button>
+
+<main id="start" hidden>
+  <h1>Wieża Maga</h1>
+  <button id="podroz" class="glowny">Podróż</button>
+  <button id="walka" class="drugi">Szybka walka</button>
+  <div id="miejsca" role="group" aria-label="Test: zacznij Podróż od miejsca"></div>
+</main>
 
 <main id="wybor" hidden>
   <h1>Wybierz kryształ</h1>
@@ -29,18 +36,18 @@
 </main>
 
 <section id="sklep" hidden aria-label="Sklep">
-  <p class="portfel"><img src="g/moneta3.webp?v=30" alt="Monety"><b id="kasa"></b></p>
+  <p class="portfel"><img src="g/moneta3.webp?v=31" alt="Monety"><b id="kasa"></b></p>
   <div id="pudlo"><div id="towary" role="radiogroup" aria-label="Towary"></div></div>
   <p id="znizka" aria-live="polite"></p>
   <div id="lada">
-    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=30" alt="" class="s1"><img src="g/kosc2.webp?v=30" alt="" class="s2"><img src="g/kosc3.webp?v=30" alt="" class="s3"><img src="g/kosc4.webp?v=30" alt="" class="s4"><img src="g/kosc5.webp?v=30" alt="" class="s5"><img src="g/kosc6.webp?v=30" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=30" alt="Cena rzutu:"><b></b></i></button>
+    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=31" alt="" class="s1"><img src="g/kosc2.webp?v=31" alt="" class="s2"><img src="g/kosc3.webp?v=31" alt="" class="s3"><img src="g/kosc4.webp?v=31" alt="" class="s4"><img src="g/kosc5.webp?v=31" alt="" class="s5"><img src="g/kosc6.webp?v=31" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=31" alt="Cena rzutu:"><b></b></i></button>
     <button id="kup" class="glowny"></button>
   </div>
   <button id="dalej" class="drugi">W drogę</button>
 </section>
 
 <section id="palenisko" hidden aria-label="Ognisko">
-  <p class="portfel"><img src="g/moneta3.webp?v=30" alt="Monety"><b id="kasa2"></b></p>
+  <p class="portfel"><img src="g/moneta3.webp?v=31" alt="Monety"><b id="kasa2"></b></p>
   <h1>Wzmocnij kryształ</h1>
   <div id="krysztaly" role="radiogroup" aria-label="Kryształ"></div>
   <div id="ulepszenia" role="radiogroup" aria-label="Ulepszenie"></div>
@@ -48,15 +55,26 @@
   <button id="odejdz" class="drugi">W drogę</button>
 </section>
 
+<section id="tablica" hidden aria-label="Runy">
+  <div id="deska"><svg id="linie" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="gniazda"></div></div>
+  <div id="torba" role="group" aria-label="Torba z runami"></div>
+  <p id="opisy" aria-live="polite"></p>
+  <div id="spod"><button id="do_ulepszen" class="drugi">Ulepsz</button><button id="w_droge" class="glowny">W drogę</button></div>
+</section>
+<img id="duch" alt="" hidden><img id="trzymana" alt="" hidden>
+
 <section id="koniec" hidden>
   <h2></h2>
   <p id="wynik"><img src="g/moneta3.webp" alt="Monety"><b></b></p>
+  <p id="zebrane" hidden></p>
+  <p id="cdn" hidden>Mgliste bagno: wkrótce</p>
   <button id="jeszcze" class="glowny"></button>
   <button id="inna" class="drugi">Inny kryształ</button>
 </section>
 
 <p id="laduje">Rozkładam planszę…</p>
-<script src="kafle.js?v=30"></script>
-<script src="gra.js?v=30"></script>
+<script src="kafle.js?v=31"></script>
+<script src="podroz.js?v=31"></script>
+<script src="gra.js?v=31"></script>
 </body>
 </html>
