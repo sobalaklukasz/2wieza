@@ -88,7 +88,7 @@ Dwa główne sposoby gry:
 - [x] Z iloma różdżkami zaczyna się kampania? **Z jedną.**
 - [x] Czy główna różdżka jest zawsze w zębach? **W solo tak.**
 - [ ] Przeklęte różdżki: bez decyzji, do powrotu później.
-- [ ] Ryzykowne fale: podobny pomysł był już odrzucony (patrz sekcja 8). Skreślamy?
+- [x] Ryzykowne fale? **Skreślone.**
 - [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
 - [ ] Czy wybór postaci zostaje w menu głównym i jak ma wyglądać?
 - [ ] Jaka nazwa zamiast "kampania"?
@@ -190,7 +190,6 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 
 **Bez decyzji, na później**
 
-- **Ryzykowne fale:** utrudnienie za lepszą nagrodę i więcej punktów do rankingu. Uwaga: podobne do odrzuconego wcześniej wyboru następnej fali.
 - **Przeklęte różdżki:** silne, z wadą, tylko w trybie nieskończonym.
 
 **Kolejne sugestie (ZATWIERDZONE)**
@@ -199,7 +198,7 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 - **Podsumowanie po grze:** obrażenia każdej różdżki, liczba reakcji i co zabiło gracza. Pomaga zrozumieć przegraną i zachęca do kolejnej próby.
 - **Wyzwanie dnia:** wszyscy grają tym samym kapeluszem z tymi samymi ofertami w sklepie.
 
-**Odrzucone:** Arcyzaklęcie (dwie różdżki w rękach ładują zaklęcie trzeciej). Przetopienie (jedna różdżka wchłania drugą) nie zostało wybrane.
+**Odrzucone:** Ryzykowne fale (trudniejsza fala za lepszą nagrodę). Arcyzaklęcie (dwie różdżki w rękach ładują zaklęcie trzeciej). Przetopienie (jedna różdżka wchłania drugą) nie zostało wybrane.
 
 ### 7.8 Wybór postaci i nazwa trybu
 
@@ -242,5 +241,35 @@ Kod gry: prywatne repo `sobalaklukasz/wieza-src`, gałąź `2wieza`, commit `e75
 - **Kapelusze:** mają już cechy z plusem i minusem oraz pole `stats`, więc statystyki bazowe łatwo dodać. Każdy ma też własny zestaw run.
 - **Kapelusz burzy** ma tylko 2 różdżki, a **Kapelusz lodu** zasila runami wszystkie 3. Trzeba je dopasować do startu z trzema różdżkami.
 - **Walka wręcz:** zasady projektu mówią "tylko dystans", a stara broń wręcz jest wyłączona (`MELEE_ON`). Nowa decyzja o pustych różdżkach to zmienia.
-- **Ryzykowne fale:** na liście odrzuconych pomysłów jest wybór następnej fali z ryzykiem i nagrodą.
 - **Akademia:** od niej zależy też biblioteka (doświadczenie zbierane poza grą) i limity trenowania.
+
+## 9. Obecne żywioły, różdżki i runy (stan kodu 2026-12-25)
+
+**Zasada:** różdżka decyduje, **czym** mag strzela, a runa obok decyduje, **co dzieje się z trafionym wrogiem**.
+
+- Krąg to trójkąt: 3 różdżki w rogach i 3 kamienie na runy na bokach. Runa w kamieniu działa na **obie** sąsiednie różdżki, więc każda różdżka może mieć efekty 2 run.
+- Runa w pustej różdżce tworzy różdżkę tego żywiołu.
+- Ta sama runa w gotowej różdżce ulepsza ją (jeden raz).
+- Dwie takie same runy przy jednej różdżce dają mocniejszy efekt.
+- Pasująca runa innego żywiołu obok ulepszonej różdżki zmienia ją w różdżkę połączoną (tabela w sekcji 8). To zastąpią reakcje.
+- Runy i ulepszenia zmieniają działanie, nie podnoszą obrażeń. Obrażenia rosną z poziomów i przedmiotów.
+- Każda posiadana runa danego żywiołu podnosi cenę kolejnej o 15%.
+
+| Żywioł | Różdżka | Ulepszona | 1 runa obok | 2 runy obok |
+|---|---|---|---|---|
+| Ogień | wybuchający pocisk | większy wybuch | podpala | pali mocniej, ogień na ziemi |
+| Lód | 2 szybkie odłamki | 3 odłamki | spowalnia | mocno spowalnia i zamraża |
+| Burza | piorun skacze na 2 kolejnych wrogów | skacze na 4 | wróg dostaje +30% obrażeń przez 2 s | bonus liczy się podwójnie |
+| Woda | zamyka wroga w bańce, która pęka i rani | bańka na 2 wrogów | pryska na sąsiadów | większy prysk, spowalnia |
+| Trucizna | bańka pęka w trującą chmurę | większa chmura, trwa dłużej | zatruwa | trucizna przeskakuje po śmierci wroga |
+| Natura | nasionko wyrasta w walczącego duszka | 3 duszki | unieruchamia wroga | unieruchamia też sąsiadów |
+| Światło | promień trafia wszystko w linii | szerszy i dłuższy | +15% szansy na krytyk | +25%, a krytyki oślepiają |
+| Śmierć (krew) | ciągła wiązka w 1 wroga, trochę leczy | 2 wiązki | trafienia leczą | leczą mocniej, zabójstwa też |
+| Kamień | głaz toczy się przez wrogów i odpycha | na końcu pęka na kamyki | odpycha | odpycha i ogłusza |
+| Pustka | czarna kula wciąga wrogów i wybucha | wciąga mocniej i z daleka | rani stłoczonych wrogów | rani i ogłusza ich |
+
+Każda runa śmierci w kręgu sprowadza też o 20% więcej wrogów.
+
+**Dostępność:** ogień jest od początku, las daje burzę, lód i wodę, a bagno truciznę, naturę i światło. Śmierć, kamień i pustka są w kodzie, ale nie należą do żadnej z tych krain. Mogą trafić do trzeciej.
+
+**Do ustalenia przy reakcjach:** znak żywiołu może zostawiać tylko różdżka albo także runa. Propozycja: tylko różdżka, bo runy mają już własne efekty i na ekranie zrobiłby się chaos.
