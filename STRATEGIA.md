@@ -1,6 +1,6 @@
 # Strategia: jak to najlepiej zrobić
 
-Status: propozycja z 2026-12-25, czeka na decyzję autora. Diagramy: `strategia_magia.png` i `strategia_krainy.png`.
+Status: propozycja z 2026-12-25. Autor zdecydował, że powstaje cała Podróż ze wszystkimi krainami, a Próba później, więc kolejność z sekcji 5 jest nieaktualna. Nowe zasady i ustalenia są w `ZASADY_PODROZY.md`. Magia czeka na decyzję. Diagramy: `strategia_magia.png` i `strategia_krainy.png`.
 
 **Cel:** prosta w nauce gra, w której każda nowa rzecz zmienia to, co widać na ekranie. Gracz ma ok. 12 lat, gra jednym kciukiem i nie czyta instrukcji.
 
@@ -123,5 +123,5 @@ Najpierw magia, bo Podróż jej uczy. Gdyby magia zmieniła się później, wszy
 ## 6. Do decyzji
 
 - [ ] Magia: wariant D zamiast run wspierających?
-- [ ] Pięć krain w tej kolejności?
-- [ ] Najpierw magia i Próba, potem Podróż?
+- [x] Krainy: robimy wszystkie.
+- [x] Kolejność prac: najpierw cała Podróż, Próba później.
