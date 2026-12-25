@@ -143,45 +143,16 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 - Tabele tygodniowe z resetem, żeby nowi gracze mieli szansę.
 - Wyniki z przeglądarki łatwo sfałszować, więc serwer musi je choć podstawowo sprawdzać.
 
-### 7.7 Łączenie różdżek: "Arcyzaklęcie" (główna propozycja)
+### 7.7 Łączenie różdżek: pomysły do wyboru
 
-**Dziś:** dwie ulepszone różdżki zamieniają się w jedną. Mag traci różdżkę, więc łączenie osłabia motyw trzech różdżek.
+Odrzucone przez autora: "Arcyzaklęcie" (dwie różdżki w rękach ładują zaklęcie rzucane przez trzecią).
 
-**Pomysł: różdżki się nie zużywają. Dwie w rękach to przepis, a ta w zębach rzuca wspólne zaklęcie.**
+- **A. Reakcje żywiołów** (zamiast łączenia): różdżka zostawia na wrogu znak żywiołu, a trafienie innym żywiołem wywołuje reakcję, np. ogień + lód = Szok termiczny. Obecne efekty połączonych różdżek stają się reakcjami. Działa od pierwszych fal.
+- **B. Przetopienie** (najbliżej obecnego): poświęcasz ulepszoną różdżkę, a druga na stałe przejmuje jej sztuczkę. Miejsce się zwalnia i można tam włożyć nową. Każda różdżka może wchłonąć jedną inną.
+- **C. Przebudzenie** (endgame): po elicie na fali 10 wybierasz jedną różdżkę i jedną z trzech jej legendarnych wersji. Jedno przebudzenie na grę.
+- **D. Przeklęte różdżki** (endgame): boss lub elita upuszcza bardzo silną różdżkę z wadą, np. ogromne obrażenia, ale brak leczenia.
 
-1. Wszystkie trzy różdżki strzelają normalnie.
-2. Gdy obie różdżki w rękach są ulepszone i pasują do siebie, ich trafienia ładują pasek.
-3. Pełny pasek = różdżka w zębach sama rzuca Arcyzaklęcie i pasek ładuje się od nowa (na start co ok. 6-8 s).
-
-Sterowanie się nie zmienia. Zamiana różdżek między rękami a zębami między falami zmienia zaklęcie, więc ułożenie staje się decyzją.
-
-**Stopnie:**
-
-| Stopień | Warunek | Efekt |
-|---|---|---|
-| I | dwie ulepszone różdżki z przepisu w rękach | zaklęcie |
-| II | ulepszona także różdżka w zębach | zaklęcie dostaje jej żywioł, np. lód dodatkowo spowalnia |
-| III (tylko po fali 15) | pokonany boss | wybór wzmocnienia: szybsze ładowanie, większy obszar albo podwójne rzucenie |
-
-**Przepisy:** wykorzystujemy obecne efekty z gry. Pary odgadnięte z opisów, do potwierdzenia w kodzie:
-
-| Ręce | Arcyzaklęcie |
-|---|---|
-| ogień + burza | Wybuchowy piorun albo Piorun kulisty |
-| lód + burza | Zamrożony piorun |
-| ogień + lód | Szok termiczny |
-| woda + burza | Burzowa fala |
-| trucizna + natura | Trujący ogród |
-| ogień + światło | Słoneczny rozbłysk |
-| trucizna + światło | Zatruty promień |
-
-W grze są też Kruszący lód i Para. Pary bez przepisu nie ładują paska. Na start wystarczy obecny zestaw efektów.
-
-**Wyjątki:** kapelusz z tylko 2 różdżkami rzuca zaklęcie z prawej ręki, bez stopnia II. Kapelusz, który nie ulepsza różdżek, potrzebuje innego warunku.
-
-**Ryzyko:** Arcyzaklęcie nie może być jedyną dobrą drogą. Trzy takie same żywioły powinny mieć własny bonus.
-
-**Wariant zapasowy (prostszy):** łączenie jak dziś, ale zwolnione miejsce można zapełnić nową różdżką.
+**Rekomendacja: A + C.** Reakcje dają kombinacje przez całą grę, przebudzenie daje mocny moment pod koniec, a mag zawsze ma trzy różdżki.
 
 ### 7.8 Wybór postaci i nazwa trybu
 
@@ -192,7 +163,7 @@ W grze są też Kruszący lód i Para. Pary bez przepisu nie ładują paska. Na 
 ### 7.9 Proponowana kolejność prac
 
 1. Solo: 15 fal, skalowanie i sklep. To rdzeń gry, najpierw trzeba sprawdzić, czy bawi.
-2. Statystyki kapeluszy (w miejsce Akademii) i Arcyzaklęcie.
+2. Statystyki kapeluszy (w miejsce Akademii) i nowe łączenie różdżek (7.7).
 3. Przebudowa kampanii pod gotowe solo, usunięcie Akademii.
 4. Rankingi, poziomy trudności, tryb nieskończony.
 5. Multiplayer.
