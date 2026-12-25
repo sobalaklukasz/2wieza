@@ -332,3 +332,33 @@ Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrub
 - **Kapelusz burzy:** tylko 2 różdżki, co kłóci się ze startem z trzema.
 
 **Podobne, ale zostaje:** promień światła (cała linia) i wiązka śmierci (jeden wróg); głaz (odpycha) i kula pustki (wciąga); zamrożenie i pnącza natury.
+
+## 12. Umiejętności z przyciskami (pomysł autora, szczegóły to propozycja, NIEZATWIERDZONE)
+
+Pomysł autora: 2 przyciski na 2 umiejętności, które zależą od run włożonych do osobnych slotów (amuletów).
+
+**Co już jest w kodzie** (ukryte, `POWERS_ON = false`, opis w `docs/POWERS.md` w `wieza-src`): 2 osobne gniazda na runy w sklepie, przycisk z zegarem odnowienia, statystyka "Odnowienie". Z 10 żywiołów gotowy jest tylko ogień. Pierwszy plan miał 2 przyciski, a tego samego dnia zmieniono go na 1 przycisk i 1 moc pasywną.
+
+**Propozycja:** każdy przycisk ma stałą rolę, żeby gracz nie musiał się zastanawiać.
+
+- **Atak:** długie odnowienie, ok. 12 s.
+- **Ratunek:** pomaga uciec lub przeżyć, ok. 15 s.
+- Sloty otwierają się stopniowo: atak po fali 3, ratunek po fali 6. Na początku gry zostaje samo chodzenie.
+- Umiejętności nie wywołują reakcji żywiołów, żeby nie mieszać dwóch systemów.
+
+| Runa | Atak | Ratunek |
+|---|---|---|
+| Ogień | meteor spada na największą grupę (gotowe w kodzie) | wybuch wokół maga, odpycha (podobna moc jest w kodzie) |
+| Lód | kolce wyrastają z ziemi w linii | zamraża wszystkich obok |
+| Burza | grzmot w najsilniejszego wroga | przez 4 s razi każdego, kto podejdzie |
+| Woda | fala zmiata wrogów przed magiem | bańka blokuje trafienia przez 3 s |
+| Trucizna | trujący deszcz na dużym obszarze | dym, w którym wrogowie gubią maga |
+| Natura | wielki duch walczy przez 6 s | leczący kwiat |
+| Światło | słup światła sunie po wrogach | błysk oślepia wszystkich obok |
+| Śmierć | klątwa: najsilniejszy wróg dostaje podwójne obrażenia | wysysa życie z wrogów obok |
+| Kamień | trzęsienie ziemi ogłusza | kamienna skóra: 2 s bez obrażeń |
+| Pustka | rozdarcie pochłania zwykłe potwory i pociski | teleport kawałek dalej |
+
+**Kolejność:** najpierw ogień, lód, burza i woda. Reszta, jeśli przyciski się sprawdzą.
+
+**Do pilnowania:** meteor jest zajęty przez umiejętność, więc przebudzona różdżka ognia potrzebuje innego pomysłu.
