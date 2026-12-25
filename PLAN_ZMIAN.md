@@ -89,6 +89,8 @@ Dwa główne sposoby gry:
 - [x] Puste różdżki: walka wręcz czy słaby efekt? **Walka wręcz.**
 - [x] Z iloma różdżkami zaczyna się kampania? **Z jedną.**
 - [x] Czy główna różdżka jest zawsze w zębach? **W solo tak.**
+- [ ] Tabela żywiołów, umiejętności i kapeluszy (sekcja 11): przyjęta wstępnie, **do przemyślenia**.
+- [ ] Kampania ciągła zamiast fal? (sekcja 14)
 - [ ] Przeklęte różdżki: bez decyzji, do powrotu później.
 - [x] Ryzykowne fale? **Skreślone.**
 - [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
@@ -302,7 +304,7 @@ Propozycje cech (NIEZATWIERDZONE):
 
 Ukryte postacie bez miejsca w tym układzie: Ognisty mistrz, Kupiec, Kowal run, Mag chaosu. Zostają ukryte w kodzie.
 
-## 11. Analiza żywiołów i kapeluszy (propozycje, NIEZATWIERDZONE)
+## 11. Analiza żywiołów i kapeluszy (WSTĘPNIE PRZYJĘTE, autor chce to jeszcze przemyśleć)
 
 Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrubione** = proponowana zmiana lub nowość, reszta jest już w grze. Obraz: `zywioly_i_kapelusze.png`.
 
@@ -322,7 +324,7 @@ Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrub
 
 **Co się powtarzało**
 
-- **Bańki:** woda i trucizna strzelają bańką. Decyzja autora: trucizna zostaje przy chmurze, bez rzucania łukiem. Do rozważenia tylko wygląd: lecący zielony obłoczek zamiast bańki.
+- **Bańki:** woda i trucizna strzelają bańką. Decyzja autora: trucizna zostaje przy chmurze, bez rzucania łukiem. Zatwierdzona zmiana wyglądu: lecący zielony obłoczek zamiast bańki.
 - **Lód:** różdżka to zwykłe pociski bez własnej sztuczki. Dostaje sopel.
 - **Pustka i woda (runy):** obie ranią wrogów obok trafionego. Pustka dobija osłabionych (nie działa na bossów).
 - **Kamień i pustka (2 runy):** identyczne ogłuszenie. Oba efekty wymienione.
@@ -380,3 +382,22 @@ Zasada autora: **po kampanii gracz musi wszystko umieć.** Kolejność niżej to
 | Egzamin | wszystkie | 5 fal na zasadach solo: sklep z przedmiotami, bez ekwipunku z kampanii |
 
 Egzamin jest potrzebny, bo w kampanii przedmioty się zdobywa, a kupowanie ich między falami jest tylko w solo. Zdany egzamin odblokowuje solo i ranking.
+
+## 14. Kampania ciągła zamiast fal (pomysł autora, szczegóły NIEZATWIERDZONE)
+
+Pomysł autora: kampania nie na fale, tylko bardziej ciągła gra.
+
+**Propozycja: wędrówka.** Mag idzie w górę ekranu przez krainę, od początku ścieżki do bossa. Pasuje to do słowa "podróż" i do pionowego ekranu telefonu.
+
+- Kraina = 3-4 odcinki po ok. 3-5 minut, z zapisem po każdym.
+- Na ścieżce: grupy potworów, skrzynie z przedmiotami, boczne odnogi z lepszą nagrodą.
+- Ognisko między odcinkami: leczenie, zmiana run i ekwipunku. Sklepu z przedmiotami nie ma, jest dopiero w solo.
+- Nowa rzecz (runa, różdżka, przycisk) leży na drodze, a zaraz za nią jest walka, w której się przydaje.
+- Boss na końcu krainy walczy na zamkniętej arenie.
+- Egzamin zostaje na fale, żeby nauczyć zasad solo.
+
+**Zalety:** kampania i solo są naprawdę różne, a nauka jest naturalna. **Wady:** trzeba zrobić mapy i rozmieścić potwory, a balans jest osobny od solo.
+
+**Wariant tańszy:** obecna arena bez przerw. Potwory napływają stale, a cele zmieniają się w trakcie (zniszcz gniazdo, obroń kryształ, pokonaj bossa).
+
+**Kolejność:** najpierw jeden odcinek lasu na próbę. Dopiero jeśli się spodoba, reszta.
