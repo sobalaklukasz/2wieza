@@ -41,7 +41,7 @@ function filtr(i, kol, moc, sk = 1) {
 function laduj() {
   const pek = Object.keys(FIG).filter(k => /^(slime|grzyb|duch|golem|krolowa)/.test(k)).flatMap(k => [k + '_p1', k + '_p2']); // popękane wersje
   const n = [...Object.keys(FIG), ...pek, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=14'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=15'; }))).then(() => {
     for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
       for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + i], '#04060f', [0, 0, .4, .66, .85][gl], gl > 1 ? .5 : 1);
       for (const k of LAS) I[k + '_' + gl] = gl > 1 ? filtr(I[k], '#04060f', [0, 0, .3, .56, .78][gl], .5) : I[k];
@@ -66,11 +66,11 @@ const DZW = {
   // częste dźwięki są ciche i miękkie: pękanie i rozpad to głuche tąpnięcia, bez brzęku
   pek: k => szmer(620, .8, .05, .05 * k),
   rozpad: k => { ton(120, 55, .14, .07 * k); for (let i = 0; i < 3; i++) szmer(los(300, 620), .8, .08, .045 * k, .03 + i * .07); },
-  galareta: k => { // mokre "blup": ton ugina się w dół, odbija w górę i drży jak galareta
-    const n = AC.currentTime, o = AC.createOscillator(), a = AC.createGain(), f = los(.9, 1.12) * 165 / k ** .5, v = .075 * min(1.6, k); o.type = 'sine';
-    o.frequency.setValueAtTime(f * 1.25, n); o.frequency.exponentialRampToValueAtTime(f * .55, n + .05); o.frequency.exponentialRampToValueAtTime(f * 1.7, n + .13); o.frequency.exponentialRampToValueAtTime(f * 1.05, n + .19); o.frequency.exponentialRampToValueAtTime(f * 1.35, n + .25); o.frequency.exponentialRampToValueAtTime(f * .9, n + .32);
-    a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(v, n + .015); a.gain.exponentialRampToValueAtTime(v * .35, n + .1); a.gain.exponentialRampToValueAtTime(v * .7, n + .14); a.gain.exponentialRampToValueAtTime(.0001, n + .34);
-    o.connect(a).connect(AC.destination); o.start(n); o.stop(n + .35); szmer(330, .9, .06, .035 * k); },
+  galareta: k => { // miękkie pacnięcie i mokre mlaśnięcie: szum przez rezonujący filtr, który opada i lekko wraca
+    const n = AC.currentTime, d = los(.9, 1.12) / k ** .35, o = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); o.buffer = szum; b.type = 'lowpass'; b.Q.value = 7;
+    b.frequency.setValueAtTime(950 * d, n); b.frequency.exponentialRampToValueAtTime(230 * d, n + .07); b.frequency.exponentialRampToValueAtTime(480 * d, n + .13); b.frequency.exponentialRampToValueAtTime(200 * d, n + .2);
+    a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(.055 * min(1.5, k), n + .012); a.gain.exponentialRampToValueAtTime(.018, n + .08); a.gain.exponentialRampToValueAtTime(.032, n + .12); a.gain.exponentialRampToValueAtTime(.0001, n + .21);
+    o.connect(b).connect(a).connect(AC.destination); o.start(n, random() * .2, .22); ton(105 * d, 52 * d, .1, .075 * min(1.5, k)); },
   kafel: () => { ton(150, 70, .1, .2); szmer(900, 1, .06, .2); },
   // ogień: narastający podmuch, trzaskanie i głuche uderzenie przy wybuchu
   ogien: () => { wiew(240, 950, 320, .7, .36, .17); ton(95, 58, .24, .05); for (let i = 0; i < 4; i++) szmer(los(1100, 2400), 3, .014, .06, los(.04, .3)); },
@@ -87,7 +87,7 @@ const DZW = {
   kulka: () => ton(700, 520, .05, .05), moneta: () => ton(740, 700, .11, .016),
   bol: () => { ton(240, 80, .2, .2, 'triangle'); szmer(500, 1, .12, .2); }, ratunek: () => { ton(300, 1200, .3, .07, 'triangle'); szmer(4000, .7, .35, .12); }, bum: () => { ton(110, 38, .3, .34); szmer(260, .7, .25, .34); }
 };
-const ODST = { moneta: .3, pek: .18, rozpad: .22, galareta: .14, stuk: .08 }; // najkrótsza przerwa między takimi samymi dźwiękami
+const ODST = { moneta: .3, pek: .18, rozpad: .22, galareta: .2, stuk: .08 }; // najkrótsza przerwa między takimi samymi dźwiękami
 const laduje = w => w.k === 'slime' || w.k === 'krolowa' ? 'galareta' : 'stuk';
 function dzw(n, k = 1) { if (!gra_dzw || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (t - (ostatni[n] || -1) < (ODST[n] || .045)) return; ostatni[n] = t; DZW[n](k); }
 
