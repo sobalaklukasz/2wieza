@@ -47,16 +47,13 @@ Panel "Testy" już jest w grze i ma reset postępu oraz ułatwienia. Dochodzi li
 
 Egzamin działa na zasadach Próby, więc powstanie razem z nią. Na razie Podróż kończy się Kolosem i powrotem do Wieży.
 
-## Codex: czego brakuje
+## Codex
 
-W tej sesji nie ma programu, logowania ani dostępu do serwerów OpenAI. Możliwości:
-
-1. Klucz API OpenAI zapisany w ustawieniach środowiska. Obrazki są płatne osobno.
-2. Logowanie kontem ChatGPT. Trzeba dopuścić serwery OpenAI, a generowanie obrazków tą drogą trzeba najpierw sprawdzić.
+Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma programu, a serwery OpenAI są zablokowane, więc grafiki powstaną dopiero po połączeniu z komputerem.
 
 ## Do decyzji
 
 - [ ] Magia: pięć miejsc zamiast run obok różdżek (`STRATEGIA.md`, wariant D).
-- [ ] Codex: klucz API czy konto ChatGPT.
+- [x] Codex: lokalnie, na komputerze autora.
 - [ ] Zwierzaki z tabeli.
 - [ ] Osobny link testowy, żeby obecna gra działała bez zmian.
