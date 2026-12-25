@@ -311,7 +311,7 @@ Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrub
 | Lód | **szybkie odłamki, co 3. trafienie w tego samego wroga wbija wielki sopel** | 3 odłamki naraz | spowalnia | zamraża | Lodu | **wrogowie blisko maga są spowolnieni** | **życie** | wolniejszy ruch |
 | Burza | piorun skacze na 2 wrogów | skacze na 4 | wróg dostaje więcej obrażeń | jeszcze więcej obrażeń | Burzy | +2 skoki, każdy mocniejszy | **tempo ataku** | **krótszy zasięg** |
 | Woda | zamyka wroga w bańce, która pęka | 2 bańki | pryska na sąsiadów | **większy prysk i druga fala po chwili** | Fal | **pękająca bańka rani wszystkich obok** | **szybkość ruchu** | **mniejsze obrażenia** |
-| Trucizna | **fiolka rzucana łukiem nad wrogami, zostawia chmurę** | większa chmura, dłużej | **zatruwa: słabo, ale aż do śmierci** | przeskakuje po śmierci wroga | Trucizny | trucizny się sumują | **zasięg** | **wolniejsze tempo ataku** |
+| Trucizna | pocisk pęka w trującą chmurę | większa chmura, dłużej | **zatruwa: słabo, ale aż do śmierci** | przeskakuje po śmierci wroga | Trucizny | trucizny się sumują | **zasięg** | **wolniejsze tempo ataku** |
 | Natura | walczący duszek | 3 duszki | unieruchamia wroga | unieruchamia też sąsiadów | Natury | **jeden duszek więcej, żyją dłużej** | **regeneracja** | droższe runy |
 | Światło | promień przez całą linię | szerszy i dłuższy | więcej krytyków | krytyki oślepiają | Światła | **krytyki biją dużo mocniej** | szansa na krytyk | **droższe przedmioty** |
 | Śmierć | wiązka w 1 wroga, leczy maga | 2 wiązki | trafienia leczą | zabójstwa też leczą | **Śmierci** | **zabójstwa leczą** | **im mniej życia, tym mocniej bije** | **brak regeneracji** |
@@ -320,7 +320,7 @@ Zastępuje przykładowe statystyki z 7.2 i propozycje cech z sekcji 10. **Pogrub
 
 **Co się powtarzało**
 
-- **Bańki:** woda i trucizna strzelają bańką. Trucizna dostaje fiolkę.
+- **Bańki:** woda i trucizna strzelają bańką. Decyzja autora: trucizna zostaje przy chmurze, bez rzucania łukiem. Do rozważenia tylko wygląd: lecący zielony obłoczek zamiast bańki.
 - **Lód:** różdżka to zwykłe pociski bez własnej sztuczki. Dostaje sopel.
 - **Pustka i woda (runy):** obie ranią wrogów obok trafionego. Pustka dobija osłabionych (nie działa na bossów).
 - **Kamień i pustka (2 runy):** identyczne ogłuszenie. Oba efekty wymienione.
