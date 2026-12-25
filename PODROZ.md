@@ -1,6 +1,8 @@
 # Podróż: scenariusz i opis kampanii
 
-Status: propozycja. Ustalone przez autora: kampania jako wędrówka, trzy krainy, start z jedną różdżką (druga po pierwszej krainie, trzecia w trakcie drugiej), ognisko i obóz zamiast miasta, powrót do ogniska po śmierci bez strat, umiejętności także w kampanii, po kampanii gracz umie wszystko.
+> **Uwaga:** nowsza propozycja to pięć krain i prostsza magia, opis w `STRATEGIA.md`. Układ trzech krain poniżej zostaje do czasu decyzji.
+
+Status: propozycja. Ustalone przez autora: historia z kichnięciem i zgubionymi runami, brak skrótu do egzaminu (Próbę otwiera tylko cała Podróż), kampania jako wędrówka, trzy krainy, start z jedną różdżką (druga po pierwszej krainie, trzecia w trakcie drugiej), ognisko i obóz zamiast miasta, powrót do ogniska po śmierci bez strat, umiejętności także w kampanii, po kampanii gracz umie wszystko.
 
 Diagramy: `podroz_scenariusz.png` (cała droga) i `podroz_nauka.png` (jak uczymy).
 
@@ -74,6 +76,6 @@ To trzy ukryte postacie, które są już w kodzie.
 
 ## Do decyzji
 
-- [ ] Historia z kichnięciem i zgubionymi runami.
-- [ ] Nazwa i wygląd trzeciej krainy.
-- [ ] Czy ktoś, kto już umie grać, może od razu podejść do egzaminu?
+- [x] Historia z kichnięciem i zgubionymi runami: tak.
+- [ ] Liczba krain, ich nazwy i wygląd (autor: może być więcej niż trzy).
+- [x] Skrót do egzaminu dla kogoś, kto już umie grać: nie.

@@ -50,7 +50,7 @@ Dwa główne sposoby gry:
 
 - **Mechanika trzech różdżek**, motyw przewodni gry: mag ma 2 różdżki w rękach i 1 w zębach.
 - Rodzaj różdżki determinuje typ pocisku.
-- **Runy wspierające**, które dodają efekt różdżce.
+- **Runy wspierające**, które dodają efekt różdżce. *Autor dopuścił zmianę tego punktu oraz slotów ataku i ratunku. Propozycja jest w `STRATEGIA.md`.*
 
 ### Decyzje autora (2026-12-25)
 
@@ -67,6 +67,9 @@ Dwa główne sposoby gry:
 - **Dwa przyciski umiejętności:** jeden na atak, drugi na ratunek. O żywiole decyduje runa w osobnym slocie (szczegóły: sekcja 12).
 - **Umiejętności są też w kampanii.** Po kampanii gracz musi umieć wszystko, co jest potrzebne w solo (szczegóły: sekcja 13).
 - **Szybka pierwsza reakcja, podsumowanie po grze i wyzwanie dnia** (szczegóły: 7.7).
+- **Historia kampanii:** kichnięcie i zgubione runy (szczegóły: `PODROZ.md`).
+- **Bez skrótu do egzaminu:** Próbę otwiera tylko przejście całej Podróży.
+- **Krain może być więcej niż trzy.**
 
 ## 5. Endgame i łączenie różdżek
 
