@@ -14,11 +14,11 @@ const W = {
   piorun: { nazwa: 'Piorun', opis: 'skacze po wrogach',     kol: '#d9a514', img: 'piorun', dl: 46, co: .55, sila: 9,  v: 620, skoki: 2 }
 };
 const M = {
-  slime:   { serca: 2, ruch: 'skok', hp: 34,  krok: 36, czeka: .5,  h: 26, waga: 1 },
-  grzyb:   { serca: 3, ruch: 'sun', hp: 62, krok: 48, czeka: .7, h: 0, waga: 1.2, strzal: 3.4 },
-  duch:    { serca: 2, ruch: 'zawis', hp: 36, krok: 74, czeka: .55, h: 40, waga: .8, strzal: 2.5, dystans: 165 },
-  golem:   { serca: 5, ruch: 'kolysz', hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, promien: 56 },
-  krolowa: { serca: 8, ruch: 'skok', hp: 780, krok: 42, czeka: 1.2, h: 24, waga: 3, skok: 4.4, promien: 80, boss: 1 }
+  slime:   { ruch: 'skok', hp: 34,  krok: 36, czeka: .5,  h: 26, waga: 1 },
+  grzyb:   { ruch: 'sun', hp: 62, krok: 48, czeka: .7, h: 0, waga: 1.2, strzal: 3.4 },
+  duch:    { ruch: 'zawis', hp: 36, krok: 74, czeka: .55, h: 40, waga: .8, strzal: 2.5, dystans: 165 },
+  golem:   { ruch: 'kolysz', hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, promien: 56 },
+  krolowa: { ruch: 'skok', hp: 780, krok: 42, czeka: 1.2, h: 24, waga: 3, skok: 4.4, promien: 80, boss: 1 }
 };
 const POKOJE = [
   { c: 1, j: 3, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']], ik: 'slime' },
@@ -39,8 +39,8 @@ function filtr(i, kol, moc) {
   g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = moc; g.fillStyle = kol; g.fillRect(0, 0, c.width, c.height); return c;
 }
 function laduj() {
-  const n = [...Object.keys(FIG), ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=3'; }))).then(() => {
+  const n = [...Object.keys(FIG), ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=4'; }))).then(() => {
     for (const k in FIG) if (I[k]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
   });
 }
@@ -154,7 +154,7 @@ function bujnij(f, a) { f.tr = 0; f.ar = a / f.waga ** .5; }
 function kurz(x, y, k) { if (S.kurz.length < 40) S.kurz.push({ x, y, k, t: 0 }); }
 const zywy = w => !w.pada && w.t > .34;
 function traf(w, ile, kier = 1) {
-  if (w.pada) return; w.hp -= ile; w.blysk = .1; bujnij(w, -kier * 15);
+  if (w.pada) return; w.hp -= ile; w.widac = 2.2; w.blysk = .1; bujnij(w, -kier * 15);
   if (w.hp <= 0) { w.pada = .001; w.pk = kier; w.skacze = null; dzw('stuk', 1.3); const n = w.m.boss ? 14 : w.zl ? 5 : w.k === 'golem' ? 4 : 1; for (let i = 0; i < n; i++) S.monety.push({ x: w.x, y: w.y, vx: los(-60, 60) * (n > 1 ? 1.4 : .5), vy: los(-40, 40), z: 24, vz: los(90, 170), t: 0 }); }
 }
 function zamroz(w, t) { w.lod = max(w.lod, w.m.boss ? t * .35 : t); w.zimno = 0; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = 0; } }
@@ -200,10 +200,10 @@ function ruchFigurki(w, s, f, e) {
 const CZAS = { skok: .36, sun: .75, zawis: 1.5, kolysz: .36 };
 function ruszWroga(w, dt) {
   const m = S.mag, wol = w.wolny > 0 ? .55 : 1;
-  w.blysk -= dt; w.tr += dt; w.wolny -= dt; w.porazenie -= dt;
+  w.blysk -= dt; w.tr += dt; w.wolny -= dt; w.widac -= dt; w.porazenie -= dt;
   if (w.t < .34) { const p = w.t; w.t += dt; if (p < .34 && w.t >= .34) { bujnij(w, 8); kurz(w.x, w.y, w.waga); dzw(w.m.boss ? 'bum' : 'stuk', w.waga); if (w.m.boss) wstrzas(9); } return; }
   if (w.pada) { w.pada += dt; return; }
-  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { w.hp -= 2.5; if (w.hp <= 0) { traf(w, 1, 1); return; } } }
+  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { w.hp -= 2.5; w.widac = max(w.widac || 0, .8); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
   if (w.lod > 0) { w.lod -= dt; return; }
   if (w.porazenie > 0) return;
   const s = w.skacze;
@@ -341,18 +341,20 @@ function rysFig(f, img) {
   g.drawImage(o, (-bx) * k - ob * r, -by * k, o.width * k, o.height * k);
   g.restore(); g.globalAlpha = 1;
 }
-/* wskaźniki: ikonki nad głową, nigdy na podstawce ani jako filtr */
-const SERCE = new Path2D('M0 3.200C-1.200-1-7-.6-7 4-7 8 -2.500 10.500 0 13 2.500 10.500 7 8 7 4 7-.6 1.200-1 0 3.200Z');
-function serce(x, y, ile) { g.save(); g.translate(x, y); g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0b0818'; g.stroke(SERCE); g.fillStyle = '#4a4164'; g.fill(SERCE); if (ile > 0) { g.beginPath(); g.rect(-8, -2, 16 * ile, 17); g.clip(); g.fillStyle = '#ffe2a6'; g.fill(SERCE); } g.restore(); }
-function znak(x, y, r, img, kol, ile) { // żeton stanu z obwódką, która pokazuje, ile jeszcze potrwa
-  g.fillStyle = '#120d24'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#3d3459'; g.stroke(); g.strokeStyle = kol; g.beginPath(); g.arc(x, y, r, -PI / 2, -PI / 2 + 2 * PI * min(1, ile)); g.stroke();
-  const w = r * 1.75; g.save(); g.translate(x, y); g.rotate(-PI / 2); g.drawImage(img, -w / 2, -w * img.height / img.width / 2, w, w * img.height / img.width); g.restore();
+/* wskaźniki: małe malowane żetony nad głową. Jedno serce, z którego ubywa żywicy, a obok stan. */
+const DNO = [.16, .87]; // wnętrze serca w obrazku: góra i dół
+function zeton(img, x, y, h, al = 1) { const w = h * img.width / img.height; g.globalAlpha = al; g.drawImage(img, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1; }
+function serce(x, y, h, ile, al) {
+  zeton(I.w_serce_puste, x, y, h, al); const i = I.w_serce, w = h * i.width / i.height, gora = DNO[1] - (DNO[1] - DNO[0]) * max(.08, ile), t = ile >= 1 ? 0 : gora;
+  g.globalAlpha = al; g.drawImage(i, 0, i.height * t, i.width, i.height * (1 - t), x - w / 2, y - h / 2 + h * t, w, h * (1 - t)); g.globalAlpha = 1;
 }
 function ikonki(f) {
-  if (!f.m || f.pada || f.t < .34) return; const [, by, , k] = FIG[f.k]; let y = f.y - f.z - by * k - 16;
-  if (f.hp < f.max) { const n = f.m.serca, d = 15; for (let i = 0; i < n; i++) serce(f.x + (i - (n - 1) / 2) * d, y, min(1, max(0, f.hp / f.max * n - i))); y -= 17; }
-  const l = []; if (f.lod > 0) l.push([15, I.lod, '#9fdcff', f.lod / 1.8]); else if (f.zimno > 0 && f.wolny > 0) l.push([10, I.lod, '#5aa6d6', f.zimno / 3]); if (f.pali > 0) l.push([13, I.ogien, '#ff9a3c', f.pali / 3]);
-  l.forEach((q, i) => znak(f.x + (i - (l.length - 1) / 2) * 32, y - 4, ...q));
+  if (!f.m || f.pada || f.t < .34) return; const [, by, , k] = FIG[f.k], b = f.m.boss ? 34 : 24, y = f.y - f.z - by * k - b * .6, l = [];
+  const kon = t => t < .6 ? .45 + .55 * abs(cos(t * 16)) : 1; // pod koniec miga
+  if (f.hp < f.max && (f.m.boss || f.widac > 0)) l.push([b, h => (x) => serce(x, y, h, f.hp / f.max, f.m.boss ? 1 : min(1, f.widac * 3))]);
+  if (f.lod > 0) l.push([b + 2, h => x => zeton(I.w_lod, x, y, h, kon(f.lod))]); else if (f.zimno > 0 && f.wolny > 0) l.push([b - 5, h => x => zeton(I.w_zimno, x, y, h, min(1, f.wolny * 2))]);
+  if (f.pali > 0) l.push([b + 2, h => x => zeton(I.w_ogien, x, y, h, kon(f.pali))]);
+  const od = b + 1; l.forEach(([h, rys], i) => rys(h)(f.x + (i - (l.length - 1) / 2) * od));
 }
 function cienFig(f) { if (f.t < 0) return; let z = f.z, x = f.x, r = f.r; if (f.t < .34) z = (1 - (f.t / .34) ** 2) * 330; if (f.pada) { const q = min(1, f.pada / .3); if (f.m && f.pada > .85) return; x += f.pk * q * f.r * 1.5; r *= 1 + .3 * q; } rysCien(x, f.y, z, r); }
 function rysuj() {
@@ -421,7 +423,11 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventLi
 addEventListener('resize', rozmiar);
 
 let bylZyc = -1;
-function zycie() { const h = max(0, S.mag.hp); if (h === bylZyc) return; bylZyc = h; $('zycie').innerHTML = Array.from({ length: S.mag.max }, (_, i) => `<svg viewBox="-9 -2 18 17" class="${i < h ? '' : 'puste'}"><path d="M0 3.200C-1.200-1-7-.6-7 4-7 8-2.500 10.500 0 13 2.500 10.500 7 8 7 4 7-.6 1.200-1 0 3.200Z"/></svg>`).join(''); $('zycie').setAttribute('aria-label', 'Życie: ' + h); }
+function zycie() { // jedno serce maga: ubywa z niego żywicy, liczba mówi ile zostało
+  const h = max(0, S.mag.hp); if (h === bylZyc) return; const z = $('zycie'), spadlo = h < bylZyc; bylZyc = h;
+  z.style.setProperty('--gora', (h >= S.mag.max ? 0 : h <= 0 ? 100 : (DNO[1] - (DNO[1] - DNO[0]) * h / S.mag.max) * 100) + '%'); z.querySelector('b').textContent = h; z.setAttribute('aria-label', 'Życie: ' + h);
+  if (spadlo) { z.classList.remove('bol'); void z.offsetWidth; z.classList.add('bol'); }
+}
 
 /* ---------- pętla ---------- */
 let bylo = 0;
