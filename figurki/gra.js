@@ -20,13 +20,13 @@ const M = {
   golem:   { ruch: 'kolysz', hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, promien: 56 },
   krolowa: { ruch: 'skok', hp: 780, krok: 42, czeka: 1.2, h: 24, waga: 3, skok: 4.4, promien: 80, boss: 1 }
 };
-const POKOJE = [
-  { c: 1, j: 3, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']], ik: 'slime' },
-  { c: 1, j: 4, fale: [['grzyb', 'slime', 'slime'], ['grzyb', 'grzyb', 'slime', 'slime', 'slime']], ik: 'grzyb' },
-  { c: 2, j: 3, fale: [['duch', 'duch', 'slime'], ['duch', 'duch', 'duch', 'grzyb', 'slime']], ik: 'duch' },
-  { c: 1, j: 4, fale: [['golem', 'slime', 'slime'], ['golem', '+grzyb', 'duch', 'slime']], ik: 'golem' },
-  { c: 1, j: 3, fale: [], ognisko: 1, ik: 'ognisko' },
-  { c: 2, j: 4, fale: [['krolowa']], ik: 'krolowa', boss: 1 }
+const POKOJE = [ // c, j: połowa szerokości i wysokości polany w polach
+  { c: 2, j: 4, fale: [['slime', 'slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime', 'slime']], ik: 'slime' },
+  { c: 2, j: 5, fale: [['grzyb', 'slime', 'slime', 'slime'], ['grzyb', 'grzyb', 'grzyb', 'slime', 'slime', 'slime']], ik: 'grzyb' },
+  { c: 3, j: 5, fale: [['duch', 'duch', 'slime', 'slime'], ['duch', 'duch', 'duch', 'grzyb', 'slime', 'slime']], ik: 'duch' },
+  { c: 2, j: 5, fale: [['golem', 'slime', 'slime', 'slime'], ['golem', '+grzyb', 'duch', 'slime', 'slime']], ik: 'golem' },
+  { c: 2, j: 4, fale: [], ognisko: 1, ik: 'ognisko' },
+  { c: 3, j: 6, fale: [['krolowa']], ik: 'krolowa', boss: 1 }
 ];
 
 /* ---------- obrazki ---------- */
@@ -40,7 +40,7 @@ function filtr(i, kol, moc) {
 }
 function laduj() {
   const n = [...Object.keys(FIG), ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'monety', 'znacznik', 'stol', 'w_serce', 'w_serce_puste', 'w_ogien', 'w_lod', 'w_zimno'];
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=4'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=5'; }))).then(() => {
     for (const k in FIG) if (I[k]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
   });
 }
@@ -72,10 +72,10 @@ const los = (a, b) => a + random() * (b - a), klucz = (c, r) => c + ',' + r;
 const odl = (a, b) => hypot(a.x - b.x, (a.y - b.y) * FL);
 
 /* ---------- mapa z kafli ---------- */
-/* Polany łączą korytarze w dowolnym z sześciu kierunków (byle nie w tył). Droga błądzi, ma ślepe odnogi,
+/* Polany łączą korytarze w dowolnym z sześciu kierunków (byle nie w tył). Jedna droga prowadzi wprost do wyjścia,
    a każdy bok kafla, za którym nic nie ma, porasta las (k.las) i tam się nie wchodzi. */
 const obok = (c, j, i) => [c + SASIAD[i][0], j + SASIAD[i][1]], tasuj = a => { for (let i = a.length - 1; i > 0; i--) { const q = floor(random() * (i + 1)); [a[i], a[q]] = [a[q], a[i]]; } return a; };
-const wPokoju = (p, c, j) => abs(c) <= p.c && abs(j) <= p.j && (abs(c) < 2 || abs(j) <= 2);
+const wPokoju = (p, c, j) => abs(c) <= p.c && abs(j) <= min(p.j, 6 - abs(c));
 function promien(p, i) { let n = 0, c = 0, j = 0; while (wPokoju(p, c + SASIAD[i][0], j + SASIAD[i][1])) { [c, j] = obok(c, j, i); n++; } return n; }
 function trasa(pola, a, b, zak) { // najkrótsza droga, ale w losowej kolejności sąsiadów
   const od = new Map([[klucz(...a), null]]), kol = [a];
@@ -91,10 +91,8 @@ function nowaMapa(od) {
     const wej = skraj(we < 0 ? 3 : (we + 3) % 6), kier = ost ? -1 : tasuj([0, 0, 1, 1, 5, 5, 2, 4].filter(q => we < 0 || q !== (we + 3) % 6))[0], wyj = ost ? [c0, j0] : skraj(kier);
     const maska = new Map(), lacz = (a, b) => { for (let q = 0; q < 6; q++) { const n = obok(...a, q); if (n[0] === b[0] && n[1] === b[1]) { maska.set(klucz(...a), maska.get(klucz(...a)) | 1 << q); maska.set(klucz(...b), maska.get(klucz(...b)) | 1 << (q + 3) % 6); } } };
     const lista = [...pola.values()], w = klucz(...wyj), z = klucz(...wej); let tr = null;
-    for (let q = 0; q < 12 && !tr && w !== z; q++) { const m = lista[floor(random() * lista.length)], km = klucz(...m); if (km === w || km === z) continue; const a = trasa(pola, wej, m, new Set([w])), b = a && trasa(pola, m, wyj, new Set(a.slice(0, -1).map(x => klucz(...x)))); if (b) tr = a.concat(b.slice(1)); }
     tr = tr || trasa(pola, wej, wyj, new Set()) || [wej];
     for (let q = 1; q < tr.length; q++) lacz(tr[q - 1], tr[q]);
-    for (let q = 0, n = 0; q < 14 && n < 2; q++) { const a = tr[floor(random() * tr.length)], b = obok(...a, floor(random() * 6)), k = klucz(...b); if (pola.has(k) && !maska.get(k)) { lacz(a, b); n++; } } // ślepe odnogi
     if (we >= 0) maska.set(z, maska.get(z) | 1 << (we + 3) % 6);
     if (!ost) maska.set(w, maska.get(w) | 1 << kier);
     const kafle = [];
@@ -103,7 +101,7 @@ function nowaMapa(od) {
     lista.sort((a, b) => dal(a) - dal(b)).forEach(([c, j]) => { let l = 0; for (let q = 0; q < 6; q++) if (!pola.has(klucz(...obok(c, j, q)))) l |= 1 << q; if (we >= 0 && c === wej[0] && j === wej[1]) l &= ~(1 << (we + 3) % 6); kafle.push({ c, j, droga: maska.get(klucz(c, j)) || 0, las: l }); });
     kafle.forEach(k => { k.ziemia = floor(random() * 6); k.los = floor(random() * 64); k.t = 0; k.stan = 'pudelko'; });
     const poz = q => ({ x: hx(q[0]), y: hy(q[1]) }), kr = we < 0 ? { x: 0, y: -1 } : { x: hx(SASIAD[we][0]), y: hy(SASIAD[we][1]) }, l = hypot(kr.x, kr.y) || 1;
-    mapa.push({ ...p, nr: i, pola: lista, zbior: pola, kafle, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), kwej: z, bwej: we < 0 ? 0 : 1 << (we + 3) % 6, wy: poz(wyj), kwyj: w, bwyj: ost ? 0 : 1 << kier, kr: { x: kr.x / l, y: kr.y / l } });
+    mapa.push({ ...p, nr: i, pola: lista, zbior: pola, kafle, stan: 'czeka', sr: poz([c0, j0]), we: poz(wej), kwej: z, bwej: we < 0 ? 0 : 1 << (we + 3) % 6, wy: poz(wyj), kwyj: w, bwyj: ost ? 0 : 1 << kier, kr: { x: kr.x / l, y: kr.y / l }, tr: [...kor, ...tr].map(poz) });
     if (!ost) { let x = wyj; const n = POKOJE[i + 1]; for (let q = 4 + promien(n, (kier + 3) % 6); q > 0; q--) x = obok(...x, kier); [c0, j0] = x; we = kier; }
   }
   return mapa;
@@ -144,7 +142,7 @@ function fala(p) {
   l.forEach((n, j) => {
     let x, y; for (let q = 0; q < 200; q++) {
       const [c, h] = p.pola[floor(random() * p.pola.length)]; x = hx(c) + los(-38, 38); y = hy(h) + los(-26, 26); if (n === 'krolowa') { x = s.x; y = s.y - 90; break; }
-      if (wolno(x, y) && hypot(x - S.mag.x, (y - S.mag.y) * FL) > 150 && S.wrogowie.every(w => hypot(x - w.x, (y - w.y) * FL) > 60)) break;
+      if (wolno(x, y) && hypot(x - S.mag.x, (y - S.mag.y) * FL) > 150 && hypot(x - S.mag.x, (y - S.mag.y) * FL) < 430 && S.wrogowie.every(w => hypot(x - w.x, (y - w.y) * FL) > 60)) break;
     } wrog(n, x, y, j * .13);
   });
 }
@@ -245,7 +243,7 @@ function krok(dt) {
   else if (m.pada) m.pada += dt;
   else {
     let x = ster.x + (klaw.p ? 1 : 0) - (klaw.l ? 1 : 0), y = ster.y + (klaw.d ? 1 : 0) - (klaw.g ? 1 : 0); const l = hypot(x, y); if (S.pokaz) x = y = 0;
-    if (l > .12 && !S.pokaz) { const v = 158 * min(1, l) / l * dt; for (const o of [0, .5, -.5, 1.05, -1.05]) { const a = x * cos(o) - y * sin(o), b = x * sin(o) + y * cos(o), q = v * cos(o); if (wolno(m.x + a * q, m.y + b * q * .85)) { m.x += a * q; m.y += b * q * .85; break; } } m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
+    if (l > .12 && !S.pokaz) { const v = 178 * min(1, l) / l * dt; for (const o of [0, .5, -.5, 1.05, -1.05]) { const a = x * cos(o) - y * sin(o), b = x * sin(o) + y * cos(o), q = v * cos(o); if (wolno(m.x + a * q, m.y + b * q * .85)) { m.x += a * q; m.y += b * q * .85; break; } } m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
     m.z = m.idzie ? abs(sin(m.idzie * 11)) * 7 : 0; m.a = m.idzie ? 4 * sin(m.idzie * 11) : 0;
     m.strzal -= dt; if (m.strzal <= 0 && strzel()) m.strzal = W[rozdzka].co;
   }
@@ -297,7 +295,7 @@ function krok(dt) {
   for (const f of [m, S.szop, ...S.wrogowie]) if (f.pod) { f.pod += dt; if (f.pod > .24) f.pod = 0; }
 
   // kamera
-  const s = srodek(p), wal = p.stan === 'walka', cx = S.pokaz ? s.x : (wal ? m.x + (s.x - m.x) * .35 : m.x + (S.nr ? p.kr.x * 60 : 0)), cy = S.pokaz ? s.y : (wal ? m.y - 14 + (s.y - m.y) * .3 : m.y - 10 + p.kr.y * 70), q = 1 - exp(-4 * dt);
+  const s = srodek(p), wal = p.stan === 'walka', cx = S.pokaz ? s.x : (wal ? m.x + (s.x - m.x) * .16 : m.x + (S.nr ? p.kr.x * 60 : 0)), cy = S.pokaz ? s.y : (wal ? m.y - 14 + (s.y - m.y) * .16 : m.y - 10 + p.kr.y * 70), q = 1 - exp(-4 * dt);
   kam.x += (cx - kam.x) * q; kam.y += (cy - kam.y) * q;
 }
 function dalej(p) {
@@ -357,6 +355,21 @@ function ikonki(f) {
   const od = b + 1; l.forEach(([h, rys], i) => rys(h)(f.x + (i - (l.length - 1) / 2) * od));
 }
 function cienFig(f) { if (f.t < 0) return; let z = f.z, x = f.x, r = f.r; if (f.t < .34) z = (1 - (f.t / .34) ** 2) * 330; if (f.pada) { const q = min(1, f.pada / .3); if (f.m && f.pada > .85) return; x += f.pk * q * f.r * 1.5; r *= 1 + .3 * q; } rysCien(x, f.y, z, r); }
+/* po wygranej walce po drodze biegną jasne strzałki, od maga do następnej polany */
+const GROT = new Path2D('M-9-9 5 0-9 9-4 0Z');
+function slad() {
+  const p = S.mapa[S.nr], w = S.mapa[S.nr - 1], pkt = [...w.tr.slice(w.tr.findIndex(q => q.x === w.we.x && q.y === w.we.y)), ...p.tr.slice(0, p.tr.findIndex(q => q.x === p.we.x && q.y === p.we.y) + 1)];
+  let naj = 0, d = 1e9; pkt.forEach((q, i) => { const o = odl(q, S.mag); if (o < d) { d = o; naj = i; } });
+  let dl = 0; const KR = 46, faza = S.t * 70 % KR, od = pkt.slice(naj); let nast = faza + 26;
+  for (let i = 1; i < od.length; i++) { const a = od[i - 1], b = od[i], l = hypot(b.x - a.x, b.y - a.y); while (nast < dl + l) { const f = (nast - dl) / l, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f; if (stoi(x, y)) { g.save(); g.translate(x, y); g.scale(1, .62); g.rotate(atan2((b.y - a.y) / .62, b.x - a.x)); g.globalAlpha = min(1, (nast - 20) / 40) * .95; g.fillStyle = '#0b0818'; g.translate(0, 3); g.fill(GROT); g.translate(0, -3); g.fillStyle = '#ffdc8a'; g.fill(GROT); g.restore(); } nast += KR; } dl += l; }
+  g.globalAlpha = 1;
+}
+/* gdy wyjście jest poza ekranem, żeton przy krawędzi pokazuje kierunek */
+function kompas(w, h, tx, ty) {
+  if (!S.nr || S.pokaz || S.mapa[S.nr].stan !== 'lezy') return; const p = S.mapa[S.nr], k = stoi(S.mag.x, S.mag.y), c = k && (k.kor || wPolanie(p, S.mag)) ? p.we : S.mapa[S.nr - 1].wy;
+  const x = c.x + tx, y = c.y + ty; if (x > 24 && x < w - 24 && y > 110 && y < h - 40) return;
+  const X = max(34, min(w - 34, x)), Y = max(140, min(h - 130, y)), z = 1 + .08 * sin(S.t * 6); g.save(); g.translate(X, Y); g.scale(z, z); g.fillStyle = '#0b0818'; g.beginPath(); g.arc(0, 2, 23, 0, 7); g.fill(); g.fillStyle = '#e2b04a'; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = '#8f6521'; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.stroke(); g.rotate(atan2(y - Y, x - X)); g.scale(1.25, 1.25); g.fillStyle = '#2a1d33'; g.translate(2, 0); g.fill(GROT); g.restore();
+}
 function rysuj() {
   const { w, h, s, d } = wid, dol = tryb === 'wybor' ? min(h * .27, 235) : 0; g.setTransform(s * d, 0, 0, s * d, 0, 0);
   const tx = w / 2 - kam.x + sin(S.t * 71) * trzes * .4, ty = h / 2 - dol + 26 - kam.y + sin(S.t * 63) * trzes;
@@ -373,6 +386,7 @@ function rysuj() {
     g.drawImage(k.obraz || (k.obraz = zlozKafel(I, k.ziemia, k.droga, k.las, k.los)), -HW / 2, -HH / 2, HW, HH); g.restore(); g.globalAlpha = 1;
   }
   // rzeczy płaskie na planszy
+  if (S.nr && !S.pokaz && S.mapa[S.nr].stan === 'lezy') slad();
   for (const k of S.kregi) {
     if (k.typ === 'uwaga') { const f = min(1, k.t / .22), z = (1 - f * f) * 70, i = I.znacznik, q = k.r * 2.12; g.globalAlpha = min(1, k.t / .1); g.fillStyle = '#d0101a2e'; g.beginPath(); g.ellipse(k.x, k.y, k.r, k.r * .42, 0, 0, 7); g.fill(); g.drawImage(i, k.x - q / 2, k.y - z - q * .215, q, q * .43); }
     else { const f = k.t / .4, r = k.r * (1 - (1 - f) ** 3); g.globalAlpha = 1 - f; g.lineWidth = 7 * (1 - f) + 1; g.strokeStyle = k.typ === 'lod' ? '#b7e4ff' : '#ffb14a'; g.beginPath(); g.ellipse(k.x, k.y, r, r * .55, 0, 0, 7); g.stroke(); g.fillStyle = k.typ === 'lod' ? '#8fd0ff40' : '#ff8a2a50'; g.fill(); }
@@ -387,7 +401,7 @@ function rysuj() {
   for (const q of S.monety) { rysCien(q.x, q.y, q.z, 9); lista.push([q.y, () => g.drawImage(I.monety, q.x - 12, q.y - q.z - 15, 24, 22.5)]); }
   for (const k of S.kurz) lista.push([k.y - 1, () => { const f = k.t / .4; g.fillStyle = 'rgba(158,152,182,' + .3 * (1 - f) + ')'; for (let j = 0; j < 8; j++) { const a = j / 8 * 2 * PI + j, r = (20 + 26 * f ** .5) * k.k ** .45; g.beginPath(); g.ellipse(k.x + r * cos(a), k.y + r * .42 * sin(a) - 6 * f, 4 + 4 * f, 3 + 3 * f, 0, 0, 7); g.fill(); } }]);
   lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1](); S.wrogowie.forEach(ikonki);
-  g.restore(); g.fillStyle = winieta; g.fillRect(0, 0, w, h);
+  g.restore(); g.fillStyle = winieta; g.fillRect(0, 0, w, h); if (tryb === 'gra') kompas(w, h, tx, ty);
   if (palec) { const p = palec, k = 1 / s; g.lineWidth = 2.5; g.strokeStyle = '#e9dcc055'; g.fillStyle = '#e9dcc033'; g.beginPath(); g.arc(p.x0 * k, p.y0 * k, 46, 0, 7); g.stroke(); g.beginPath(); g.arc(p.x0 * k + ster.x * 40, p.y0 * k + ster.y * 40, 19, 0, 7); g.fill(); }
 }
 
