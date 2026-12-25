@@ -44,9 +44,9 @@ Osiem miejsc na runy, układ trójkąta jak w obecnej grze:
 
 Kapelusz daje statystyki i cechę, jak w tabeli z sekcji 11 planu. Reakcje, przebudzenie i czysta magia zostają.
 
-**Druga taka sama runa** nie przepada: można ją włożyć do innej różdżki, między różdżki albo w przycisk. Dwie takie same runy po obu stronach jednej różdżki dają jej mocniejszy efekt, jak w obecnej grze.
+**Druga taka sama runa** nie przepada: można ją włożyć do innej różdżki, między różdżki albo w przycisk. Dwie takie same runy po obu stronach jednej różdżki dają jej mocniejszy efekt, jak w obecnej grze (potwierdzone przez autora).
 
-**Przebudzenie (propozycja):** dzisiejsze ulepszone strzały (np. większy wybuch ognia, piorun skaczący na 4 wrogów) zostają bez zastosowania. Mogą stać się przebudzeniem głównej różdżki.
+**Przebudzenie (decyzja autora):** dzisiejsze ulepszone strzały (np. większy wybuch ognia, piorun skaczący na 4 wrogów) stają się przebudzeniem głównej różdżki.
 
 **Na ekranie:** linia łączy runę z dwiema różdżkami, na które działa. Małe znaczki przy różdżce pokazują jej efekty. Gdy gracz przeciąga runę, świeci miejsce docelowe i obie różdżki, które na tym zyskają. Zamieniona runa wraca do torby.
 
@@ -60,6 +60,23 @@ Kapelusz daje statystyki i cechę, jak w tabeli z sekcji 11 planu. Reakcje, prze
 | Lodowa jaskinia | przycisk ataku | ta sama runa w przycisku działa inaczej |
 | Stary cmentarz | przycisk ratunku | jak uciec z tłoku |
 | Świątynia gwiazd | | czysta magia i przebudzenie |
+
+### Sklep (trzy makiety, czekają na wybór)
+
+Sklep jest w Próbie. W Podróży ten sam ekran otwiera się przy ognisku, tylko bez cen: w miejscu towaru leżą znalezione runy.
+
+- **A. Wszystko na jednym ekranie** (`sklep_A.png`, polecany): krąg run, pasek statystyk, trzy karty, dwa przyciski.
+- **B. Stragan** (`sklep_B_C.png`): towar leży na ladzie, opis jest w dymku po dotknięciu.
+- **C. Krok po kroku** (`sklep_B_C.png`): najpierw duże karty towaru, potem osobny ekran z kręgiem.
+
+Zasady wspólne:
+
+- Zamiast opisu jest mała scenka na tarczy, która pokazuje, co robi runa lub przedmiot. W grze będzie się ruszać.
+- Dotknięta runa: świecą miejsca, do których pasuje, i różdżki, które na tym zyskają. Dotknięcie miejsca kupuje i wkłada.
+- Dotknięty przedmiot: na pasku statystyk od razu widać nowe wartości, zielone w górę, pomarańczowe w dół. Nie czerwone, bo czerwony jest dla pocisków potworów.
+- Dotknięta własna runa: scenka, różdżki, na które działa, i cena sprzedaży.
+- Gdy brakuje monet, cena jest przygaszona.
+- U góry droga przez 15 fal z koronami tam, gdzie elity i boss.
 
 ### Potwory
 
@@ -81,6 +98,7 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 
 ## Do decyzji
 
+- [ ] Sklep: A, B czy C.
 - [x] Magia: 3 runy w różdżkach, 3 między nimi, 2 w przyciskach. Bez ulepszania różdżki drugą taką samą runą.
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
