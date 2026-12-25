@@ -9,7 +9,8 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - **Kolorystyka** zostaje obecna, wzorem jest tło menu głównego.
 - **Szop zostaje** i na razie jest jedynym zwierzakiem. Wybór innych może wrócić później.
 - **Nowa wersja trafia na 2wieza,** czyli na obecną stronę testową. Wydana gra (`wizzzrd`) zostaje bez zmian.
-- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Makieta pokazuje tylko układ i działanie, nie wygląd.
+- **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Czego nie chce: bardzo widocznych pikseli, niespójnych kolorów i grubego obrysu wokół wszystkiego.
+- **Magia z pięcioma miejscami była niezrozumiała** dla autora, więc jest uproszczona (niżej).
 - **Postacie i potwory** można wymienić. Slime się podoba i zostaje. Jeśli Codex nie zrobi reszty w podobnym pikselowym stylu, wolno zmienić styl.
 - **Potwór zawsze wyróżnia się kolorem na tle.**
 - **Czerwony jest dla wszystkich pocisków potworów,** żeby gracz wiedział, czego unikać.
@@ -23,7 +24,23 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - Czerwone są też znaki na ziemi, które ostrzegają przed atakiem. Dziś w kodzie są różowe (`DANGER`), a pociski potworów są już czerwone.
 - Nic, co należy do gracza, nie jest czerwone. Promień różdżki śmierci jest dziś czerwony, więc zmienia się na białoczarny. Ogień jest pomarańczowo-żółty.
 
-### Magia na ekranie (`makieta_magia.png`)
+### Styl grafiki do próbek w Codexie
+
+- Gładki, bez widocznych pikseli.
+- Bez obrysu. Potwór odcina się od tła jasnością i lekką poświatą.
+- Jedna paleta z tła menu: granat, fiolet, morska zieleń, złoto. Każdy żywioł ma jeden odcień.
+
+### Prostsza magia (`magia_komiks.png`)
+
+1. Runa (kamień z żywiołem) włożona do różdżki decyduje, czym ona strzela. Różdżki strzelają same.
+2. Druga taka sama runa w tej samej różdżce = mocniej.
+3. Kapelusz decyduje, co robią dwa przyciski: atak i ratunek.
+
+Runy mają więc tylko trzy miejsca, po jednym na różdżkę. Lista umiejętności z sekcji 12 planu zostaje, ale żywioł bierze się z kapelusza, a nie z runy w osobnym slocie. Dzięki temu każdy kapelusz gra inaczej. Kapelusz ucznia potrzebuje własnych dwóch prostych umiejętności (do wymyślenia). Reakcje, przebudzenie i czysta magia działają bez zmian i nie wymagają od gracza dodatkowego układania.
+
+W lodowej jaskini gracz dostaje pierwszy przycisk, a na cmentarzu drugi. Wcześniej kapelusz zmienia tylko wygląd i statystyki.
+
+### Starszy pomysł: pięć miejsc (`makieta_magia.png`, nieaktualny, jeśli autor przyjmie prostszą magię)
 
 - Kształt mówi, do czego służy miejsce: kwadrat to różdżka, gwiazda to atak, tarcza to ratunek. Te same kształty mają przyciski w walce.
 - Romby pod miejscem to poziom, od 1 do 3.
@@ -53,7 +70,7 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 
 ## Do decyzji
 
-- [ ] Magia: pięć miejsc zamiast run obok różdżek (`STRATEGIA.md`, wariant D). Makieta: `makieta_magia.png`.
+- [ ] Magia: prostsza wersja z `magia_komiks.png` (runy tylko w różdżkach, przyciski z kapelusza).
 - [x] Codex: lokalnie, na komputerze autora.
 - [x] Zwierzaki: na razie tylko szop.
 - [x] Gdzie: 2wieza.
