@@ -11,7 +11,8 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 - **Nowa wersja trafia na 2wieza,** czyli na obecną stronę testową. Wydana gra (`wizzzrd`) zostaje bez zmian.
 - **Grafika:** wygląd z `makieta_magia.png` autorowi się nie podoba. Przy wdrażaniu Codex może zrobić wszystkie grafiki od nowa, w jednym stylu. Czego nie chce: bardzo widocznych pikseli, niespójnych kolorów i grubego obrysu wokół wszystkiego. Pixel art może być, ale z większą liczbą detali. Obrazki z Codexa przerabiamy potem na czysty pixel art.
 - **Samouczek płynie w trakcie gry.** Żadnych plansz z tekstem. `magia_komiks.png` to tylko wyjaśnienie dla autora.
-- **Magia z pięcioma miejscami była niezrozumiała** dla autora, więc jest uproszczona (niżej).
+- **Magia: runy w różdżkach, między różdżkami i w przyciskach** (niżej). Odrzucone: pięć miejsc oraz przyciski zależne od kapelusza.
+- **Styl grafiki:** próbujemy gładki. Mag, glutek, grzyb i szop z moich prób się nie podobają. Codex zrobi nowe, w kierunku Brotato lub The Binding of Isaac.
 - **Postacie i potwory** można wymienić. Slime się podoba i zostaje. Jeśli Codex nie zrobi reszty w podobnym pikselowym stylu, wolno zmienić styl.
 - **Potwór zawsze wyróżnia się kolorem na tle.**
 - **Czerwony jest dla wszystkich pocisków potworów,** żeby gracz wiedział, czego unikać.
@@ -27,39 +28,34 @@ Stan: 2026-12-25. **Kod gry czeka na znak autora.**
 
 ### Styl grafiki do próbek w Codexie
 
-- Osiem prób jest w `style_proby.png`. Autor wybiera, polecana jest 5 (nocny, świecący, drobny piksel).
-- Bez obrysu. Potwór odcina się od tła jasnością i lekką poświatą.
+- Gładki, jak próba 1 w `style_proby.png`, ale z zupełnie nowymi postaciami.
+- Kierunek Brotato lub Isaac: proste, śmieszne kształty, duża głowa, małe nogi, wyraźna mina. Własne projekty, bez kopiowania ich postaci.
+- Obie te gry mają gruby ciemny obrys, a autorowi gruby obrys się nie podoba. W próbkach będą więc dwie wersje: bez obrysu i z cienkim obrysem.
 - Jedna paleta z tła menu: granat, fiolet, morska zieleń, złoto. Każdy żywioł ma jeden odcień.
+- Slime ma zachować kształt modelu z obecnej gry, który autor lubi.
 
-### Prostsza magia (`magia_komiks.png`)
+### Magia (`ekran_run_8.png`, decyzja autora)
 
-1. Runa (kamień z żywiołem) włożona do różdżki decyduje, czym ona strzela. Różdżki strzelają same.
-2. Druga taka sama runa w tej samej różdżce = mocniej.
-3. Kapelusz decyduje, co robią dwa przyciski: atak i ratunek.
+Osiem miejsc na runy, układ trójkąta jak w obecnej grze:
 
-Runy mają więc tylko trzy miejsca, po jednym na różdżkę. Lista umiejętności z sekcji 12 planu zostaje, ale żywioł bierze się z kapelusza, a nie z runy w osobnym slocie. Dzięki temu każdy kapelusz gra inaczej. Kapelusz ucznia potrzebuje własnych dwóch prostych umiejętności (do wymyślenia). Reakcje, przebudzenie i czysta magia działają bez zmian i nie wymagają od gracza dodatkowego układania.
+- **3 w różdżkach:** runa decyduje, czym różdżka strzela. Druga taka sama ją ulepsza.
+- **3 między różdżkami:** runa daje efekt obu sąsiednim różdżkom naraz. Każda różdżka ma więc dwa efekty.
+- **2 w przyciskach:** jedna na atak, jedna na ratunek.
 
-W lodowej jaskini gracz dostaje pierwszy przycisk, a na cmentarzu drugi. Wcześniej kapelusz zmienia tylko wygląd i statystyki.
+Kapelusz daje statystyki i cechę, jak w tabeli z sekcji 11 planu. Reakcje, przebudzenie i czysta magia zostają.
 
-### Ekran, na którym wkłada się runy (`ekran_run.png`)
+**Na ekranie:** linia łączy runę z dwiema różdżkami, na które działa. Małe znaczki przy różdżce pokazują jej efekty. Gdy gracz przeciąga runę, świeci miejsce docelowe i obie różdżki, które na tym zyskają. Gwiazdka oznacza ulepszoną różdżkę. Zamieniona runa wraca do torby.
 
-Otwiera się przy ognisku. Runę z dołu przeciąga się na różdżkę. Trzy pomysły do wyboru:
+**Kolejność nauki w Podróży (propozycja):** miejsca pojawiają się po kolei, więc gracz nigdy nie widzi ośmiu pustych naraz.
 
-- **A. Mag:** runy wkłada się prosto w różdżki, które trzyma mag.
-- **B. Różdżki:** trzy duże różdżki obok siebie.
-- **C. Podgląd strzału** (polecany): każda różdżka od razu strzela do glutka, więc skutek widać bez słów.
-
-Kapelusz i jego dwa przyciski są u góry. Romby to poziom różdżki, od 1 do 3. W Próbie ten sam ekran może dostać półkę sklepu.
-
-### Starszy pomysł: pięć miejsc (`makieta_magia.png`, nieaktualny, jeśli autor przyjmie prostszą magię)
-
-- Kształt mówi, do czego służy miejsce: kwadrat to różdżka, gwiazda to atak, tarcza to ratunek. Te same kształty mają przyciski w walce.
-- Romby pod miejscem to poziom, od 1 do 3.
-- Gdy gracz przeciąga runę, każde miejsce pokazuje obrazkiem, co runa tam zrobi. Trójkąt w górę to wyższy poziom, strzałki to zamiana.
-- Zamieniona runa wraca do torby, nic nie przepada.
-- Linia z błyskiem między różdżkami oznacza, że ich żywioły dają reakcję.
-- Życie i serca są zielone, bo czerwony jest tylko dla ataków potworów.
-- Pasek u góry pokazuje drogę: ognisko, gdzie jest gracz, skrzynia, boss.
+| Kraina | Nowe miejsca | Co gracz odkrywa |
+|---|---|---|
+| Wieża | 1 różdżka | strzela sama |
+| Mroczny las | runa obok różdżki, na koniec 2. różdżka | nowa runa to nowy strzał, ta sama ulepsza, runa obok daje efekt |
+| Mgliste bagno | 3. różdżka i pozostałe miejsca między nimi | jedna runa działa na dwie różdżki, dwa żywioły dają reakcję |
+| Lodowa jaskinia | przycisk ataku | ta sama runa w przycisku działa inaczej |
+| Stary cmentarz | przycisk ratunku | jak uciec z tłoku |
+| Świątynia gwiazd | | czysta magia i przebudzenie |
 
 ### Potwory
 
@@ -81,9 +77,9 @@ Decyzja autora: używamy Codexa z komputera autora. W sesji w chmurze nie ma pro
 
 ## Do decyzji
 
-- [ ] Ekran run: A, B czy C (`ekran_run.png`).
-- [ ] Styl grafiki: 1-8 (`style_proby.png`).
-- [ ] Magia: prostsza wersja z `magia_komiks.png` (runy tylko w różdżkach, przyciski z kapelusza).
+- [x] Magia: 3 runy w różdżkach, 3 między nimi, 2 w przyciskach.
 - [x] Codex: lokalnie, na komputerze autora.
-- [x] Zwierzaki: na razie tylko szop.
+- [x] Zwierzaki: na razie tylko szop, w nowym wyglądzie.
 - [x] Gdzie: 2wieza.
+- [ ] Wygląd postaci i potworów: po próbkach z Codexa.
+- [ ] Znak autora, żeby zacząć pisać kod gry.

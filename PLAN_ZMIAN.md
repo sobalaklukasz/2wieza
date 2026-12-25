@@ -50,7 +50,7 @@ Dwa główne sposoby gry:
 
 - **Mechanika trzech różdżek**, motyw przewodni gry: mag ma 2 różdżki w rękach i 1 w zębach.
 - Rodzaj różdżki determinuje typ pocisku.
-- **Runy wspierające**, które dodają efekt różdżce. *Autor dopuścił zmianę tego punktu oraz slotów ataku i ratunku. Propozycja jest w `STRATEGIA.md`.*
+- **Runy wspierające**, które dodają efekt różdżce. Autor to potwierdził: runa działa na dwie sąsiednie różdżki naraz, jak obecnie (szczegóły: `ZASADY_PODROZY.md`).
 
 ### Decyzje autora (2026-12-25)
 
