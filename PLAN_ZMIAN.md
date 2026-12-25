@@ -60,6 +60,10 @@ Dwa główne sposoby gry:
 - **Przedmioty z kampanii nie działają w solo.** Siłę buduje się tam od zera w sklepie.
 - **Reakcje żywiołów** zastępują łączenie różdżek (szczegóły: 7.7).
 - **Przebudzenie** dotyczy różdżki, z którą gracz zaczyna (szczegóły: 7.7).
+- **Start w solo z 3 różdżkami:** jedna główna, od razu z żywiołem, i dwie puste. Puste służą do walki wręcz albo mają prosty, słaby efekt (do wyboru).
+- **Kampania** prawdopodobnie zacznie się inaczej (do ustalenia).
+- **Czysta magia:** własny bonus za trzy różdżki tego samego żywiołu.
+- **Księga reakcji:** reakcje zapisują się przy pierwszym odkryciu.
 
 ## 5. Endgame i łączenie różdżek
 
@@ -78,7 +82,11 @@ Dwa główne sposoby gry:
 - [ ] Czy dodać tryb nieskończony po ostatniej fali, jak w Brotato?
 - [ ] Jakie proporcje skalowania potworów względem fal?
 - [x] Co z łączeniem różdżek? **Zastępują je reakcje żywiołów, a endgame'em jest przebudzenie różdżki startowej.**
-- [ ] Które dodatki z 7.7 bierzemy?
+- [x] Które dodatki z 7.7 bierzemy? **Start z 3 różdżkami, czysta magia, księga reakcji.**
+- [ ] Puste różdżki: walka wręcz czy słaby efekt? (propozycja: 7.7)
+- [ ] Z iloma różdżkami zaczyna się kampania? (propozycja: 7.7)
+- [ ] Czy główna różdżka jest zawsze w zębach?
+- [ ] Ryzykowne fale i przeklęte różdżki: bez decyzji, do powrotu później.
 - [x] Co oznacza "wymaksowana postać" bez Akademii? **Wszystko odblokowane.**
 - [ ] Czy wybór postaci zostaje w menu głównym i jak ma wyglądać?
 - [ ] Jaka nazwa zamiast "kampania"?
@@ -163,15 +171,31 @@ Przykładowe wartości względem Kapelusza ucznia (do testów):
 - Różdżki startowej nie można sprzedać ani zastąpić, bo gracz straciłby przebudzenie.
 - Na start wystarczy jedna wersja na kapelusz, reszta później.
 
-**Dodatkowe pomysły (NIEZATWIERDZONE)**
+**Różdżki na start (ZATWIERDZONE dla solo)**
 
-- **1. Różdżka startowa w zębach:** to zawsze ona siedzi w zębach, a ręce są na różdżki kupione w sklepie. Po przebudzeniu zmienia się wygląd maga.
-- **2. Czysta magia:** trzy różdżki tego samego żywiołu nie dają reakcji, ale dają własny mocny bonus. Bez tego mieszanie żywiołów byłoby zawsze lepsze.
-- **3. Ryzykowne fale:** przed falą można przyjąć utrudnienie (np. dwie elity) za lepszą nagrodę i więcej punktów do rankingu.
-- **4. Przeklęte różdżki:** silne różdżki z wadą, tylko w trybie nieskończonym po fali 15.
-- **5. Księga reakcji:** reakcja zapisuje się przy pierwszym odkryciu. Kampania uczy kilku, resztę gracz znajduje sam.
+- Główna różdżka ma żywioł od początku, dwie pozostałe są puste. Runa zamienia pustą w różdżkę żywiołu.
+- Propozycja: pusta różdżka **uderza wręcz** wroga, który podejdzie blisko, zadaje mało obrażeń i go odpycha. Nie zostawia znaku, więc nie wywołuje reakcji.
+- Propozycja: główna różdżka siedzi w zębach, puste są w rękach (nimi mag okłada wrogów).
+- Propozycja dla kampanii: start z jedną różdżką, druga po pierwszej krainie, trzecia w trakcie drugiej. Gracz uczy się po kolei, a trzecia różdżka w zębach jest nagrodą.
 
-Rekomendacja: 1 i 2 od razu, 3 razem z rankingami, 4 i 5 później.
+**Czysta magia (ZATWIERDZONE)**
+
+- Trzy różdżki tego samego żywiołu dają własny mocny bonus. Reakcje wymagają dwóch różnych żywiołów, więc bez tego bonusu jednolity zestaw byłby zawsze słabszy.
+
+**Księga reakcji (ZATWIERDZONE)**
+
+- Reakcja zapisuje się przy pierwszym odkryciu. Kampania uczy kilku, resztę gracz znajduje sam.
+
+**Bez decyzji, na później**
+
+- **Ryzykowne fale:** utrudnienie za lepszą nagrodę i więcej punktów do rankingu.
+- **Przeklęte różdżki:** silne, z wadą, tylko w trybie nieskończonym.
+
+**Kolejne sugestie (NIEZATWIERDZONE)**
+
+- **Szybka pierwsza reakcja:** pierwszy sklep zawsze oferuje tanią runę, która daje reakcję z główną różdżką. Gracz widzi najciekawszą mechanikę już na fali 2.
+- **Podsumowanie po grze:** obrażenia każdej różdżki, liczba reakcji i co zabiło gracza. Pomaga zrozumieć przegraną i zachęca do kolejnej próby.
+- **Wyzwanie dnia:** wszyscy grają tym samym kapeluszem z tymi samymi ofertami w sklepie.
 
 **Odrzucone:** Arcyzaklęcie (dwie różdżki w rękach ładują zaklęcie trzeciej). Przetopienie (jedna różdżka wchłania drugą) nie zostało wybrane.
 
