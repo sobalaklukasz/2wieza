@@ -1,25 +1,31 @@
 'use strict';
 /* Tytuł WIZZZRD: szop stoi na literach i próbuje wyszarpać środkowe Z na linie.
-   W g/logo.webp są dwie warstwy, jedna pod drugą: u góry litery, które stoją, niżej szop z liną i środkowym Z. Druga warstwa odchyla się cała wokół jego stóp. */
+   W g/logo.webp są trzy warstwy, jedna pod drugą: litery, które stoją, szop z liną i środkowe Z z węzłem. */
 const Logo = (() => {
-  const LW = 1100, LH = 428, GRAN = [0, 242, 312, 457, 645, 803, 937, 1100], STOPY = [320, 238], BOK = 30, GORA = 30, DOL = 60, LUZ = 3; // GRAN: granice liter; LUZ: która litera jest na linie
-  const { sin, min, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=54'; let ciemne = null;
+  const LW = 1100, LH = 428, GRAN = [0, 242, 312, 457, 645, 803, 937, 1100], STOPY = [320, 238], WEZEL = [538, 174], BOK = 30, GORA = 30, DOL = 60, LUZ = 3; // GRAN: granice liter; LUZ: która litera jest na linie
+  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=55'; let ciemne = null;
   const plotno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  function zgas() { const c = plotno(LW, LH * 2), g = c.getContext('2d'); g.drawImage(obr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH * 2); ciemne = c; }
+  function zgas() { const c = plotno(LW, LH * 3), g = c.getContext('2d'); g.drawImage(obr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH * 3); ciemne = c; }
   function nowe(e) { // jeden napis na jednym ekranie
-    const c = plotno(8, 8); c.setAttribute('aria-hidden', 'true'); e.append(c); const g = c.getContext('2d'), L = GRAN.slice(1).map(() => ({ swieci: 0, jasno: 0 })); let t = 0, bylo = 0, id = 0, sz = 0, kr = [], nast = 1.4, od = -1, sila = 1, sypie = 0;
-    /* jedno szarpnięcie: szop odchyla się do tyłu, chwilę trzyma i drży z wysiłku, a Z osuwa się z powrotem i raz podskakuje */
-    function kat() { if (od < 0) return .12 * sin(t * 1.7); const f = od; let k; if (f < .28) k = 1 - (1 - f / .28) ** 3; else if (f < .95) k = 1 + .07 * sin(f * 58); else if (f < 1.13) k = 1 - ((f - .95) / .18) ** 2; else k = .16 * sin((f - 1.13) / .22 * PI); return -2.1 * sila * k; }
+    const c = plotno(8, 8); c.setAttribute('aria-hidden', 'true'); e.append(c); const g = c.getContext('2d'), L = GRAN.slice(1).map(() => ({ swieci: 0, jasno: 0 })); let t = 0, bylo = 0, id = 0, sz = 0, kr = [], nast = .5, ile = 0, ciag = 0, kS = 0, vS = 0, kZ = 0, vZ = 0;
+    /* Seria: 2-4 krótkie szarpnięcia, potem odpoczynek. Szop odchyla się wokół stóp, a Z wisi na węźle i kołysze się samo jak na sprężynie. */
+    function szarp(dt) {
+      if (L[LUZ].jasno < 1) return; nast -= dt;
+      if (nast <= 0) { if (ile > 0) { ile--; ciag = .17; vZ -= los(62, 88); vS -= los(30, 40); nast = ile ? los(.3, .42) : los(1, 2); sypie(); } else { ile = 2 + floor(random() * 3); nast = .02; } }
+      ciag = max(0, ciag - dt); const cel = ciag > 0 ? -3.4 : ile > 0 ? -1.5 : 0; vS += ((cel - kS) * 210 - vS * 17) * dt; kS += vS * dt; vZ += (-kZ * 150 - vZ * 6.5) * dt; kZ += vZ * dt;
+    }
+    function sypie() { for (let i = 0; i < 3; i++) kr.push({ x: los(480, 610), y: los(338, 356), vx: los(-22, 22), vy: los(-30, 10), r: los(2.5, 5.5), o: los(0, 6), vo: los(-7, 7), t: 0, k: i % 3 ? '#e9a52c' : '#4a2a66' }); }
     function krok(dt) {
       t += dt; for (const l of L) l.jasno = min(1, l.jasno + (l.swieci ? dt * 3 : 0));
-      if (L[LUZ].jasno >= 1) { if (od >= 0) { od += dt; if (od > .2 && !sypie) { sypie = 1; for (let i = 0; i < 5; i++) kr.push({ x: los(480, 610), y: los(338, 356), vx: los(-22, 22), vy: los(-30, 10), r: los(2.5, 5.5), o: los(0, 6), vo: los(-7, 7), t: 0, k: i % 3 ? '#e9a52c' : '#4a2a66' }); } if (od > 1.35) { od = -1; nast = random() < .35 ? .12 : los(1.5, 3); } } else if ((nast -= dt) <= 0) { od = 0; sypie = 0; sila = los(.75, 1.15); } }
+      for (let i = 0; i < 4; i++) szarp(dt / 4);
       for (const q of kr) { q.t += dt; q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.o += q.vo * dt; } kr = kr.filter(q => q.t < .75);
     }
     function rys() {
       const k = c.width / (LW + 2 * BOK); g.setTransform(k, 0, 0, k, BOK * k, GORA * k); g.clearRect(-BOK, -GORA, LW + 2 * BOK, LH + GORA + DOL);
       L.forEach((l, i) => { if (i === LUZ) return; const x = GRAN[i], w = GRAN[i + 1] - x; if (l.jasno < 1) g.drawImage(ciemne, x, 0, w, LH, x, 0, w, LH); if (l.jasno) { g.globalAlpha = l.jasno; g.drawImage(obr, x, 0, w, LH, x, 0, w, LH); g.globalAlpha = 1; } });
       for (const q of kr) { g.save(); g.globalAlpha = min(1, (.75 - q.t) * 4); g.translate(q.x, q.y); g.rotate(q.o); g.fillStyle = q.k; g.beginPath(); g.moveTo(-q.r, q.r * .5); g.lineTo(-q.r * .2, -q.r); g.lineTo(q.r, -q.r * .1); g.lineTo(q.r * .3, q.r * .9); g.fill(); g.restore(); }
-      g.save(); g.translate(...STOPY); g.rotate(kat() * PI / 180); g.translate(-STOPY[0], -STOPY[1]); const l = L[LUZ]; if (l.jasno < 1) g.drawImage(ciemne, 0, LH, LW, LH, 0, 0, LW, LH); if (l.jasno) { g.globalAlpha = l.jasno; g.drawImage(obr, 0, LH, LW, LH, 0, 0, LW, LH); g.globalAlpha = 1; } g.restore();
+      const l = L[LUZ], w = n => { if (l.jasno < 1) g.drawImage(ciemne, 0, LH * n, LW, LH, 0, 0, LW, LH); if (l.jasno) { g.globalAlpha = l.jasno; g.drawImage(obr, 0, LH * n, LW, LH, 0, 0, LW, LH); g.globalAlpha = 1; } }, obrot = ([x, y], a) => { g.translate(x, y); g.rotate(a * PI / 180); g.translate(-x, -y); };
+      g.save(); obrot(STOPY, kS + .15 * sin(t * 1.7)); w(1); obrot(WEZEL, kZ); w(2); g.restore();
     }
     function klatka(czas) {
       id = requestAnimationFrame(klatka); const dt = min(.05, (czas - bylo) / 1000 || 0); bylo = czas; if (!ciemne) { if (!obr.complete || !obr.naturalWidth) return; zgas(); }
