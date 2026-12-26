@@ -14,7 +14,7 @@ const W = {
   piorun: { nazwa: 'Piorun', opis: 'skacze po wrogach',     kol: '#d9a514', img: 'piorun', dl: 46, co: .85, sila: 14,  v: 620, skoki: 2 },
   natura: { nazwa: 'Natura', opis: 'duszek walczy za ciebie', kol: '#58b947', img: 'natura', dl: 46, co: 1.1, sila: 8, duszek: 1, ile: 2, zyje: 7 }, // ta i następne tylko w Podróży
   woda:     { nazwa: 'Woda',     opis: 'zamyka wroga w bańce',    kol: '#3f8fe0', img: 'z_woda',     dl: 42, co: 1.25, sila: 12,  v: 310, banka: 1.25, pryska: 15, ileB: 1 },
-  trucizna: { nazwa: 'Trucizna', opis: 'zostawia trującą chmurę', kol: '#8fc31f', img: 'z_trucizna', dl: 44, co: 1.6, sila: 8,  v: 280, chmura: 56, trwa: 3, jad: 4.4 },
+  trucizna: { nazwa: 'Trucizna', opis: 'zostawia trującą chmurę', kol: '#8fc31f', img: 'z_trucizna', dl: 44, co: 1.6, sila: 8,  v: 280, chmura: 56, trwa: 3, jad: 6.2 },
   swiatlo:  { nazwa: 'Światło',  opis: 'przeszywa całą linię',    kol: '#f0d878', img: 'z_swiatlo',  dl: 40, co: 1.15, sila: 18, promien: 300, szer: 13 },
   smierc:   { nazwa: 'Śmierć',   opis: 'wysysa życie z wroga',    kol: '#c3bacb', img: 'z_smierc',   dl: 40, co: .12, sila: 2.3, wiazka: 1, ileW: 1, leczy: .005 },
   kamien:   { nazwa: 'Kamień',   opis: 'głaz przebija i odpycha', kol: '#c98f3e', img: 'z_kamien',   dl: 34, co: 1.4, sila: 23, v: 270, przebija: 4, toczy: 1, pchnie: 34 },
@@ -23,7 +23,7 @@ const W = {
 const PIERWSZE = ['ogien', 'zimno', 'piorun']; // kryształy w trybie testowym
 const M = {
   slime:   { ruch: 'skok', mon: 1, hp: 34,  krok: 36, czeka: .5,  h: 26, waga: 1 },
-  grzyb:   { ruch: 'zryw', mon: 3, hp: 62, krok: 145, czeka: 1.25, h: 0, waga: 1.2, strzal: 3.4 },
+  grzyb:   { ruch: 'zryw', mon: 3, hp: 54, krok: 145, czeka: 1.35, h: 0, waga: 1.2, strzal: 4 },
   duch:    { ruch: 'zawis', mon: 2, hp: 36, krok: 74, czeka: .55, h: 40, waga: .8, strzal: 2.5, dystans: 118 },
   golem:   { ruch: 'kolysz', mon: 6, hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, promien: 56 },
   golemik: { ruch: 'kolysz', mon: 2, hp: 52, krok: 25, czeka: .08, h: 5, waga: .9 }, // połówka rozbitego golema
@@ -33,23 +33,23 @@ const M = {
   slimak:  { ruch: 'kolysz', mon: 3, hp: 74, krok: 21, czeka: .3, h: 3, waga: 1.5 }, // chowa się w skorupie i toczy
   komar:   { ruch: 'zawis', mon: 2, hp: 34, krok: 92, czeka: .35, h: 50, waga: .6, skok: 3, promien: 32 },
   utopiec: { ruch: 'skok', mon: 3, hp: 66, krok: 40, czeka: .5, h: 20, waga: 1.3 }, // nurkuje i wynurza się pod magiem
-  krolzab: { ruch: 'zaba', mon: 45, hp: 2800, krok: 58, czeka: 1.1, h: 34, waga: 3, seria: 2, promien: 84, boss: 1, co: 1.5, ataki: ['skoki', 'jezyk', 'sluga', 'jezyk'], slugi: ['komar', 'slimak'] },
+  krolzab: { ruch: 'zaba', mon: 45, hp: 3400, krok: 58, czeka: 1.1, h: 34, waga: 3, seria: 2, promien: 84, boss: 1, co: 1.5, ataki: ['skoki', 'jezyk', 'sluga', 'jezyk'], slugi: ['komar', 'slimak'] },
   // jaskinia
   pajak:    { ruch: 'zryw', mon: 2, hp: 48, krok: 96, czeka: .7, h: 0, waga: .9, strzal: 3.6 },
   nietoperz: { ruch: 'zawis', mon: 2, hp: 26, krok: 118, czeka: .2, h: 44, waga: .55, skok: 2.8, promien: 28 },
   troll:    { ruch: 'kolysz', mon: 5, hp: 150, krok: 24, czeka: .15, h: 4, waga: 1.7 }, // rzuca głazami
-  kroltroli: { ruch: 'kolysz', mon: 55, hp: 4200, krok: 27, czeka: .1, h: 5, waga: 3.4, promien: 96, boss: 1, co: 1.6, ataki: ['grad', 'tup', 'pas', 'sluga'], slugi: ['nietoperz', 'pajak'] },
+  kroltroli: { ruch: 'kolysz', mon: 55, hp: 8000, krok: 27, czeka: .1, h: 5, waga: 3.4, promien: 96, boss: 1, co: 1.6, ataki: ['grad', 'tup', 'pas', 'sluga'], slugi: ['nietoperz', 'pajak'] },
   // cmentarz
   szkielet: { ruch: 'skok', mon: 2, hp: 46, krok: 44, czeka: .45, h: 16, waga: 1 }, // raz wstaje z kości
   widmo:    { ruch: 'zawis', mon: 3, hp: 46, krok: 78, czeka: .5, h: 40, waga: .8, strzal: 2.7, dystans: 112, widmo: 1 },
   nagrobek: { ruch: 'skok', mon: 5, hp: 125, krok: 40, czeka: .9, h: 14, waga: 1.9, skok: 3.3, promien: 58 },
-  wampir:   { ruch: 'zawis', mon: 65, hp: 5600, krok: 84, czeka: .5, h: 30, waga: 2.4, promien: 72, boss: 1, co: 1.25, ataki: ['znik', 'wachlarz', 'znik', 'sluga', 'spirala'], slugi: ['szkielet'] },
+  wampir:   { ruch: 'zawis', mon: 65, hp: 13000, krok: 84, czeka: .5, h: 30, waga: 2.4, promien: 72, boss: 1, co: 1.25, ataki: ['znik', 'wachlarz', 'znik', 'sluga', 'spirala'], slugi: ['szkielet'] },
   kukla:    { ruch: 'kolysz', mon: 0, hp: 1e7, krok: 0, czeka: 9, h: 0, waga: 2.2 }, // stoi przy ognisku i daje się bić, żeby było widać kupione ulepszenie
   // świątynia
   gargulec: { ruch: 'zawis', mon: 5, hp: 110, krok: 92, czeka: .4, h: 44, waga: 1.5, skok: 3.4, promien: 50 }, // co chwilę zmienia się w kamień
   astrolab: { ruch: 'zawis', mon: 4, hp: 78, krok: 62, czeka: .5, h: 38, waga: 1, dystans: 132 },
   zbroja:   { ruch: 'kolysz', mon: 5, hp: 105, krok: 31, czeka: .08, h: 4, waga: 1.7, tar: 4 }, // tarcza przyjmuje cztery ciosy
-  kolos:    { ruch: 'kolysz', mon: 60, hp: 7000, krok: 22, czeka: .15, h: 5, waga: 4, promien: 116, boss: 1, co: 1.5, ataki: ['tup', 'pas', 'grad', 'spirala'], slugi: ['astrolab'] }
+  kolos:    { ruch: 'kolysz', mon: 60, hp: 16500, krok: 22, czeka: .15, h: 5, waga: 4, promien: 116, boss: 1, co: 1.5, ataki: ['tup', 'pas', 'grad', 'spirala'], slugi: ['astrolab'] }
 };
 const CZCION = 'Texturina,Georgia,serif'; // napisy na planszy
 const POC = { slime: 'galareta', krolowa: 'galareta', grzyb: 'grzyb', duch: 'duch', widmo: 'duch', utopiec: 'bloto', krolzab: 'jajo', pajak: 'siec', kroltroli: 'lod', nagrobek: 'nagrobek', wampir: 'nietoperz', astrolab: 'gwiazda', kolos: 'skala', szkielet: 'kosc' }; // czym pluje dany potwór
@@ -90,7 +90,7 @@ function filtr(i, kol, moc, sk = 1) {
 }
 const OKNA = ['ui_tlo', 'ui_krag', 'ui_torba', 'ui_pergamin', 'ui_karta', 'ui_opcje', 'plyta_zloto', 'plyta_drewno', 'guz0', 'guz1', 'gn_drewno', 'gn_duze', 'gn_male', 'suwak', 'pudlo'];
 function grzejOkna() { // tła okienek są rozpakowane i leżą pod planszą w prawdziwej wielkości, więc okno otwiera się od razu całe (Safari inaczej domalowuje je z opóźnieniem)
-  const e = document.createElement('div'); e.id = 'okna'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = OKNA.map(k => `<i style="background-image:url(g/${k}.webp?v=85)"></i>`).join(''); document.body.prepend(e);
+  const e = document.createElement('div'); e.id = 'okna'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = OKNA.map(k => `<i style="background-image:url(g/${k}.webp?v=86)"></i>`).join(''); document.body.prepend(e);
   return Promise.race([Promise.all(OKNA.map(k => I[k].decode ? I[k].decode().catch(() => {}) : 0)), new Promise(r => setTimeout(r, 2500))]);
 }
 function laduj() {
@@ -98,7 +98,7 @@ function laduj() {
   const reszta = ['mag_cialo', ...[...RUNY.slice(0, 4).flatMap(k => [k, k + 2, k + 3]), 'pusta'].flatMap(k => ['mr_l_' + k, 'mr_p_' + k, 'mr_u_' + k]), 'moneta1', 'moneta2', 'moneta3', 'kruk1', 'kruk2', 'kruk3', 'pekniecie', 'natura', 'pnacza', 'pnacza_p', ...RUNY.map(k => 'ru_' + k), ...Object.keys(T).filter(k => !T[k].pdr).map(k => 't_' + k)], fig = [...Object.keys(FIG).filter(k => !NOWE_FIG.includes(k) && !/^(mag|ognisko|golemik|widmo)$/.test(k))];
   const n = [...fig, ...pek, ...reszta, ...KAFLE, 'ogien', 'lod', 'piorun', 'pi1', 'pi2', 'pi3', 'ognisko_b', 'ognisko_z', 'ogien_k', 'ogien_p', 'ogien_f', 'swiatla', 'ogw1', 'ogw2', 'ogw3', 'ogw4', ...new Set(Object.values(POC).map(k => 'po_' + k)), 'stol', 'w_ogien', 'w_lod', 'w_zimno', 'wyb_lod', ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'od' + i)];
   let jest = 0; n.push('menu', 'gal_podst', 'gal_kulka', ...OKNA); // żeby menu pojawiło się od razu całe
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const wez = proba => { const i = new Image(); i.onload = () => { I[k] = i; postep(++jest / n.length); ok(); }; i.onerror = () => proba > 3 ? zle(new Error('Brak pliku ' + k)) : setTimeout(wez, 500 * proba, proba + 1); i.src = 'g/' + k + '.webp?v=85' + (proba > 1 ? '&p=' + proba : ''); }; wez(1); /* zgubiony plik pobiera się jeszcze raz */ }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const wez = proba => { const i = new Image(); i.onload = () => { I[k] = i; postep(++jest / n.length); ok(); }; i.onerror = () => proba > 3 ? zle(new Error('Brak pliku ' + k)) : setTimeout(wez, 500 * proba, proba + 1); i.src = 'g/' + k + '.webp?v=86' + (proba > 1 ? '&p=' + proba : ''); }; wez(1); /* zgubiony plik pobiera się jeszcze raz */ }))).then(() => {
     ZES[0] = { obr: Object.fromEntries(KAFLE.filter(k => !/^(laczenia|drogi|bruk_nr)$/.test(k)).map(k => [k, I[k]])), listy: [DRZ, NIZ, KRZ] }; ustawZestaw(0); // las zostaje w pamięci, bo z niego jest tło menu
     for (const k of [...fig, ...pek]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .5) };
     I.pekniecie_c = filtr(I.pekniecie, '#070a1a', .8, .6); for (const n of [1, 2, 3]) I['krukc' + n] = filtr(I['kruk' + n], '#02030e', 1, .3);
@@ -452,7 +452,7 @@ function moc(k, nr = 0) { // różdżka nr z kryształem k razem z ulepszeniami,
   if (k === 'wiatr') { if (I1) { b.wir *= 1.35; b.ciag *= 1.4; } if (I2) b.bum *= 1.4; }
   if (PDR && !b.re) b.dod = obokR(nr); /* różdżka z reakcją robi tylko ją, bez efektów pojedynczych run */ b.poz = a; if (PDR && !b.re) { b.dodU = {}; for (const n of sasiedzi(nr)) if (n < PDR.ob && PDR.m[n]) { const q = PDR.m[n], c = licz(b.dod, q); b.dodU[q] = (b.dodU[q] || 0) + (1 + .4 * poz('m' + n)) / c; } }
   let f = (1 + (rz('sila') + (PDR ? warunki() : 0)) / 100) * (k === 'natura' ? 1 : 1 + .25 * a); if (PDR) {
-    const K = kap(); f *= K.sila || 1; b.zas = (K.zasieg || 1) * (1 + rz('zasieg') / 100); if (czysta()) f *= 1.5; if (random() < (K.kryt || 0) + rz('kryt') / 100) f *= 3;
+    const K = kap(); f *= (K.sila || 1) * (1 + .35 * PDR.kr); /* zwykłe czary rosną z krainą tak jak reakcje, więc układ bez reakcji też wystarcza */ b.zas = (K.zasieg || 1) * (1 + rz('zasieg') / 100); if (czysta()) f *= 1.5; if (random() < (K.kryt || 0) + rz('kryt') / 100) f *= 3;
     if (PDR.przeb && !nr) { // przebudzona główna różdżka
       f *= 1.25; b.prz = 1; if (k === 'ogien') b.wybuch *= 1.5; if (k === 'piorun') b.skoki += 2; if (k === 'zimno') b.wiele = 1; if (k === 'natura') b.ile++; if (k === 'woda') b.ileB += 2; if (k === 'trucizna') b.chmura *= 1.4;
       if (k === 'swiatlo') b.szer *= 1.8; if (k === 'smierc') b.ileW++; if (k === 'kamien') b.kamyki += 3; if (k === 'wiatr') { b.wir *= 1.4; b.ciag *= 1.5; } }
@@ -504,8 +504,9 @@ function zetonTrafil(z, w) {
   z.odbity = .001; // po trafieniu pocisk od razu gaśnie, nic nie spada na ziemię
 }
 function kulka(w, kat, v = 135) { if (PDR) v *= TEMPO[PDR.kr]; S.kulki.push({ kto: w, x: w.x, y: w.y, z: 30, vx: cos(kat) * v, vy: sin(kat) * v / 1.25, t: 0, img: 'po_' + (POC[w.k] || 'skala') }); }
-function boli(kier, kula) { if (PDR && PDR.okno) return; /* test okna ulepszeń */
-  const m = S.mag; if (m.nietyk > 0 || m.pada || S.pokaz || S.stopDo > S.t && !kula) return; if (PDR && !kula) kolceRz(S.bije); if (PDR && magChroniony(kula)) return; m.hp--; m.nietyk = max(1.1, rz('niet')); m.blysk = .12; bujnij(m, -kier * 16); trzes = 5; dzw('bol');
+function boli(kier, kula, duzy) { // duzy: zapowiedziany czerwonym polem cios; od jaskini zabiera dwa życia
+  if (PDR && PDR.okno) return; /* test okna ulepszeń */
+  const m = S.mag; if (m.nietyk > 0 || m.pada || S.pokaz || S.stopDo > S.t && !kula) return; if (PDR && !kula) kolceRz(S.bije); if (PDR && magChroniony(kula)) return; const ile = duzy && PDR && PDR.kr > 1 ? 2 : 1; m.hp = max(0, m.hp - ile); m.nietyk = max(1.1, rz('niet')); m.blysk = .12; bujnij(m, -kier * 16); trzes = 5 * ile; dzw('bol');
   if (m.hp <= 0 && PDR && ratujeRz()) return zycie();
   if (m.hp <= 0) { S.zab = S.bije && S.bije.k; m.pada = .001; m.pk = kier; S.koniec = .001; $('ratunek').hidden = true; }
 }
@@ -547,7 +548,7 @@ function ruszWroga(w, dt) {
     s.t += dt * (s.duzy ? 1 : wol); const f = min(1, s.t / s.d), e = f * f * (3 - 2 * f); ruchFigurki(w, s, f, e);
     if (f >= 1) {
       w.skacze = null; w.ruch = null; w.z = w.a = 0; bujnij(w, (w.m.ruch === 'skok' || s.duzy ? 6 : 3) * sign(s.x - s.x0 || 1)); if (w.m.ruch !== 'zryw' && w.m.ruch !== 'kolysz') kurz(w.x, w.y, w.waga * .8); w.czeka = w.seria > 0 ? .1 : w.m.czeka * los(.85, 1.3);
-      if (s.duzy) { S.kregi.push({ x: w.x, y: w.y, r: w.m.promien, t: 0, typ: 'slad', d: 2.4 }); if (w.waga < 1) dzw('stuk', 1.2); else { dzw('bum'); wstrzas(w.m.boss ? 10 : 6); } if (odl(w, m) < w.m.promien + 14) boli(sign(w.x - m.x) || 1); poSkoku(w); if (w.k === 'krolowa') { const o = random(); for (let j = 0; j < 9; j++) kulka(w, (j + o) / 9 * 2 * PI, 120); w.czeka = 1.6; if (w.hp < w.max * .8 && S.wrogowie.filter(q => !q.pada).length < 6) for (const q of [-1, 1]) { const x = w.x + q * 80; if (wolno(x, w.y)) wrog('slime', x, w.y, .2); } } }
+      if (s.duzy) { S.kregi.push({ x: w.x, y: w.y, r: w.m.promien, t: 0, typ: 'slad', d: 2.4 }); if (w.waga < 1) dzw('stuk', 1.2); else { dzw('bum'); wstrzas(w.m.boss ? 10 : 6); } if (odl(w, m) < w.m.promien + 14) boli(sign(w.x - m.x) || 1, 0, 1); poSkoku(w); if (w.k === 'krolowa') { const o = random(); for (let j = 0; j < 9; j++) kulka(w, (j + o) / 9 * 2 * PI, 120); w.czeka = 1.6; if (w.hp < w.max * .8 && S.wrogowie.filter(q => !q.pada).length < 6) for (const q of [-1, 1]) { const x = w.x + q * 80; if (wolno(x, w.y)) wrog('slime', x, w.y, .2); } } }
       else if (w.m.ruch !== 'zryw') dzw(laduje(w), w.waga * (laduje(w) === 'stuk' ? .45 : .8));
     } return;
   }
@@ -718,8 +719,8 @@ function rysFig(f, img) {
   const [bx, by, br] = FIG[f.k], k = skala(f), r = br * k, s = 1 + z / 900, n = f.k === 'mag' ? magObraz() : f.k === 'szop' && !f.st ? szopObraz() : V[(img || f.img || f.k) + (f.st ? '_p' + f.st : '')], ob = abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6);
   g.globalAlpha = 1; al *= f.niewid ?? 1; const wyn = f.wyn ?? 1; // niewid: duch poza światłem, wyn: ile topielca wystaje z błota
   g.save(); g.translate(x + ob * r, y - z); if (wyn < 1) { g.beginPath(); g.rect(-400, -700, 800, 700 + br * k * .3); g.clip(); g.translate(0, (1 - wyn) * by * k); } g.rotate(a * PI / 180); g.scale(s, s); if (f.t > .34 && !f.pada && !(f.lod > 0) && !(f.kam > 0) && !f.straz && !RZECZ.test(f.k)) oddech(f, by * k); g.globalAlpha = al;
-  const o = f.blysk > 0 ? n.b : f.kam > 0 || f.straz ? n.k ??= filtr(n.n, '#8c94a3', .66) : f.skor > 0 ? n.s ??= filtr(n.n, '#6d5a45', .38) : n.n; if (f.nietyk > 0 && !f.pada && floor(f.nietyk * 12) % 2 && f.blysk <= 0) g.globalAlpha = .55;
-  g.drawImage(o, (-bx) * k - ob * r, -by * k, o.width * k, o.height * k);
+  const o = f.blysk > 0 ? n.b : f.kam > 0 || f.straz ? n.k ??= filtr(n.n, '#8c94a3', .66) : f.skor > 0 ? n.s ??= filtr(n.n, '#6d5a45', .38) : n.n;
+  g.drawImage(o, (-bx) * k - ob * r, -by * k, o.width * k, o.height * k); if (f.nietyk > 0 && !f.pada && floor(f.nietyk * 12) % 2 && f.blysk <= 0 && n.b) { g.globalAlpha = al * .42; g.drawImage(n.b, (-bx) * k - ob * r, -by * k, n.b.width * k, n.b.height * k); } // chwilę po ciosie mag rozbłyska, ale nie znika
   g.restore(); g.globalAlpha = 1;
 }
 /* ---------- ogień, drobiazgi i światła na planszy ---------- */
@@ -747,6 +748,10 @@ function rysTlo(lista, wi) {
 const stoi0 = q => S.kafle.get(poleNa(q.x, q.y))?.stan === 'lezy';
 /* stany potwora: małe malowane żetony nad głową. Ile zostało życia, widać po pęknięciach figurki. */
 function zeton(img, x, y, h, al = 1) { const w = h * img.width / img.height; g.globalAlpha = al; g.drawImage(img, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1; }
+function wPochyle(f, rys) { // rysuje w układzie przechylonej figurki, więc blask trzyma się czubków różdżek
+  const a = f.a + koly(f) + (f.ts < .3 ? f.ks * 15 * sin(f.ts / .3 * PI) : 0), r = FIG[f.k][2] * skala(f), x = f.x + (abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6)) * r, y = f.y - f.z;
+  g.save(); g.translate(x, y); g.rotate(a * PI / 180); g.translate(-x, -y); rys(); g.restore();
+}
 function swiatlo(m) { // ulepszony kryształ świeci na różdżce
   if (m.t < .34 || tryb !== 'gra') return;
   rozdzki().forEach((k, i) => { const n = k ? (PDR ? poz('r' + i) : stU(k, 0)) + (PDR && PDR.przeb && !i ? 2 : 0) : 0; if (!n || (m.wsuwa && i >= m.wsuwa.n)) return; const x = m.x + CZUB[i][0], y = m.y - m.z - CZUB[i][1], R = min(34, 16 + 6 * n) + 2 * sin(S.t * 5 + i), c = g.createRadialGradient(x, y, 2, x, y, R); c.addColorStop(0, W[k].kol + '80'); c.addColorStop(1, W[k].kol + '00'); g.fillStyle = c; g.fillRect(x - R, y - R, 2 * R, 2 * R); });
@@ -838,7 +843,7 @@ function rysuj() {
   nowych = 0;
   const { w, h, s, d } = wid, dol = tryb === 'wybor' ? min(h * .27, 235) : 0; g.setTransform(s * d, 0, 0, s * d, 0, 0);
   const tx = w / 2 - kam.x + sin(S.t * 71) * trzes * .4, ty = h / 2 - dol + 26 - kam.y + sin(S.t * 63) * trzes;
-  const st = 420, ox = ((tx % st) + st) % st - st, oy = ((ty % st) + st) % st - st; for (let y = oy; y < h; y += st) for (let x = ox; x < w; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5);
+  const st = 420, ox = ((tx % st) + st) % st - st, oy = ((ty % st) + st) % st - st; for (let y = oy; y < h; y += st) for (let x = ox; x < w; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5); const niebo = !!(S.wst && S.wst.op); if (niebo) { const c = g.createLinearGradient(0, 0, 0, h); c.addColorStop(0, '#0b1030'); c.addColorStop(.75, '#1a1a45'); c.addColorStop(1, '#141031'); g.fillStyle = c; g.fillRect(0, 0, w, h); } // za Wieżą w opowieści jest niebo, nie stół
   g.save(); g.translate(tx, ty);
   const wi = (x, y, r) => abs(x - kam.x) < w / 2 + r + 20 && y > kam.y - h / 2 - r - 60 && y < kam.y + h / 2 + r + 90;
   const lista = [], kaf = [...S.kafle.values()].filter(k => wi(hx(k.c), hy(k.j), 200)).sort((a, b) => a.j - b.j), pole = (x, y, kol) => { g.save(); g.translate(x, y); g.fillStyle = kol; g.fill(HEKS); g.restore(); };
@@ -852,7 +857,7 @@ function rysuj() {
     g.restore(); g.globalAlpha = 1;
     if (k.gl > 1) lista.push([y + 42, () => { g.globalAlpha = al * .62; g.drawImage(mgla, x - 135, y - 48 - z, 270, 140); g.globalAlpha = 1; }]); // mgła między rzędami drzew
     const b = k.brama; if (b && b.f > 0) lista.push([b.sy, () => { const i = I['l_' + b.n + '_1'], f = 1 - (1 - b.f) ** 2; g.save(); g.globalAlpha = al * min(1, b.f * 2.5); g.translate(b.x, b.y - z); g.scale(b.l * (.7 + .3 * f), f); g.drawImage(i, -b.w / 2, -b.h + 8, b.w, b.h); g.restore(); }]);
-    if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + '_' + k.gl], hh = q.w * i.height / i.width; lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al; g.translate(q.x, q.y - z); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); }]); });
+    if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + '_' + k.gl], hh = q.w * i.height / i.width; const za = [S.mag, ...S.wrogowie].some(f => f && !f.pada && f.y < q.y - 6 && abs(f.x - q.x) < q.w * .36 + f.r * .5 && q.y - hh + 8 < f.y - f.z - FIG[f.k][1] * skala(f) * .3); q.wid = (q.wid ?? 1) + ((za ? .35 : 1) - (q.wid ?? 1)) * .16; /* drzewo, które zasłania figurkę, robi się przezroczyste */ lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al * q.wid; g.translate(q.x, q.y - z); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); }]); });
   }
   for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) laczenia(k);
   // pod każdym drzewem i skałą: cień, ściółka i ciemna ziemia, żeby wyrastały z podłoża, a nie leżały na nim
@@ -879,9 +884,9 @@ function rysuj() {
   for (const f of [S.szop, S.mag, ...(S.stragan ? [S.stragan] : []), ...S.duszki, ...S.wrogowie]) { if (f.klatwa && !f.pada && f.t > .34) { const R = f.r * 1.75, c = g.createRadialGradient(0, 0, f.r * .5, 0, 0, R); c.addColorStop(0, '#9a5cff'); c.addColorStop(1, '#9a5cff00'); g.save(); g.translate(f.x, f.y); g.scale(1, .55); g.globalAlpha = .6 + .15 * sin(S.t * 4 + f.x); g.fillStyle = c; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore(); } cienFig(f);
     if (f.zl && !f.pada && f.t > .34) { const R = f.r * 1.9, c = g.createRadialGradient(0, 0, f.r * .7, 0, 0, R); c.addColorStop(0, '#ffcf5aee'); c.addColorStop(.35, '#ffc04a99'); c.addColorStop(1, '#ffb52e00'); g.save(); g.translate(f.x, f.y); g.scale(1, .57); g.globalAlpha = .8 + .15 * sin(S.t * 3 + f.waga); g.fillStyle = c; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore(); }
     if (f.b && !f.nie && f.t > .34) { g.save(); g.globalAlpha = .6; g.lineWidth = 4; g.strokeStyle = '#58b947'; g.beginPath(); g.ellipse(f.x, f.y + 2, f.r * 1.3, f.r * .74, 0, 0, 7); g.stroke(); g.restore(); } // zielony krąg: ten duszek jest po naszej stronie
-    rysPnacza(f); lista.push([f.y, () => { if (f === S.mag && !f.pada) swiatlo(f); rysFig(f); if (f.rozbl) { const q = f.rozbl, e = (S.t - q.od) / .5; if (e < 1) poswiata(f.x + CZUB[q.n][0], f.y - f.z - CZUB[q.n][1], 26 + 40 * e, q.kol, (1 - e) ** 1.5); } rysPnacza(f, 1); if (f.banka > 0) { const H = FIG[f.k][1] * skala(f); f.bankaR = max(f.r * 1.3, H * .6); f.bankaY = f.z + H * .44; rysBanke(f.x, f.y - f.bankaY, f.bankaR); } }]); }
+    rysPnacza(f); lista.push([f.y, () => { if (f === S.mag && !f.pada) wPochyle(f, () => swiatlo(f)); rysFig(f); if (f.rozbl) { const q = f.rozbl, e = (S.t - q.od) / .5; if (e < 1) wPochyle(f, () => poswiata(f.x + CZUB[q.n][0], f.y - f.z - CZUB[q.n][1], 26 + 40 * e, q.kol, (1 - e) ** 1.5)); } rysPnacza(f, 1); if (f.banka > 0) { const H = FIG[f.k][1] * skala(f); f.bankaR = max(f.r * 1.3, H * .6); f.bankaY = f.z + H * .44; rysBanke(f.x, f.y - f.bankaY, f.bankaR); } }]); }
   if (PDR) rysPodroz(lista);
-  for (const z of S.zetony) { const r = z.b.dl * (1 + .18 * (z.b.poz || 0)); if (!z.odbity && z.b.dod && z.b.dod.length) lista.push([z.y + 11, () => okruszki(z.b.dod, z.x, z.y - z.z, z.kat, z.t)]); if (!z.odbity) rysCien(z.x, z.y, z.z, min(13, r * .3)); lista.push([z.y + 12, () => { const i = laz(z.b.img); if (!i) return; const kl = z.b.kl, sw = kl ? i.width / 3 : i.width, sh = kl ? i.height / 2 : i.height, n = kl ? floor(z.t * 14) % kl : 0, hh = r * sh / sw; g.save(); g.translate(z.x, z.y - z.z); g.rotate(z.b.toczy ? z.t * 9 : z.b.wir ? -z.t * 5 : z.kat); g.globalAlpha = z.odbity ? max(0, 1 - z.odbity / .12) : 1; g.drawImage(i, n % 3 * sw, floor(n / 3) * sh, sw, sh, -r * (z.b.gl || .5), -hh / 2, r, hh); /* kl: malowane klatki, po 3 w rzędzie */ /* gl: gdzie na obrazku jest głowica pocisku */ g.restore(); }]); }
+  for (const z of S.zetony) { const r = z.b.dl * (1 + .18 * (z.b.poz || 0)); if (!z.odbity && z.b.dod && z.b.dod.length) lista.push([z.y + 11, () => okruszki(z.b.dod, z.x, z.y - z.z, z.kat, z.t)]); if (!z.odbity) rysCien(z.x, z.y, z.z, min(13, r * .3)); lista.push([odl(z, S.mag) < 58 ? min(z.y + 12, S.mag.y - 1) : z.y + 12, () => { const i = laz(z.b.img); if (!i) return; const kl = z.b.kl, sw = kl ? i.width / 3 : i.width, sh = kl ? i.height / 2 : i.height, n = kl ? floor(z.t * 14) % kl : 0, hh = r * sh / sw; g.save(); g.translate(z.x, z.y - z.z); g.rotate(z.b.toczy ? z.t * 9 : z.b.wir ? -z.t * 5 : z.kat); g.globalAlpha = z.odbity ? max(0, 1 - z.odbity / .12) : 1; g.drawImage(i, n % 3 * sw, floor(n / 3) * sh, sw, sh, -r * (z.b.gl || .5), -hh / 2, r, hh); /* kl: malowane klatki, po 3 w rzędzie */ /* gl: gdzie na obrazku jest głowica pocisku */ g.restore(); }]); }
   for (const k of S.kulki) { rysCien(k.x, k.y, k.z, 8); lista.push([k.y + 8, () => { g.globalAlpha = k.t > 3 ? max(0, 1 - (k.t - 3) / .4) : 1; const i = I[k.img], w = 34 * min(1, .5 + k.t * 3), h = w * i.height / i.width, x = k.x, y = k.y - k.z - 5, a = /duch|galareta|nietoperz/.test(k.img) ? (k.vx < 0 ? .25 : -.25) * sin(S.t * 9) : k.t * 7 * (sign(k.vx) || 1), c = g.createRadialGradient(x, y, 3, x, y, 23); c.addColorStop(0, '#ff3a22b0'); c.addColorStop(1, '#ff3a2200'); g.fillStyle = c; g.fillRect(x - 23, y - 23, 46, 46); g.save(); g.translate(x, y); if (/duch/.test(k.img) && k.vx > 0) g.scale(-1, 1); g.rotate(a); g.drawImage(i, -w / 2, -h / 2, w, h); g.restore(); g.globalAlpha = 1; }]); }
   for (const q of S.monety) { rysCien(q.x, q.y, q.z, 9); lista.push([q.y, () => g.drawImage(I['moneta' + q.ile], q.x - 14, q.y - q.z - 28, 28, 33.3)]); }
   for (const k of S.okruchy) { g.globalAlpha = .6 * min(1, (1.3 - k.t) * 3) / (1 + k.z / 50); g.fillStyle = '#02030e'; g.beginPath(); g.ellipse(k.x + 2 + k.z * .35, k.y + 2 + k.z * .16, k.r * 1.3, k.r * .75, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
@@ -907,8 +912,8 @@ function pozaEkranem(w, h, tx, ty) { // główka figurki przy krawędzi: tam sto
 function droga() { $('zycie').hidden = tryb === 'wybor'; $('droga').hidden = tryb === 'wybor'; $('droga').classList.toggle('duzo', MIEJSCA.length > 8); $('droga').innerHTML = MIEJSCA.map((p, i) => `<li class="${p.boss ? 'boss ' : ''}${PDR && p.ognisko ? 'ogn ' : ''}${S && i === S.od + S.nr ? 'jest' : S && i < S.od + S.nr ? 'byl' : ''}"></li>`).join(''); }
 function wybor() { const zP = PDR; if (PDR && S) zapisz(); PDR = null; MIEJSCA = POKOJE; ustawZestaw(0); $('oferta').hidden = $('kram').hidden = $('tablica').hidden = $('duch').hidden = true; tryb = 'wybor'; dodatkowe = []; przedmioty = []; ulep = {}; $('sklep').hidden = $('palenisko').hidden = true; $('koniec').hidden = $('ratunek').hidden = $('opcje').hidden = $('opowiesc').hidden = true; $('wybor').hidden = false; if (zP) pokazStart(); palec = null; ster.x = ster.y = 0; nowa(0, true); guziki(); }
 function graj(od) { tryb = 'gra'; $('wybor').hidden = $('koniec').hidden = true; $('ratunek').hidden = !!PDR; nowa(od); }
-function pokazKoniec() { tryb = 'koniec'; $('ratunek').hidden = true; palec = null; ster.x = ster.y = 0; $('koniec').hidden = false; $('koniec').querySelector('h2').textContent = S.wygrana ? 'Królowa leży' : 'Mag leży'; $('wynik').hidden = false; $('zebrane').hidden = $('cdn').hidden = true; $('inna').textContent = 'Inna runa'; $('koniec').className = S.wygrana ? '' : 'kleska'; const zab = S.wygrana ? '' : S.zab; $('zabojca').hidden = !zab; if (zab) $('zabojca').src = `g/${IMG[zab] || zab}.webp?v=85`; $('dobil').hidden = S.wygrana; $('dobil').textContent = DOBIL[zab] || 'Różdżki leżą. Mag też.'; $('wynik').querySelector('b').textContent = S.ile; $('jeszcze').textContent = S.wygrana ? 'Od nowa' : 'Jeszcze raz'; if (PDR) koniecPodrozy(); $('jeszcze').focus({ preventScroll: true }); }
-$('karty').innerHTML = PIERWSZE.map(k => [k, W[k]]).map(([k, b]) => `<button class="karta" role="radio" data-r="${k}" style="--kol:${b.kol}"><span class="obraz"><img src="g/r_${k}.webp?v=85" alt=""></span><b>${b.nazwa}</b><em>${b.opis}</em></button>`).join('');
+function pokazKoniec() { tryb = 'koniec'; $('ratunek').hidden = true; palec = null; ster.x = ster.y = 0; $('koniec').hidden = false; $('koniec').querySelector('h2').textContent = S.wygrana ? 'Królowa leży' : 'Mag leży'; $('wynik').hidden = false; $('zebrane').hidden = $('cdn').hidden = true; $('inna').textContent = 'Inna runa'; $('koniec').className = S.wygrana ? '' : 'kleska'; const zab = S.wygrana ? '' : S.zab; $('zabojca').hidden = !zab; if (zab) $('zabojca').src = `g/${IMG[zab] || zab}.webp?v=86`; $('dobil').hidden = S.wygrana; $('dobil').textContent = DOBIL[zab] || 'Różdżki leżą. Mag też.'; $('wynik').querySelector('b').textContent = S.ile; $('jeszcze').textContent = S.wygrana ? 'Od nowa' : 'Jeszcze raz'; if (PDR) koniecPodrozy(); $('jeszcze').focus({ preventScroll: true }); }
+$('karty').innerHTML = PIERWSZE.map(k => [k, W[k]]).map(([k, b]) => `<button class="karta" role="radio" data-r="${k}" style="--kol:${b.kol}"><span class="obraz"><img src="g/r_${k}.webp?v=86" alt=""></span><b>${b.nazwa}</b><em>${b.opis}</em></button>`).join('');
 $('etapy').innerHTML = POKOJE.map((p, i) => `<button role="radio" data-e="${i}" aria-label="Start od miejsca ${i + 1}"><img src="g/${p.ik}.webp" alt=""></button>`).join('');
 function zaznacz() { document.querySelectorAll('.karta').forEach(k => k.setAttribute('aria-checked', k.dataset.r === rozdzka)); document.querySelectorAll('#etapy button').forEach(k => k.setAttribute('aria-checked', +k.dataset.e === start)); }
 $('karty').onclick = e => { const k = e.target.closest('.karta'); if (k) { rozdzka = k.dataset.r; if (S) { S.zetony = []; S.mag.co = {}; } zaznacz(); } };
@@ -937,7 +942,7 @@ function otworzSklep() {
 function rysSklep(nowe) {
   const of = S.stragan.of, k0 = towar; $('kasa').textContent = S.ile;
   $('towary').innerHTML = [0, 1, 2].map(n => { const k = of.karty[n]; if (!k) return '<i class="puste"></i>'; const o = W[k] || T[k], c = cenaT(k);
-    return `<button class="towar${S.ile < c ? ' drogo' : ''}${nowe ? ' nowa' : ''}${W[k] ? ' roz' : ''}" role="radio" data-r="${k}" aria-checked="${k0 === k}" style="--kol:${o.kol || '#8a6bb8'};--n:${n}"><img src="g/${W[k] ? 'r_' : 't_'}${k}.webp?v=85" alt=""><span><b>${o.nazwa}</b><em>${o.plus || o.opis}</em>${o.minus ? `<em class="minus">${o.minus}</em>` : ''}</span><i class="${of.zn || of.dar ? 'taniej' : ''}"><img src="g/moneta1.webp?v=85" alt="Cena:">${c}</i></button>`; }).join('');
+    return `<button class="towar${S.ile < c ? ' drogo' : ''}${nowe ? ' nowa' : ''}${W[k] ? ' roz' : ''}" role="radio" data-r="${k}" aria-checked="${k0 === k}" style="--kol:${o.kol || '#8a6bb8'};--n:${n}"><img src="g/${W[k] ? 'r_' : 't_'}${k}.webp?v=86" alt=""><span><b>${o.nazwa}</b><em>${o.plus || o.opis}</em>${o.minus ? `<em class="minus">${o.minus}</em>` : ''}</span><i class="${of.zn || of.dar ? 'taniej' : ''}"><img src="g/moneta1.webp?v=86" alt="Cena:">${c}</i></button>`; }).join('');
   const c = k0 && cenaT(k0), rz = cenaRzutu(), jest = pula().some(k => !of.karty.includes(k));
   $('kup').disabled = !k0 || S.ile < c || toczy; $('kup').textContent = !k0 ? 'Wybierz kartę' : S.ile < c ? 'Brak monet' : c ? 'Kup za ' + c : 'Weź za darmo';
   $('rzut').disabled = toczy || of.dar || S.ile < rz || !jest; $('rzut').querySelector('b').textContent = rz; $('znizka').className = toczy ? '' : of.dar ? 'dar' : of.wynik === 1 ? 'klatwa' : '';
@@ -963,14 +968,14 @@ let kr = null, wOgniu = []; const runyUl = () => runyMaga();
 function otworzOgien() { tryb = 'ognisko'; kr = runyUl()[0]; wOgniu = []; palec = null; ster.x = ster.y = 0; for (const k in klaw) klaw[k] = 0; $('ratunek').hidden = true; $('palenisko').hidden = false; rysOgien(); }
 function rysOgien() {
   const c = cenaU(), l = runyUl(); $('krysztaly').className = l.length > 4 ? 'duzo' : ''; $('kasa2').textContent = S.ile;
-  $('krysztaly').innerHTML = l.map(k => `<button class="krysztal" role="radio" data-r="${k}" aria-checked="${k === kr}" aria-label="${W[k].nazwa}" style="--kol:${W[k].kol}"><img class="tlo" src="g/gn_duze.webp?v=85" alt=""><img class="glow" src="g/gl_${k}.webp?v=85" alt=""></button>`).join('');
-  $('ulepszenia').innerHTML = [0].map(i => { const n = stU(kr, 0), pelne = n > 1, brak = S.ile < c, u = U[kr][min(n, 1)]; return `<button class="ulepszenie${pelne ? ' pelne' : brak ? ' drogo' : ''}" data-i="${i}" ${pelne ? 'disabled' : ''} aria-label="${u.nazwa}: ${u.opis}, stopień ${n} z 2${pelne ? '' : ', cena ' + c}" style="--kol:${W[kr].kol}"><span class="obraz"><img src="g/u_${kr}${u.o}.webp?v=85" alt=""></span><b>${u.nazwa}</b><em>${u.opis}</em>${kr === 'natura' ? '' : '<em>czary +25%</em>'}<u>${[0, 1].map(q => `<img src="g/klejnot${q < n ? '' : '0'}.webp?v=85" alt="">`).join('')}</u><i class="cena">${pelne ? 'Pełna moc' : `<img src="g/moneta1.webp?v=85" alt="">${c}`}</i></button>`; }).join('');
+  $('krysztaly').innerHTML = l.map(k => `<button class="krysztal" role="radio" data-r="${k}" aria-checked="${k === kr}" aria-label="${W[k].nazwa}" style="--kol:${W[k].kol}"><img class="tlo" src="g/gn_duze.webp?v=86" alt=""><img class="glow" src="g/gl_${k}.webp?v=86" alt=""></button>`).join('');
+  $('ulepszenia').innerHTML = [0].map(i => { const n = stU(kr, 0), pelne = n > 1, brak = S.ile < c, u = U[kr][min(n, 1)]; return `<button class="ulepszenie${pelne ? ' pelne' : brak ? ' drogo' : ''}" data-i="${i}" ${pelne ? 'disabled' : ''} aria-label="${u.nazwa}: ${u.opis}, stopień ${n} z 2${pelne ? '' : ', cena ' + c}" style="--kol:${W[kr].kol}"><span class="obraz"><img src="g/u_${kr}${u.o}.webp?v=86" alt=""></span><b>${u.nazwa}</b><em>${u.opis}</em>${kr === 'natura' ? '' : '<em>czary +25%</em>'}<u>${[0, 1].map(q => `<img src="g/klejnot${q < n ? '' : '0'}.webp?v=86" alt="">`).join('')}</u><i class="cena">${pelne ? 'Pełna moc' : `<img src="g/moneta1.webp?v=86" alt="">${c}`}</i></button>`; }).join('');
 }
 $('krysztaly').onclick = e => { const k = e.target.closest('.krysztal'); if (k && k.dataset.r !== kr) { kr = k.dataset.r; dzw('kulka'); rysOgien(); } };
 $('ulepszenia').onclick = e => { // jedno dotknięcie kupuje: moneta leci na kartę, a po niej zapala się klejnot
   const k = e.target.closest('.ulepszenie'); if (!k || k.disabled) return; const i = +k.dataset.i, c = cenaU(), r = kr; if (S.ile < c || stU(r, i) > 1) { k.classList.remove('nie'); void k.offsetWidth; k.classList.add('nie'); dzw('stuk', .6); return; }
   S.ile -= c; const n = stU(r, i); (ulep[r] ??= [0, 0])[i]++; if (!wOgniu.includes(r)) wOgniu.push(r); $('kasa2').textContent = S.ile; const cel = k.querySelectorAll('u img')[n]; k.disabled = true; dzw('moneta');
-  lec('g/moneta1.webp?v=85', srEl($('kasa2'), .8), srEl(cel, 1.6), 380, 40, () => { if (tryb !== 'ognisko') return; rysOgien(); if (kr !== r) return; const q = $('ulepszenia').children[i], g = q.querySelectorAll('u img')[n]; g.classList.add('zapala'); q.querySelector('.obraz').classList.add('rosnie'); rozblysk(q.querySelector('.obraz'), W[r].kol, .8); dzw(r === 'natura' ? 'pnacza' : r); });
+  lec('g/moneta1.webp?v=86', srEl($('kasa2'), .8), srEl(cel, 1.6), 380, 40, () => { if (tryb !== 'ognisko') return; rysOgien(); if (kr !== r) return; const q = $('ulepszenia').children[i], g = q.querySelectorAll('u img')[n]; g.classList.add('zapala'); q.querySelector('.obraz').classList.add('rosnie'); rozblysk(q.querySelector('.obraz'), W[r].kol, .8); dzw(r === 'natura' ? 'pnacza' : r); });
 };
 $('odejdz').onclick = () => { sprzatnijLoty(); $('palenisko').hidden = true; $('ratunek').hidden = false; tryb = 'gra'; for (const k of wOgniu) iskry(rozdzki().indexOf(k)); wOgniu = []; };
 
