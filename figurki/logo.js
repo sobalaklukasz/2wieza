@@ -3,7 +3,7 @@
    W g/logo.webp są trzy warstwy, jedna pod drugą: litery, które stoją, szop z liną i środkowe Z z węzłem. */
 const Logo = (() => {
   const LW = 1100, LH = 428, GRAN = [0, 242, 312, 457, 645, 803, 937, 1100], STOPY = [320, 238], WEZEL = [538, 174], BOK = 30, GORA = 30, DOL = 60, LUZ = 3; // GRAN: granice liter; LUZ: która litera jest na linie
-  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=63'; let ciemne = null;
+  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=64'; let ciemne = null;
   const plotno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function zgas() { const c = plotno(LW, LH * 3), g = c.getContext('2d'); g.drawImage(obr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH * 3); ciemne = c; }
   function nowe(e) { // jeden napis na jednym ekranie
