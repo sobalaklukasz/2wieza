@@ -7,7 +7,7 @@ let sterTyp = STERY[store.get('fig_ster')] ? store.get('fig_ster') : 'palec', pr
 let pewny = 0; // kasowanie postępu czeka na drugie dotknięcie
 function rysOpcje() {
   document.querySelectorAll('#o_ster button').forEach(b => b.setAttribute('aria-checked', b.dataset.s === sterTyp)); document.querySelectorAll('#o_jezyk button').forEach(b => b.setAttribute('aria-checked', b.dataset.j === jezyk));
-  $('o_opis').textContent = STERY[sterTyp]; const v = gra_dzw ? Math.round(glosnosc * 100) : 0, s = $('o_glos'); s.value = v; s.style.setProperty('--v', v + '%'); $('o_cisza').firstElementChild.src = `g/${v ? 'ik_glos' : 'ik_cisza'}.webp?v=88`; $('o_cisza').setAttribute('aria-pressed', !v);
+  $('o_opis').textContent = STERY[sterTyp]; const v = gra_dzw ? Math.round(glosnosc * 100) : 0, s = $('o_glos'); s.value = v; s.style.setProperty('--v', v + '%'); $('o_cisza').firstElementChild.src = `g/${v ? 'ik_glos' : 'ik_cisza'}.webp?v=89`; $('o_cisza').setAttribute('aria-pressed', !v);
   $('o_menu').textContent = $('start').hidden ? 'Do menu' : 'Do głównej gry'; const r = $('o_reset'); r.hidden = !store.get('fig_podroz') && !PDR; r.className = pewny ? 'pewny' : ''; r.textContent = pewny ? 'Na pewno? Dotknij jeszcze raz' : 'Skasuj postęp Podróży'; $('o_testy').hidden = !!pewny; $('o_testy').textContent = pokazTesty() ? 'Testy: tak' : 'Testy: nie';
 }
 function otworzOpcje() {
@@ -18,7 +18,7 @@ function zamknijOpcje() { if ($('opcje').hidden) return; $('opcje').hidden = tru
 $('opcje_ik').onclick = otworzOpcje; $('o_x').onclick = zamknijOpcje; $('opcje').onclick = e => { if (e.target === $('opcje')) zamknijOpcje(); };
 $('o_menu').onclick = () => { if (!$('start').hidden) { location.href = '../'; return; } $('opcje').hidden = true; if (!$('wybor').hidden) pokazStart(); else { wybor(); pokazStart(); } rysGalke(); };
 $('o_reset').onclick = () => { // do testów: Podróż zaczyna się od zera, ustawienia zostają
-  if (!pewny) { pewny = 1; dzw('stuk', .6); return rysOpcje(); } pewny = 0; store.usun('fig_podroz'); store.usun('fig_test'); if (PDR) { PDR = null; wybor(); } $('opcje').hidden = true; dzw('rozpad'); pokazStart(); rysGalke();
+  if (!pewny) { pewny = 1; dzw('stuk', .6); return rysOpcje(); } pewny = 0; store.usun('fig_podroz'); store.usun('fig_test'); store.usun('fig_ksiega'); if (PDR) { PDR = null; wybor(); } $('opcje').hidden = true; dzw('rozpad'); pokazStart(); rysGalke();
 };
 $('o_testy').onclick = () => { store.set('fig_miejsca', pokazTesty() ? '0' : '1'); $('miejsca').hidden = !pokazTesty(); dzw('kulka'); rysOpcje(); }; // obrazki w menu, które przenoszą w dowolne miejsce Podróży
 function ustawGlos(v, wl) { glosnosc = min(1, max(0, v)); gra_dzw = wl; store.set('fig_glos', String(glosnosc)); store.set('fig_dzwiek', wl ? '1' : '0'); budzik(); if (GL) GL.gain.value = glosnosc ** 1.6; rysOpcje(); }

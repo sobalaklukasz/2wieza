@@ -70,7 +70,7 @@ const KRAINY = [
 ];
 const TRUD = [1, 1.7, 5.5, 10, 14.5, 18], TEMPO = [1, 1.1, 1.25, 1.45, 1.55], trud = nr => PDR.kr ? TRUD[PDR.kr] + (TRUD[PDR.kr + 1] - TRUD[PDR.kr]) * nr / 10 : 1; // o ile więcej życia mają potwory w kolejnych krainach i o ile są szybsze
 const MOWA = { // co mówią goście przy ogniskach: [kraina * 100 + miejsce] = [kto, tekst]
-  4: ['kupiec', 'Tanio. Prawie.'], 104: ['kupiec', 'Towar trochę mokry.'], 200: ['kupiec', 'Weź jedno.'], 204: ['kupiec', 'Zimno w plecy.'], 300: ['kupiec', 'Znów ty? Weź.'], 304: ['kupiec', 'Tu widać mało.'],
+  8: ['kupiec', 'Tanio. Prawie.'], 104: ['kupiec', 'Towar trochę mokry.'], 200: ['kupiec', 'Weź jedno.'], 204: ['kupiec', 'Zimno w plecy.'], 300: ['kupiec', 'Znów ty? Weź.'], 304: ['kupiec', 'Tu widać mało.'],
   400: ['wampir', 'Przegrałem. Siadam.'], 404: ['wampir', 'Herbata wystygła.'], 408: ['wampir', 'Najpierw strażnicy!']
 };
 
@@ -79,7 +79,7 @@ const ZES = {}, LAZ = {}; let zestaw = -1, wczytuje = 0;
 const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'kupiec', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos'];
 const EFEKTY = ['e_dym', 'e_fala', 'e_grom', 'e_jad', 'e_kamienie', 'e_kolce', 'e_kwiat', 'e_meteor', 'e_plusk', 'e_slup', 'e_wir', 'e_klatwa', 'e_zderzenie', 'kaluza1', 'kaluza2', 'kaluza3', 'kaluza4', 'z_woda', 'z_trucizna', 'z_swiatlo', 'z_smierc', 'z_kamien', 'z_wiatr'];
 const ELEM = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 's1', 's2', 's3', 's4', 's5', 'k1', 'k2', 'k3', 'k4', 'b1', 'b2', 'b3'], PLIKI = [...Array.from({ length: 12 }, (_, i) => 'h0_' + i), 'bruk', 'r_ld', 'r_pd', 'r_lg', 'r_pg', ...ELEM.flatMap(n => ['l_' + n, 'c_' + n])];
-function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=88`; }); }
+function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=89`; }); }
 function laz(n) { if (I[n]) return I[n]; if (!LAZ[n]) { LAZ[n] = 1; obrazek(n).then(i => { I[n] = i; if (/^(kap|mr)_/.test(n) && tryb === 'tablica' && !Object.keys(leca).length) rysMagaT(); }, () => { setTimeout(() => { LAZ[n] = 0; }, 4000); }); } return null; } // obrazek, który doczytuje się dopiero, gdy jest potrzebny
 function potworyKrainy(nr) { const l = new Set(nr > 3 ? ['wampir'] : []); for (const p of KRAINY[nr].m) for (const n of p.fale.flat()) { const k = goly(n); l.add(k); for (const s of M[k].slugi || []) l.add(s); } l.add('kupiec'); return [...l].filter(k => NOWE_FIG.includes(k)); }
 function zloty(i) { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffb52e'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'source-over'; k.globalAlpha = .22; k.fillStyle = '#ffc23a'; k.fillRect(0, 0, c.width, c.height); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c; }
@@ -90,7 +90,7 @@ async function grzejMale() { // w menu, po cichu: najpierw okno, potem pozostał
   const wez = l => Promise.all(l.filter(n => !I[n]).map(n => obrazek(n).then(i => { I[n] ||= i; }, () => {}))); await wez(MALE()); await wez(Object.keys(REAKCJE).map(k => 're_' + k)); await wez(Object.keys(RZECZY).map(k => 't_' + k)); await wez(Object.keys(NOS).map(k => 'no_' + k)); await wez(Object.keys(KAP).filter(Boolean).map(k => 'kap_' + k)); for (const k of RUNY) await wez(mrRuny(k));
 }
 async function wczytajKraine(nr, post = () => {}) {
-  const K = KRAINY[nr], obr = {}, pot = potworyKrainy(nr).filter(n => !V[n]), l = [...(ZES[nr] ? [] : PLIKI.map(n => [K.id + '/', n, obr])), ...pot.flatMap(n => (n === 'kupiec' ? [n] : [n, n + '_p1', n + '_p2']).map(q => ['', q, I])), ...[...new Set([...(nr ? EFEKTY : []), ...male()])].filter(n => !I[n]).map(n => ['', n, I])];
+  const K = KRAINY[nr], obr = {}, pot = potworyKrainy(nr).filter(n => !V[n]), l = [...(ZES[nr] ? [] : PLIKI.map(n => [K.id + '/', n, obr])), ...pot.flatMap(n => (n === 'kupiec' ? [n] : [n, n + '_p1', n + '_p2']).map(q => ['', q, I])), ...[...new Set([...(nr ? EFEKTY : []), ...(nr === 2 ? ['siec_z'] : nr === 4 ? ['wsk_d', 'wsk_k'] : []), ...male()])].filter(n => !I[n]).map(n => ['', n, I])];
   let jest = 0; await Promise.all(l.map(async ([kat, n, o]) => { o[n] = await obrazek(n, kat); post(++jest / l.length); })); post(1);
   if (!ZES[nr]) { const lista = (re, naj, wys) => Object.fromEntries(Object.keys(obr).filter(k => re.test(k) && !(K.bez || []).includes(k)).map(k => [k.slice(2), [min(naj, wys * obr[k].width / obr[k].height), 1]])); ZES[nr] = { obr, listy: [lista(/^l_d/, 158, 172), lista(/^l_k/, 100, 95), lista(/^l_s/, 84, 80)] }; }
   const wV = n => { V[n] = { n: I[n], b: filtr(I[n], '#fff', .5) }; }; for (const n of pot) { wV(n); if (n !== 'kupiec') { wV(n + '_p1'); wV(n + '_p2'); } }
@@ -147,7 +147,7 @@ function rysKlucz(lista) { // nad zamkniętą bramą do skrzyni wisi znak żywio
 function final(dt) {
   const w = S.wst, m = S.mag, p = w.p; if (p.stan !== 'walka' || m.t < .34) return; if (!w.idzie) { if (odl(m, w.mistrz) > 138 && odl(m, p.sr) > 70) return; w.idzie = 1; S.stoj = 1; palec = null; ster.x = ster.y = 0; }
   const q = w.t; w.t += dt; const chw = t => q < t && w.t >= t;
-  if (chw(.3)) { RUNY.forEach((r, i) => S.rzeczy.push({ runa: r, krag: i / 10 * 2 * PI, x: m.x, y: m.y, z: 50, t: -.1 - i * .09 })); dzw('dar'); }
+  if (chw(.1)) laz('final'); if (chw(.3)) { RUNY.forEach((r, i) => S.rzeczy.push({ runa: r, krag: i / 10 * 2 * PI, x: m.x, y: m.y, z: 50, t: -.1 - i * .09 })); dzw('dar'); }
   for (const o of S.rzeczy) if (o.krag !== undefined) { const a = o.krag + w.t * .8, R = 92 * min(1, max(0, (w.t - .3) * 1.4)); o.x = m.x + cos(a) * R; o.y = m.y + 6 + sin(a) * R * .5; o.z = 48 + 5 * sin(w.t * 3 + o.krag * 3); }
   if (chw(2.6)) { napis(m, 'A… a…', 1.5); dzw('wdech'); } if (w.t > 2.6 && w.t < 4) m.a = -11 * min(1, (w.t - 2.6) / .8) + sin(S.t * 55) * 1.1;
   if (chw(4)) { m.a = 0; napis(w.mistrz, 'Nawet nie próbuj.', 3); bujnij(w.mistrz, 13); w.mistrz.pod = .001; dzw('stuk', 1.4); } if (chw(7.4)) { S.wygrana = 1; S.koniec = .001; dzw('dar'); }
@@ -159,7 +159,7 @@ function guziki() {
   const gra_ = tryb === 'gra' && S && !S.koniec && !S.pokaz;
   for (const n of [0, 1]) {
     const e = $(n ? 'ratunek' : 'atak'), k = PDR ? n < PDR.guz && PDR.p[n] : n ? 'test' : null, jest = gra_ && !!k; if (e.hidden === jest) e.hidden = !jest; if (!jest) continue;
-    if (bylGuz[n] !== k) { bylGuz[n] = k; const [a, b] = e.querySelectorAll('img'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=88`; b.hidden = k === 'test'; if (k !== 'test') { b.src = `g/ru_${k}.webp?v=88`; e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
+    if (bylGuz[n] !== k) { bylGuz[n] = k; const [a, b] = e.querySelectorAll('img'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=89`; b.hidden = k === 'test'; if (k !== 'test') { b.src = `g/ru_${k}.webp?v=89`; e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
     const cd = PDR ? S.cd[n] / (S.cdm[n] || 1) : max(0, S.mag.ratunek) / czasTarczy(), il = Math.round((1 - cd) * 100); if (e.il !== il) { e.il = il; e.style.setProperty('--ile', il + '%'); }
     e.classList.toggle('podpowiedz', !!PDR && !(PDR.uzyte >> n & 1) && cd <= 0 && S.wrogowie.some(zywy));
   }

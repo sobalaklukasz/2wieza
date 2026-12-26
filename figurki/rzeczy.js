@@ -2,7 +2,7 @@
 /* Sześćdziesiąt rzeczy z Podróży: sześć rzadkości (tyle, ile oczek na kości kupca), po dziesięć w każdej, i po dziesięć na każde miejsce na postaci.
    Rzecz to tylko lista efektów z liczbami na poziomy I, II i III. Opis składa się sam z EF, a grę zmieniają miejsca, które pytają rz('efekt').
    Ładuje się przed sklep.js. Obrazek rzeczy: g/t_<id>.webp. */
-const CENAR = [0, 12, 15, 18, 20, 23, 26], ULEPR = [[0, 25, 30, 35, 45, 55, 65], [0, 45, 55, 65, 80, 95, 115]], KOLR = ['', '#cfc8b8', '#7fc957', '#57aef0', '#b57bf0', '#ff9a3c', '#ffd84a']; // zakup jest tani, bo szczęście kosztuje rzuty; złoto pochłaniają ulepszenia do poziomu II i III
+const CENAR = [0, 10, 16, 26, 40, 54, 70], ULEPR = [[0, 20, 28, 40, 58, 80, 110], [0, 35, 48, 66, 92, 125, 165]], KOLR = ['', '#cfc8b8', '#7fc957', '#57aef0', '#b57bf0', '#ff9a3c', '#ffd84a']; // im rzadsza rzecz, tym dużo droższa: tak zdecydował autor; złoto pochłaniają też rzuty oraz poziomy II i III
 const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
   lisc: ['Liść dębu', 'kap', 1, { zasieg: [8, 12, 16] }], guzik: ['Stary guzik', 'kap', 1, { sila: [6, 9, 12] }],
   koralik: ['Korale', 'szyja', 1, { zycie: [1, 2, 3] }], muszelka: ['Muszelka', 'szyja', 1, { unik: [8, 12, 16] }],
