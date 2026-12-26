@@ -92,7 +92,7 @@ function krokEfektow(dt, p) {
   co('meteor', () => { const c = grupa(); if (!c) return false; rN = 7; rK = '#ff9a3c'; const q = miejsceRe(c, 64), s = 70 * mocRz(); zjawa('re_kamien_ogien_ogien', q.x, q.y, 64, .8, { spada: .34, skos: 1, kon1() { krag(this, 'ogien', 34, { re: 1 }); wkolo(c, 95, s, { pali: 3, zar: 4 * (1 + .3 * PDR.kr) }); dzw('bum'); } }); });
   const z = rz('zar'); if (z && W_ && (T_.zar = (T_.zar || 0) - dt) <= 0) { T_.zar = .5; for (const w of wZasiegu(m, 105)) if (!w.kukla) podpal(w, 1.1, z * (1 + .3 * PDR.kr)); }
   const s = rz('slad'); if (s && W_ && m.idzie && (T_.slad = (T_.slad || 0) - dt) <= 0) { T_.slad = .26; dajChmure({ typ: 'zar', x: m.x, y: m.y + 3, r: 30, t: 0, d: 2.2, ogn: 1, sila: 3.4 * s * mocRz() }); }
-  const t = rz('totem'); if (t && W_ && !S.duszki.some(d => d.totem) && (T_.totem = (T_.totem || 0) - dt) <= 0) { T_.totem = 3; const x = m.x - 44; S.duszki.push(fig(nowyDuszek(), wolno(x, m.y, 14) ? x : m.x, m.y, { b: { k: 'natura', sila: 30 * t * mocRz(), zyje: 30, dod: [] }, totem: 1, zyje: 30, czeka: .1, t: .05, waga: 1.5, sk: 1.45 })); dzw('natura'); }
+  const t = rz('totem'); if (t && W_ && !S.duszki.some(d => d.totem) && (T_.totem = (T_.totem || 0) - dt) <= 0) { T_.totem = 3; const x = m.x - 44; S.duszki.push(fig(nowyDuszek(), wolno(x, m.y, 14) ? x : m.x, m.y, { b: { k: 'natura', sila: 16 * t * mocRz(), zyje: 30, dod: [] }, totem: 1, zyje: 30, czeka: .1, t: .05, waga: 1.5, sk: 1.45 })); dzw('natura'); }
 }
 function rysRzeczyNaZiemi(lista) { // delikatna poświata pod magiem, gdy rzecz działa dookoła niego
   if (rz('zar')) blaskP(S.mag.x, S.mag.y, 108, '#ff9a3c', .36 + .06 * sin(S.t * 5)); const z = rz('mroz'); if (z) blaskP(S.mag.x, S.mag.y, z, '#8fd0ff', .34);
