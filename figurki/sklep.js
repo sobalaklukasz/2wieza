@@ -94,7 +94,36 @@ function rysKram(nowe) {
 function kupKram() { // moneta leci do miejsca na postaci, a rzecz od razu widać na figurce
   const { of, wyb, na } = kram, K = kram, k = wyb || wMiejscu(na); if (!k || kram.czeka) return; const c = wyb ? cenaR(k) : lvR(k) < NAJR ? cenaWyz(k) : -1; if (c < 0 || S.ile < c) return; const m = GDZIE[k];
   kram.czeka = 1; S.ile -= c; if (wyb) { zaloz(k); of.l = of.l.map(q => q === k ? null : q); of.dar = 0; } else zmienZycie(() => { PDR.prp[k] = lvR(k) + 1; }); zapisz(); dzw('moneta'); $('kr_kup').disabled = true; $('kasa4').textContent = S.ile;
-  lec(wyb ? `g/t_${k}.webp?v=76` : 'g/moneta3.webp?v=76', srEl($(wyb ? 'kr_karta' : 'kr_kup'), wyb ? .22 : .16), srEl(document.querySelector(`.mr.${m} span`), .6), 420, 46, () => { if (kram !== K) return; kram.czeka = 0; if (wyb) kram.wyb = null; rysKram(); const e = document.querySelector(`.mr.${m} span`); if (e) { e.classList.add('wpada'); rozblysk(e, lvR(k) === NAJR ? '#ffc24a' : '#e9d9a8', 1.1); } dzw(lvR(k) === NAJR ? 'dar' : 'karta'); const f = $(m === 'szop' ? 'kr_szop' : 'kr_mag'); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
+  lec(wyb ? `g/t_${k}.webp?v=77` : 'g/moneta3.webp?v=77', srEl($(wyb ? 'kr_karta' : 'kr_kup'), wyb ? .22 : .16), srEl(document.querySelector(`.mr.${m} span`), .6), 420, 46, () => { if (kram !== K) return; kram.czeka = 0; if (wyb) kram.wyb = null; rysKram(); const e = document.querySelector(`.mr.${m} span`); if (e) { e.classList.add('wpada'); rozblysk(e, lvR(k) === NAJR ? '#ffc24a' : '#e9d9a8', 1.1); } dzw(lvR(k) === NAJR ? 'dar' : 'karta'); const f = $(m === 'szop' ? 'kr_szop' : 'kr_mag'); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
+}
+/* dotknięty mag albo szop reaguje: buja się na podstawce jak pionek, kręci głową, unosi różdżki, kicha. Ruch idzie z JS, więc działa też przy ograniczonym ruchu w telefonie. */
+const REA = { // [ms, klatki: [chwila, obrót, w bok, w górę, szerzej, wyżej], kierunek losowy]
+  buja: [620, [[0], [.16, -6], [.38, 5], [.58, -3], [.78, 1.6], [1]], 1], nie: [560, [[0], [.14, 0, -5], [.32, 0, 5], [.5, 0, -4], [.68, 0, 3], [.84, 0, -1.5], [1]]],
+  hop: [560, [[0], [.14, 0, 0, 0, 1.05, .93], [.42, 0, 0, -13, .97, 1.04], [.66, 0, 0, 0, 1.05, .94], [.84, 0, 0, 0, .99, 1.015], [1]]],
+  kich: [1250, [[0], [.42, -7, 0, 0, .98, 1.04], [.56, -8, 0, 0, .98, 1.05], [.62, 9, 4, 0, 1.05, .92], [.74, -3], [.86, 1.5], [1]]],
+  obrot: [640, [[0], [.18, 8, 3], [.4, 8, 3], [.62, -6, -2], [.82, 2], [1]], 1], strach: [520, [[0], [.12, 0, 0, 0, 1.08, .86], [.38, -5, 0, -18, .95, 1.07], [.62, 3, 0, 0, 1.08, .9], [.82, -1.5], [1]]]
+};
+let reB = {};
+function reaguj(kto, co) {
+  const e = $(kto === 'mag' ? 'kr_mag' : 'kr_szop'), [d, kl, los_] = REA[co], z = los_ && random() < .5 ? -1 : 1, p = kto === 'mag' ? 'translateX(-50%) ' : ''; e.style.transformOrigin = '50% 94%'; reB[kto]?.cancel();
+  reB[kto] = e.animate(kl.map(([t, a = 0, x = 0, y = 0, sx = 1, sy = 1]) => ({ offset: t, transform: `${p}translate(${x * z}px,${y}px) rotate(${a * z}deg) scale(${sx},${sy})` })), { duration: d, easing: 'ease-in-out' });
+  if (kram.oglad) $('kr_linie').animate([{ opacity: 1 }, { opacity: .15, offset: .15 }, { opacity: .15, offset: .85 }, { opacity: 1 }], d); // nitka nie buja się z figurką, więc na chwilę blednie
+}
+function napisKr(txt, ms) { const e = document.createElement('span'); e.className = 'kr_mowi'; e.textContent = tl(txt); $('kr_postac').append(e); e.animate([{ opacity: 0, transform: 'translate(-50%,6px) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.08)', offset: .15 }, { opacity: 1, transform: 'translate(-50%,0)', offset: .7 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: ms, fill: 'forwards' }).onfinish = () => e.remove(); }
+const DOTYK = {
+  mag: [() => { reaguj('mag', 'buja'); dzw('stuk', .8); }, () => { reaguj('mag', 'nie'); dzw('karta'); }, () => { // unosi różdżki, a kryształy błyskają
+    reaguj('mag', 'hop'); dzw(PDR.r[0]); const c = $('kr_mag').getBoundingClientRect(), [bx, by, , sk] = FIG.mag; rozdzki().forEach((k, i) => { if (!k) return; const b = document.createElement('div'); b.className = 'rozblysk'; b.style.cssText = `left:${c.left + (bx + CZUB[i][0] / sk - 75) / 460 * c.width}px;top:${c.top + (by - CZUB[i][1] / sk - 40) / 440 * c.height}px;--kol:${W[k].kol};--r:${c.width * .13}px`; b.innerHTML = '<img src="g/blysk.webp?v=77" alt="" decoding="sync"><i></i>'; document.body.append(b); setTimeout(() => b.remove(), 600); });
+  }, () => { const K = kram; reaguj('mag', 'kich'); dzw('wdech'); setTimeout(() => { if (kram !== K) return; dzw('kich'); napisKr('PSIK!', 900); reaguj('szop', 'strach'); }, 730); }],
+  szop: [() => { reaguj('szop', 'hop'); dzw(ma('kaczka') ? 'kwak' : 'szop'); }, () => { reaguj('szop', 'obrot'); dzw('szop'); }, () => { reaguj('szop', 'nie'); dzw('stuk', .6); }]
+}, dotN = { mag: -1, szop: -1 };
+function dotkniety(e, x, y) { // liczy się narysowana postać z małym zapasem na palec, a nie cały prostokąt
+  const r = e.getBoundingClientRect(), s = e.width / r.width, R = 9 * s, a = (x - r.left) * s - R, b = (y - r.top) * s - R; if (x < r.left - 9 || x > r.right + 9 || y < r.top - 9 || y > r.bottom + 9) return false;
+  const d = e.getContext('2d').getImageData(a, b, R * 2, R * 2).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) return true; return false;
+}
+function dotknijFigury(e) {
+  if (!kram || e.target.closest('.mr')) return; const kto = dotkniety($('kr_szop'), e.clientX, e.clientY) ? 'szop' : dotkniety($('kr_mag'), e.clientX, e.clientY) ? 'mag' : null; if (!kto) return;
+  if (reB.mag?.playState === 'running' && kto === 'mag' && reB.mag.effect.getTiming().duration > 1000) return; // kichnięcia nie przerywamy
+  const l = DOTYK[kto], n = dotN[kto] < 0 ? 0 : (dotN[kto] + 1 + floor(random() * (l.length - 1))) % l.length; dotN[kto] = n; l[n]();
 }
 let krX = 0, krY = 0;
 function rzutKram() { // nowy towar; szóstka daje jedną rzecz za darmo
@@ -103,7 +132,7 @@ function rzutKram() { // nowy towar; szóstka daje jedną rzecz za darmo
   setTimeout(() => { if (kram !== K) return; kram.czeka = 0; $('kr_polka').classList.remove('zbiera'); dzw(n === 6 ? 'dar' : 'karta'); rysKram(1); }, 950);
 }
 function podepnijKram() {
-  $('kr_wroc').onclick = zamknijKram; $('kr_kup').onclick = kupKram; $('kr_rzut').onclick = rzutKram;
+  $('kr_wroc').onclick = zamknijKram; $('kr_kup').onclick = kupKram; $('kr_rzut').onclick = rzutKram; $('kr_postac').addEventListener('pointerdown', dotknijFigury);
   $('kr_polka').onclick = e => { const k = e.target.closest('.tw'); if (!k || kram.czeka) return; kram.wyb = k.dataset.k; kram.na = null; dzw('kulka'); rysKram(); };
   $('kr_miejsca').onclick = e => { const k = e.target.closest('.mr'); if (!k || kram.czeka) return; kram.na = !kram.oglad && !kram.wyb && kram.na === k.dataset.m ? null : k.dataset.m; kram.wyb = null; dzw('kulka'); rysKram(); };
 }
