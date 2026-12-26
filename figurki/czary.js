@@ -85,7 +85,7 @@ function trafZywiol(z, w) { // to, co nowe żywioły robią przy trafieniu; true
 function banka(w, b) { if (w.banka > 0) { w.banka = .01; return; } if (w.m.boss || w.bCd > S.t) { w.wolny = 1; traf(w, b.pryska * .8, 1); return; } if (w.pada) return; w.banka = b.banka; w.wolny = 0; w.bankaP = b.pryska; w.bankaB = b; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.a = 0; } }
 function pekaBanka(w) { w.banka = 0; w.z = 0; w.bCd = S.t + 1.6; dzw('galareta'); S.kregi.push({ x: w.x, y: w.y, r: 52, t: 0, typ: 'woda' }); const k = w.bankaP || 10; for (const o of wZasiegu(w, 54)) if (o !== w) { traf(o, k * .7, sign(o.x - w.x) || 1); if (w.bankaB) dodatki(o, w.bankaB); } traf(w, k, 1); if (w.bankaB) dodatki(w, w.bankaB); }
 function dajChmure(c) { // chmury tego samego rodzaju łączą się w jedną, zamiast nakładać się na siebie
-  const s = S.chmury.find(q => q.typ === c.typ && odl(q, c) < q.r * .75); if (!s) { S.chmury.push(c); return; } s.d = max(s.d, s.t + c.d); s.sila = max(s.sila, c.sila); if (c.bron) s.bron = c.bron;
+  const s = S.chmury.find(q => q.typ === c.typ && odl(q, c) < q.r * .75); if (!s) { S.chmury.push(c); return; } s.d = max(s.d, s.t + c.d); s.sila = max(s.sila, c.sila); if (c.bron) { s.bron = c.bron; s.byl ??= new Set(); }
 }
 const licz = (l, k) => l.reduce((a, q) => a + (q === k), 0);
 function dodatkiNowe(w, b, k, n) { const u = 1 + .25 * razemU(k); /* ulepszenia runy działają też obok różdżki */ // efekty nowych run obok różdżki; n = 1 albo 2, gdy ta sama runa leży po obu stronach
