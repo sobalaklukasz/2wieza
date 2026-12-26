@@ -63,14 +63,24 @@ function otworzKram(p) {
   const id = p ? kluczM(p) : -1; tryb = 'kram'; palec = null; ster.x = ster.y = 0; for (const q in klaw) klaw[q] = 0; if (!PDR.skl[id]) PDR.skl[id] = { l: towarNowy(), rz: 0, dar: 0, wyn: 0 };
   kram = { of: PDR.skl[id], wyb: null, na: null, czeka: 0 }; $('kram').hidden = false; dzw('karta'); zapisz(); rysKram(1);
 }
-function zamknijKram() { if (!kram || kram.czeka) return; if (kram.wyb || kram.na) { kram.wyb = kram.na = null; dzw('stuk', .6); return rysKram(); } sprzatnijLoty(); $('kram').hidden = true; kram = null; tryb = 'gra'; dzw('stuk', .6); zapisz(); }
+function otworzRzeczy(potem) { // ten sam widok maga, ale bez kupowania: pokazuje, gdzie jest która rzecz i co robi
+  tryb = 'kram'; kram = { of: { l: [], rz: 0, dar: 0 }, wyb: null, na: KRM.find(wMiejscu) || KRM[0], czeka: 0, oglad: potem }; $('kram').hidden = false; dzw('karta'); rysKram();
+}
+function zamknijKram() { if (!kram || kram.czeka) return; if (kram.oglad) { const f = kram.oglad; $('kram').hidden = true; kram = null; return f(); } if (kram.wyb || kram.na) { kram.wyb = kram.na = null; dzw('stuk', .6); return rysKram(); } sprzatnijLoty(); $('kram').hidden = true; kram = null; tryb = 'gra'; dzw('stuk', .6); zapisz(); }
 const cenaR = k => kram.of.dar ? 0 : KOSZT[0], cenaRz = () => 5 + 5 * kram.of.rz, cenaWyz = k => KOSZT[lvR(k)], KRM = ['kap', 'szyja', 'pas', 'plecy', 'buty', 'szop'], MON = () => im('moneta3', 'mo');
 function rysFigury() { // mag i szop dokładnie tacy jak na planszy, z tym, co mają na sobie
   const c = $('kr_mag'), k = c.getContext('2d'), o = magObraz().n; c.width = 460; c.height = 440; k.drawImage(o, 75, 40, 460, 440, 0, 0, 460, 440); const s = $('kr_szop'), z = szopObraz().n; s.width = z.width; s.height = z.height; s.getContext('2d').drawImage(z, 0, 0);
 }
+const PKT = { pioro: [256, 168], bursztyn: [290, 324], ksiezyc: [299, 325], czosnek: [285, 322], ksiega: [346, 312], lustro: [345, 306], armata: [349, 304], klepsydra: [260, 366], papryczka: [260, 365], kula: [260, 364], buty: [341, 392] }; // środek rzeczy na obrazku maga
+function rysLinie(zaz) { // od miejsca do rzeczy na figurce biegnie złota nitka z kółkiem na końcu, a przy wybranej jest jaśniejsza
+  const P = $('kr_postac').getBoundingClientRect(), w = $('kr_linie'), r = e => e.getBoundingClientRect(), M = r($('kr_mag')), Z = r($('kr_szop')); w.setAttribute('viewBox', `0 0 ${P.width} ${P.height}`);
+  const l = KRM.map(m => { const k = wMiejscu(m), g = document.querySelector(`.mr.${m} span`); if (!k || !g || !kram.oglad && m !== zaz) return ''; const G = r(g), q = PKT[k], x = (q ? M.left + (q[0] - 75) / 460 * M.width : Z.left + .42 * Z.width) - P.left, y = (q ? M.top + (q[1] - 40) / 440 * M.height : Z.top + .66 * Z.height) - P.top;
+    const gx = G.left + G.width / 2 - P.left, gy = G.top + G.height / 2 - P.top, d = hypot(x - gx, y - gy) || 1, R = m === zaz ? 17 : 5, o = G.width / 2 + 3, f = n => [gx + (x - gx) * n / d, gy + (y - gy) * n / d], [a, b] = f(o), [c, e] = f(max(o, d - R)); return `<g class="${m === zaz ? 'jest' : ''}"><path d="M${a} ${b}L${c} ${e}"/><circle cx="${x}" cy="${y}" r="${R}"/></g>`; });
+  w.innerHTML = l.join('');
+}
 function rysKram(nowe) {
-  const { of, wyb, na, czeka } = kram, zaz = wyb ? GDZIE[wyb] : na, kar = !!(wyb || na); if (PDR.okno) S.ile = 999; $('kram').classList.toggle('zk', kar); $('kasa4').textContent = S.ile; rysFigury();
-  $('kr_miejsca').innerHTML = KRM.map(m => { const k = wMiejscu(m), p = k ? lvR(k) : 0, ul = k && p < NAJR && S.ile >= cenaWyz(k) && !wyb; return `<button class="mr ${m} ${k ? '' : 'pu'} ${zaz === m ? 'jest' : ''}" data-m="${m}" aria-label="${NA[m]}${k ? ': ' + T[k].nazwa : ''}"><span>${im('gn_m' + (p || 1), 'tlo')}${k ? im('t_' + k, 'rz') + `<b>${RZYM[p]}</b>` : ''}${ul ? '<u>+</u>' : ''}</span><small>${NA[m]}</small></button>`; }).join('');
+  const { of, wyb, na, czeka } = kram, zaz = wyb ? GDZIE[wyb] : na, kar = !!(wyb || na), og = !!kram.oglad; $('kr_tytul').textContent = og ? 'Twoje rzeczy' : 'Kupiec'; if (PDR.okno) S.ile = 999; $('kram').classList.toggle('zk', kar); $('kasa4').textContent = S.ile; rysFigury();
+  $('kr_miejsca').innerHTML = KRM.map(m => { const k = wMiejscu(m), p = k ? lvR(k) : 0, ul = k && p < NAJR && S.ile >= cenaWyz(k) && !wyb && !og; return `<button class="mr ${m} ${k ? '' : 'pu'} ${zaz === m ? 'jest' : ''}" data-m="${m}" aria-label="${NA[m]}${k ? ': ' + T[k].nazwa : ''}"><span>${im('gn_m' + (p || 1), 'tlo')}${k ? im('t_' + k, 'rz') + `<b>${RZYM[p]}</b>` : ''}${ul ? '<u>+</u>' : ''}</span><small>${NA[m]}</small></button>`; }).join(''); rysLinie(zaz);
   if (!kar) {
     $('kr_polka').innerHTML = [0, 1, 2].map(n => { const k = of.l[n]; if (!k) return '<i class="sprz">Sprzedane</i>'; const c = cenaR(k); return `<button class="tw ${nowe ? 'nowa' : ''} ${S.ile < c ? 'drogo' : ''}" data-k="${k}" style="--n:${n}">${im('t_' + k)}<b>${T[k].nazwa}</b><span>${POZR[k][0]}</span><i>${c ? MON() + c : 'Za darmo'}</i></button>`; }).join('');
     const jest = Object.keys(T).some(k => wolnaRzecz(k) && !of.l.includes(k)); $('kr_rzut').disabled = !!czeka || of.dar || S.ile < cenaRz() || !jest; $('kr_cena').textContent = cenaRz(); $('kr_napis').className = of.dar ? 'dar' : ''; $('kr_napis').textContent = czeka ? 'Kość się toczy…' : of.dar ? 'Szóstka! Weź jedną rzecz za darmo' : przedmioty.length ? 'Dotknij rzeczy na sobie, by ją ulepszyć' : 'Szóstka na kości to rzecz za darmo'; return;
@@ -78,13 +88,13 @@ function rysKram(nowe) {
   const e = $('kr_karta'), b = $('kr_kup'); let c = 0, t = '';
   if (wyb) { const o = wMiejscu(GDZIE[wyb]); c = cenaR(wyb); t = o ? 'Zamień' : 'Kup'; e.innerHTML = `<div class="para">${o ? im('t_' + o, 'st') + '<s>›</s>' : ''}${im('t_' + wyb)}</div><b>${T[wyb].nazwa}</b><p>${POZR[wyb][0]}</p>${T[wyb].minus ? `<p class="minus">${T[wyb].minus}</p>` : ''}${o ? `<p class="oddaje"><small>zdejmujesz:</small> <small>${T[o].nazwa}</small> <small>${RZYM[lvR(o)]}</small><br><small>kupiec odda za nią</small> <em>${zwrot(o)}</em> ${MON()}</p>` : `<p class="oddaje"><small>miejsce:</small> <small>${NA[GDZIE[wyb]]}</small></p>`}`; }
   else { const k = wMiejscu(na), p = k ? lvR(k) : 0; if (!k) { e.innerHTML = `<b>${NA[na]}</b><p>To miejsce jest puste</p><p class="oddaje">${Object.keys(GDZIE).filter(q => GDZIE[q] === na && T[q]).map(q => im('t_' + q)).join('')}</p>`; b.hidden = true; return; }
-    t = 'Ulepsz'; c = p < NAJR ? cenaWyz(k) : -1; e.innerHTML = `<div class="nag">${im('t_' + k)}<b>${T[k].nazwa}</b></div><ol>${POZR[k].map((o, n) => `<li class="${n < p ? 'ma' : n === p ? 'na' : ''}"><i>${RZYM[n + 1]}</i><span>${o}</span></li>`).join('')}</ol>${T[k].minus ? `<p class="minus">${T[k].minus}</p>` : ''}`; }
-  b.hidden = false; b.disabled = !!czeka || c < 0 || S.ile < c; b.innerHTML = c < 0 ? '<span class="maks">Najwyższy poziom</span>' : S.ile < c ? `<span>Brakuje</span> ${MON()}${c - S.ile}` : `<span>${t}</span> ${c ? MON() + c : ''}`;
+    t = 'Ulepsz'; c = p < NAJR ? cenaWyz(k) : -1; e.innerHTML = `<div class="nag">${im('t_' + k)}<b>${T[k].nazwa}</b></div><ol>${POZR[k].map((o, n) => `<li class="${n === (og ? p - 1 : p) ? 'na' : n < p ? 'ma' : ''}"><i>${RZYM[n + 1]}</i><span>${o}</span></li>`).join('')}</ol>${T[k].minus ? `<p class="minus">${T[k].minus}</p>` : ''}`; }
+  b.hidden = og; b.disabled = !!czeka || c < 0 || S.ile < c; b.innerHTML = c < 0 ? '<span class="maks">Najwyższy poziom</span>' : S.ile < c ? `<span>Brakuje</span> ${MON()}${c - S.ile}` : `<span>${t}</span> ${c ? MON() + c : ''}`;
 }
 function kupKram() { // moneta leci do miejsca na postaci, a rzecz od razu widać na figurce
   const { of, wyb, na } = kram, K = kram, k = wyb || wMiejscu(na); if (!k || kram.czeka) return; const c = wyb ? cenaR(k) : lvR(k) < NAJR ? cenaWyz(k) : -1; if (c < 0 || S.ile < c) return; const m = GDZIE[k];
   kram.czeka = 1; S.ile -= c; if (wyb) { zaloz(k); of.l = of.l.map(q => q === k ? null : q); of.dar = 0; } else zmienZycie(() => { PDR.prp[k] = lvR(k) + 1; }); zapisz(); dzw('moneta'); $('kr_kup').disabled = true; $('kasa4').textContent = S.ile;
-  lec(wyb ? `g/t_${k}.webp?v=69` : 'g/moneta3.webp?v=69', srEl($(wyb ? 'kr_karta' : 'kr_kup'), wyb ? .22 : .16), srEl(document.querySelector(`.mr.${m} span`), .6), 420, 46, () => { if (kram !== K) return; kram.czeka = 0; if (wyb) kram.wyb = null; rysKram(); const e = document.querySelector(`.mr.${m} span`); if (e) { e.classList.add('wpada'); rozblysk(e, lvR(k) === NAJR ? '#ffc24a' : '#e9d9a8', 1.1); } dzw(lvR(k) === NAJR ? 'dar' : 'karta'); const f = $(m === 'szop' ? 'kr_szop' : 'kr_mag'); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
+  lec(wyb ? `g/t_${k}.webp?v=70` : 'g/moneta3.webp?v=70', srEl($(wyb ? 'kr_karta' : 'kr_kup'), wyb ? .22 : .16), srEl(document.querySelector(`.mr.${m} span`), .6), 420, 46, () => { if (kram !== K) return; kram.czeka = 0; if (wyb) kram.wyb = null; rysKram(); const e = document.querySelector(`.mr.${m} span`); if (e) { e.classList.add('wpada'); rozblysk(e, lvR(k) === NAJR ? '#ffc24a' : '#e9d9a8', 1.1); } dzw(lvR(k) === NAJR ? 'dar' : 'karta'); const f = $(m === 'szop' ? 'kr_szop' : 'kr_mag'); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
 }
 let krX = 0, krY = 0;
 function rzutKram() { // nowy towar; szóstka daje jedną rzecz za darmo
@@ -95,5 +105,5 @@ function rzutKram() { // nowy towar; szóstka daje jedną rzecz za darmo
 function podepnijKram() {
   $('kr_wroc').onclick = zamknijKram; $('kr_kup').onclick = kupKram; $('kr_rzut').onclick = rzutKram;
   $('kr_polka').onclick = e => { const k = e.target.closest('.tw'); if (!k || kram.czeka) return; kram.wyb = k.dataset.k; kram.na = null; dzw('kulka'); rysKram(); };
-  $('kr_miejsca').onclick = e => { const k = e.target.closest('.mr'); if (!k || kram.czeka) return; kram.na = !kram.wyb && kram.na === k.dataset.m ? null : k.dataset.m; kram.wyb = null; dzw('kulka'); rysKram(); };
+  $('kr_miejsca').onclick = e => { const k = e.target.closest('.mr'); if (!k || kram.czeka) return; kram.na = !kram.oglad && !kram.wyb && kram.na === k.dataset.m ? null : k.dataset.m; kram.wyb = null; dzw('kulka'); rysKram(); };
 }
