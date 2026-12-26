@@ -3,7 +3,7 @@
    W g/logo.webp są dwie warstwy, jedna pod drugą: u góry litery, które stoją, niżej szop z liną i środkowym Z. Druga warstwa odchyla się cała wokół jego stóp. */
 const Logo = (() => {
   const LW = 1100, LH = 428, GRAN = [0, 242, 312, 457, 645, 803, 937, 1100], STOPY = [320, 238], BOK = 30, GORA = 30, DOL = 60, LUZ = 3; // GRAN: granice liter; LUZ: która litera jest na linie
-  const { sin, min, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=53'; let ciemne = null;
+  const { sin, min, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=54'; let ciemne = null;
   const plotno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function zgas() { const c = plotno(LW, LH * 2), g = c.getContext('2d'); g.drawImage(obr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH * 2); ciemne = c; }
   function nowe(e) { // jeden napis na jednym ekranie
