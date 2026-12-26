@@ -79,7 +79,7 @@ const ZES = {}, LAZ = {}; let zestaw = -1, wczytuje = 0;
 const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'kupiec', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos'];
 const EFEKTY = ['e_dym', 'e_fala', 'e_grom', 'e_jad', 'e_kamienie', 'e_kolce', 'e_kwiat', 'e_meteor', 'e_plusk', 'e_slup', 'e_wir', 'e_zderzenie', 'kaluza1', 'kaluza2', 'kaluza3', 'kaluza4', 'z_woda', 'z_trucizna', 'z_swiatlo', 'z_smierc', 'z_kamien', 'z_pustka'];
 const ELEM = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 's1', 's2', 's3', 's4', 's5', 'k1', 'k2', 'k3', 'k4', 'b1', 'b2', 'b3'], PLIKI = [...Array.from({ length: 12 }, (_, i) => 'h0_' + i), 'bruk', 'r_ld', 'r_pd', 'r_lg', 'r_pg', ...ELEM.flatMap(n => ['l_' + n, 'c_' + n])];
-function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=42`; }); }
+function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=43`; }); }
 function laz(n) { if (I[n]) return I[n]; if (!LAZ[n]) { LAZ[n] = 1; obrazek(n).then(i => { I[n] = i; }, () => { setTimeout(() => { LAZ[n] = 0; }, 4000); }); } return null; } // obrazek, który doczytuje się dopiero, gdy jest potrzebny
 function potworyKrainy(nr) { const l = new Set(nr > 3 ? ['wampir'] : []); for (const p of KRAINY[nr].m) for (const n of p.fale.flat()) { const k = goly(n); l.add(k); for (const s of M[k].slugi || []) l.add(s); } if (nr > 1) l.add('kupiec'); return [...l].filter(k => NOWE_FIG.includes(k)); }
 function zloty(i) { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffb52e'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'source-over'; k.globalAlpha = .22; k.fillStyle = '#ffc23a'; k.fillRect(0, 0, c.width, c.height); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c; }
@@ -99,7 +99,7 @@ function ustawZestaw(nr) { // podmienia kafle i drzewa na zestaw krainy i przyci
   for (const k in SYL) delete SYL[k]; gotowe.clear(); kamDane = null; for (const k in ZES) if (+k && +k !== nr) delete ZES[k]; zestaw = nr;
 }
 async function wejdzDo(nr) { // ekran ładowania z tytułem gry i nazwą krainy
-  const K = KRAINY[nr]; if (zestaw === nr && potworyKrainy(nr).every(n => V[n])) return; wczytuje = 1; const e = $('ladowanie'); e.hidden = false; e.classList.remove('znika'); $('laduje').hidden = false; $('laduje').textContent = K.nazwa; e.querySelector('.tlo').src = 'g/lad2.webp?v=42'; /* między krainami mag i szop idą dalej */ cel_lad = lad = 0; const pasek = ladowanie();
+  const K = KRAINY[nr]; if (zestaw === nr && potworyKrainy(nr).every(n => V[n])) return; wczytuje = 1; const e = $('ladowanie'); e.hidden = false; e.classList.remove('znika'); $('laduje').hidden = false; $('laduje').textContent = K.nazwa; e.querySelector('.tlo').src = 'g/lad2.webp?v=43'; /* między krainami mag i szop idą dalej */ cel_lad = lad = 0; const pasek = ladowanie();
   for (let n = 0; ; n++) { try { await wczytajKraine(nr, postep); break; } catch (x) { if (n > 2) { $('laduje').textContent = 'Nie udało się wczytać krainy. Odśwież stronę.'; throw x; } await new Promise(r => setTimeout(r, 900)); } }
   ustawZestaw(nr); await pasek; wczytuje = 0; koniecLadowania();
 }
@@ -154,9 +154,9 @@ function otworzOferte(co, potem) {
 }
 function rysOferte(nowe) {
   const { co, wyb, l } = of_, e = $('wybierz'), o = $('opis2'); e.className = co; $('oferta').querySelector('h1').textContent = { kapelusz: 'Wybierz kapelusz', dar: 'Weź jedno', ksiega: 'Księga reakcji' }[co];
-  if (co === 'kapelusz') { e.innerHTML = l.map(k => `<button role="radio" data-k="${k}" aria-checked="${k === wyb}" aria-label="${KAP[k].nazwa}"><img src="g/ki_${k}.webp?v=42" alt=""></button>`).join(''); const K = KAP[wyb]; o.innerHTML = `<b>${K.nazwa}</b><span class="plus">${K.plus}</span><span class="minus">${K.minus}</span>`; }
-  if (co === 'dar') { e.innerHTML = l.map((k, n) => `<button class="towar${nowe ? ' nowa' : ''}" role="radio" data-k="${k}" aria-checked="${k === wyb}" style="--kol:#8a6bb8;--n:${n}"><img src="g/t_${k}.webp?v=42" alt=""><span><b>${T[k].nazwa}</b><em>${T[k].plus}</em>${T[k].minus ? `<em class="minus">${T[k].minus}</em>` : ''}</span></button>`).join(''); o.innerHTML = ''; }
-  if (co === 'ksiega') { const z = Object.keys(REAKCJE); e.innerHTML = PDR.ksiega.filter(k => REAKCJE[k]).map(k => { const [a, b] = k.split('+'); return `<p><img src="g/ru_${a}.webp?v=42" alt="${W[a].nazwa}"><img src="g/ru_${b}.webp?v=42" alt="${W[b].nazwa}"><span>${REAKCJE[k].nazwa}</span></p>`; }).join('') || '<em>Traf wroga dwoma żywiołami</em>'; o.innerHTML = `<b>${PDR.ksiega.length} z ${z.length}</b>`; }
+  if (co === 'kapelusz') { e.innerHTML = l.map(k => `<button role="radio" data-k="${k}" aria-checked="${k === wyb}" aria-label="${KAP[k].nazwa}"><img src="g/ki_${k}.webp?v=43" alt=""></button>`).join(''); const K = KAP[wyb]; o.innerHTML = `<b>${K.nazwa}</b><span class="plus">${K.plus}</span><span class="minus">${K.minus}</span>`; }
+  if (co === 'dar') { e.innerHTML = l.map((k, n) => `<button class="towar${nowe ? ' nowa' : ''}" role="radio" data-k="${k}" aria-checked="${k === wyb}" style="--kol:#8a6bb8;--n:${n}"><img src="g/t_${k}.webp?v=43" alt=""><span><b>${T[k].nazwa}</b><em>${T[k].plus}</em>${T[k].minus ? `<em class="minus">${T[k].minus}</em>` : ''}</span></button>`).join(''); o.innerHTML = ''; }
+  if (co === 'ksiega') { const z = Object.keys(REAKCJE); e.innerHTML = PDR.ksiega.filter(k => REAKCJE[k]).map(k => { const [a, b] = k.split('+'); return `<p><img src="g/ru_${a}.webp?v=43" alt="${W[a].nazwa}"><img src="g/ru_${b}.webp?v=43" alt="${W[b].nazwa}"><span>${REAKCJE[k].nazwa}</span></p>`; }).join('') || '<em>Traf wroga dwoma żywiołami</em>'; o.innerHTML = `<b>${PDR.ksiega.length} z ${z.length}</b>`; }
   $('wez').disabled = wyb === null && co !== 'ksiega'; $('wez').textContent = { kapelusz: 'Zakładam', dar: wyb ? 'Biorę' : 'Wybierz rzecz', ksiega: 'Wróć' }[co];
 }
 function wezOferte() {
@@ -174,11 +174,11 @@ const bylGuz = ['', ''];
 function guziki() {
   const gra_ = tryb === 'gra' && S && !S.koniec && !S.pokaz; for (const n of [0, 1]) {
     const e = $(n ? 'ratunek' : 'atak'), k = PDR ? n < PDR.guz && PDR.p[n] : n ? 'test' : null, jest = gra_ && !!k; if (e.hidden === jest) e.hidden = !jest; if (!jest) continue;
-    if (bylGuz[n] !== k) { bylGuz[n] = k; const [a, b] = e.querySelectorAll('img'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=42`; b.hidden = k === 'test'; if (k !== 'test') { b.src = `g/ru_${k}.webp?v=42`; e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
+    if (bylGuz[n] !== k) { bylGuz[n] = k; const [a, b] = e.querySelectorAll('img'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=43`; b.hidden = k === 'test'; if (k !== 'test') { b.src = `g/ru_${k}.webp?v=43`; e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
     const cd = PDR ? S.cd[n] / (S.cdm[n] || 1) : max(0, S.mag.ratunek) / czasTarczy(), il = Math.round((1 - cd) * 100); if (e.il !== il) { e.il = il; e.style.setProperty('--ile', il + '%'); }
     e.classList.toggle('podpowiedz', !!PDR && !(PDR.uzyte >> n & 1) && cd <= 0 && S.wrogowie.some(zywy));
   }
 }
 function rysTytul(w, h) { // nazwa krainy na początku drogi
-  const q = S.tytul; if (!q || S.t > q.d) return; const al = min(1, S.t / .4) * min(1, (q.d - S.t) / .6); g.save(); g.globalAlpha = al; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 40px Palatino Linotype,Palatino,Georgia,serif'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#0d0a1ee0'; g.strokeText(tl(q.txt), w / 2, h * .18); g.fillStyle = '#ffd98a'; g.fillText(tl(q.txt), w / 2, h * .18); g.restore();
+  const q = S.tytul; if (!q || S.t > q.d) return; const al = min(1, S.t / .4) * min(1, (q.d - S.t) / .6); g.save(); g.globalAlpha = al; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 46px ${CZCION}`; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#0d0a1ee0'; g.strokeText(tl(q.txt), w / 2, h * .18); g.fillStyle = '#ffd98a'; g.fillText(tl(q.txt), w / 2, h * .18); g.restore();
 }

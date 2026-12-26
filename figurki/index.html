@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>WIZZZRD: test Figurek</title>
-<link rel="preload" as="image" href="g/lad.webp?v=42">
-<link rel="preload" as="image" href="g/logo.webp?v=42">
-<link rel="stylesheet" href="styl.css?v=42">
+<link rel="preload" as="image" href="g/lad.webp?v=43">
+<link rel="preload" as="image" href="g/logo.webp?v=43">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@800&family=Grenze:wght@600;700&display=swap">
+<link rel="stylesheet" href="styl.css?v=43">
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <main id="start" hidden>
-  <div class="scena"><img class="tlo" src="g/menu.webp?v=42" alt=""><i class="blask ogien"></i><i class="blask lod"></i><i class="blask piorun"></i><i class="blask okna"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
+  <div class="scena"><img class="tlo" src="g/menu.webp?v=43" alt=""><i class="blask ogien"></i><i class="blask lod"></i><i class="blask piorun"></i><i class="blask okna"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
   <h1 class="tytul" aria-label="WIZZZRD"></h1>
   <button id="podroz" class="plyta zloto">Podróż</button>
   <button id="walka" class="plyta drewno">Szybka walka</button>
@@ -22,11 +24,11 @@
 
 <header id="gora">
   <ol id="droga" aria-hidden="true"></ol>
-  <button id="opcje_ik" aria-label="Opcje"><img src="g/ik_kolo.webp?v=42" alt=""></button>
+  <button id="opcje_ik" aria-label="Opcje"><img src="g/ik_kolo.webp?v=43" alt=""></button>
 </header>
-<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=42" alt=""><img src="g/w_serce1.webp?v=42" alt="" hidden><img src="g/w_serce2.webp?v=42" alt="" hidden><img src="g/w_serce3.webp?v=42" alt="" hidden><img src="g/w_serce4.webp?v=42" alt="" hidden><img src="g/w_serce5.webp?v=42" alt="" hidden></div>
+<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=43" alt=""><img src="g/w_serce1.webp?v=43" alt="" hidden><img src="g/w_serce2.webp?v=43" alt="" hidden><img src="g/w_serce3.webp?v=43" alt="" hidden><img src="g/w_serce4.webp?v=43" alt="" hidden><img src="g/w_serce5.webp?v=43" alt="" hidden></div>
 
-<div id="monety" role="img" hidden><img src="g/moneta3.webp?v=42" alt=""><b></b></div>
+<div id="monety" role="img" hidden><img src="g/moneta3.webp?v=43" alt=""><b></b></div>
 
 <button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img src="g/przycisk_ratunek.webp" alt=""><img class="ru" alt="" hidden><i></i></button>
 <button id="atak" hidden aria-label="Atak"><img alt=""><img class="ru" alt=""><i></i></button>
@@ -39,18 +41,18 @@
 </main>
 
 <section id="sklep" hidden aria-label="Sklep">
-  <p class="portfel"><img src="g/moneta3.webp?v=42" alt="Monety"><b id="kasa"></b></p>
+  <p class="portfel"><img src="g/moneta3.webp?v=43" alt="Monety"><b id="kasa"></b></p>
   <div id="pudlo"><div id="towary" role="radiogroup" aria-label="Towary"></div></div>
   <p id="znizka" aria-live="polite"></p>
   <div id="lada">
-    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=42" alt="" class="s1"><img src="g/kosc2.webp?v=42" alt="" class="s2"><img src="g/kosc3.webp?v=42" alt="" class="s3"><img src="g/kosc4.webp?v=42" alt="" class="s4"><img src="g/kosc5.webp?v=42" alt="" class="s5"><img src="g/kosc6.webp?v=42" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=42" alt="Cena rzutu:"><b></b></i></button>
+    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=43" alt="" class="s1"><img src="g/kosc2.webp?v=43" alt="" class="s2"><img src="g/kosc3.webp?v=43" alt="" class="s3"><img src="g/kosc4.webp?v=43" alt="" class="s4"><img src="g/kosc5.webp?v=43" alt="" class="s5"><img src="g/kosc6.webp?v=43" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=43" alt="Cena rzutu:"><b></b></i></button>
     <button id="kup" class="glowny"></button>
   </div>
   <button id="dalej" class="drugi">W drogę</button>
 </section>
 
 <section id="palenisko" hidden aria-label="Ognisko">
-  <p class="portfel"><img src="g/moneta3.webp?v=42" alt="Monety"><b id="kasa2"></b></p>
+  <p class="portfel"><img src="g/moneta3.webp?v=43" alt="Monety"><b id="kasa2"></b></p>
   <h1>Wzmocnij kryształ</h1>
   <div id="krysztaly" role="radiogroup" aria-label="Kryształ"></div>
   <p id="ul_info" hidden>Moc idzie z runą: w różdżce, obok i na przycisku</p>
@@ -60,12 +62,12 @@
 
 <section id="tablica" hidden aria-label="Runy">
   <div id="deska"><svg id="linie" viewBox="0 0 100 100" aria-hidden="true"></svg><canvas id="plyn" aria-hidden="true"></canvas><canvas id="mag_t" aria-hidden="true"></canvas><div id="gniazda"></div></div>
-  <div id="rog"><button id="do_kapelusza" aria-label="Zmień kapelusz" hidden><img alt=""></button><button id="do_ksiegi" aria-label="Księga reakcji" hidden><img src="g/ksiega_ik.webp?v=42" alt=""></button></div>
-  <p class="portfel maly"><img src="g/moneta3.webp?v=42" alt="Monety"><b id="kasa3"></b></p>
+  <div id="rog"><button id="do_kapelusza" aria-label="Zmień kapelusz" hidden><img alt=""></button><button id="do_ksiegi" aria-label="Księga reakcji" hidden><img src="g/ksiega_ik.webp?v=43" alt=""></button></div>
+  <p class="portfel maly"><img src="g/moneta3.webp?v=43" alt="Monety"><b id="kasa3"></b></p>
   <div id="polka"><div id="g_p1"></div><div id="torba" role="group" aria-label="Torba z runami"></div><div id="g_p0"></div></div>
   <div id="rzeczy" role="group" aria-label="Przedmioty" hidden></div>
   <p id="opisy" aria-live="polite"></p>
-  <div id="spod"><button id="do_ulepszen">Ulepsz <span><img src="g/moneta3.webp?v=42" alt=""><b></b></span></button><button id="w_droge" class="glowny">W drogę</button></div>
+  <div id="spod"><button id="do_ulepszen">Ulepsz <span><img src="g/moneta3.webp?v=43" alt=""><b></b></span></button><button id="w_droge" class="glowny">W drogę</button></div>
 </section>
 <img id="duch" alt="" hidden><img id="trzymana" alt="" hidden>
 
@@ -76,18 +78,18 @@
   <button id="wez" class="glowny"></button>
 </section>
 
-<div id="galka" hidden aria-hidden="true"><img src="g/gal_podst.webp?v=42" alt=""><img src="g/gal_kulka.webp?v=42" alt=""></div>
-<div id="strzalki" hidden aria-hidden="true"><img src="g/klawisz.webp?v=42" alt=""><img src="g/klawisz.webp?v=42" alt=""><img src="g/klawisz.webp?v=42" alt=""><img src="g/klawisz.webp?v=42" alt=""></div>
+<div id="galka" hidden aria-hidden="true"><img src="g/gal_podst.webp?v=43" alt=""><img src="g/gal_kulka.webp?v=43" alt=""></div>
+<div id="strzalki" hidden aria-hidden="true"><img src="g/klawisz.webp?v=43" alt=""><img src="g/klawisz.webp?v=43" alt=""><img src="g/klawisz.webp?v=43" alt=""><img src="g/klawisz.webp?v=43" alt=""></div>
 <p id="opowiesc" hidden aria-live="polite"></p>
 
 <section id="opcje" hidden role="dialog" aria-modal="true" aria-label="Opcje"><div id="o_deska">
-  <button id="o_x" aria-label="Zamknij"><img src="g/ik_x.webp?v=42" alt=""></button>
-  <div id="o_dzwiek"><button id="o_cisza" aria-label="Dźwięk"><img src="g/ik_glos.webp?v=42" alt=""></button><input id="o_glos" type="range" min="0" max="100" aria-label="Głośność"></div>
+  <button id="o_x" aria-label="Zamknij"><img src="g/ik_x.webp?v=43" alt=""></button>
+  <div id="o_dzwiek"><button id="o_cisza" aria-label="Dźwięk"><img src="g/ik_glos.webp?v=43" alt=""></button><input id="o_glos" type="range" min="0" max="100" aria-label="Głośność"></div>
   <h2>Sterowanie</h2>
-  <div id="o_ster" role="radiogroup" aria-label="Sterowanie"><button role="radio" data-s="palec" aria-label="Joystick pod palcem"><img src="g/st_palec.webp?v=42" alt=""></button><button role="radio" data-s="stala" aria-label="Stały joystick"><img src="g/st_stala.webp?v=42" alt=""></button><button role="radio" data-s="strzalki" aria-label="Strzałki"><img src="g/st_strzalki.webp?v=42" alt=""></button><button role="radio" data-s="idz" aria-label="Dotknij, by iść"><img src="g/st_idz.webp?v=42" alt=""></button></div>
+  <div id="o_ster" role="radiogroup" aria-label="Sterowanie"><button role="radio" data-s="palec" aria-label="Joystick pod palcem"><img src="g/st_palec.webp?v=43" alt=""></button><button role="radio" data-s="stala" aria-label="Stały joystick"><img src="g/st_stala.webp?v=43" alt=""></button><button role="radio" data-s="strzalki" aria-label="Strzałki"><img src="g/st_strzalki.webp?v=43" alt=""></button><button role="radio" data-s="idz" aria-label="Dotknij, by iść"><img src="g/st_idz.webp?v=43" alt=""></button></div>
   <p id="o_opis" aria-live="polite"></p>
   <h2>Język</h2>
-  <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img src="g/fl_pl.webp?v=42" alt=""></button><button role="radio" data-j="en" aria-label="English"><img src="g/fl_en.webp?v=42" alt=""></button></div>
+  <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img src="g/fl_pl.webp?v=43" alt=""></button><button role="radio" data-j="en" aria-label="English"><img src="g/fl_en.webp?v=43" alt=""></button></div>
   <button id="o_menu" class="plyta drewno">Do menu</button>
   <button id="o_reset" hidden></button>
 </div></section>
@@ -101,16 +103,16 @@
   <button id="inna" class="drugi">Inny kryształ</button>
 </section>
 
-<div id="ladowanie"><div class="scena"><img class="tlo" src="g/lad.webp?v=42" alt=""><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
+<div id="ladowanie"><div class="scena"><img class="tlo" src="g/lad.webp?v=43" alt=""><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
   <div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
-<script src="jezyk.js?v=42"></script>
-<script src="logo.js?v=42"></script>
-<script src="kafle.js?v=42"></script>
-<script src="krainy.js?v=42"></script>
-<script src="czary.js?v=42"></script>
-<script src="podroz.js?v=42"></script>
-<script src="gra.js?v=42"></script>
-<script src="opcje.js?v=42"></script>
+<script src="jezyk.js?v=43"></script>
+<script src="logo.js?v=43"></script>
+<script src="kafle.js?v=43"></script>
+<script src="krainy.js?v=43"></script>
+<script src="czary.js?v=43"></script>
+<script src="podroz.js?v=43"></script>
+<script src="gra.js?v=43"></script>
+<script src="opcje.js?v=43"></script>
 </body>
 </html>
