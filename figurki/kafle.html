@@ -4,8 +4,8 @@
 .s{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px 8px}figure{margin:0;text-align:center;font-size:14px}canvas{width:100%;display:block}</style></head><body>
 <h1>Zestaw kafli</h1><p>Numer przy kaflu wystarczy, żeby wskazać go w uwagach. <a href="./">Wróć do gry</a></p>
 <h2>Drogi</h2><div class="s" id="d"></div><h2>Las na brzegach</h2><div class="s" id="b"></div>
-<script src="kafle.js?v=36"></script><script>
-const I={};Promise.all(KAFLE.map(k=>new Promise((ok,z)=>{const i=new Image();i.onload=()=>{I[k]=i;ok()};i.onerror=z;i.src='g/'+k+'.webp?v=36'}))).then(()=>{
+<script src="kafle.js?v=37"></script><script>
+const I={};Promise.all(KAFLE.map(k=>new Promise((ok,z)=>{const i=new Image();i.onload=()=>{I[k]=i;ok()};i.onerror=z;i.src='g/'+k+'.webp?v=37'}))).then(()=>{
 const ile=m=>m.toString(2).split('1').length-1,w=[...Array(64).keys()].sort((a,b)=>ile(a)-ile(b)||a-b);
 const dodaj=(id,c,t)=>{const f=document.createElement('figure');f.append(c,t);document.getElementById(id).append(f)};
 w.forEach(m=>dodaj('d',zlozKafel(I,m%6,m),'D'+m));LAS.forEach((n,i)=>{I[n].style.width='100%';dodaj('b',I[n],'L'+(i+1))});});
