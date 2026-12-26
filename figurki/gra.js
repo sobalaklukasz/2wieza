@@ -84,7 +84,7 @@ function laduj() {
   const reszta = ['mag_cialo', ...[...RUNY.slice(0, 4).flatMap(k => [k, k + 2, k + 3]), 'pusta'].flatMap(k => ['mr_l_' + k, 'mr_p_' + k, 'mr_u_' + k]), 'moneta1', 'moneta2', 'moneta3', 'kruk1', 'kruk2', 'kruk3', 'pekniecie', 'natura', 'pnacza', 'pnacza_p', ...RUNY.map(k => 'ru_' + k), ...Object.keys(T).map(k => 't_' + k)], fig = [...Object.keys(FIG).filter(k => !NOWE_FIG.includes(k) && !/^(mag|ognisko|golemik|widmo)$/.test(k)), 'ognisko1', 'ognisko2', 'ognisko3'];
   const n = [...fig, ...pek, ...reszta, ...KAFLE, 'ogien', 'lod', 'piorun', 'pocisk_potwora', 'stol', 'w_ogien', 'w_lod', 'w_zimno', 'wyb_ogien', 'wyb_lod', ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'od' + i)];
   let jest = 0; n.push('menu', 'mag_menu'); // te dwa tylko po to, żeby menu pojawiło się od razu całe
-  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; postep(++jest / n.length); ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=34'; }))).then(() => {
+  return Promise.all(n.map(k => new Promise((ok, zle) => { const i = new Image(); i.onload = () => { I[k] = i; postep(++jest / n.length); ok(); }; i.onerror = () => zle(new Error('Brak pliku ' + k)); i.src = 'g/' + k + '.webp?v=35'; }))).then(() => {
     ZES[0] = { obr: Object.fromEntries(KAFLE.filter(k => !/^(laczenia|drogi|bruk_nr)$/.test(k)).map(k => [k, I[k]])), listy: [DRZ, NIZ, KRZ] }; ustawZestaw(0); // las zostaje w pamięci, bo z niego jest tło menu
     for (const k of [...fig, ...pek]) V[k] = { n: I[k], b: filtr(I[k], '#fff', .8) };
     I.pekniecie_c = filtr(I.pekniecie, '#070a1a', .8, .6); for (const n of [1, 2, 3]) I['krukc' + n] = filtr(I['kruk' + n], '#02030e', 1, .3);
@@ -118,8 +118,8 @@ const DZW = {
   galareta: k => { // plusk: głuche pacnięcie, rozbryzg i kilka spadających kropel
     const g = min(1.5, k), d = los(.9, 1.12) / k ** .35; ton(120 * d, 50 * d, .11, .11 * g); wiew(700 * d, 2300 * d, 480 * d, .8, .24, .19 * g); szmer(1500 * d, 1.2, .05, .12 * g);
     for (let i = 0; i < 4; i++) { const f = los(260, 520) * d; ton(f, f * 1.9, .045, .022 * g, 'sine', .07 + i * .04 + random() * .03); } },
-  ciernie: () => { wiew(420, 900, 380, .9, .42, .1); for (let i = 0; i < 5; i++) szmer(los(500, 1300), 4, .02, .05, los(.02, .34)); }, // skrzypienie gałęzi
-  kafel: () => { ton(150, 70, .1, .2); szmer(900, 1, .06, .2); },
+  ciernie: () => { wiew(420, 900, 380, .9, .42, .05); for (let i = 0; i < 5; i++) szmer(los(500, 1300), 4, .02, .028, los(.02, .34)); }, // skrzypienie gałęzi
+  kafel: () => { const f = los(.9, 1.15); ton(118 * f, 62 * f, .07, .04); szmer(480 * f, .8, .045, .035); }, // układanie mapy leci seriami, więc każdy stuk jest cichy i miękki
   // ogień: narastający podmuch, trzaskanie i głuche uderzenie przy wybuchu
   ogien: () => { wiew(240, 950, 320, .7, .36, .17); ton(95, 58, .24, .05); for (let i = 0; i < 4; i++) szmer(los(1100, 2400), 3, .014, .06, los(.04, .3)); },
   wybuch: () => { ton(125, 40, .26, .13); wiew(700, 420, 140, .6, .34, .16); for (let i = 0; i < 4; i++) szmer(los(900, 2000), 3, .016, .05, los(.05, .32)); },
@@ -151,7 +151,7 @@ const DZW = {
   kulka: () => ton(700, 520, .05, .05), moneta: () => ton(740, 700, .11, .016),
   bol: () => { ton(240, 80, .2, .2, 'triangle'); szmer(500, 1, .12, .2); }, ratunek: () => { ton(300, 1200, .3, .07, 'triangle'); szmer(4000, .7, .35, .12); }, bum: () => { ton(110, 38, .3, .34); szmer(260, .7, .25, .34); }
 };
-const ODST = { smierc: 1.1, tarcza: .12, trucizna: .15, woda: .12, moneta: .3, pek: .18, rozpad: .22, galareta: .2, rechot: .8, stuk: .08 }; // najkrótsza przerwa między takimi samymi dźwiękami
+const ODST = { smierc: 1.1, tarcza: .12, trucizna: .15, woda: .12, moneta: .3, pek: .18, rozpad: .22, galareta: .2, rechot: .8, stuk: .08, kafel: .085 }; // najkrótsza przerwa między takimi samymi dźwiękami
 const laduje = w => /^(slime|krolowa|utopiec|slimak|krolzab)$/.test(w.k) ? 'galareta' : 'stuk';
 function dzw(n, k = 1) { if (!gra_dzw || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (t - (ostatni[n] || -1) < (ODST[n] || .045)) return; ostatni[n] = t; DZW[n](k); }
 
@@ -813,7 +813,7 @@ function droga() { $('zycie').hidden = tryb === 'wybor'; $('droga').hidden = try
 function wybor() { const zP = PDR; if (PDR && S) zapisz(); PDR = null; MIEJSCA = POKOJE; ustawZestaw(0); $('oferta').hidden = $('tablica').hidden = $('duch').hidden = true; tryb = 'wybor'; dodatkowe = []; przedmioty = []; ulep = {}; $('sklep').hidden = $('palenisko').hidden = true; $('koniec').hidden = $('ratunek').hidden = $('przerwa').hidden = true; $('wybor').hidden = false; if (zP) pokazStart(); palec = null; ster.x = ster.y = 0; nowa(0, true); guziki(); }
 function graj(od) { tryb = 'gra'; $('wybor').hidden = $('koniec').hidden = true; $('ratunek').hidden = !!PDR; nowa(od); }
 function pokazKoniec() { tryb = 'koniec'; $('ratunek').hidden = true; palec = null; ster.x = ster.y = 0; $('koniec').hidden = false; $('koniec').querySelector('h2').textContent = S.wygrana ? 'Królowa leży' : 'Mag leży'; $('wynik').hidden = false; $('zebrane').hidden = $('cdn').hidden = true; $('inna').textContent = 'Inny kryształ'; $('wynik').querySelector('b').textContent = S.ile; $('jeszcze').textContent = S.wygrana ? 'Od nowa' : 'Jeszcze raz'; if (PDR) koniecPodrozy(); $('jeszcze').focus({ preventScroll: true }); }
-$('karty').innerHTML = PIERWSZE.map(k => [k, W[k]]).map(([k, b]) => `<button class="karta" role="radio" data-r="${k}" style="--kol:${b.kol}"><img src="g/r_${k}.webp?v=34" alt=""><b>${b.nazwa}</b><span>${b.opis}</span></button>`).join('');
+$('karty').innerHTML = PIERWSZE.map(k => [k, W[k]]).map(([k, b]) => `<button class="karta" role="radio" data-r="${k}" style="--kol:${b.kol}"><img src="g/r_${k}.webp?v=35" alt=""><b>${b.nazwa}</b><span>${b.opis}</span></button>`).join('');
 $('etapy').innerHTML = POKOJE.map((p, i) => `<button role="radio" data-e="${i}" aria-label="Start od miejsca ${i + 1}"><img src="g/${p.ik}.webp" alt=""></button>`).join('');
 function zaznacz() { document.querySelectorAll('.karta').forEach(k => k.setAttribute('aria-checked', k.dataset.r === rozdzka)); document.querySelectorAll('#etapy button').forEach(k => k.setAttribute('aria-checked', +k.dataset.e === start)); $('dzwiek').classList.toggle('nie', !gra_dzw); }
 $('karty').onclick = e => { const k = e.target.closest('.karta'); if (k) { rozdzka = k.dataset.r; if (S) { S.zetony = []; S.mag.co = {}; } zaznacz(); } };
@@ -847,7 +847,7 @@ function otworzSklep() {
 function rysSklep(nowe) {
   const of = S.stragan.of, k0 = towar; $('kasa').textContent = S.ile;
   $('towary').innerHTML = [0, 1, 2].map(n => { const k = of.karty[n]; if (!k) return '<i class="puste"></i>'; const o = W[k] || T[k], c = cenaT(k);
-    return `<button class="towar${S.ile < c ? ' drogo' : ''}${nowe ? ' nowa' : ''}${W[k] ? ' roz' : ''}" role="radio" data-r="${k}" aria-checked="${k0 === k}" style="--kol:${o.kol || '#8a6bb8'};--n:${n}"><img src="g/${W[k] ? 'r_' : 't_'}${k}.webp?v=34" alt=""><span><b>${o.nazwa}</b><em>${o.plus || o.opis}</em>${o.minus ? `<em class="minus">${o.minus}</em>` : ''}</span><i class="${of.zn || of.dar ? 'taniej' : ''}"><img src="g/moneta1.webp?v=34" alt="Cena:">${c}</i></button>`; }).join('');
+    return `<button class="towar${S.ile < c ? ' drogo' : ''}${nowe ? ' nowa' : ''}${W[k] ? ' roz' : ''}" role="radio" data-r="${k}" aria-checked="${k0 === k}" style="--kol:${o.kol || '#8a6bb8'};--n:${n}"><img src="g/${W[k] ? 'r_' : 't_'}${k}.webp?v=35" alt=""><span><b>${o.nazwa}</b><em>${o.plus || o.opis}</em>${o.minus ? `<em class="minus">${o.minus}</em>` : ''}</span><i class="${of.zn || of.dar ? 'taniej' : ''}"><img src="g/moneta1.webp?v=35" alt="Cena:">${c}</i></button>`; }).join('');
   const c = k0 && cenaT(k0), rz = cenaRzutu(), jest = pula().some(k => !of.karty.includes(k));
   $('kup').disabled = !k0 || S.ile < c || toczy; $('kup').textContent = !k0 ? 'Wybierz kartę' : S.ile < c ? 'Brak monet' : c ? 'Kup za ' + c : 'Weź za darmo';
   $('rzut').disabled = toczy || of.dar || S.ile < rz || !jest; $('rzut').querySelector('b').textContent = rz; $('znizka').className = toczy ? '' : of.dar ? 'dar' : of.wynik === 1 ? 'klatwa' : '';
@@ -873,8 +873,8 @@ let kr = null, ktore = null, wOgniu = [];
 function otworzOgien() { tryb = 'ognisko'; kr = runyMaga()[0]; ktore = null; wOgniu = []; palec = null; ster.x = ster.y = 0; for (const k in klaw) klaw[k] = 0; $('ratunek').hidden = true; $('palenisko').hidden = false; $('odejdz').textContent = PDR ? 'Wróć' : 'W drogę'; $('palenisko').querySelector('h1').textContent = PDR ? 'Wzmocnij runę' : 'Wzmocnij kryształ'; rysOgien(); }
 function rysOgien() {
   const c = cenaU(), l = runyMaga(); $('kasa2').textContent = S.ile;
-  $('krysztaly').innerHTML = l.map(k => `<button class="krysztal" role="radio" data-r="${k}" aria-checked="${k === kr}" aria-label="${W[k].nazwa}" style="--kol:${W[k].kol}"><img src="g/${PDR ? 'ru_' : 'r_'}${k}.webp?v=34" alt=""></button>`).join(''); $('krysztaly').hidden = !PDR && l.length < 2;
-  $('ulepszenia').innerHTML = U[kr].map((u, i) => { const n = stU(kr, i), pelne = n > 2; return `<button class="towar${S.ile < c && !pelne ? ' drogo' : ''}" role="radio" data-i="${i}" aria-checked="${ktore === i}" ${pelne ? 'disabled' : ''} style="--kol:${W[kr].kol}"><img src="g/u_${kr}${i}.webp?v=34" alt=""><span><b>${u.nazwa}</b><em>${u.opis}</em><u aria-label="Stopień ${n} z 3">${[0, 1, 2].map(q => `<s class="${q < n ? 'jest' : ktore === i && q === n ? 'bedzie' : ''}"></s>`).join('')}</u></span>${pelne ? '' : `<i><img src="g/moneta1.webp?v=34" alt="Cena:">${c}</i>`}</button>`; }).join('');
+  $('krysztaly').innerHTML = l.map(k => `<button class="krysztal" role="radio" data-r="${k}" aria-checked="${k === kr}" aria-label="${W[k].nazwa}" style="--kol:${W[k].kol}"><img src="g/${PDR ? 'ru_' : 'r_'}${k}.webp?v=35" alt=""></button>`).join(''); $('krysztaly').hidden = !PDR && l.length < 2;
+  $('ulepszenia').innerHTML = U[kr].map((u, i) => { const n = stU(kr, i), pelne = n > 2; return `<button class="towar${S.ile < c && !pelne ? ' drogo' : ''}" role="radio" data-i="${i}" aria-checked="${ktore === i}" ${pelne ? 'disabled' : ''} style="--kol:${W[kr].kol}"><img src="g/u_${kr}${i}.webp?v=35" alt=""><span><b>${u.nazwa}</b><em>${u.opis}</em><u aria-label="Stopień ${n} z 3">${[0, 1, 2].map(q => `<s class="${q < n ? 'jest' : ktore === i && q === n ? 'bedzie' : ''}"></s>`).join('')}</u></span>${pelne ? '' : `<i><img src="g/moneta1.webp?v=35" alt="Cena:">${c}</i>`}</button>`; }).join('');
   const jest = ktore !== null; $('ulepsz').disabled = !jest || S.ile < c; $('ulepsz').textContent = S.ile < c ? 'Brak monet' : jest ? 'Ulepsz za ' + c : 'Wybierz ulepszenie';
 }
 $('krysztaly').onclick = e => { const k = e.target.closest('.krysztal'); if (k) { kr = k.dataset.r; ktore = null; rysOgien(); } };
