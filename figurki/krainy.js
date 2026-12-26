@@ -3,16 +3,16 @@
    Ładuje się przed podroz.js i gra.js, a z ich funkcji korzysta dopiero w trakcie gry. */
 
 /* c, j: połowa szerokości i wysokości polany w polach; zapis: tu wraca się po przegranej; runa / dar: leży na polanie i trzeba ją podnieść przed walką;
-   skrytka: skrzynia za bramą, którą otwiera podany żywioł; ob: ile miejsc między różdżkami jest otwartych od tego ogniska; oferta: co czeka przy ogniu */
+   skrytka: skrzynia za bramą, którą otwiera podany żywioł (autor kazał je usunąć, żadna kraina ich teraz nie ma); ob: ile miejsc między różdżkami jest otwartych od tego ogniska; oferta: co czeka przy ogniu */
 const KRAINY = [
   { id: '', nazwa: 'Mroczny las', koniec: 'Las za tobą', m: [
     { c: 2, j: 3, fale: [], wieza: 1, zapis: 1 },
     { c: 2, j: 4, fale: [['!slime'], ['slime', 'slime', 'slime']], zapis: 1 },
     { c: 2, j: 5, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']], runa: 'piorun' },
-    { c: 2, j: 5, fale: [['!ropucha'], ['ropucha', 'slime', 'slime']], skrytka: 'ogien' },
+    { c: 2, j: 5, fale: [['!ropucha'], ['ropucha', 'slime', 'slime']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 5, fale: [['ropucha', 'slime', 'slime'], ['ropucha', 'ropucha', 'slime']], runa: 'natura' },
-    { c: 3, j: 5, fale: [['!grzyb'], ['grzyb', 'grzyb', 'slime']], skrytka: 'natura' },
+    { c: 3, j: 5, fale: [['!grzyb'], ['grzyb', 'grzyb', 'slime']] },
     { c: 2, j: 5, fale: [['!duch'], ['duch', 'duch', 'grzyb']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, fale: [['krolowa']], boss: 1 },
@@ -22,11 +22,11 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'kapelusz', ob: 2 },
     { c: 2, j: 5, fale: [['!slimak'], ['slimak', 'slime', 'slime']] },
     { c: 3, j: 5, fale: [['slime', 'slime', 'ropucha'], ['slimak', 'slimak', 'slime']], runa: 'woda', kaluze: 2 },
-    { c: 3, j: 5, fale: [['!komar'], ['komar', 'komar', 'komar'], ['komar', 'komar', 'slimak']], skrytka: 'woda', kaluze: 2 },
+    { c: 3, j: 5, fale: [['!komar'], ['komar', 'komar', 'komar'], ['komar', 'komar', 'slimak']], kaluze: 2 },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 5, fale: [['slimak', 'slime', 'slime', 'slime'], ['ropucha', 'ropucha', 'komar']], runa: 'trucizna', kaluze: 2 },
     { c: 3, j: 5, fale: [['!utopiec'], ['utopiec', 'komar', 'komar']], dar: 'r2', kaluze: 2 },
-    { c: 3, j: 6, fale: [['utopiec', 'utopiec', 'slimak'], ['+ropucha', 'komar', 'komar', 'slime']], skrytka: 'trucizna', kaluze: 3 },
+    { c: 3, j: 6, fale: [['utopiec', 'utopiec', 'slimak'], ['+ropucha', 'komar', 'komar', 'slime']], kaluze: 3 },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 3 },
     { c: 3, j: 6, fale: [['krolzab']], boss: 1, kaluze: 2 }
   ] },
@@ -34,11 +34,11 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'dar' },
     { c: 2, j: 5, fale: [['!pajak'], ['pajak', 'pajak', 'pajak']] },
     { c: 3, j: 5, fale: [['pajak', 'pajak', 'pajak'], ['pajak', 'pajak', 'slimak']], runa: 'zimno' },
-    { c: 3, j: 5, fale: [['!nietoperz'], ['nietoperz', 'nietoperz', 'nietoperz', 'pajak']], skrytka: 'zimno' },
+    { c: 3, j: 5, fale: [['!nietoperz'], ['nietoperz', 'nietoperz', 'nietoperz', 'pajak']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 5, fale: [['golem', 'pajak', 'pajak'], ['pajak', 'pajak', 'pajak', 'nietoperz']], runa: 'kamien' },
     { c: 3, j: 6, fale: [['pajak', 'pajak', 'pajak', 'pajak'], ['!troll'], ['troll', 'nietoperz', 'nietoperz']], dar: 'atak' },
-    { c: 3, j: 5, fale: [['troll', 'pajak', 'pajak'], ['+pajak', 'pajak', 'nietoperz', 'nietoperz']], skrytka: 'kamien' },
+    { c: 3, j: 5, fale: [['troll', 'pajak', 'pajak'], ['+pajak', 'pajak', 'nietoperz', 'nietoperz']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, fale: [['kroltroli']], boss: 1 }
   ] },
@@ -46,11 +46,11 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'dar' },
     { c: 2, j: 5, fale: [['!szkielet'], ['szkielet', 'szkielet', 'szkielet']] },
     { c: 3, j: 5, fale: [['!widmo'], ['widmo', 'widmo', 'szkielet']], runa: 'swiatlo' },
-    { c: 3, j: 5, fale: [['!nagrobek'], ['nagrobek', 'szkielet', 'szkielet']], skrytka: 'swiatlo' },
+    { c: 3, j: 5, fale: [['!nagrobek'], ['nagrobek', 'szkielet', 'szkielet']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, fale: [['szkielet', 'szkielet', 'szkielet', 'szkielet'], ['nagrobek', 'widmo', 'widmo']], dar: 'ratunek' },
     { c: 3, j: 5, fale: [['szkielet', 'szkielet', 'szkielet', 'nietoperz'], ['nagrobek', 'widmo', 'szkielet']], runa: 'smierc' },
-    { c: 3, j: 6, fale: [['nagrobek', 'nagrobek', 'szkielet'], ['+widmo', 'widmo', 'szkielet', 'szkielet']], skrytka: 'smierc' },
+    { c: 3, j: 6, fale: [['nagrobek', 'nagrobek', 'szkielet'], ['+widmo', 'widmo', 'szkielet', 'szkielet']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, fale: [['wampir']], boss: 1 }
   ] },
@@ -58,11 +58,11 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'dar' },
     { c: 2, j: 5, fale: [['!zbroja'], ['zbroja', 'zbroja']] },
     { c: 3, j: 5, fale: [['!astrolab'], ['astrolab', 'zbroja', 'zbroja']], dar: 'czysta' },
-    { c: 3, j: 5, fale: [['!gargulec'], ['gargulec', 'gargulec', 'astrolab']], skrytka: 'czysta' },
+    { c: 3, j: 5, fale: [['!gargulec'], ['gargulec', 'gargulec', 'astrolab']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 5, fale: [['zbroja', 'zbroja', 'nietoperz', 'nietoperz'], ['gargulec', 'gargulec', 'astrolab']], runa: 'wiatr' },
     { c: 3, j: 6, fale: [['gargulec', 'zbroja', 'zbroja'], ['+zbroja', 'astrolab', 'astrolab']], dar: 'przeb' },
-    { c: 3, j: 6, fale: [['gargulec', 'gargulec', 'astrolab'], ['+gargulec', 'zbroja', 'zbroja']], skrytka: 'wiatr' },
+    { c: 3, j: 6, fale: [['gargulec', 'gargulec', 'astrolab'], ['+gargulec', 'zbroja', 'zbroja']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, fale: [['kolos']], boss: 1 },
     { c: 2, j: 3, fale: [], wieza: 1, final: 1, zapis: 1 }
@@ -79,7 +79,7 @@ const ZES = {}, LAZ = {}; let zestaw = -1, wczytuje = 0;
 const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'kupiec', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos'];
 const EFEKTY = ['e_dym', 'e_fala', 'e_grom', 'e_jad', 'e_kamienie', 'e_kolce', 'e_kwiat', 'e_meteor', 'e_plusk', 'e_slup', 'e_wir', 'e_klatwa', 'e_zderzenie', 'kaluza1', 'kaluza2', 'kaluza3', 'kaluza4', 'z_woda', 'z_trucizna', 'z_swiatlo', 'z_smierc', 'z_kamien', 'z_wiatr'];
 const ELEM = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 's1', 's2', 's3', 's4', 's5', 'k1', 'k2', 'k3', 'k4', 'b1', 'b2', 'b3'], PLIKI = [...Array.from({ length: 12 }, (_, i) => 'h0_' + i), 'bruk', 'r_ld', 'r_pd', 'r_lg', 'r_pg', ...ELEM.flatMap(n => ['l_' + n, 'c_' + n])];
-function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=68`; }); }
+function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=69`; }); }
 function laz(n) { if (I[n]) return I[n]; if (!LAZ[n]) { LAZ[n] = 1; obrazek(n).then(i => { I[n] = i; if (/^(kap|mr)_/.test(n) && tryb === 'tablica' && !Object.keys(leca).length) rysMagaT(); }, () => { setTimeout(() => { LAZ[n] = 0; }, 4000); }); } return null; } // obrazek, który doczytuje się dopiero, gdy jest potrzebny
 function potworyKrainy(nr) { const l = new Set(nr > 3 ? ['wampir'] : []); for (const p of KRAINY[nr].m) for (const n of p.fale.flat()) { const k = goly(n); l.add(k); for (const s of M[k].slugi || []) l.add(s); } l.add('kupiec'); return [...l].filter(k => NOWE_FIG.includes(k)); }
 function zloty(i) { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffb52e'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'source-over'; k.globalAlpha = .22; k.fillStyle = '#ffc23a'; k.fillRect(0, 0, c.width, c.height); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c; }
@@ -127,7 +127,7 @@ function wezDar(o) {
   const m = S.mag, d = o.dar, ol = OLTARZ[d]; dzw('dar'); bujnij(m, 9); if (ol) { o.wziety = 1; o.blask = S.t; } else o.nie = 1; krag({ x: o.x, y: o.y }, 'blysk', 80, { d: .5 });
   let g_ = null; if (d === 'r2') { PDR.roz = 3; PDR.ob = max(PDR.ob, 2); g_ = 'r2'; } if (d === 'atak') { PDR.guz = 1; g_ = 'p0'; PDR.p[0] ||= PDR.r[0]; } if (d === 'ratunek') { PDR.guz = 2; g_ = 'p1'; PDR.p[1] ||= PDR.r[1] || PDR.r[0]; }
   if (d === 'czysta') { PDR.czysta = 1; napis(m, ['Czysta magia!', 'Trzy takie same różdżki: +50%'], 3.4); } if (d === 'przeb') { PDR.przeb = 1; iskry(0); dzw('wybuch'); S.kregi.push({ x: m.x, y: m.y, r: 130, t: 0, typ: 'rea', a: W[PDR.r[0]].kol, b: '#fff6d8', d: .7 }); napis(m, ['Różdżka się budzi!', '+25% i mocniejszy czar'], 3); }
-  zapisz(); if (g_) S.potem = { t: .5, f: () => { nowe_g = g_; otworzTablice(0, null, g_); } };
+  zapisz(); if (g_) { nowe_g = g_; if (d === 'r2') nowaRozdzka(2); else napis(m, [d === 'atak' ? 'Nowy przycisk: atak' : 'Nowy przycisk: ratunek', 'Runę zmienisz przy ognisku'], 3.4); }
 }
 function krokRzeczy(p) { // goście odzywają się, gdy mag podejdzie
   krokKupca();
@@ -159,7 +159,7 @@ function guziki() {
   const gra_ = tryb === 'gra' && S && !S.koniec && !S.pokaz;
   for (const n of [0, 1]) {
     const e = $(n ? 'ratunek' : 'atak'), k = PDR ? n < PDR.guz && PDR.p[n] : n ? 'test' : null, jest = gra_ && !!k; if (e.hidden === jest) e.hidden = !jest; if (!jest) continue;
-    if (bylGuz[n] !== k) { bylGuz[n] = k; const [a, b] = e.querySelectorAll('img'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=68`; b.hidden = k === 'test'; if (k !== 'test') { b.src = `g/ru_${k}.webp?v=68`; e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
+    if (bylGuz[n] !== k) { bylGuz[n] = k; const [a, b] = e.querySelectorAll('img'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=69`; b.hidden = k === 'test'; if (k !== 'test') { b.src = `g/ru_${k}.webp?v=69`; e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
     const cd = PDR ? S.cd[n] / (S.cdm[n] || 1) : max(0, S.mag.ratunek) / czasTarczy(), il = Math.round((1 - cd) * 100); if (e.il !== il) { e.il = il; e.style.setProperty('--ile', il + '%'); }
     e.classList.toggle('podpowiedz', !!PDR && !(PDR.uzyte >> n & 1) && cd <= 0 && S.wrogowie.some(zywy));
   }
