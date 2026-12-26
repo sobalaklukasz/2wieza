@@ -181,12 +181,20 @@ function rysPodroz(lista) {
   }
 }
 function rysPnacza(f, przod) { if (!(f.pnacza > 0) || f.pada) return; const i = I[przod ? 'pnacza_p' : 'pnacza'], w = f.r * 3.6, h = w * i.height / i.width, s = min(1, f.pnacza * 5); g.globalAlpha = s; g.drawImage(i, f.x - w / 2, przod ? f.y + f.r * .62 - h * s : f.y - h * .55, w, przod ? h * s : h); g.globalAlpha = 1; }
+/* Dymek szopa: uszy na górze, po bokach pierścienie z ogona, a ogonek dymku ma ciemny koniec. Środek zostaje gładki i jasny, żeby napis był czytelny. */
+function dymekSzopa(w, h, q) {
+  const C = '#33232f', J = '#efe2cb', P = '#b89a84', S_ = '#8b7060', kszt = d => { g.beginPath(); g.roundRect ? g.roundRect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d, 10 + d) : g.rect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d); }, tr = (kol, ...p) => { g.fillStyle = kol; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+  for (const s of [-1, 1]) { const X = s * (w / 2 - 25); tr(C, [X - 17, -h + 6], [X + s * 5 - 4, -h - 21], [X + s * 5 + 3, -h - 21], [X + 17, -h + 6]); tr(P, [X - 13, -h + 6], [X + s * 5 - 1, -h - 17], [X + s * 5 + 1, -h - 16], [X + 13, -h + 6]); tr(C, [X - 6, -h + 3], [X + s * 3.5, -h - 8], [X + 7, -h + 3]); }
+  tr(S_, [q - 13, 2], [q + 13, 2], [q + 1, 17]); tr(C, [q - 10, 0], [q + 10, 0], [q + 1, 14]); g.fillStyle = S_; kszt(3.6); g.fill(); g.fillStyle = C; kszt(2); g.fill(); g.save(); kszt(0); g.clip(); g.fillStyle = J; g.fillRect(-w / 2, -h, w, h);
+  for (const s of [-1, 1]) for (const [a, b, kol] of [[-2, 4, C], [4, 9, P], [9, 14, C], [14, 17, P]]) { const n = 5, p = []; for (let i = 0; i <= n; i++) p.push([s * (w / 2 - a), -h + h * i / n]); for (let i = n; i >= 0; i--) p.push([s * (w / 2 - b - (i % 2 ? 1.6 : -.8)), -h + h * i / n]); tr(kol, ...p); }
+  g.restore(); tr(J, [q - 7, -1], [q + 7, -1], [q + 3.4, 5], [q - 3, 5]);
+}
 function rysNapisy() {
   for (const n of S.napisy) {
     if (n.t < 0 || n.f.pada) continue; const f = n.f, H = f.k ? FIG[f.k][1] * FIG[f.k][3] * (f.sk || 1) : 0, sk = min(1, n.t / .12) * min(1, (n.d - n.t) / .15), y = f.y - (f.z || 0) - H - 12, r = n.duzy ? 32 : 21; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${r + 2}px ${CZCION}`; let w = g.measureText(n.txt[0]).width; if (n.txt[1]) { g.font = '600 17px Texturina,Georgia,serif'; w = max(w, g.measureText(n.txt[1]).width); }
-    w += 26; const h = r + 18 + (n.txt[1] ? 19 : 0), lim = wid.w / 2 - w / 2 - 6, x = max(kam.x - lim, min(kam.x + lim, f.x)); g.translate(x, y); g.scale(.6 + .4 * sk, .6 + .4 * sk); g.globalAlpha = sk; if (n.duzy) g.rotate(-.06 + .02 * sin(S.t * 60));
-    const karta = (d, kol) => { g.fillStyle = kol; g.beginPath(); g.roundRect ? g.roundRect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d, 7 + d) : g.rect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d); g.fill(); }; g.save(); g.translate(2, 5); karta(1, '#02030e99'); g.restore(); karta(1.5, '#8a6f47'); karta(0, '#e9dcc0');
-    if (f.k) { g.fillStyle = '#e9dcc0'; const q = f.x - x; g.beginPath(); g.moveTo(q - 7, -1); g.lineTo(q + 7, -1); g.lineTo(q, 9); g.fill(); }
+    const szop = f === S.szop; w += szop ? 50 : 26; const h = r + 18 + (n.txt[1] ? 19 : 0), lim = wid.w / 2 - w / 2 - 6, x = max(kam.x - lim, min(kam.x + lim, f.x)); g.translate(x, y); g.scale(.6 + .4 * sk, .6 + .4 * sk); g.globalAlpha = sk; if (n.duzy) g.rotate(-.06 + .02 * sin(S.t * 60));
+    const karta = (d, kol) => { g.fillStyle = kol; g.beginPath(); g.roundRect ? g.roundRect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d, 7 + d) : g.rect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d); g.fill(); }; g.save(); g.translate(2, 5); karta(1, '#02030e99'); g.restore(); if (szop) dymekSzopa(w, h, f.x - x); else { karta(1.5, '#8a6f47'); karta(0, '#e9dcc0'); }
+    if (f.k && !szop) { g.fillStyle = '#e9dcc0'; const q = f.x - x; g.beginPath(); g.moveTo(q - 7, -1); g.lineTo(q + 7, -1); g.lineTo(q, 9); g.fill(); }
     g.fillStyle = '#2a1d33'; g.font = `800 ${r + 2}px ${CZCION}`; g.fillText(n.txt[0], 0, -h + 9 + r / 2 + 1); if (n.txt[1]) { g.font = '600 17px Texturina,Georgia,serif'; g.fillText(n.txt[1], 0, -15); } g.restore();
   }
 }
@@ -220,15 +228,15 @@ addEventListener('visibilitychange', () => { if (!document.hidden) nowaWersja();
 function pokazStart() { setTimeout(nowaWersja, 0); $('opowiesc').hidden = true; /* wyjście w trakcie opowieści */ document.body.classList.remove('okno'); $('start').hidden = false; if (!logoMenu) { logoMenu = Logo.nowe($('start').querySelector('.tytul')); logoMenu.zapal(7); } logoMenu.gra(true); $('wybor').hidden = true; $('miejsca').hidden = !pokazTesty(); const s = czytaj(); $('podroz').textContent = s && (s.nr > 0 || s.kr > 0) && !s.koniec ? 'Dalej w podróż' : 'Podróż'; }
 const BOSSY = ['krolowa', 'krolzab', 'kroltroli', 'wampir', 'kolos'];
 function koniecPodrozy() {
-  const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_o').src = 'g/final.webp?v=98'; } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = `g/${BOSSY[KRAINY.indexOf(K)]}_z.webp?v=98`;
+  const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_o').src = 'g/final.webp?v=99'; } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = `g/${BOSSY[KRAINY.indexOf(K)]}_z.webp?v=99`;
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do ogniska' : 'Jeszcze raz'; $('inna').textContent = w && !n ? 'Od nowa' : 'Do menu'; $('wynik').hidden = true;
-  z.hidden = !w || fin; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=98" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Runy wróciły. Ktoś musi je odkurzyć.';
+  z.hidden = !w || fin; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=99" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Runy wróciły. Ktoś musi je odkurzyć.';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   grzejMale();
   $('podroz').onclick = () => podroz(); $('walka').onclick = () => { $('start').hidden = true; $('wybor').hidden = false; };
   $('t_pasek').onclick = $('t_tab').onclick = e => { const b = e.target.closest('button'); if (b) testPrzycisk(b.dataset.t); };
-  $('miejsca').innerHTML = '<button id="t_okno">Test ulepszeń</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=98" alt="" decoding="sync"></button>`).join('');
+  $('miejsca').innerHTML = '<button id="t_okno">Test ulepszeń</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=99" alt="" decoding="sync"></button>`).join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) k.id === 't_okno' ? testOkna() : podroz(stanNa(+k.dataset.k, +k.dataset.e)); };
   $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_) return; const q = k.dataset.k; if (of_.co === 'wybor') { of_.wyb = q; dzw('kulka'); for (const b of $('wybierz').children) b.setAttribute('aria-checked', b.dataset.k === q); return; } of_.wyb = of_.co !== 'kapelusz' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
   podepnijTablice(); podepnijKram();
