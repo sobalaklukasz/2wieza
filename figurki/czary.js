@@ -135,6 +135,7 @@ function magChroniony(zKulki) { // true = cios nie dochodzi
   if (random() * 100 < min(65, rz('unik'))) { m.nietyk = .8; iskierki(m, ['#efe6c8']); return true; } return false;
 }
 function poSmierci(w, kier) {
+  wskrzes(w);
   if (w.k === 'szkielet' && !w.wst) { wrog('szkielet', w.x, w.y, 2.6); const g = S.wrogowie[S.wrogowie.length - 1]; g.wst = 1; g.hp = g.max *= .55; g.zGruzu = kier > 0 ? 1 : -1; g.zKosci = 1; }
   if (kap().krew && !w.m.boss) lecz(kap().krew);
   if (w.klat > S.t) { const n = najsil(); if (n) n.klat = max(n.klat || 0, w.klat); }
@@ -145,6 +146,7 @@ function poSmierci(w, kier) {
 /* ---------- stany potwora wspólne dla wszystkich; true = potwór nie może teraz nic zrobić ---------- */
 function stany(w, dt) {
   if (w.px || w.py) { const v = min(1, dt * 9), x = w.px * v, y = w.py * v; if (!w.skacze) { if (wolno(w.x + x, w.y + y)) { w.x += x; w.y += y; } else w.px = w.py = 0; } w.px -= x; w.py -= y; if (abs(w.px) + abs(w.py) < 1) w.px = w.py = 0; }
+  if (stanR(w, dt)) return true;
   if (w.trut > 0) { w.trT = (w.trT || 0) + dt; if (w.trT > .6) { w.trT = 0; rani(w, w.trut * .6); if (w.pada) return true; } }
   if (w.banka > 0) { w.banka -= dt; w.z += (16 + 3 * sin(S.t * 5) - w.z) * min(1, dt * 8); if (w.banka <= 0) pekaBanka(w); return true; }
   if (S.stopDo > S.t + (w.m.boss ? S.stopV / 2 : 0) && !w.kukla && !w.skacze) return true; const mr = max(kap().mroz || 0, rz('mroz')); if (mr && odl(w, S.mag) < mr) w.wolny = max(w.wolny, .3);
@@ -272,7 +274,7 @@ function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
 }
 const KOLCH = { jad: ['e_jad', '#a6e02a'], dym: ['e_dym', '#8f9bb8'], para: ['e_dym', '#d8ecff'], zar: [null, '#ffb84a'] };
 function rysCzary(lista) {
-  rysReakcje(); if (PDR) { rysSzyld(lista); rysRzeczyNaZiemi(lista); }
+  rysReakcje(lista); if (PDR) { rysSzyld(lista); rysRzeczyNaZiemi(lista); }
   for (const q of S.sieci) { if (q.t < 0) { const f = 1 + q.t / .8, x = q.x0 + (q.x - q.x0) * f, y = q.y0 + (q.y - q.y0) * f, z = 34 * (1 - f) + 90 * sin(f * PI); blaskP(q.x, q.y, q.r * (1.5 - .4 * f), '#bfe4ff', .3 + .6 * f); obr('siec_z', q.x, q.y, q.r * 2.3 * (.5 + .5 * f), .15 + .35 * f); rysCien(x, y, z, 14); lista.push([y + 4, () => obr('siec_z', x, y - z, 34 + 16 * f, 1, 1, f * 5)]); } else { const we = min(1, q.t / .14), zn = min(1, (q.d - q.t) / .28); obr('siec_z', q.x, q.y, q.r * 2.3 * (.5 + .5 * we + .1 * sin(we * PI)) * (.8 + .2 * zn), zn * .95); } }
   for (const z of S.zegary) rysZegar(z);
   for (const k of S.kaluze) if (k.p.stan !== 'czeka') { obr('kaluza' + k.n, k.x, k.y, k.r * 2.5, min(1, k.p.kal = (k.p.kal || 0) + .02), k.l); if (k.prad > 0) blaskP(k.x, k.y, k.r * 1.2, '#ffe680', min(1, k.prad * 3)); }
