@@ -49,7 +49,7 @@ function reakcja(c, R, a, b) {
   }
   if (!PDR.ksiega.includes(id)) { PDR.ksiega.push(id); nazwaReakcji(R, a, b); dzw('dar'); zapisz(); } // nazwa pojawia się tylko przy odkryciu, zawsze w tym samym miejscu u góry, żeby nie zasłaniać walki
 }
-function nazwaReakcji(R, a, b) { const e = $('reakcja'); e.innerHTML = `<img src="g/ru_${a}.webp?v=57" alt=""><img src="g/ru_${b}.webp?v=57" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R, a, b) { const e = $('reakcja'); e.innerHTML = `<img src="g/ru_${a}.webp?v=58" alt=""><img src="g/ru_${b}.webp?v=58" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function lecz(q) { const m = S.mag; if (m.pada || m.hp >= m.max) return; m.lek = (m.lek || 0) + q; if (m.lek < 1) return; m.lek -= 1; m.hp++; iskierki(m, ['#ffb84a', '#ffdf95']); }
 function iskierki(f, kol, ile = 6) { for (let i = 0; i < ile; i++) S.okruchy.push({ x: f.x + los(-20, 20), y: f.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: kol[i % kol.length], t: 0 }); }
 function pchnij(w, kat, ile) { const s = w.m.boss ? .15 : 1 / w.waga ** .4; w.px = (w.px || 0) + cos(kat) * ile * s; w.py = (w.py || 0) + sin(kat) * ile * s * .8; }
