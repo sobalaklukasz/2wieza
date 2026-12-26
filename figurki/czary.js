@@ -13,7 +13,7 @@ const wZasiegu = (c, r) => S.wrogowie.filter(o => zywy(o) && odl(o, c) < r + o.r
 /* ---------- nowe różdżki ---------- */
 let nrDuszka = 0; const nowyDuszek = () => 'duszek' + (nrDuszka++ % 4 + 1); // cztery różne duszki na zmianę
 function lancuch(b, nr, cel) { // piorun: gałązki prądu biegną od różdżki do wroga i dalej, od jednego do drugiego
-  const m = S.mag; let x0 = m.x + CZUB[nr][0], y0 = m.y, z0 = CZUB[nr][1], w = cel, sila = b.sila; const byl = [], ile = b.skoki + (ma('kaczka') ? 1 : 0);
+  const m = S.mag; let x0 = m.x + CZUB[nr][0], y0 = m.y, z0 = CZUB[nr][1], w = cel, sila = b.sila; const byl = [], ile = b.skoki + lvR('kaczka');
   for (let i = 0; w && i <= ile; i++) {
     S.smugi.push({ typ: 'iskra', x0, y0, z0, x: w.x, y: w.y, z: w.ciern ? 24 : w.z + 24, t: -i * .07, d: .34, n: floor(random() * 3), gr: 1, dod: b.dod }); if (w.ciern) { spal(w); return true; }
     byl.push(w); x0 = w.x; y0 = w.y; z0 = w.z + 24; const o = w; o.porazenie = max(o.porazenie, .14); ogluszenie(o, b); traf(o, sila, sign(o.x - m.x) || 1); if (PDR) { znak(o, 'piorun'); dodatki(o, b); czystaMagia(o, b); } sila *= .85; w = null; let d = 190; for (const q of S.wrogowie) if (zywy(q) && !byl.includes(q)) { const l = odl(q, o); if (l < d) { d = l; w = q; } }
@@ -83,7 +83,7 @@ const OPISP = { // [atak, ratunek]
   ogien: ['spada meteor', 'ogień odrzuca wrogów'], piorun: ['grom w najsilniejszego', 'prąd broni maga'], natura: ['przychodzi wielki duch', 'wyrasta leczący kwiat'], zimno: ['lodowe kolce', 'zamraża wszystkich obok'], woda: ['fala zmiata wrogów', 'bańka chroni przez chwilę'],
   trucizna: ['trujący deszcz', 'dym myli wrogów'], swiatlo: ['wędrujący słup światła', 'błysk oślepia wrogów'], smierc: ['klątwa podwaja ciosy', 'wysysa życie z wrogów'], kamien: ['trzęsienie ziemi', 'kamienna skóra'], wiatr: ['wielka trąba powietrzna', 'skok z wiatrem']
 };
-const mocP = k => (1 + .55 * PDR.kr) * (1 + .25 * pozP(k)) * (ma('kula') ? 1.25 : 1) * (kap().sila || 1);
+const mocP = k => (1 + .55 * PDR.kr) * (1 + .25 * pozP(k)) * wartR('kula', [1.25, 1.4, 1.55], 1) * (kap().sila || 1);
 function grupa() { // środek największej grupy potworów
   let n = null, q = -1; for (const w of S.wrogowie) if (zywy(w) && odl(w, S.mag) < 420) { const o = S.wrogowie.reduce((a, e) => a + (zywy(e) && odl(e, w) < 110 ? 1 : 0), 0) + (w.m.boss ? 1.5 : 0) - odl(w, S.mag) / 900; if (o > q) { q = o; n = w; } } return n;
 }
@@ -114,7 +114,7 @@ const RATUNEK = {
 };
 function czar(n) { // n: 0 = atak, 1 = ratunek
   const m = S && S.mag; if (!PDR || tryb !== 'gra' || !m || m.pada || pauza || S.stoj) return; const k = PDR.p[n]; if (!k || n >= PDR.guz || S.cd[n] > 0) return; const c = n ? null : grupa(), br = !S.wrogowie.some(w => zywy(w) && !w.kukla) && S.mapa.find(p => p.bSk && p.bSk.zamk && kluczSk(p) === k && p.stan !== 'czeka' && odl({ x: p.bSk.x, y: p.bSk.sy }, m) < 260); if (br) spal({ x: br.bSk.x, y: br.bSk.sy, ciern: br }); if (!n && !c && !br) return;
-  S.cd[n] = S.cdm[n] = (n ? 15 : 11) * (ma('klepsydra') ? .7 : 1) * (kap().cd || 1); PDR.uzyte |= 1 << n; m.ts = 0; m.ks = c ? sign(c.x - m.x) || 1 : 1; bujnij(m, 8); trzes = max(trzes, 3);
+  S.cd[n] = S.cdm[n] = (n ? 15 : 11) * wartR('klepsydra', [.7, .6, .5], 1) * (kap().cd || 1); PDR.uzyte |= 1 << n; m.ts = 0; m.ks = c ? sign(c.x - m.x) || 1 : 1; bujnij(m, 8); trzes = max(trzes, 3);
   if (n) { m.nietyk = max(m.nietyk, .9); S.kulki = S.kulki.filter(q => odl(q, m) > 150); RATUNEK[k](m, mocP(k)); } else if (c) ATAK[k](m, c, mocP(k)); const b = $(n ? 'ratunek' : 'atak'); b.classList.add('wcisk'); setTimeout(() => b.classList.remove('wcisk'), 140);
 }
 function grom(x, y) { S.smugi.push({ typ: 'grom', x, y, x0: x, y0: y, t: 0, d: .42 }); S.kregi.push({ x, y, r: 60, t: 0, typ: 'blysk', d: .35 }); trzes = max(trzes, 7); dzw('piorun'); dzw('bum'); }
@@ -128,15 +128,15 @@ function oslona(w, ile) { // ile obrażeń naprawdę dochodzi
 }
 function magChroniony(zKulki) { // true = cios nie dochodzi
   const m = S.mag; if (S.oslona && S.oslona.t > 0 || zKulki && S.lodL > S.t) { dzw('tarcza'); return true; } if (S.aniol) { S.aniol = 0; m.nietyk = .9; dzw('tarcza'); krag(m, 'blysk', 80, { d: .5 }); return true; }
-  if (zKulki && ma('lustro') && (S.lustro = !S.lustro)) { dzw('tarcza'); S.kregi.push({ x: m.x, y: m.y, r: 30, t: 0, typ: 'blysk', d: .3 }); m.nietyk = .3; return true; }
+  if (zKulki && ma('lustro') && (S.lustro = ((S.lustro || 0) + 1) % (lvR('lustro') + 1))) { dzw('tarcza'); S.kregi.push({ x: m.x, y: m.y, r: 30, t: 0, typ: 'blysk', d: .3 }); m.nietyk = .3; return true; }
   if (kap().blok && S.blok !== S.nr) { S.blok = S.nr; m.nietyk = .8; dzw('tarcza'); iskierki(m, ['#b98a4a', '#8d7a5c'], 14); return true; }
-  if (ma('czosnek') && random() < .22) { m.nietyk = .8; iskierki(m, ['#efe6c8']); return true; } return false;
+  if (ma('czosnek') && random() < wartR('czosnek', [.2, .33, .4], 0)) { m.nietyk = .8; iskierki(m, ['#efe6c8']); return true; } return false;
 }
 function poSmierci(w, kier) {
   if (w.k === 'szkielet' && !w.wst) { wrog('szkielet', w.x, w.y, 2.6); const g = S.wrogowie[S.wrogowie.length - 1]; g.wst = 1; g.hp = g.max *= .55; g.zGruzu = kier > 0 ? 1 : -1; g.zKosci = 1; }
   if (kap().krew && !w.m.boss) lecz(kap().krew);
   if (w.klat > S.t) { const n = najsil(); if (n) n.klat = max(n.klat || 0, w.klat); }
-  if (ma('armata')) for (const o of wZasiegu(w, 86).filter(o => o !== w)) rani(o, 7 * (1 + .3 * PDR.kr));
+  if (ma('armata')) for (const o of wZasiegu(w, 86).filter(o => o !== w)) rani(o, 7 * wartR('armata', [1, 1.5, 2], 1) * (1 + .3 * PDR.kr));
   if (w.m.boss) { for (const o of S.wrogowie) if (o !== w && !o.pada) { o.straz = 0; o.ukr = 0; o.wst = 1; traf(o, 1e5, 1); } S.kulki = []; S.rzuty = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga' && k.typ !== 'pas'); }
 }
 
@@ -248,7 +248,7 @@ function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
 }
 const KOLCH = { jad: ['e_jad', '#a6e02a'], dym: ['e_dym', '#8f9bb8'], para: ['e_dym', '#d8ecff'], zar: [null, '#ffb84a'] };
 function rysCzary(lista) {
-  if (S.aniol) blaskP(S.mag.x, S.mag.y, 62, '#ffe9a0', .55 + .12 * sin(S.t * 3)); rysReakcje(lista);
+  if (S.aniol) blaskP(S.mag.x, S.mag.y, 62, '#ffe9a0', .55 + .12 * sin(S.t * 3)); rysReakcje(lista); if (PDR) rysSzyld(lista);
   for (const k of S.kaluze) if (k.p.stan !== 'czeka') { obr('kaluza' + k.n, k.x, k.y, k.r * 2.5, min(1, k.p.kal = (k.p.kal || 0) + .02), k.l); if (k.prad > 0) blaskP(k.x, k.y, k.r * 1.2, '#ffe680', min(1, k.prad * 3)); }
   for (const c of S.chmury) { if (c.t < 0) continue; const al = min(1, c.t / .25) * min(1, (c.d - c.t) / .6), [n, kol] = KOLCH[c.typ], R = c.r * (.7 + .3 * min(1, c.t / .3)); blaskP(c.x, c.y, R * 1.15, kol, al * (c.typ === 'zar' ? .75 : .35)); if (c.typ === 'zar') { obr('pekniecie_c', c.x, c.y, R * 2, al * .8); continue; } /* nasz żar jest złoty, czerwone są tylko ciosy wrogów */ const z = c.z ??= random() < .5 ? -1 : 1; lista.push([c.y + (c.typ === 'dym' ? 60 : -R * .3), () => obr(n, c.x, c.y - R * .22 + 2 * sin(S.t * 2 + c.x), R * 2.15, al * (c.typ === 'jad' ? .5 : .4), z)]); }
   for (const v of S.wiry) { const f = v.t / v.d, al = min(1, v.t / .12), R = v.r * (.75 + .25 * min(1, v.t / .2)); blaskP(v.x, v.y, R * 1.1, '#8fd0b6', al * .7); g.save(); g.translate(v.x, v.y); g.scale(1, .57); g.rotate(-S.t * 6); const i = laz('e_wir'); if (i) { g.scale(1, i.width / i.height); g.globalAlpha = al * .95; const w = R * 1.75 * (1 - .25 * f), h = w * i.height / i.width; g.drawImage(i, -w / 2, -h / 2, w, h); } g.restore(); }

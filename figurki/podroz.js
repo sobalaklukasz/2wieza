@@ -7,10 +7,10 @@ let KRAINA = KRAINY[0].m; // miejsca krainy, w której teraz jest mag
 
 /* ---------- postęp ---------- */
 let PDR = null; // null = zwykły tryb testowy
-const nowaPdr = () => ({ kr: 0, nr: 0, runy: [], r: [null, null, null], m: [null, null, null], p: [null, null], roz: 1, ob: 0, guz: 0, mie: {}, ulO: [], kap: '', czysta: 0, przeb: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], por: 0, koniec: 0, wer: 3 }); // mie: poziomy miejsc na tabliczce, ulO: ogniska, przy których już coś ulepszono
+const nowaPdr = () => ({ kr: 0, nr: 0, runy: [], r: [null, null, null], m: [null, null, null], p: [null, null], roz: 1, ob: 0, guz: 0, mie: {}, ulO: [], prp: {}, skl: {}, kap: '', czysta: 0, przeb: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], por: 0, koniec: 0, wer: 4 }); // mie: poziomy miejsc na tabliczce, ulO: ogniska, przy których już coś ulepszono
 const monetZa = p => p.fale.flat().reduce((a, n) => a + (/[+!]/.test(n[0]) ? 3 * M[goly(n)].mon : M[n].mon + (n === 'golem' ? 2 * M.golemik.mon : 0)), 0);
 function stanNa(kr, nr) { // test: wszystko, co gracz miałby w tym miejscu
-  const s = PDR = nowaPdr(), rzecz = () => { const l = Object.keys(T).filter(k => !s.prz.includes(k) && !T[k].minus && (k !== 'klepsydra' || s.guz)); if (l.length) s.prz.push(l[floor(random() * l.length)]); }; s.kr = kr; s.nr = nr; s.test = 1;
+  const s = PDR = nowaPdr(), rzecz = () => { const k = losZ(Object.keys(T).filter(k => !T[k].minus && (k !== 'klepsydra' || s.guz) && !s.prz.some(q => GDZIE[q] === GDZIE[k]))); if (k) { s.prz.push(k); s.prp[k] = 1; } }; s.kr = kr; s.nr = nr; s.test = 1;
   for (let a = 0; a <= kr; a++) KRAINY[a].m.forEach((p, i) => {
     if (a === kr && i >= nr) return; if (p.wieza && !a) s.runy.push('ogien'); if (p.runa) { if (p.runa === 'piorun') s.ob = 1; s.runy.push(p.runa); } s.ob = max(s.ob, p.ob || 0); if (p.boss && !a) s.roz = 2; if (p.dar === 'r2') s.roz = 3; if (p.dar === 'atak') s.guz = 1; if (p.dar === 'ratunek') s.guz = 2; if (p.dar === 'przeb' || p.dar === 'czysta') s[p.dar] = 1;
     ulozSam(); if (p.ognisko) { s.ulO.push(a * 100 + i); ulepszSam(); } if (p.oferta) { s.dary.push(a * 100 + i); if (p.oferta === 'dar') rzecz(); } if (p.skrytka && a < kr) { s.skrz.push(a * 100 + i); rzecz(); } s.ile += monetZa(p);
@@ -19,7 +19,7 @@ function stanNa(kr, nr) { // test: wszystko, co gracz miałby w tym miejscu
 }
 function zapisz() { if (!PDR) return; PDR.ile = S.ile; PDR.prz = przedmioty; store.set(PDR.test ? 'fig_test' : 'fig_podroz', JSON.stringify(PDR)); } // ikony testowe nie ruszają prawdziwej podróży
 function czytaj() {
-  try { let s = JSON.parse((store.get('fig_podroz') || 'null').replace(/pustka\+swiatlo/g, 'swiatlo+wiatr').replace(/pustka/g, 'wiatr')); /* Pustkę zastąpił Wiatr */ if (!s || ![s.runy, s.r, s.m].every(Array.isArray)) return null; s = na3(s); if (s.koniec && s.kr < 4) { s.kr++; s.nr = s.koniec = s.por = 0; } return KRAINY[s.kr] && KRAINY[s.kr].m[s.nr] ? s : null; } catch (e) { return null; } // zapis z czasów, gdy był tylko las, prowadzi dalej do bagna
+  try { let s = JSON.parse((store.get('fig_podroz') || 'null').replace(/pustka\+swiatlo/g, 'swiatlo+wiatr').replace(/pustka/g, 'wiatr')); /* Pustkę zastąpił Wiatr */ if (!s || ![s.runy, s.r, s.m].every(Array.isArray)) return null; s = na4(na3(s)); if (s.koniec && s.kr < 4) { s.kr++; s.nr = s.koniec = s.por = 0; } return KRAINY[s.kr] && KRAINY[s.kr].m[s.nr] ? s : null; } catch (e) { return null; } // zapis z czasów, gdy był tylko las, prowadzi dalej do bagna
 }
 function na3(s) { // starsze zapisy: ulepszenia run przechodzą na miejsca, w których te runy leżą
   const st = s.wer || 0, u = s.ulep || {}; s = { ...nowaPdr(), ...s }; if (st > 2) return s; s.runy = [...new Set(s.runy)]; s.mie = {}; ['r', 'm', 'p'].forEach((t, i) => (s[t] || []).forEach((k, n) => { const q = k && u[k] ? st ? u[k][+!!i] : Math.ceil((u[k][0] + u[k][1]) / 2) : 0; if (q) s.mie[t + n] = min(2, q); }));
@@ -101,8 +101,8 @@ function wezRune(o) {
   if (!PDR.ob) { PDR.ob = 1; nowe_g = 'm0'; } zapisz(); S.potem = { t: .8, f: () => otworzOferte('runa', () => otworzTablice(0, k), k) };
 }
 function otworzSkrzynie(o) {
-  o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(kluczM(o.p)); const l = Object.keys(T).filter(k => !ma(k) && (k !== 'klepsydra' || PDR.guz) && !T[k].minus && (PDR.kr || !T[k].pdr)), k = l[floor(random() * l.length)]; if (!k) { S.ile += 15; zapisz(); return; }
-  const m = S.mag, b = m.max; przedmioty.push(k); m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b))); S.rzeczy.push({ rzecz: k, x: o.x, y: o.y + 1, z: 34, t: .34, d: 4.6 }); napis({ x: o.x, y: o.y, z: 104 }, [T[k].nazwa, T[k].plus], 4.6); zapisz();
+  o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(kluczM(o.p)); const k = znalezione(); if (!k) { S.ile += 30; zapisz(); return; }
+  S.rzeczy.push({ rzecz: k, x: o.x, y: o.y + 1, z: 34, t: .34, d: 4.6 }); napis({ x: o.x, y: o.y, z: 104 }, [tl(T[k].nazwa) + (lvR(k) > 1 ? ' ' + RZYM[lvR(k)] : ''), POZR[k][lvR(k) - 1]], 4.6); zapisz();
 }
 
 /* ---------- ciernie i duszki ---------- */
@@ -176,12 +176,13 @@ function rysPodpowiedz(w, h, s) { // pokazuje gest: przeciągnij palcem w stron�
 const TESTY = [[0, 0, 'ru_ogien'], [0, 5, 'ru_natura'], [0, 9, 'krolowa'], [1, 0, 'slimak'], [1, 5, 'ru_trucizna'], [1, 9, 'krolzab'], [2, 0, 'pajak'], [2, 6, 'guz0'], [2, 9, 'kroltroli'], [3, 0, 'szkielet'], [3, 5, 'guz1'], [3, 9, 'wampir'], [4, 0, 'zbroja'], [4, 6, 'ru_wiatr'], [4, 9, 'kolos'], [4, 10, 'wieza']]; // skróty do testów: kraina, miejsce, obrazek
 /* Test okna ulepszeń: ognisko na cmentarzu, wszystkie runy i miejsca, monety bez końca, mag nieśmiertelny. Nie rusza prawdziwej Podróży. */
 function testOkna() {
-  const s = stanNa(3, 4); Object.assign(s, { okno: 1, runy: [...RUNY], r: ['ogien', 'piorun', 'zimno'], m: ['woda', 'kamien', 'woda'], p: ['kamien', 'swiatlo'], roz: 3, ob: 3, guz: 2, mie: {}, czysta: 0, przeb: 0, prz: [], ile: 999, ksiega: [] });
+  const s = stanNa(3, 4); Object.assign(s, { okno: 1, runy: [...RUNY], r: ['ogien', 'piorun', 'zimno'], m: ['woda', 'kamien', 'woda'], p: ['kamien', 'swiatlo'], roz: 3, ob: 3, guz: 2, mie: {}, czysta: 0, przeb: 0, prz: [], prp: {}, ile: 999, ksiega: [] });
   podroz(s).then(() => { const t = setInterval(() => { if (PDR !== s) return clearInterval(t); if (tryb === 'gra' && S.ogn && !S.pokaz && !S.stoj) { clearInterval(t); otworzTablice(1); } }, 200); });
 }
 function testPrzycisk(co) {
   if (!PDR || !PDR.okno) return; dzw('kulka');
   if (co === 'runy') { if (tryb === 'gra' && S.ogn) otworzTablice(1); return; }
+  if (co === 'sklep') { if (tryb === 'gra' && S.ogn) { delete PDR.skl[kluczM(S.ogn.p)]; otworzKram(S.ogn.p); } return; }
   if (co === 'potwory') { const m = S.mag; let n = 0; for (let q = 0; q < 200 && n < 5; q++) { const k = random() * 2 * PI, r = los(130, 230), x = m.x + cos(k) * r, y = m.y + sin(k) * r * .75; if (wolno(x, y, 26) && wolno(x + 24, y, 20) && wolno(x - 24, y, 20)) { wrog(n < 3 ? 'szkielet' : n < 4 ? 'widmo' : 'nagrobek', x, y, .3 + n * .1); n++; } } return; }
   sprzatnijLoty(); if (co === 'zero') PDR.mie = {}; if (co === 'maks') for (const q of GNIAZDA) PDR.mie[q.g] = 2; if (co === 'losuj') { const l = tasuj(Object.values(REAKCJE)); let naj = null, ile = -1; for (const A of l.slice(0, 12)) for (const [a, b] of [[A.a, A.b], [A.b, A.a]]) for (const B of l) for (const c of [B.a, B.b]) { if ((c === B.a ? B.b : B.a) !== a) continue; const u = { r: [A.k, B.k, null], m: [a, b, c] }, C = l.find(R => R.k !== A.k && R.k !== B.k && para(R.a, R.b) === para(b, c)); const n = 2 + !!C; if (n > ile) { ile = n; naj = { ...u, r: [A.k, B.k, C ? C.k : l[0].k] }; } } if (naj) { PDR.r = naj.r; PDR.m = naj.m; } odkryj(); swieza = null; } wybrana = miejsce = null; rysTablice();
 }
@@ -197,14 +198,14 @@ function pokazStart() { setTimeout(nowaWersja, 0); document.body.classList.remov
 function koniecPodrozy() {
   const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane');
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do ogniska' : 'Jeszcze raz'; $('inna').textContent = w && !n ? 'Od nowa' : 'Do menu'; $('wynik').hidden = true;
-  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=62" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Próba: wkrótce';
+  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=63" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Próba: wkrótce';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   grzejMale();
   $('podroz').onclick = () => podroz(); $('walka').onclick = () => { $('start').hidden = true; $('wybor').hidden = false; };
   $('t_pasek').onclick = $('t_tab').onclick = e => { const b = e.target.closest('button'); if (b) testPrzycisk(b.dataset.t); };
-  $('miejsca').innerHTML = '<button id="t_okno">Test ulepszeń</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=62" alt="" decoding="sync"></button>`).join('');
+  $('miejsca').innerHTML = '<button id="t_okno">Test ulepszeń</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=63" alt="" decoding="sync"></button>`).join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) k.id === 't_okno' ? testOkna() : podroz(stanNa(+k.dataset.k, +k.dataset.e)); };
   $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_) return; const q = k.dataset.k; of_.wyb = of_.co !== 'kapelusz' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
-  podepnijTablice();
+  podepnijTablice(); podepnijKram();
 }
