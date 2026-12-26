@@ -2,7 +2,7 @@
 /* Rzeczy i kupiec w Podróży. Mag ma pięć miejsc, a szop szóste; w każdym mieści się jedna rzecz, którą kupiec ulepsza za złoto do poziomu III.
    Ognisko jest od run i za darmo, kupiec od rzeczy i za monety. Ładuje się przed podroz.js, dane T są w gra.js, więc korzystamy z nich dopiero w funkcjach. */
 const KOSZT = [30, 50, 80], RZYM = ['', 'I', 'II', 'III'], NAJR = 3;
-const NA = { kap: 'Kapelusz', szyja: 'Szyja', pas: 'Pas', plecy: 'Plecy', buty: 'Buty', szop: 'Szop' };
+const NA = { kap: 'Kapelusz', szyja: 'Szyja', pas: 'Pas', plecy: 'Ramię', buty: 'Buty', szop: 'Szop' };
 const GDZIE = { pioro: 'kap', bursztyn: 'szyja', ksiezyc: 'szyja', czosnek: 'szyja', klepsydra: 'pas', papryczka: 'pas', kula: 'pas', ksiega: 'plecy', armata: 'plecy', lustro: 'plecy', buty: 'buty', kaczka: 'szop' };
 const POZR = { // co daje rzecz na kolejnych poziomach
   pioro: ['zasięg +20%', 'zasięg +30%', 'zasięg +40%'], bursztyn: ['życie +2', 'życie +3', 'życie +4'], ksiezyc: ['reakcje +40%', 'reakcje +60%', 'reakcje +80%'],
@@ -25,15 +25,15 @@ function na4(s) { // zapisy sprzed sklepu: zostaje jedna rzecz na miejsce, reszt
   if (s.wer > 3) return s; const l = []; s.prp = {}; s.skl = {}; for (const k of [...(s.prz || [])].reverse()) if (GDZIE[k]) { if (l.some(q => GDZIE[q] === GDZIE[k])) s.ile += 15; else { l.unshift(k); s.prp[k] = 1; } } s.prz = l; s.wer = 4; return s;
 }
 
-/* ---------- rzeczy na figurce: małe, malowane, w stałych miejscach na obrazku maga ---------- */
-const NOS = { // [x, y, wielkość, obrót, odbicie] na obrazku maga 609 × 487; szop ma własny
-  pioro: [[372, 160, 74, 6]], bursztyn: [[304, 316, 27, 0]], ksiezyc: [[305, 312, 40, 0]], czosnek: [[304, 316, 38, 0]], klepsydra: [[263, 358, 44, 7]], papryczka: [[262, 357, 42, -40]], kula: [[264, 356, 38, 0]],
-  ksiega: [[366, 318, 44, 12]], armata: [[366, 316, 48, -12]], lustro: [[368, 314, 54, 8]], buty: [[391, 396, 40, 8], [223, 398, 40, -8, 1]]
-};
-function dolozRzeczy(k) { // rysuje na płótnie maga wszystko, co ma na sobie
-  for (const q of przedmioty) for (const [x, y, w, kat, odb] of NOS[q] || []) { const i = I[q === 'buty' ? 'skrzydlo' : 't_' + q]; if (!i) continue; const s = w / max(i.width, i.height); k.save(); k.translate(x, y); k.rotate(kat * PI / 180); k.scale(odb ? -s : s, s); k.filter = 'none'; k.shadowColor = lvR(q) === NAJR ? '#ffc94a' : '#12091ccc'; k.shadowBlur = lvR(q) === NAJR ? 13 : 6; k.shadowOffsetY = lvR(q) === NAJR ? 0 : 3; k.drawImage(i, -i.width / 2, -i.height / 2); k.restore(); }
+/* ---------- rzeczy na figurce: domalowane na tym samym magu, więc pasek, sznurek i klamry leżą na szacie ---------- */
+const NOS = { // lewy górny róg obrazka no_* na magu 609 × 487; szop ma własny
+  buty_t: [218, 371], buty: [229, 371], pioro: [243, 130], ksiezyc: [267, 282], bursztyn: [272, 286], czosnek: [263, 282], ksiega: [301, 275], lustro: [303, 275], armata: [301, 276], klepsydra: [251, 336], papryczka: [252, 336], kula: [247, 333]
+}; // buty_t = nogi i podstawka pod nowymi butami, bez nich spod butów wystawałyby stare trzewiki
+const naSobie = () => Object.keys(NOS).filter(q => ma(q === 'buty_t' ? 'buty' : q));
+function dolozRzeczy(k) { // rysuje na płótnie maga wszystko, co ma na sobie; najwyższy poziom lekko świeci
+  for (const q of naSobie()) { const i = I['no_' + q]; if (!i) continue; k.save(); if (lvR(q) === NAJR) { k.shadowColor = '#ffc94a'; k.shadowBlur = 11; } k.drawImage(i, ...NOS[q]); k.restore(); }
 }
-const rzeczyGotowe = () => przedmioty.filter(q => NOS[q]).map(q => laz(q === 'buty' ? 'skrzydlo' : 't_' + q)).every(Boolean); // bez tego figurka zapamiętałaby się bez rzeczy
+const rzeczyGotowe = () => naSobie().map(q => laz('no_' + q)).every(Boolean); // bez tego figurka zapamiętałaby się bez rzeczy
 const znakRzeczy = () => przedmioty.filter(q => NOS[q]).map(q => q + lvR(q)).join();
 function szopObraz() { // szop trzyma kaczkę
   if (!ma('kaczka') || !I.t_kaczka) return V.szop; const id = 'szop_k' + (lvR('kaczka') === NAJR); if (V[id]) return V[id]; const b = I.szop, c = document.createElement('canvas'), k = c.getContext('2d'), i = I.t_kaczka, w = 58, zl = lvR('kaczka') === NAJR; c.width = b.width; c.height = b.height; k.drawImage(b, 0, 0);
@@ -79,12 +79,12 @@ function rysKram(nowe) {
   if (wyb) { const o = wMiejscu(GDZIE[wyb]); c = cenaR(wyb); t = o ? 'Zamień' : 'Kup'; e.innerHTML = `<div class="para">${o ? im('t_' + o, 'st') + '<s>›</s>' : ''}${im('t_' + wyb)}</div><b>${T[wyb].nazwa}</b><p>${POZR[wyb][0]}</p>${T[wyb].minus ? `<p class="minus">${T[wyb].minus}</p>` : ''}${o ? `<p class="oddaje"><small>zdejmujesz:</small> <small>${T[o].nazwa}</small> <small>${RZYM[lvR(o)]}</small><br><small>kupiec odda za nią</small> <em>${zwrot(o)}</em> ${MON()}</p>` : `<p class="oddaje"><small>miejsce:</small> <small>${NA[GDZIE[wyb]]}</small></p>`}`; }
   else { const k = wMiejscu(na), p = k ? lvR(k) : 0; if (!k) { e.innerHTML = `<b>${NA[na]}</b><p>To miejsce jest puste</p><p class="oddaje">${Object.keys(GDZIE).filter(q => GDZIE[q] === na && T[q]).map(q => im('t_' + q)).join('')}</p>`; b.hidden = true; return; }
     t = 'Ulepsz'; c = p < NAJR ? cenaWyz(k) : -1; e.innerHTML = `<div class="nag">${im('t_' + k)}<b>${T[k].nazwa}</b></div><ol>${POZR[k].map((o, n) => `<li class="${n < p ? 'ma' : n === p ? 'na' : ''}"><i>${RZYM[n + 1]}</i><span>${o}</span></li>`).join('')}</ol>${T[k].minus ? `<p class="minus">${T[k].minus}</p>` : ''}`; }
-  b.hidden = false; b.disabled = !!czeka || c < 0 || S.ile < c; b.innerHTML = c < 0 ? '<span>Najwyższy poziom</span>' : S.ile < c ? `<span>Brakuje</span> ${MON()}${c - S.ile}` : `<span>${t}</span> ${c ? MON() + c : ''}`;
+  b.hidden = false; b.disabled = !!czeka || c < 0 || S.ile < c; b.innerHTML = c < 0 ? '<span class="maks">Najwyższy poziom</span>' : S.ile < c ? `<span>Brakuje</span> ${MON()}${c - S.ile}` : `<span>${t}</span> ${c ? MON() + c : ''}`;
 }
 function kupKram() { // moneta leci do miejsca na postaci, a rzecz od razu widać na figurce
   const { of, wyb, na } = kram, K = kram, k = wyb || wMiejscu(na); if (!k || kram.czeka) return; const c = wyb ? cenaR(k) : lvR(k) < NAJR ? cenaWyz(k) : -1; if (c < 0 || S.ile < c) return; const m = GDZIE[k];
   kram.czeka = 1; S.ile -= c; if (wyb) { zaloz(k); of.l = of.l.map(q => q === k ? null : q); of.dar = 0; } else zmienZycie(() => { PDR.prp[k] = lvR(k) + 1; }); zapisz(); dzw('moneta'); $('kr_kup').disabled = true; $('kasa4').textContent = S.ile;
-  lec(wyb ? `g/t_${k}.webp?v=65` : 'g/moneta3.webp?v=65', srEl($(wyb ? 'kr_karta' : 'kr_kup'), wyb ? .22 : .16), srEl(document.querySelector(`.mr.${m} span`), .6), 420, 46, () => { if (kram !== K) return; kram.czeka = 0; if (wyb) kram.wyb = null; rysKram(); const e = document.querySelector(`.mr.${m} span`); if (e) { e.classList.add('wpada'); rozblysk(e, lvR(k) === NAJR ? '#ffc24a' : '#e9d9a8', 1.1); } dzw(lvR(k) === NAJR ? 'dar' : 'karta'); const f = $(m === 'szop' ? 'kr_szop' : 'kr_mag'); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
+  lec(wyb ? `g/t_${k}.webp?v=66` : 'g/moneta3.webp?v=66', srEl($(wyb ? 'kr_karta' : 'kr_kup'), wyb ? .22 : .16), srEl(document.querySelector(`.mr.${m} span`), .6), 420, 46, () => { if (kram !== K) return; kram.czeka = 0; if (wyb) kram.wyb = null; rysKram(); const e = document.querySelector(`.mr.${m} span`); if (e) { e.classList.add('wpada'); rozblysk(e, lvR(k) === NAJR ? '#ffc24a' : '#e9d9a8', 1.1); } dzw(lvR(k) === NAJR ? 'dar' : 'karta'); const f = $(m === 'szop' ? 'kr_szop' : 'kr_mag'); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
 }
 let krX = 0, krY = 0;
 function rzutKram() { // nowy towar; szóstka daje jedną rzecz za darmo

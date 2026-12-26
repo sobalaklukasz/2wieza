@@ -62,7 +62,7 @@ function odpal(w, b) { // woła to każde trafienie różdżki; reakcja ma włas
   const l = sasiedzi(b.nr).reduce((a, n) => a + poz('m' + n), poz('r' + b.nr)), s = (1 + .45 * PDR.kr) * wartR('ksiezyc', [1.4, 1.6, 1.8], 1) * (1 + .12 * l); R.f(w, s, 're_' + R.id); S.nReakcji = (S.nReakcji || 0) + 1;
   const g_ = S.reB ??= {}; if (!g_[R.id]) { g_[R.id] = 1; nazwaReakcji(R); } // nazwa tylko za pierwszym razem na danej drodze
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=65" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=66" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag; if (!S.trwa) return; for (const q of S.trwa) { const p = q.t; q.t += dt; if (q.t < 0) continue; if (q.vx) { q.x += q.vx * dt; q.y += q.vy * dt; if (!stoi(q.x, q.y)) q.t = max(q.t, q.d - .2); } if (q.zmag) { q.x = m.x; q.y = m.y - 2; }
     if (q.kon1 && p < q.spada && q.t >= q.spada) q.kon1(q); if (q.krok && (q.co -= dt) <= 0 && q.t < q.d) q.krok(q); if (q.t >= q.d && q.kon) q.kon(q); } S.trwa = S.trwa.filter(q => q.t < q.d);
