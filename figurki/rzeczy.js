@@ -50,7 +50,7 @@ const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
   proca: v => `szop strzela co ${lp(v)} s`, bomba: v => `szop rzuca bombę co ${v} s`, piorun: v => `co ${lp(v)} s piorun bije wroga`, meteor: v => `co ${v} s spada meteor`,
   wyb: ['pokonani wybuchają', 'wybuch o 50% mocniejszy', 'wybuch 2 razy mocniejszy'], kolce: ['kto dotknie maga, obrywa', 'obrywa o połowę mocniej', 'obrywa 2 razy mocniej'], zar: ['wrogowie obok maga płoną', 'płoną o połowę mocniej', 'płoną 2 razy mocniej'],
   mroz: ['wrogowie obok maga zwalniają', 'zwalniają z daleka', 'zwalniają z bardzo daleka'], pchn: ['czary odpychają wrogów', 'odpychają mocniej', 'odpychają bardzo mocno'], trut: ['czary trują', 'trują o połowę mocniej', 'trują 2 razy mocniej'],
-  ratuje: ['raz na drogę ratuje przed śmiercią', 'wraca wtedy więcej życia', 'wraca wtedy całe życie'], totem: ['w walce pomaga wielki duszek', 'duszek bije o połowę mocniej', 'duszek bije 2 razy mocniej'],
+  ratuje: ['raz ratuje przed śmiercią', 'wraca wtedy więcej życia', 'wraca wtedy całe życie'], totem: ['w walce pomaga wielki duszek', 'duszek bije o połowę mocniej', 'duszek bije 2 razy mocniej'],
   slad: ['za magiem zostaje ogień', 'ogień parzy o połowę mocniej', 'ogień parzy 2 razy mocniej'], szCzar: ['szop też rzuca czary', 'szop czaruje częściej', 'szop czaruje bez przerwy']
 };
 const GDZIE = {}, POZR = {}, RZAD = {}; // miejsce, opisy trzech poziomów i rzadkość każdej rzeczy
@@ -71,18 +71,18 @@ function trafRzeczy(w) { // przy każdym bezpośrednim trafieniu
   const t = rz('trut'), p = rz('pchn'); if (t) w.trut = max(w.trut || 0, t * (1 + .3 * PDR.kr)); if (p && !(w.pchCd > S.t)) { w.pchCd = S.t + .4; pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), p); }
 }
 function kolceRz(w) { const v = rz('kolce'); if (!v || !w || !zywy(w) || odl(w, S.mag) > 130) return; traf(w, v * mocRz(), sign(w.x - S.mag.x) || 1); pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 40); }
-function ratujeRz() { // raz na drogę mag nie umiera
+function ratujeRz() { // raz po każdym starcie mag nie umiera
   const v = rz('ratuje'), m = S.mag; if (!v || S.wskrz) return false; S.wskrz = 1; m.hp = min(m.max, v > 7 ? m.max : v); m.nietyk = 3; S.kulki = []; krag(m, 'rea', 150, { a: '#ff9a3c', b: '#fff0b0', d: .7 }); iskierki(m, ['#ffb84a', '#ff7a2c', '#fff0b0'], 22); dzw('dar'); dzw('wybuch'); return true;
 }
 function rzPoWalce() {
-  for (let i = rz('powal'); i > 0; i--) lecz(1); const k = rz('kocyk'); if (k && (S.kocN = (S.kocN || 0) + 1) % k === 0) lecz(1);
+  for (let i = rz('powal'); i > 0; i--) lecz(1); const k = rz('kocyk'); if (k && (PDR.kocN = (PDR.kocN || 0) + 1) % k === 0) lecz(1);
   for (let n = rz('szMon'); n > 0; n -= 3) S.monety.push({ ile: min(3, n), x: S.szop.x, y: S.szop.y, vx: los(-60, 60), vy: los(-40, 40), z: 24, vz: los(90, 170), t: 0 });
 }
 function rzutSzopa(b, cel) { const s = S.szop; bujnij(s, 9); S.zetony.push({ b: { k: 'szop', dl: 17, dod: [], zas: 1, nr: 9, ...b }, x: s.x, y: s.y - 2, z: 30, cel, v: b.v || 320, kat: atan2(cel.y - s.y, cel.x - s.x), byl: [], skoki: b.skoki || 0, przebija: b.przebija || 1, sila: b.sila, t: 0 }); }
 const SZC = { ogien: { wybuch: 50, pali: 2, zar: 5 }, piorun: { skoki: 2 }, zimno: { mroz: 1.1, prog: 2 }, kamien: { przebija: 3 } };
 function krokEfektow(dt, p) {
   if (!przedmioty.length) return; const m = S.mag, T_ = S.rzT ??= {}, bitwa = S.wrogowie.some(w => zywy(w) && !w.kukla), W_ = bitwa && !m.pada;
-  if (p.fale.length && p.stan === 'walka' && S.rzP !== p) { S.rzP = p; S.rzB = 0; const v = rz('stop'); S.stopV = v; S.stopDo = v ? S.t + 1.2 + v : 0; }
+  if (p.fale.length && p.stan === 'walka' && !czekaNaRune(p) && S.rzP !== p) { S.rzP = p; S.rzB = 0; const v = rz('stop'); S.stopV = v; S.stopDo = v ? S.t + 1.2 + v : 0; }
   const co = (e, f) => { const v = rz(e); if (!v || !W_) return; if ((T_[e] = min(T_[e] ?? v * .4, v) - dt) <= 0) T_[e] = f(v) === false ? .15 : v; };
   const blisko = (z, r) => S.wrogowie.filter(w => zywy(w) && !w.kukla && odl(w, z) < r).sort((a, b) => odl(a, z) - odl(b, z))[0];
   co('proca', () => { const c = blisko(S.szop, 330); if (!c) return false; rzutSzopa({ img: 'po_skala', sila: 32 * mocRz(), v: 360 }, c); dzw('zryw'); });
