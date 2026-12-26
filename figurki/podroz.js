@@ -7,22 +7,22 @@ let KRAINA = KRAINY[0].m; // miejsca krainy, w której teraz jest mag
 
 /* ---------- postęp ---------- */
 let PDR = null; // null = zwykły tryb testowy
-const nowaPdr = () => ({ kr: 0, nr: 0, runy: [], r: [null, null, null], m: [null, null, null], p: [null, null], roz: 1, ob: 0, guz: 0, kap: '', czysta: 0, przeb: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], ulep: {}, por: 0, koniec: 0, nowa: null, wyp: [], zuz: {}, ogn: [] }); // nowa: runa, której gracz jeszcze nie wypróbował
+const nowaPdr = () => ({ kr: 0, nr: 0, runy: [], r: [null, null, null], m: [null, null, null], p: [null, null], roz: 1, ob: 0, guz: 0, kap: '', czysta: 0, przeb: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], ulep: {}, por: 0, koniec: 0, nowa: null, wyp: [], zuz: {}, ogn: [], wer: 2 }); // nowa: runa, której gracz jeszcze nie wypróbował
 const monetZa = p => p.fale.flat().reduce((a, n) => a + (/[+!]/.test(n[0]) ? 3 * M[goly(n)].mon : M[n].mon + (n === 'golem' ? 2 * M.golemik.mon : 0)), 0);
 function stanNa(kr, nr) { // test: wszystko, co gracz miałby w tym miejscu
   const s = PDR = nowaPdr(), rzecz = () => { const l = Object.keys(T).filter(k => !s.prz.includes(k) && !T[k].minus && (k !== 'klepsydra' || s.guz)); if (l.length) s.prz.push(l[floor(random() * l.length)]); }; s.kr = kr; s.nr = nr; s.test = 1;
   const wsun = () => { for (const q of ['r0', 'm0', 'r1', 'r2', 'm1', 'm2', 'p0', 'p1']) if (otwarte(q) && !co_w(q)) { const t = torba(); if (t.length) s[q[0]][+q[1]] = t[t.length - 1]; } };
+  const kup = a => { for (let t = 0; t < 9 && s.ile >= CENAU[a]; t++) { const l = [...s.r.slice(0, s.roz).map(k => [k, 0]), ...s.m.slice(0, s.ob).map(k => [k, 1])].filter(([k, n]) => k && (s.ulep[k] ? s.ulep[k][n] : 0) < 2).sort((x, y) => (s.ulep[x[0]]?.[x[1]] || 0) - (s.ulep[y[0]]?.[y[1]] || 0)); if (!l.length) return; const [k, n] = l[0]; (s.ulep[k] ??= [0, 0])[n]++; s.ile -= CENAU[a]; } }; // monety wydane przy ogniskach po drodze
   for (let a = 0; a <= kr; a++) KRAINY[a].m.forEach((p, i) => {
     if (a === kr && i >= nr) return; if (p.wieza && !a) s.runy.push('ogien'); if (p.runa) { if (p.runa === 'piorun') s.ob = 1; s.runy.push(p.runa); przejmij(p.runa); } s.ob = max(s.ob, p.ob || 0); if (p.fale.length) for (const k of new Set(s.r.filter(Boolean))) s.zuz[k] = (s.zuz[k] || 0) + 1; if (p.boss) { s.wyp = []; if (!a) s.roz = 2; } if (p.ognisko) { wypal(a * 100 + i); for (const g of ['r0', 'r1', 'r2']) if (otwarte(g) && s.wyp.includes(co_w(g))) { const z = [...torba(), ...GNIAZDA.filter(q => q.g[0] !== 'r' && otwarte(q.g)).map(q => co_w(q.g))].find(k => k && !s.wyp.includes(k)), o = co_w(g), q = z && skad(z); if (z) { s.r[+g[1]] = z; if (q) s[q[0]][+q[1]] = o; } } }
-    if (p.dar === 'r2') { s.roz = 3; s.ob = 2; } if (p.dar === 'atak') s.guz = 1; if (p.dar === 'ratunek') s.guz = 2; if (p.dar === 'przeb') s.przeb = 1; if (p.dar === 'czysta') { s.czysta = 1; s.runy.push(s.r[0], s.r[0]); s.r[1] = s.r[2] = s.r[0]; }
-    if (p.oferta) { s.dary.push(a * 100 + i); if (p.oferta === 'dar') rzecz(); } if (p.skrytka && a < kr) { s.skrz.push(a * 100 + i); rzecz(); } s.ile += monetZa(p); wsun();
+    if (p.dar === 'r2') { s.roz = 3; s.ob = 2; } if (p.dar === 'atak') s.guz = 1; if (p.dar === 'ratunek') s.guz = 2; if (p.dar === 'przeb') s.przeb = 1; if (p.dar === 'czysta') { s.czysta = 1; s.runy.push(s.r[0], s.r[0]); s.r[1] = s.r[2] = s.r[0]; s.wyp = []; }
+    if (p.ognisko) kup(a); if (p.oferta) { s.dary.push(a * 100 + i); if (p.oferta === 'dar') rzecz(); } if (p.skrytka && a < kr) { s.skrz.push(a * 100 + i); rzecz(); } s.ile += monetZa(p); wsun();
   });
-  for (let n = 0; kr; n++) { const c = 20 + 10 * n, k = s.r[floor(n / 2) % 3] || s.r[0]; if (s.ile < c + 15 || n > 13) break; const u = s.ulep[k] ??= [0, 0], i = u[0] > u[1] ? 1 : 0; if (u[i] > 2) break; u[i]++; s.ile -= c; } // część monet jest już wydana przy ogniskach
   return s;
 }
 function zapisz() { if (!PDR) return; PDR.ile = S.ile; PDR.prz = przedmioty; PDR.ulep = ulep; store.set(PDR.test ? 'fig_test' : 'fig_podroz', JSON.stringify(PDR)); } // ikony testowe nie ruszają prawdziwej podróży
 function czytaj() {
-  try { let s = JSON.parse(store.get('fig_podroz')); if (!s || ![s.runy, s.r, s.m].every(Array.isArray)) return null; s = { ...nowaPdr(), ...s }; if (s.koniec && s.kr < 4) { s.kr++; s.nr = s.koniec = s.por = 0; } return KRAINY[s.kr] && KRAINY[s.kr].m[s.nr] ? s : null; } catch (e) { return null; } // zapis z czasów, gdy był tylko las, prowadzi dalej do bagna
+  try { let s = JSON.parse(store.get('fig_podroz')); if (!s || ![s.runy, s.r, s.m].every(Array.isArray)) return null; const stary = !s.wer; s = { ...nowaPdr(), ...s }; if (stary) for (const k in s.ulep) { const n = s.ulep[k][0] + s.ulep[k][1]; s.ulep[k] = [min(2, Math.ceil(n / 2)), min(2, floor(n / 2))]; } /* dawne dwa kierunki po trzy stopnie: teraz w różdżce i obok, po dwa */ if (s.koniec && s.kr < 4) { s.kr++; s.nr = s.koniec = s.por = 0; } return KRAINY[s.kr] && KRAINY[s.kr].m[s.nr] ? s : null; } catch (e) { return null; } // zapis z czasów, gdy był tylko las, prowadzi dalej do bagna
 }
 async function podroz(s) {
   gasna = []; PDR = s || czytaj() || nowaPdr(); if (PDR.koniec) PDR = nowaPdr(); const P = PDR; await wejdzDo(P.kr); PDR = P; KRAINA = MIEJSCA = KRAINY[P.kr].m; dodatkowe = []; przedmioty = [...P.prz]; ulep = P.ulep; $('start').hidden = $('koniec').hidden = true; graj(P.nr); S.ile = P.ile; if (P.kr && !P.nr) S.tytul = { txt: KRAINY[P.kr].nazwa, d: 3.4 }; zapisz();
@@ -102,15 +102,18 @@ function wezRune(o) {
    Przy ognisku wypala się to, co długo siedziało w różdżkach: do następnego ogniska taka runa działa tylko obok różdżki albo na przycisku. */
 const swieza = k => k && !PDR.wyp.includes(k), wypalone = () => ['r0', 'r1', 'r2'].filter(g => otwarte(g) && co_w(g) && !swieza(co_w(g))), najZuz = l => l.sort((a, b) => (PDR.zuz[b] || 0) - (PDR.zuz[a] || 0));
 function przejmij(k) { // zwraca, co dokąd idzie: { g: różdżka, stara, bok, wypchnieta }
+  if (czysta()) { const n = [0, 1, 2].find(q => q < PDR.ob && !PDR.m[q]); if (n === undefined) return {}; PDR.m[n] = k; return { bok: 'm' + n }; } // czystej magii nowa runa nie rozbija: siada obok albo w torbie
   const roz = ['r0', 'r1', 'r2'].filter(otwarte), g = roz.find(q => !co_w(q)) || roz.reduce((a, q) => (PDR.zuz[co_w(q)] || 0) > (PDR.zuz[co_w(a)] || 0) ? q : a), stara = co_w(g); PDR.r[+g[1]] = k; PDR.zuz[k] = 0; if (!stara) return { g }; if (!PDR.r.includes(stara)) { PDR.wyp.push(stara); PDR.zuz[stara] = 0; }
   const boki = [[0, 1], [0, 2], [1, 2]][+g[1]].filter(n => n < PDR.ob), n = boki.find(q => !PDR.m[q]) ?? boki.sort((a, b) => PDR.runy.indexOf(PDR.m[a]) - PDR.runy.indexOf(PDR.m[b]))[0]; if (n === undefined) return { g, stara }; const wypchnieta = PDR.m[n]; PDR.m[n] = stara; return { g, stara, bok: 'm' + n, wypchnieta };
 }
 let gasna = []; // runy, które wypalają się właśnie na oczach gracza
 function wypal(id) {
-  if (PDR.ogn.includes(id)) return; PDR.ogn.push(id); PDR.wyp = []; const l = najZuz([...new Set(PDR.r.slice(0, PDR.roz).filter(Boolean))]), R = new Set(PDR.runy).size; if (R <= PDR.roz) return;
-  PDR.wyp = l.slice(0, max(1, R - PDR.roz - 1)); for (const k of PDR.wyp) PDR.zuz[k] = 0; gasna = [...PDR.wyp];
+  if (PDR.ogn.includes(id)) return; PDR.ogn.push(id); PDR.wyp = []; if (czysta() || KRAINY[floor(id / 100)].m[id % 100 + 1]?.boss) return; /* przed bossem świecą wszystkie */ const l = najZuz([...new Set(PDR.r.slice(0, PDR.roz).filter(Boolean))]), R = new Set(PDR.runy).size; if (R <= PDR.roz) return;
+  PDR.wyp = l.slice(0, min(id > 199 ? 2 : 1, max(1, R - PDR.roz - 1))); /* nigdy wszystkie naraz */ for (const k of PDR.wyp) PDR.zuz[k] = 0; gasna = [...PDR.wyp];
 }
-const klejnoty = k => razemU(k) ? `<u class="klej">${'<img src="g/klejnot.webp?v=44" alt="">'.repeat(razemU(k))}</u>` : '';
+const klejnot = '<img src="g/klejnot.webp?v=45" alt="">', klejnoty = (k, g) => { const a = stU(k, 0), c = stU(k, 1), n = !g ? a && c ? klejnot.repeat(a) + '<s></s>' + klejnot.repeat(c) : klejnot.repeat(a + c) : klejnot.repeat(g[0] === 'r' ? a : c); return n ? `<u class="klej">${n}</u>` : ''; }; // przy runie widać tylko te stopnie, które w tym miejscu działają
+const zostaly = () => new Set(PDR.runy).size > PDR.roz, przedBossem = () => przyOgnisku && S.ogn && KRAINA[S.ogn.p.nr + 1]?.boss && zostaly();
+const dogasa = () => { if (!przyOgnisku || !S.ogn || czysta() || !zostaly()) return null; const n = KRAINA.findIndex((p, i) => i > S.ogn.p.nr && p.ognisko); if (n < 0 || KRAINA[n + 1]?.boss) return null; const k = najZuz(['r0', 'r1', 'r2'].filter(otwarte).map(co_w).filter(swieza))[0]; return k && PDR.zuz[k] > 0 ? k : null; }; // ta runa wypali się przy następnym ognisku
 function otworzSkrzynie(o) {
   o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(kluczM(o.p)); const l = Object.keys(T).filter(k => !ma(k) && (k !== 'klepsydra' || PDR.guz) && !T[k].minus && (PDR.kr || !T[k].pdr)), k = l[floor(random() * l.length)]; if (!k) { S.ile += 15; zapisz(); return; }
   const m = S.mag, b = m.max; przedmioty.push(k); m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b))); S.rzeczy.push({ rzecz: k, x: o.x, y: o.y + 1, z: 34, t: .34, d: 4.6 }); napis({ x: o.x, y: o.y, z: 104 }, [T[k].nazwa, T[k].plus], 4.6); zapisz();
@@ -118,9 +121,9 @@ function otworzSkrzynie(o) {
 
 /* ---------- ciernie i duszki ---------- */
 function celStrzalu(x, y, zas, b) { // najbliższy potwór, a gdy ich nie ma, różdżka z właściwym żywiołem celuje w bramę przy skrzyni
-  let c = null, d = zas; for (const w of S.wrogowie) if (zywy(w)) { const q = odl(w, { x, y }) + (b.banka && w.banka > 0 ? 130 : 0) + (w.kam > 0 || w.straz ? 90 : 0) + (w.niewid < .4 ? 60 : 0); if (q < d) { d = q; c = w; } } if (c || !PDR) return c;
+  let c = null, kuk = null, d = zas; for (const w of S.wrogowie) if (zywy(w)) { const q = (w.kukla ? 400 : 0) + odl(w, { x, y }) + (b.banka && w.banka > 0 ? 130 : 0) + (w.kam > 0 || w.straz ? 90 : 0) + (w.niewid < .4 ? 60 : 0); if (w.kukla ? !c && q - 400 < zas : q < d) { if (!w.kukla) d = q; else kuk = w; if (!w.kukla) c = w; } } if (c || !PDR) return c;
   for (const p of S.mapa) if (p.skrytka && (b.k === kluczSk(p) || b.dod.includes(kluczSk(p))) && p.bSk && p.bSk.zamk && p.stan !== 'czeka' && p.nr <= S.od + S.nr && odl({ x: p.bSk.x, y: p.bSk.sy }, { x, y }) < min(zas, 260)) return p.bSk.cel ??= { x: p.bSk.x, y: p.bSk.sy, r: 26, t: 1, ciern: p };
-  return null;
+  return kuk; // kukła przy ognisku: tylko gdy nie ma nic lepszego do roboty
 }
 function spal(c) {
   const b = c.ciern.bSk; if (!b.zamk) return; b.zamk = 0; c.pada = 1; dzw('wybuch'); dzw('ciernie'); S.kregi.push(kluczSk(c.ciern) === 'ogien' ? { x: c.x, y: c.y, r: 74, t: 0, typ: 'ogien' } : { x: c.x, y: c.y, r: 78, t: 0, typ: 'rea', a: W[kluczSk(c.ciern)].kol, b: '#fff6d8', d: .55 });
@@ -129,17 +132,17 @@ function spal(c) {
 function dodatki(w, b) { // efekty run obok różdżki, przy każdym bezpośrednim trafieniu
   if (!b.dod || w.pada) return;
   for (const k of new Set(b.dod)) {
-    const n = licz(b.dod, k), s = 1 + .3 * PDR.kr, u = 1 + .25 * razemU(k); if (w.pada) return; // n = 2: ta sama runa z obu stron różdżki
-    if (k === 'ogien') { w.pali = max(w.pali, 2.6); w.zar = max(w.zar || 0, 3.2 * n * s * u); }
+    const n = licz(b.dod, k), s = 1 + .3 * PDR.kr, u = 1 + .4 * stU(k, 1); if (w.pada) return; // n = 2: ta sama runa z obu stron różdżki
+    if (k === 'ogien') podpal(w, 2.6, 3.2 * n * s * u);
     if (k === 'piorun') { w.nael = 3; w.naM = 1 + (n > 1 ? .65 : .35) * u; }
-    if (k === 'zimno') { w.wolny = 1.8 * u; if (n > 1 && random() < .12) zamroz(w, 1); }
+    if (k === 'zimno') { w.wolny = 1.8; w.wolM = [.55, .45, .35][stU(k, 1)]; if (n > 1 && random() < .12) zamroz(w, 1); }
     if (RUNY.indexOf(k) > 3) dodatkiNowe(w, b, k, n);
     if (k === 'natura' && !(w.pnCd > S.t)) { w.pnCd = S.t + 3.6 - .8 * (n - 1); w.pnacza = (w.m.boss ? .45 : 1.3) * (n > 1 ? 1.5 : 1) * u; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = 0; w.a = 0; } dzw('pnacza'); }
   }
 }
 function przywolaj(b, nr) {
   const m = S.mag; if (S.duszki.filter(d => d.zyje > 0 && d.nr === nr).length >= b.ile) return false; const k = nr % 2 ? -1 : 1; let x = m.x, y = m.y; for (const [a, c] of [[k * 46, 16], [-k * 46, 16], [0, 40], [0, -34]]) if (wolno(m.x + a, m.y + c, 10)) { x = m.x + a; y = m.y + c; break; }
-  S.duszki.push(fig(nowyDuszek(), x, y, { b, nr, zyje: b.zyje, sk: b.prz ? 1.25 : 1, czeka: .1, t: .12, waga: .7 })); m.ts = 0; m.ks = k; dzw('natura'); return true;
+  S.duszki.push(fig(nowyDuszek(), x, y, { b, nr, zyje: b.zyje, sk: .85 * (b.skD || 1) * (b.prz ? 1.25 : 1), czeka: .1, t: .12, waga: .7 })); m.ts = 0; m.ks = k; dzw('natura'); return true;
 }
 function ruszDuszki(dt) {
   for (const d of S.duszki) {
@@ -195,34 +198,35 @@ const dlaNowej = () => PDR.nowa === PDR.r[0] ? ['r1', 'r2'].find(q => otwarte(q)
 let ruchome = false, auto = null; // auto: nowa runa sama zajmuje swoje miejsce, a gracz tylko patrzy
 function konczAuto() { if (!auto) return; clearTimeout(auto.c); [PDR.r, PDR.m] = auto.po; auto = null; }
 function wejdzRuna() {
-  const { k, ruch, po } = auto, { g, stara, bok, wypchnieta } = ruch, d = srEl($('torba')), loty = [], zG = srEl(gn(g), .6), zB = bok && srEl(gn(bok), .72); konczAuto(); wybranaZ = g;
-  loty.push(wylot(k, { x: d.x, y: d.y, w: 60 }, g, 520, 40)); if (stara) loty.push(wylot(stara, zG, bok || null, 560, 62)); if (wypchnieta) loty.push(wylot(wypchnieta, zB, null, 480, 50)); dzw('kulka'); rysTablice(); for (const f of loty) f();
+  const { k, ruch, po } = auto, { g, stara, bok, wypchnieta } = ruch, d = srEl($('torba')), loty = [], zG = g && srEl(gn(g), .6), zB = bok && srEl(gn(bok), .72); konczAuto(); wybranaZ = g || bok || null;
+  if (!g && !bok) { rysTablice(); return; } loty.push(wylot(k, { x: d.x, y: d.y, w: 60 }, g || bok, 520, 40)); if (stara) loty.push(wylot(stara, zG, bok || null, 560, 62)); if (wypchnieta) loty.push(wylot(wypchnieta, zB, null, 480, 50)); dzw('kulka'); rysTablice(); for (const f of loty) f();
 }
 function otworzTablice(ogn, a = null) {
-  auto = a; ruchome = !!ogn || !a && (puste().length > 0 && torba().length > 0 || wypalone().length > 0);
+  kuznia = false; auto = a; ruchome = !!ogn || !a && (puste().length > 0 && torba().length > 0 || wypalone().length > 0);
   tryb = 'tablica'; przyOgnisku = !!ogn; palec = null; ster.x = ster.y = 0; for (const k in klaw) klaw[k] = 0; const t = torba(); wybrana = a ? a.k : wypalone().length ? null : t.length && puste().length && ruchome ? t[t.length - 1] : null; wybranaZ = null; wybranaRz = null; przedTym = PDR.r.join(); wlozona = !!a;
   sprzatnijLoty(); $('tablica').hidden = false; dzw('stuk', 1.2); rysTablice(); nowe_g = null; if (a) a.c = setTimeout(() => { if (tryb === 'tablica' && auto) wejdzRuna(); }, 650); if (gasna.length) { dzw('trucizna'); setTimeout(() => { gasna = []; }, 1500); }
 }
 const WYM = { r: 'Różdżka', m: 'Miejsce obok różdżki' }, nazwaG = q => q[0] === 'p' ? ['Przycisk ataku', 'Przycisk ratunku'][+q[1]] : WYM[q[0]];
 function gniazdoHtml({ g: q, x, y }) {
   const o = otwarte(q), k = o ? co_w(q) : null, roz = q[0] === 'r', prz = q[0] === 'p', leci = leca[q] || trzyma && trzyma.leci && trzyma.g === q, cel = o && wybrana && !wlozona && k !== wybrana && moznaWlozyc(wybrana, q, wybranaZ);
-  return `<button class="gniazdo ${k && !swieza(k) ? 'wypal' : ''} ${gasna.includes(k) ? 'gasnie' : ''} ${roz ? 'duze' : prz ? 'przyc' : ''} ${o ? '' : 'zamkniete'} ${cel ? 'cel' : ''} ${k && k === wybrana && q === wybranaZ ? 'jest' : ''} ${leci ? 'czeka' : ''}" data-g="${q}" ${o ? '' : 'disabled'} aria-label="${nazwaG(q)}${k ? ': ' + W[k].nazwa : ''}" style="${prz ? '' : `left:${x}%;top:${y}%;`}--kol:${k ? W[k].kol : wybrana ? W[wybrana].kol : '#8d7750'}">` +
-    (o ? `<img class="tlo" src="g/${roz ? 'gn_duze' : prz ? 'guz' + q[1] : 'gn_male'}.webp?v=44" alt="">` + (roz ? `<img class="glow pusta" src="g/gl_pusta.webp?v=44" alt="">` + (k ? `<img class="glow" src="g/gl_${k}.webp?v=44" alt="">` : '') : k ? `<img class="runa" src="g/ru_${k}.webp?v=44" alt="">` : '') : '') +
-    (!o || q === nowe_g ? `<img class="korek ${o ? 'odpada' : ''}" src="g/${roz ? 'wieko' : 'wieko_m'}.webp?v=44" alt="">` : '') + (k ? klejnoty(k) : '') + '</button>';
+  return `<button class="gniazdo ${roz && k && !swieza(k) ? 'wypal' : ''} ${roz && gasna.includes(k) ? 'gasnie' : ''} ${roz ? 'st' + stU(k, 0) : ''} ${q === 'r0' && PDR.przeb ? 'zlote' : ''} ${roz ? 'duze' : prz ? 'przyc' : ''} ${o ? '' : 'zamkniete'} ${cel ? 'cel' : ''} ${k && k === wybrana && q === wybranaZ ? 'jest' : ''} ${leci ? 'czeka' : ''}" data-g="${q}" ${o ? '' : 'disabled'} aria-label="${nazwaG(q)}${k ? ': ' + W[k].nazwa : ''}" style="${prz ? '' : `left:${x}%;top:${y}%;`}--kol:${k ? W[k].kol : wybrana ? W[wybrana].kol : '#8d7750'}">` +
+    (o ? `<img class="tlo" src="g/${roz ? 'gn_duze' : prz ? 'guz' + q[1] : 'gn_male'}.webp?v=45" alt="">` + (roz ? `<img class="glow pusta" src="g/gl_pusta.webp?v=45" alt="">` + (k ? `<img class="glow" src="g/gl_${k}.webp?v=45" alt="">` : '') : k ? `<img class="runa" src="g/ru_${k}.webp?v=45" alt="">` : '') : '') +
+    (!o || q === nowe_g ? `<img class="korek ${o ? 'odpada' : ''}" src="g/${roz ? 'wieko' : 'wieko_m'}.webp?v=45" alt="">` : '') + (roz && k && k === dogasa() ? '<img class="dym" src="g/e_dym.webp?v=45" alt="">' : '') + (k ? klejnoty(k, q) : '') + '</button>';
 }
 function rysMagaT() { // figurka pośrodku ma te same różdżki i kapelusz co w walce
   const c = $('mag_t'), o = magObraz().n, k = c.getContext('2d'); c.width = 460; c.height = 460; k.drawImage(o, MT[0], MT[1], MT[2], MT[2], 0, 0, 460, 460);
 }
 function rysTablice() {
+  $('tablica').classList.toggle('kuznia', kuznia); $('tablica').classList.toggle('dwa', przedmioty.length > 7);
   const t = torba(), spal_ = wypalone(), nowa = PDR.nowa && t.includes(PDR.nowa) ? PDR.nowa : null, wol = puste(); if (nowa && !wol.length) wol.push(dlaNowej()); // brak wolnego miejsca: nowa runa zamienia się z tą obok różdżki
   $('gniazda').innerHTML = GNIAZDA.filter(q => q.g[0] !== 'p').map(gniazdoHtml).join(''); for (const n of [0, 1]) $('g_p' + n).innerHTML = PDR.guz > n ? gniazdoHtml({ g: 'p' + n }) : '';
   $('linie').innerHTML = [[0, 3], [1, 3], [0, 4], [2, 4], [1, 5], [2, 5]].map(([a, b]) => { const A = GNIAZDA[a], B = GNIAZDA[b]; if (!otwarte(A.g) || !otwarte(B.g)) return ''; const k = !leca[B.g] && co_w(B.g), d = `M${B.x} ${B.y}L${A.x} ${A.y}`; return `<path d="${d}" class="rowek"/>` + (k ? `<path d="${d}" class="moc" stroke="${W[k].kol}"/>` : ''); }).join('');
-  $('torba').innerHTML = t.map((r, i) => `<button class="wtorbie ${swieza(r) ? '' : 'wypal'} ${r === wybrana && !wybranaZ ? 'jest' : ''} ${leca['b' + r] && t.lastIndexOf(r) === i || trzyma && trzyma.leci && !trzyma.g && trzyma.r === r ? 'czeka' : ''}" data-r="${r}" aria-label="${W[r].nazwa}" style="--kol:${W[r].kol}"><img src="g/ru_${r}.webp?v=44" alt="">${klejnoty(r)}</button>`).join('') || '<i></i>'; $('torba').classList.toggle('pusta', !t.length);
-  const w = wybrana, rz = T[wybranaRz], o = $('opisy'), wiersz = (i, n, t, k = '') => `<span><i class="${k}"><img src="g/${i}.webp?v=44" alt="${n}:"></i>${t}</span>`; /* k: rozdz = kryształ na ciemnym krążku, guz0 i guz1 = runa w oprawie przycisku */ o.className = rz || w || spal_.length || czysta() ? 'karta_o' : '';
-  o.innerHTML = rz ? `<b>${rz.nazwa}</b><span>${rz.plus}</span>` : w ? `<b>${W[w].nazwa}</b>` + (swieza(w) ? wiersz('gl_' + w, 'W różdżce', W[w].opis, 'rozdz') : wiersz('gl_' + w, 'W różdżce', 'wypalona do ogniska', 'rozdz szare')) + wiersz('ru_' + w, 'Obok', OBOK[w]) + [0, 1].filter(n => n < PDR.guz).map(n => wiersz('ru_' + w, n ? 'Ratunek' : 'Atak', OPISP[w][n], 'guz' + n)).join('') : spal_.length ? `<b>${spal_.length > 1 ? 'Runy się wypaliły' : 'Runa się wypaliła'}</b><span>Włóż do różdżki inną</span>` : czysta() ? `<b>Czysta magia</b><span>${W[czysta()].nazwa} wybucha dookoła celu</span>` : '';
-  const brak = ruchome && (spal_.length || t.length && wol.length); $('w_droge').disabled = !!brak; $('w_droge').textContent = brak ? spal_.length ? 'Zmień runę' : 'Włóż runę' : 'W drogę'; const c = cenaU(), u = $('do_ulepszen'), stac = S.ile >= c && !brak; u.hidden = !przyOgnisku || runyUl().every(k => razemU(k) > 5); $('do_kapelusza').hidden = !przyOgnisku || !PDR.kr; $('do_kapelusza').firstChild.src = `g/ki_${PDR.kap}.webp?v=44`; $('do_ksiegi').hidden = !PDR.ksiega.length || PDR.kr < 2; $('tablica').classList.toggle('pelna', PDR.guz > 0); u.querySelector('b').textContent = c; u.classList.toggle('stac', stac); u.setAttribute('aria-label', `Ulepsz runę za ${c}, masz ${S.ile}`); $('w_droge').classList.toggle('ciemny', stac && !u.hidden); $('kasa3').textContent = S.ile; rysRzeczy(); if (!Object.keys(leca).length) rysMagaT(); plyn();
+  $('torba').innerHTML = t.map((r, i) => `<button class="wtorbie ${swieza(r) ? '' : 'wypal'} ${r === wybrana && !wybranaZ ? 'jest' : ''} ${leca['b' + r] && t.lastIndexOf(r) === i || trzyma && trzyma.leci && !trzyma.g && trzyma.r === r ? 'czeka' : ''}" data-r="${r}" aria-label="${W[r].nazwa}" style="--kol:${W[r].kol}"><img src="g/ru_${r}.webp?v=45" alt="">${klejnoty(r)}</button>`).join('') || '<i></i>'; $('torba').classList.toggle('pusta', !t.length);
+  const w = wybrana, rz = T[wybranaRz], o = $('opisy'), wiersz = (i, n, t, k = '') => `<span><i class="${k}"><img src="g/${i}.webp?v=45" alt=""></i><q><small>${n}</small>${t}</q></span>`; /* k: rozdz = kryształ na ciemnym krążku, guz0 i guz1 = runa w oprawie przycisku */ o.className = rz || w || spal_.length || czysta() || przedBossem() ? w || rz ? 'karta_o' : 'karta_o sam' : '';
+  o.innerHTML = rz ? `<b>${rz.nazwa}</b><span>${rz.plus}</span>` : w ? `<b>${W[w].nazwa}${w === dogasa() ? ' <em>dogasa</em>' : PDR.przeb && wybranaZ === 'r0' ? ' <em>przebudzona: +25%</em>' : ''}</b>` + (swieza(w) ? wiersz('gl_' + w, 'W różdżce', W[w].opis, 'rozdz') : wiersz('gl_' + w, 'W różdżce', 'wypalona do ogniska', 'rozdz szare')) + wiersz('ru_' + w, 'Obok', OBOK[w]) + [0, 1].filter(n => n < PDR.guz).map(n => wiersz('ru_' + w, n ? 'Ratunek' : 'Atak', OPISP[w][n], 'guz' + n)).join('') : spal_.length ? `<b>${spal_.length > 1 ? 'Runy się wypaliły' : 'Runa się wypaliła'}</b><span>Obok różdżki jeszcze działają</span>` : czysta() ? `<b>Trzy takie same różdżki</b><span>Czary +50%, co 5. trafienie wybucha</span><span>Nigdy się nie wypala</span>` : przedBossem() ? '<b>Przed bossem świecą wszystkie</b>' : '';
+  const brak = ruchome && (spal_.length || t.length && wol.length); $('w_droge').disabled = !!brak && !spal_.length; $('w_droge').textContent = brak ? spal_.length ? 'Zamień' : 'Włóż runę' : 'W drogę'; const c = cenaU(), u = $('do_ulepszen'), stac = S.ile >= c; u.hidden = !przyOgnisku || PDR.runy.every(k => stU(k, 0) > 1 && stU(k, 1) > 1); u.firstChild.textContent = spal_.length ? 'Rozpal ' : 'Wzmocnij '; $('do_kapelusza').hidden = !przyOgnisku || !PDR.kr; $('do_kapelusza').firstChild.src = `g/ki_${PDR.kap}.webp?v=45`; $('do_ksiegi').hidden = PDR.kr < 1; $('tablica').classList.toggle('pelna', PDR.guz > 0); u.querySelector('b').textContent = c; u.classList.toggle('stac', stac); $('w_droge').classList.toggle('ciemny', stac && !u.hidden); $('kasa3').textContent = S.ile; rysRzeczy(); if (!Object.keys(leca).length) rysMagaT(); plyn(); if (kuznia) return rysKuznie();
   // gdy ktoś się zastanawia, duch runy sam pokazuje drogę z torby do wolnego miejsca
-  const d = $('duch'); d.hidden = true; clearTimeout(rysTablice.c); if (brak) rysTablice.c = setTimeout(() => { if (tryb !== 'tablica' || trzyma) return; const a = document.querySelector(nowa ? `#torba [data-r="${nowa}"]` : spal_.length ? '#torba .wtorbie:not(.wypal), #gniazda .gniazdo:not(.duze):not(.wypal):not(.zamkniete)' : '#torba .wtorbie:last-child'), b = gn(spal_[0] || wol[0]); if (!a || !b) return; const A = srEl(a), B = srEl(b); d.src = (a.querySelector('.runa') || a.querySelector('img')).src; d.style.cssText = `left:${A.x}px;top:${A.y}px;--dx:${B.x - A.x}px;--dy:${B.y - A.y}px`; d.hidden = false; }, 2600);
+  const d = $('duch'); d.hidden = true; clearTimeout(rysTablice.c); if (brak && !spal_.length) rysTablice.c = setTimeout(() => { if (tryb !== 'tablica' || trzyma) return; const a = document.querySelector(nowa ? `#torba [data-r="${nowa}"]` : '#torba .wtorbie:last-child'), b = gn(wol[0]); if (!a || !b) return; const A = srEl(a), B = srEl(b); d.src = (a.querySelector('.runa') || a.querySelector('img')).src; d.style.cssText = `left:${A.x}px;top:${A.y}px;--dx:${B.x - A.x}px;--dy:${B.y - A.y}px`; d.hidden = false; }, 2600);
 }
 
 /* ---------- ruch run: lot łukiem, zamiana miejscami i rozbłysk ---------- */
@@ -235,21 +239,21 @@ function lec(src, A, B, ms, luk, potem) {
   let raz = 0; const kon = () => { if (raz++) return; i.remove(); potem && potem(); }; i.animate(k, { duration: ms, fill: 'forwards' }).onfinish = kon; setTimeout(kon, ms + 150);
 }
 function rozblysk(e, kol, sila = 1) { // błysk, krąg i iskry w kolorze żywiołu
-  const c = srEl(e), d = document.createElement('div'); d.className = 'rozblysk'; d.style.cssText = `left:${c.x}px;top:${c.y}px;--kol:${kol};--r:${c.w * 1.5 * sila}px`; d.innerHTML = '<img src="g/blysk.webp?v=44" alt=""><i></i>'; document.body.append(d);
+  const c = srEl(e), d = document.createElement('div'); d.className = 'rozblysk'; d.style.cssText = `left:${c.x}px;top:${c.y}px;--kol:${kol};--r:${c.w * 1.5 * sila}px`; d.innerHTML = '<img src="g/blysk.webp?v=45" alt=""><i></i>'; document.body.append(d);
   for (let n = 0; n < 12; n++) { const s = document.createElement('s'), a = n / 12 * 2 * PI + random() * .5, r = c.w * (.6 + random() * .55) * sila; d.append(s); s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${cos(a) * r}px),calc(-50% + ${sin(a) * r}px)) scale(.9)`, opacity: 1, offset: .55 }, { transform: `translate(calc(-50% + ${cos(a) * r * 1.15}px),calc(-50% + ${sin(a) * r * 1.15 + 16}px)) scale(.1)`, opacity: 0 }], { duration: 420 + random() * 260, easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards' }); }
   setTimeout(() => d.remove(), 750);
 }
 function wylot(r, A, g, ms, luk) { // runa r leci do gniazda g albo (g = null) do torby
   const k = g || 'b' + r, nr = leca[k] = ++lotNr; return () => {
     const cel = () => g ? gn(g) : [...document.querySelectorAll(`#torba [data-r="${r}"]`)].pop(), e = cel(); if (!e) { delete leca[k]; return; }
-    lec(`g/ru_${r}.webp?v=44`, A, srEl(e, g ? g[0] === 'r' ? .5 : g[0] === 'p' ? .48 : .72 : 1), ms, luk, () => {
+    lec(`g/ru_${r}.webp?v=45`, A, srEl(e, g ? g[0] === 'r' ? .5 : g[0] === 'p' ? .48 : .72 : 1), ms, luk, () => {
       if (tryb !== 'tablica' || leca[k] !== nr) return; delete leca[k]; rysTablice(); const c = cel(); if (!c) return; c.classList.add('wpada'); if (!g) { dzw('stuk', .6); return; }
       rozblysk(c, W[r].kol, g[0] === 'r' ? 1 : .85); dzw(r === 'natura' ? 'pnacza' : r); dzw('stuk', 1.1); if (g[0] === 'r') $('mag_t').animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-58%) rotate(-5deg)' }, { transform: 'translate(-50%,-50%) rotate(4deg)' }, { transform: 'translate(-50%,-50%)' }], 420);
       $('deska').animate([{ transform: 'none' }, { transform: 'translateY(4px) scale(.992)' }, { transform: 'none' }], 170);
     }); };
 }
 function sprzatnijLoty() { leca = {}; document.querySelectorAll('.leci_runa,.rozblysk').forEach(e => e.remove()); }
-function rysRzeczy() { const e = $('rzeczy'); e.hidden = !przedmioty.length; e.innerHTML = przedmioty.map(k => `<button data-k="${k}" class="${k === wybranaRz ? 'jest' : ''}" aria-label="${T[k].nazwa}: ${T[k].plus}"><img src="g/t_${k}.webp?v=44" alt=""></button>`).join(''); }
+function rysRzeczy() { const e = $('rzeczy'); e.hidden = !przedmioty.length; e.innerHTML = przedmioty.map(k => `<button data-k="${k}" class="${k === wybranaRz ? 'jest' : ''}" aria-label="${T[k].nazwa}: ${T[k].plus}"><img src="g/t_${k}.webp?v=45" alt=""></button>`).join(''); }
 function moznaWlozyc(r, g, z = skad(r)) { const o = co_w(g); return ruchome && otwarte(g) && z !== g && !(z === 'r0' && !o) && !(g[0] === 'r' && !swieza(r)) && !(z && z[0] === 'r' && o && !swieza(o)); } // główna różdżka nigdy nie zostaje pusta
 function wloz(r, g, z = skad(r), P = null) { // z: gniazdo, z którego runa wychodzi; null = z torby; P: skąd leci, gdy była trzymana palcem
   if (!moznaWlozyc(r, g, z)) { const e = gn(g); if (P) wrocRune(r, z, P); if (e && z !== g) { const q = gn(g); q.classList.remove('nie'); void q.offsetWidth; q.classList.add('nie'); dzw('stuk', .6); } return; }
@@ -274,36 +278,68 @@ function plyn() {
 }
 function wrocRune(r, z, P) { const f = wylot(r, P, z, 190, 0); rysTablice(); f(); }
 function zamknijTablice() {
-  if ($('w_droge').disabled) return; konczAuto(); gasna = []; sprzatnijLoty(); $('tablica').hidden = true; clearTimeout(rysTablice.c); $('duch').hidden = true; tryb = 'gra'; const b = przedTym.split(','); rozdzki().forEach((k, i) => { if (k && b[i] !== k || wOgniu.includes(k)) iskry(i); }); wOgniu = []; S.duszki = []; S.mag.co = {}; zapisz();
+  if (kuznia) return zamknijKuznie(); if ($('w_droge').disabled || ruchome && wypalone().length) return; const przyOg = przyOgnisku; konczAuto(); gasna = []; sprzatnijLoty(); $('tablica').hidden = true; clearTimeout(rysTablice.c); $('duch').hidden = true; tryb = 'gra'; const b = przedTym.split(','); rozdzki().forEach((k, i) => { if (k && b[i] !== k || wOgniu.includes(k)) iskry(i); }); wOgniu = []; S.duszki = []; S.mag.co = {}; if (przyOg) postawKukle(); zapisz();
+}
+
+/* ---------- wzmacnianie run: ta sama tabliczka, więc widać, gdzie runa leży; pod nią dwie karty: w różdżce i obok ---------- */
+let kuznia = false, kartaU = 0, kupuje = 0;
+const naCo = () => { const p = +!!(wybranaZ && wybranaZ[0] !== 'r'), pel = i => stU(wybrana, i) > 1 && !(i === 0 && PDR.wyp.includes(wybrana)); return pel(p) && !pel(1 - p) ? 1 - p : p; }; // która karta pasuje do miejsca, w którym leży runa
+function otworzKuznie() { sprzatnijLoty(); clearTimeout(rysTablice.c); kuznia = true; ruchome = false; wlozona = false; kupuje = 0; wybranaRz = null; wybranaZ = wypalone()[0] || 'r0'; wybrana = co_w(wybranaZ); kartaU = naCo(); dzw('karta'); rysTablice(); }
+function zamknijKuznie() { sprzatnijLoty(); kuznia = false; ruchome = true; kupuje = 0; wybrana = wybranaZ = null; dzw('stuk', .6); rysTablice(); }
+function rysKuznie() {
+  const k = wybrana, z = wybranaZ, c = cenaU(), wyp = PDR.wyp.includes(k), kam_ = n => `<u>${[0, 1].map(q => `<img src="g/klejnot${q < n ? '' : '0'}.webp?v=45" alt="">`).join('')}</u>`;
+  $('k_gdzie').innerHTML = `<b>${W[k].nazwa}</b><span>${wyp && (!z || z[0] === 'r') ? 'wypalona' : !z ? 'w torbie' : { r: 'w różdżce', m: 'obok różdżki', p: 'na przycisku' }[z[0]]}</span>`;
+  $('k_karty').innerHTML = [0, 1].map(i => { const n = stU(k, i), pel = n > 1, u = U[k][min(n, 1)], obca = z && i !== +(z[0] !== 'r');
+    const t = i ? `<b>${pel ? 'Pełna moc' : 'Moc +40%'}</b><em>${OBOK[k]}</em>${PDR.guz && !pel ? '<em class="guz"><img src="g/guz0.webp?v=45" alt="">przycisk +25%</em>' : ''}` : `<b>${pel ? 'Pełna moc' : u.nazwa}</b>${pel ? `<em>${U[k][0].opis}</em><em>${U[k][1].opis}</em>` : `<em>${u.opis}</em>${k === 'natura' ? '' : '<em>czary +25%</em>'}`}`;
+    return `<button class="kartaU${obca ? ' obca' : ''}${i ? ' bok' : ''}" role="radio" data-i="${i}" aria-checked="${i === kartaU}" style="--kol:${W[k].kol}"><small>${i ? 'Obok' : 'W różdżce'}</small><span class="obraz">${i ? `<img class="opr" src="g/gn_male.webp?v=45" alt=""><img class="ru" src="g/ru_${k}.webp?v=45" alt="">` : `<img src="g/u_${k}${u.o}.webp?v=45" alt="">`}</span><span class="txt">${t}</span>${kam_(n)}</button>`; }).join('');
+  const n = stU(k, kartaU), roz = !kartaU && wyp, pel = n > 1 && !roz, stac = S.ile >= c, b = $('k_kup'); b.disabled = pel || !stac || kupuje; b.innerHTML = pel ? 'Pełna moc' : `${roz ? n > 1 ? 'Rozpal na nowo' : 'Rozpal' : 'Wzmocnij'} <span><img src="g/moneta3.webp?v=45" alt="">${stac ? c : S.ile + '/' + c}</span>`;
+}
+function kupU() { // moneta leci do runy na tabliczce, a po niej runa błyska i dostaje klejnot
+  const k = wybrana, i = kartaU, z = wybranaZ, c = cenaU(), n = stU(k, i), roz = !i && PDR.wyp.includes(k); if (kupuje || S.ile < c || n > 1 && !roz) return;
+  S.ile -= c; kupuje = 1; if (n < 2) (ulep[k] ??= [0, 0])[i]++; if (roz) { PDR.wyp = PDR.wyp.filter(q => q !== k); PDR.zuz[k] = 2; } if (!wOgniu.includes(k)) wOgniu.push(k); zapisz(); $('kasa3').textContent = S.ile; $('k_kup').disabled = true; dzw('moneta'); // rozpalona runa zużyje się wcześniej od świeżych
+  const e = () => z ? gn(z) : document.querySelector(`#torba [data-r="${k}"]`); lec('g/moneta1.webp?v=45', srEl($('kasa3'), .8), srEl(e(), .4), 400, 40, () => { kupuje = 0; if (tryb !== 'tablica' || !kuznia) return; rysTablice(); const q = e(); if (q) { q.classList.add('wpada'); rozblysk(q, W[k].kol, roz ? 1.3 : .95); } $('k_karty').children[i]?.querySelectorAll('u img')[n]?.classList.add('zapala'); dzw(k === 'natura' ? 'pnacza' : k); if (roz) dzw('ogien'); if (z && z[0] === 'r') blysnijRozdzke(+z[1]); });
+}
+function zamienRuny() { // jedno dotknięcie: najmniej używane runy idą do wypalonych różdżek, a wypalone na ich miejsca
+  const raz = () => { const g = wypalone()[0]; if (!g || tryb !== 'tablica' || kuznia) return; const o = co_w(g), zr = [...torba().map(k => [k, null, 0]), ...GNIAZDA.filter(q => q.g[0] !== 'r' && otwarte(q.g) && co_w(q.g)).map(q => [co_w(q.g), q.g, q.g[0] === 'p' ? 2 : 1])].filter(([k]) => swieza(k)).sort((a, b) => (PDR.zuz[a[0]] || 0) - (PDR.zuz[b[0]] || 0) || a[2] - b[2])[0]; if (!zr) return; wloz(zr[0], g, zr[1]);
+    if (!zr[1]) setTimeout(() => { const p = ['m0', 'm1', 'm2'].find(q => otwarte(q) && !co_w(q)); if (p && tryb === 'tablica' && !kuznia && torba().includes(o)) wloz(o, p, null); }, 460); if (wypalone().length) setTimeout(raz, 420); }; raz();
+}
+function blysnijRozdzke(i) { // ta sama różdżka błyska na figurce pośrodku, żeby było wiadomo, która to ręka
+  const c = $('mag_t').getBoundingClientRect(), [bx, by, , sk] = FIG.mag, k = PDR.r[i], d = document.createElement('div'); d.className = 'rozblysk'; d.style.cssText = `left:${c.left + (bx + CZUB[i][0] / sk - MT[0]) / MT[2] * c.width}px;top:${c.top + (by - CZUB[i][1] / sk - MT[1]) / MT[2] * c.height}px;--kol:${k ? W[k].kol : '#ffd36a'};--r:${c.width * .42}px`; d.innerHTML = '<img src="g/blysk.webp?v=45" alt=""><i></i>'; document.body.append(d); setTimeout(() => d.remove(), 600);
+}
+function postawKukle() { // przy ogniu staje kukła: na niej od razu widać, co dało wzmocnienie
+  const p = S.ogn && S.ogn.p, m = S.mag; if (!p || S.wrogowie.some(w => w.kukla)) return; let naj = null, ile = 1e9; for (let q = 0; q < 240; q++) { const k = random() * 2 * PI, r = los(105, 215), x = p.sr.x + cos(k) * r, y = p.sr.y + sin(k) * r * .72; if (![[0, 0], [30, 0], [-30, 0], [0, 22]].every(([a, b]) => wolno(x + a, y + b, 24)) || !wPolanie(p, { x, y }) || hypot(x - m.x, y - m.y) < 105 || y > m.y + 40 || y < p.sr.y - 100 || [p.we, p.wy].some(o => hypot(o.x - x, o.y - y) < 95) || S.rzeczy.some(o => o.gosc && hypot(o.x - x, o.y - y) < 105)) continue; const c = abs(hypot(x - m.x, y - m.y) - 170); if (c < ile) { ile = c; naj = [x, y]; } } // możliwie blisko maga, ale nie pod nogami
+  if (!naj) return; const [x, y] = naj; wrog('kukla', x, y, .5); const w = S.wrogowie[S.wrogowie.length - 1]; w.kukla = 1; w.x0 = x; w.y0 = y; S.glazy.push({ x, y, r: 16 });
 }
 
 /* ---------- ekrany ---------- */
 const TESTY = [[0, 0, 'ru_ogien'], [0, 5, 'ru_natura'], [0, 9, 'krolowa'], [1, 0, 'slimak'], [1, 5, 'ru_trucizna'], [1, 9, 'krolzab'], [2, 0, 'pajak'], [2, 6, 'guz0'], [2, 9, 'kroltroli'], [3, 0, 'szkielet'], [3, 5, 'guz1'], [3, 9, 'wampir'], [4, 0, 'zbroja'], [4, 6, 'ru_pustka'], [4, 9, 'kolos'], [4, 10, 'wieza']]; // skróty do testów: kraina, miejsce, obrazek
-let logoMenu = null;
-function pokazStart() { $('start').hidden = false; if (!logoMenu) { logoMenu = Logo.nowe($('start').querySelector('.tytul')); logoMenu.zapal(7); } logoMenu.gra(true); $('wybor').hidden = true; const s = czytaj(); $('podroz').textContent = s && (s.nr > 0 || s.kr > 0) && !s.koniec ? 'Dalej w podróż' : 'Podróż'; }
+let logoMenu = null; const pokazTesty = () => store.get('fig_miejsca') ? store.get('fig_miejsca') === '1' : Q.has('test'); // skróty do testów włącza się w opcjach
+function pokazStart() { $('start').hidden = false; if (!logoMenu) { logoMenu = Logo.nowe($('start').querySelector('.tytul')); logoMenu.zapal(7); } logoMenu.gra(true); $('wybor').hidden = true; $('miejsca').hidden = !pokazTesty(); const s = czytaj(); $('podroz').textContent = s && (s.nr > 0 || s.kr > 0) && !s.koniec ? 'Dalej w podróż' : 'Podróż'; }
 function koniecPodrozy() {
   const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane');
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do ogniska' : 'Jeszcze raz'; $('inna').textContent = w && !n ? 'Od nowa' : 'Do menu'; $('wynik').hidden = true;
-  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=44" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w; $('cdn').textContent = n ? 'Dalej: ' + n.nazwa : 'Próba: wkrótce';
+  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=45" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w && !S.ile && !Object.keys(ulep).length; $('cdn').textContent = !w ? 'Monety i klejnoty zostają' : n ? 'Dalej: ' + n.nazwa : 'Próba: wkrótce';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
-  for (const n of ['lad2', 'ui_tlo', 'ui_krag', 'ui_torba', 'ui_pergamin', 'ui_karta', 'blysk', 'klejnot', 'klejnot0', 'wieko', 'wieko_m', 'gn_duze', 'gn_male', 'gl_pusta', 'plyta_drewno', ...RUNY.map(k => 'gl_' + k)]) new Image().src = `g/${n}.webp?v=44`; // ekrany ogniska mają się otwierać bez doczytywania
+  for (const n of ['lad2', 'ui_tlo', 'ui_krag', 'ui_torba', 'ui_pergamin', 'ui_karta', 'blysk', 'klejnot', 'klejnot0', 'wieko', 'wieko_m', 'gn_duze', 'gn_male', 'gl_pusta', 'plyta_drewno', ...RUNY.map(k => 'gl_' + k)]) new Image().src = `g/${n}.webp?v=45`; // ekrany ogniska mają się otwierać bez doczytywania
   $('podroz').onclick = () => podroz(); $('walka').onclick = () => { $('start').hidden = true; $('wybor').hidden = false; };
-  $('miejsca').innerHTML = TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=44" alt=""></button>`).join('');
+  $('miejsca').innerHTML = TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=45" alt=""></button>`).join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) podroz(stanNa(+k.dataset.k, +k.dataset.e)); };
-  $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_ || of_.co === 'ksiega') return; const q = k.dataset.k; of_.wyb = of_.co === 'dar' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
+  $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_) return; const q = k.dataset.k; of_.wyb = of_.co !== 'kapelusz' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
   for (const [b, co] of [['do_kapelusza', 'kapelusz'], ['do_ksiegi', 'ksiega']]) $(b).onclick = () => { sprzatnijLoty(); $('tablica').hidden = true; clearTimeout(rysTablice.c); $('duch').hidden = true; const p0 = przedTym, o = przyOgnisku; otworzOferte(co, () => { otworzTablice(o); przedTym = p0; }); };
-  $('w_droge').onclick = zamknijTablice; $('do_ulepszen').onclick = () => { sprzatnijLoty(); $('tablica').hidden = true; clearTimeout(rysTablice.c); $('duch').hidden = true; otworzOgien(); };
+  $('w_droge').onclick = () => ruchome && wypalone().length ? zamienRuny() : zamknijTablice(); $('do_ulepszen').onclick = otworzKuznie; $('k_wroc').onclick = zamknijKuznie; $('k_kup').onclick = kupU;
+  $('k_karty').onclick = e => { const b = e.target.closest('button'); if (b && +b.dataset.i !== kartaU) { kartaU = +b.dataset.i; dzw('kulka'); rysKuznie(); } };
   // runę można przeciągnąć albo dotknąć jej, a potem miejsca
   const t = $('tablica'), cien = $('trzymana'), cel = q => q && q.closest('.gniazdo:not(:disabled)')?.dataset.g;
   $('rzeczy').onclick = e => { const k = e.target.closest('button'); if (!k) return; wybranaRz = wybranaRz === k.dataset.k ? null : k.dataset.k; wybrana = null; dzw('kulka'); rysTablice(); };
   t.addEventListener('pointerdown', e => { const z = e.target.closest('.wtorbie,.gniazdo'); if (!z || z.disabled || trzyma || auto) return; $('duch').hidden = true; wybranaRz = null; const g = z.dataset.g, r = g ? co_w(g) : z.dataset.r; trzyma = { id: e.pointerId, r, g, x: e.clientX, y: e.clientY, leci: 0 }; try { t.setPointerCapture(e.pointerId); } catch (x) {} });
-  t.addEventListener('pointermove', e => { if (!trzyma || e.pointerId !== trzyma.id || !trzyma.r) return; if (!trzyma.leci && ruchome && hypot(e.clientX - trzyma.x, e.clientY - trzyma.y) > 9) { trzyma.leci = 1; wlozona = false; wybrana = trzyma.r; wybranaZ = trzyma.g || null; rysTablice(); cien.src = `g/ru_${trzyma.r}.webp?v=44`; cien.hidden = false; } if (trzyma.leci) { cien.style.left = e.clientX + 'px'; cien.style.top = e.clientY - 26 + 'px'; const n = cel(document.elementFromPoint(e.clientX, e.clientY - 26)) || null; if (n !== trzyma.nad) { gn(trzyma.nad)?.classList.remove('nad'); trzyma.nad = n; if (n && moznaWlozyc(trzyma.r, n, trzyma.g || null)) gn(n).classList.add('nad'); } } });
+  t.addEventListener('pointermove', e => { if (!trzyma || e.pointerId !== trzyma.id || !trzyma.r) return; if (!trzyma.leci && ruchome && hypot(e.clientX - trzyma.x, e.clientY - trzyma.y) > 9) { trzyma.leci = 1; wlozona = false; wybrana = trzyma.r; wybranaZ = trzyma.g || null; rysTablice(); cien.src = `g/ru_${trzyma.r}.webp?v=45`; cien.hidden = false; } if (trzyma.leci) { cien.style.left = e.clientX + 'px'; cien.style.top = e.clientY - 26 + 'px'; const n = cel(document.elementFromPoint(e.clientX, e.clientY - 26)) || null; if (n !== trzyma.nad) { gn(trzyma.nad)?.classList.remove('nad'); trzyma.nad = n; if (n && moznaWlozyc(trzyma.r, n, trzyma.g || null)) gn(n).classList.add('nad'); } } });
   t.addEventListener('pointerup', e => {
     if (!trzyma || e.pointerId !== trzyma.id) return; const { r, g, leci } = trzyma; trzyma = null; cien.hidden = true;
     if (leci) { const c = cel(document.elementFromPoint(e.clientX, e.clientY - 26)) || cel(document.elementFromPoint(e.clientX, e.clientY)); const P = { x: e.clientX, y: e.clientY - 26, w: 70 }; if (c && c !== g) wloz(r, c, g || null, P); else wrocRune(r, g || null, P); return; }
+    if (kuznia) { if (r) { wybrana = r; wybranaZ = g || null; kartaU = naCo(); dzw('kulka'); rysTablice(); } return; } if (g && g[0] === 'r') blysnijRozdzke(+g[1]);
     if (g && wybrana && !wlozona && wybrana !== r && moznaWlozyc(wybrana, g, wybranaZ)) { wloz(wybrana, g, wybranaZ); return; } if (r) { wybrana = wybrana === r && wybranaZ === (g || null) && !wlozona ? null : r; wybranaZ = g || null; wlozona = false; dzw('kulka'); } rysTablice();
   });
-  t.addEventListener('click', e => { if (e.detail) return; const q = e.target.closest('.wtorbie,.gniazdo'); if (!q) return; const g = q.dataset.g, r = g ? co_w(g) : q.dataset.r; if (g && wybrana && wybrana !== r && moznaWlozyc(wybrana, g, wybranaZ)) return wloz(wybrana, g, wybranaZ); if (r) { wybrana = r; wybranaZ = g || null; } rysTablice(); }); // klawiatura
+  t.addEventListener('click', e => { if (e.detail) return; const q = e.target.closest('.wtorbie,.gniazdo'); if (!q) return; const g = q.dataset.g, r = g ? co_w(g) : q.dataset.r; if (g && wybrana && wybrana !== r && moznaWlozyc(wybrana, g, wybranaZ)) return wloz(wybrana, g, wybranaZ); if (r) { wybrana = r; wybranaZ = g || null; if (kuznia) kartaU = naCo(); } rysTablice(); }); // klawiatura
   t.addEventListener('pointercancel', () => { trzyma = null; cien.hidden = true; rysTablice(); });
 }
