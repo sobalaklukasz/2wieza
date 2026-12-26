@@ -38,7 +38,7 @@ const dz = (...l) => { if (S.dzR > S.t) return; S.dzR = S.t + .4; for (const n o
 const idzDo = (o, c, v, dt, luz = 6) => { const k = doW(o, c), l = hypot(c.x - o.x, c.y - o.y), s = min(max(0, l - luz), v * dt); o.x += cos(k) * s; o.y += sin(k) * s; return l; };
 const obokMaga = (c, r) => { const m = S.mag, k = doW(m, c); return { x: m.x + cos(k) * r, y: m.y + sin(k) * r * .75 }; };
 const wygasKule = (c, r, f) => { for (const k of S.kulki) if (k.t < 9 && odl(k, c) < r) { k.t = 9; f?.(k); } }; // kule potworów gasną
-const bezRuchu = w => w.m.boss || w.kukla || w.straz || w.kam > 0; // tych nie da się ruszyć z miejsca
+const bezRuchu = w => w.m.boss || w.m.stoi || w.straz || w.kam > 0; // tych nie da się ruszyć z miejsca
 const puscSkok = w => { if (w.skacze?.duzy) return false; w.skacze = w.cel = null; w.napiecie = w.zryw = 0; w.z = w.a = 0; return true; };
 
 const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
@@ -130,7 +130,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, w = celStrzalu(m.x, m.y, 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100), { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=97" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=98" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
