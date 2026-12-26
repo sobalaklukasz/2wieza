@@ -38,7 +38,7 @@ function przygotuj() {
     if (p.runa && !PDR.runy.includes(p.runa)) S.rzeczy.push({ runa: p.runa, x: p.sr.x, y: p.sr.y, z: 0, p, t: -.7 });
     if (p.skr) { const o = PDR.skrz.includes(kluczM(p)); S.rzeczy.push(fig(o ? 'skrzynia_o' : 'skrzynia', p.skr.x, p.skr.y + 6, { p, t: -.9 })); S.glazy.push({ x: p.skr.x, y: p.skr.y + 6, r: 30 }); if (o) p.bSk.zamk = p.bSk.f = 0; }
   }
-  if (PDR.runy.length && !KRAINA[PDR.nr].ognisko && pustaR()) S.potem = { t: 1.2, f: () => otworzTablice() }; // ktoś wyszedł, zanim włożył runę
+  if (PDR.runy.length && !KRAINA[PDR.nr].ognisko && pustaR()) S.potem = { t: 1.2, f: () => otworzTablice(0, null, pustaR()) }; // ktoś wyszedł, zanim włożył runę
 }
 function postawWieze(p) { // ogromna Wieża stoi tuż za górną krawędzią polany, a mag z mistrzem pod jej drzwiami
   const c = round(p.sr.x / CW), j = min(...[...p.pola].filter(q => q[0] === c).map(q => q[1])), x = p.sr.x, gora = hy(j) - HH / 2, y = gora - 24, m = S.mag, [, wy, , sk] = FIG.wieza;
@@ -198,13 +198,13 @@ function pokazStart() { setTimeout(nowaWersja, 0); document.body.classList.remov
 function koniecPodrozy() {
   const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane');
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do ogniska' : 'Jeszcze raz'; $('inna').textContent = w && !n ? 'Od nowa' : 'Do menu'; $('wynik').hidden = true;
-  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=66" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Próba: wkrótce';
+  z.hidden = !w; z.innerHTML = w ? RUNY.map(r => `<img src="g/ru_${r}.webp?v=67" alt="" class="${PDR.runy.includes(r) ? '' : 'brak'}">`).join('') : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Próba: wkrótce';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   grzejMale();
   $('podroz').onclick = () => podroz(); $('walka').onclick = () => { $('start').hidden = true; $('wybor').hidden = false; };
   $('t_pasek').onclick = $('t_tab').onclick = e => { const b = e.target.closest('button'); if (b) testPrzycisk(b.dataset.t); };
-  $('miejsca').innerHTML = '<button id="t_okno">Test ulepszeń</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=66" alt="" decoding="sync"></button>`).join('');
+  $('miejsca').innerHTML = '<button id="t_okno">Test ulepszeń</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=67" alt="" decoding="sync"></button>`).join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) k.id === 't_okno' ? testOkna() : podroz(stanNa(+k.dataset.k, +k.dataset.e)); };
   $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_) return; const q = k.dataset.k; of_.wyb = of_.co !== 'kapelusz' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
   podepnijTablice(); podepnijKram();
