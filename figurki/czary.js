@@ -241,11 +241,11 @@ const ATAKI = { // z = zegar ataku, zwraca true, gdy skończony
     else if (a.p < 1.1 && a.t >= 1.1) { w.ukr = 0; w.niewid = 1; w.t = .35; dzw('bum'); wstrzas(7); kurz(w.x, w.y, 2.4); S.kregi.push({ x: w.x, y: w.y, r: w.m.promien, t: 0, typ: 'slad', d: 2 }); if (odl(w, S.mag) < w.m.promien + 14) boli(sign(w.x - S.mag.x) || 1, 0, 1); kulkiKolo(w, 7, 118); } return a.t > 1.7; }
 };
 function pas(w, a, dl, szer, d, typ, o = 0) { // czerwony pas na ziemi, potem uderzenie wzdłuż niego
-  if (!a.l || o) { a.k = 1; const m = S.mag, kat = atan2(m.y - w.y, m.x - w.x) + o; (a.l ??= []).push({ kat, dl, szer, d, typ }); S.kregi.push({ typ: 'pas', x: w.x, y: w.y, kat, dl, szer, t: 0, d }); } if (typ === 'jezyk') pasy(w, a);
+  if (!a.l || o) { a.k = 1; const m = S.mag, kat = atan2(m.y - w.y, m.x - w.x) + o; (a.l ??= []).push({ kat, dl, szer, d, typ }); S.kregi.push({ typ: 'pas', sl: typ === 'jezyk', x: w.x, y: w.y, kat, dl, szer, t: 0, d }); } if (typ === 'jezyk') pasy(w, a);
 }
 function pasy(w, a) {
   const m = S.mag; if (!a.l) return; const L = a.l[0]; if (!(a.p < L.d && a.t >= L.d)) return; dzw('bum'); trzes = max(trzes, 6);
-  for (const l of a.l) { S.kregi.push({ typ: 'slad_p', x: w.x, y: w.y, kat: l.kat, dl: l.dl, szer: l.szer, t: 0, d: 1.1 }); S.smugi.push({ typ: l.typ, x0: w.x, y0: w.y, z0: l.typ === 'jezyk' ? 44 : 2, x: w.x + cos(l.kat) * l.dl, y: w.y + sin(l.kat) * l.dl, z: l.typ === 'jezyk' ? 12 : 2, t: 0, d: l.typ === 'jezyk' ? .34 : .7, szer: l.szer }); const x = m.x - w.x, y = m.y - w.y, q = x * cos(l.kat) + y * sin(l.kat), o = abs(x * sin(l.kat) - y * cos(l.kat)); if (q > 0 && q < l.dl + 10 && o < l.szer + 12) boli(-sign(x) || 1, 0, 1); }
+  for (const l of a.l) { S.kregi.push({ typ: 'slad_p', sl: l.typ === 'jezyk', x: w.x, y: w.y, kat: l.kat, dl: l.dl, szer: l.szer, t: 0, d: 1.1 }); S.smugi.push({ typ: l.typ, x0: w.x + (l.typ === 'jezyk' ? 5 : 0), y0: w.y, z0: l.typ === 'jezyk' ? 104 * skala(w) : 2, x: w.x + cos(l.kat) * l.dl, y: w.y + sin(l.kat) * l.dl, z: l.typ === 'jezyk' ? 12 : 2, t: 0, d: l.typ === 'jezyk' ? .5 : .7, szer: l.szer }); const x = m.x - w.x, y = m.y - w.y, q = x * cos(l.kat) + y * sin(l.kat), o = abs(x * sin(l.kat) - y * cos(l.kat)); if (q > 0 && q < l.dl + 10 && o < l.szer + 12) boli(-sign(x) || 1, 0, 1); }
 }
 function boss(w, dt, wol, d) {
   if (w.straz && !S.wrogowie.some(q => q.pilnuje && !q.pada)) { w.straz = 0; w.kamS = 0; dzw('rozpad'); bujnij(w, 12); } // kolos: skała puszcza, gdy padną strażnicy
@@ -265,15 +265,25 @@ function pasZiemi(k, i, al) { // długi pas składa się z kilku kawałków, co 
   const L = k.dl - 4, H = k.szer * 2.7, n = max(1, Math.round(L / (H * 2.9))), w = min(L, L / n * (n > 1 ? 1.3 : 1)); g.globalAlpha = al;
   for (let q = n - 1; q >= 0; q--) { g.save(); g.translate(10 + (n > 1 ? q * (L - w) / (n - 1) : 0), 0); if (q % 2) g.scale(1, -1); g.drawImage(i, 0, -H / 2, w, H); g.restore(); }
 }
+function pasSliny(k, i, al, z = 1) { const L = (k.dl - 4) * z, H = k.szer * 2.6 * (1 + .03 * sin(k.t * 14)); g.globalAlpha = al; g.drawImage(i, 10, -H / 2, L, H); } // lepka ślina płynie od króla żab tam, gdzie zaraz strzeli język
+const paszcza = f => f.k === 'krolzab' && f.at && f.at.n0 === 'jezyk' && f.at.t > .55 && f.at.t < 1.36 && !f.pada && V.krolzab_o ? 'krolzab_o' : 0;
+function rysJezyk(s) { // malowany język wysuwa się z paszczy: szybki strzał, chwila w miejscu i powrót; po drodze lekko faluje
+  const i = I.jezyk; if (!i || s.t < 0) return; const f = s.t / s.d, w = f < .16 ? 1 - (1 - f / .16) ** 2 : f < .5 ? 1 : max(0, 1 - ((f - .5) / .42) ** 2), x1 = s.x0 + (s.x - s.x0) * w, y1 = s.y0 - s.z0 + (s.y - s.z - s.y0 + s.z0) * w, L = hypot(x1 - s.x0, y1 - s.y0 + s.z0); if (L < 6) return;
+  g.save(); g.globalAlpha = .3; g.strokeStyle = '#05040c'; g.lineWidth = 15; g.lineCap = 'round'; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(x1, y1 + s.z0 + (s.z - s.z0) * w); g.stroke(); g.restore();
+  const sk = 24 / 64, kr = 2, os = 100 * sk, amp = f < .5 ? 3 + 5 * max(0, 1 - f / .4) : 6; g.save(); g.translate(s.x0, s.y0 - s.z0); g.rotate(atan2(s.y - s.z - s.y0 + s.z0, s.x - s.x0));
+  for (let x = 0; x < L; x += kr) { const q = x / L, b = min(kr + .7, L - x), o = amp * sin(q * 9 - s.t * 34) * sin(min(1, q * 1.15) * PI), sx = i.width - (L - x) / sk; if (sx + b / sk <= 0) continue; const s0 = max(0, sx); g.drawImage(i, s0, 0, max(1, min(b / sk, i.width - s0)), i.height, x, o - os, b, i.height * sk); }
+  g.restore();
+}
 function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
   if (k.t < 0) return true; const f = k.t / (k.d || .4), al = min(1, f / .1) * min(1, (1 - f) / .5);
   if (k.typ === 'pas') { // pęknięcie biegnie od potwora tam, gdzie zaraz uderzy; całe widać od razu ciemne, a żar dochodzi do końca tuż przed ciosem
     const we = min(1, k.t / .1), z = .3 + .7 * min(1, f / .75), kon = 12 + (k.dl - 8) * z; g.save(); g.translate(k.x, k.y); g.rotate(k.kat);
-    g.save(); g.translate(k.dl / 2 + 8, 0); g.scale(k.dl * .62, k.szer * 1.7); const c = g.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(0, '#ff3a1a99'); c.addColorStop(.6, '#ff2a1a4d'); c.addColorStop(1, '#ff2a1a00'); g.globalAlpha = we * (.75 + .25 * sin(k.t * (12 + 22 * f))); g.fillStyle = c; g.fillRect(-1, -1, 2, 2); g.restore();
+    g.save(); g.translate(k.dl / 2 + 8, 0); g.scale(k.dl * .62, k.szer * (k.sl ? 2.5 : 1.7)); const c = g.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(0, '#ff3a1a99'); c.addColorStop(.6, '#ff2a1a4d'); c.addColorStop(1, '#ff2a1a00'); g.globalAlpha = we * (.75 + .25 * sin(k.t * (12 + 22 * f))); g.fillStyle = c; g.fillRect(-1, -1, 2, 2); g.restore();
+    if (k.sl) { pasSliny(k, I.pas_slina_c, we * .6); pasSliny(k, I.pas_slina, we, z); g.restore(); return true; }
     pasZiemi(k, I.pas_ziemi_c, we * .9); g.save(); g.beginPath(); g.rect(-20, -k.szer * 3, kon + 20, k.szer * 6); g.clip(); pasZiemi(k, I.pas_ziemi, we); g.restore();
     if (z < 1) { const b = g.createRadialGradient(kon, 0, 0, kon, 0, k.szer * .8); b.addColorStop(0, '#ffd08aee'); b.addColorStop(.35, '#ff6a2a99'); b.addColorStop(1, '#ff3a1a00'); g.globalAlpha = we; g.fillStyle = b; g.fillRect(kon - k.szer, -k.szer, k.szer * 2, k.szer * 2); }
     g.restore(); return true; }
-  if (k.typ === 'slad_p') { g.save(); g.translate(k.x, k.y); g.rotate(k.kat); pasZiemi(k, I.pas_ziemi_c, .9 * (1 - f)); g.restore(); return true; } // po ciosie pęknięcie gaśnie i znika
+  if (k.typ === 'slad_p') { g.save(); g.translate(k.x, k.y); g.rotate(k.kat); if (k.sl) pasSliny(k, I.pas_slina, 1 - f); else pasZiemi(k, I.pas_ziemi_c, .9 * (1 - f)); g.restore(); return true; } // po ciosie pęknięcie gaśnie i znika
   if (k.typ === 'rea') { const R = k.r * (.3 + .7 * (1 - (1 - f) ** 3)); blaskP(k.x - R * .22, k.y, R * 1.05, k.a, al * .5); blaskP(k.x + R * .22, k.y, R * 1.05, k.b, al * .5);
     for (let i = 1; i < 2; i++) { g.save(); g.translate(k.x, k.y); g.scale(1, .57); g.globalAlpha = al; g.lineWidth = 6 * (1 - f) + 1; g.strokeStyle = i ? k.a : k.b; g.beginPath(); g.arc(0, 0, R * (i ? 1 : .78), i ? 0 : 1, i ? 7 : 6.4); g.stroke(); g.restore(); } obr('e_zderzenie', k.x, k.y - 22, k.r * (.35 + .6 * min(1, f * 2.4)), min(1, (1 - f) / .55) * .85, 1, f * .5); return true; }
   if (k.typ === 'blysk') { blaskP(k.x, k.y, k.r * (.6 + .6 * f), '#fff2b0', (1 - f) ** 1.3); return true; }
@@ -310,6 +320,7 @@ function rysBanke(x, y, r, al = 1, kl = floor(S.t * 7) % 3) { // malowany pierś
   g.drawImage(i, kl * h, 0, h, h, x - w / 2, y - w / 2, w, w); g.restore();
 }
 function rysSmuge(s) {
+  if (s.typ === 'jezyk') return rysJezyk(s);
   if (s.dod && s.dod.length && s.t >= 0) { const m = S.mag, x0 = s.typ === 'smierc' ? m.x + CZUB[s.nr][0] : s.x0, y0 = s.typ === 'smierc' ? m.y - m.z - CZUB[s.nr][1] : s.y0 - (s.z0 || 0), x = s.cel ? s.cel.x : s.x, y = s.cel ? s.cel.y - s.cel.z - 20 : s.y - (s.z || 0), q = s.typ === 'smierc' ? 1 - (S.t * 1.7) % 1 : .35 + .65 * s.t / s.d; okruszki(s.dod, x0 + (x - x0) * q, y0 + (y - y0) * q, atan2(y - y0, x - x0), s.x0 || 0); } // iskry runy leżącej obok
   if (s.t < 0) return; const f = s.t / s.d; let x0 = s.x0, y0 = s.y0 - (s.z0 || 0), x = s.x, y = s.y - (s.z || 0); const m = S.mag;
   if (s.typ === 'smierc') { const o = s.od && !s.od.pada ? s.od : null; x0 = o ? o.x : m.x + CZUB[s.nr][0]; y0 = o ? o.y - 22 : m.y - m.z - CZUB[s.nr][1]; x = s.cel.x; y = s.cel.y - s.cel.z - 20; }
@@ -318,7 +329,6 @@ function rysSmuge(s) {
   if (s.typ === 'swiatlo') { const h = s.szer * 2.1 * (1 - f * .6), c = g.createLinearGradient(0, -h, 0, h); c.addColorStop(0, '#ffe98a00'); c.addColorStop(.3, '#ffe98a99'); c.addColorStop(.5, '#ffffff'); c.addColorStop(.7, '#ffe98a99'); c.addColorStop(1, '#ffe98a00'); g.globalAlpha = (1 - f) ** .8; g.fillStyle = c; g.beginPath(); g.moveTo(0, -h * .25); g.lineTo(L, -h); g.lineTo(L + h * .8, 0); g.lineTo(L, h); g.lineTo(0, h * .25); g.fill(); }
   else if (s.typ === 'smierc') { const al = min(1, (1 - f) * 2); for (const [w, kol, a] of [[9 + 3 * (s.gr || 0), '#0a0810', .75], [4.5 + 2 * (s.gr || 0), '#efe8d6', .95]]) { g.globalAlpha = al * a; g.lineWidth = w; g.lineCap = 'round'; g.strokeStyle = kol; g.beginPath(); for (let i = 0; i <= 12; i++) { const q = i / 12, o = sin(q * PI) * 7 * sin(q * 9 - S.t * 16 + (s.faza || 0)); g[i ? 'lineTo' : 'moveTo'](q * L, o); } g.stroke(); } const q = 1 - (S.t * 1.7 + (s.faza || 0)) % 1, i = laz('z_smierc'); if (i) { g.globalAlpha = al; g.translate(q * L, 0); g.rotate(-k); g.drawImage(i, -10, -9, 20, 20 * i.height / i.width); } }
   else if (s.typ === 'iskra') { const q = (s.n ??= floor(random() * 3)) + floor(s.t * 14), i = laz('pi' + (q % 3 + 1)); if (i && L > 4) { const h = min(48, max(26, L * i.height / i.width * 1.25)) * (s.re ? .62 : 1); g.globalAlpha = 1 - f * f; g.scale(1, q % 2 ? -1 : 1); g.drawImage(i, 0, -h / 2, L, h); g.restore(); g.save(); g.globalAlpha = (1 - f) * .8; const c = g.createRadialGradient(x, y, 1, x, y, 20); c.addColorStop(0, '#fff3b0'); c.addColorStop(1, '#ffd23a00'); g.fillStyle = c; g.fillRect(x - 20, y - 20, 40, 40); } }
-  else if (s.typ === 'jezyk') { const d = L * sin(min(1, f * 1.15) * PI) ** .6; g.lineCap = 'round'; for (const [w, kol] of [[17, '#5c0f12'], [12, '#d8372c'], [4, '#ff8a70']]) { g.lineWidth = w; g.strokeStyle = kol; g.beginPath(); g.moveTo(0, 0); g.lineTo(d, 0); g.stroke(); } g.fillStyle = '#d8372c'; g.beginPath(); g.arc(d, 0, 13, 0, 7); g.fill(); }
   else if (s.typ === 'grunt') { g.globalAlpha = 1 - f; for (let i = 0; i < 6; i++) { const q = (i + .5) / 6 * L, h = 54 * sin(min(1, f * 2.2) * PI * .5); g.save(); g.translate(q, 0); g.rotate(-k); const p = laz('od' + i % 4); if (p) g.drawImage(p, -22, -h, 44, 44 * p.height / p.width); g.restore(); } }
   g.restore();
 }
