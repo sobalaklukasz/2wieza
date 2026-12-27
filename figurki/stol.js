@@ -5,7 +5,7 @@
    Stalowe kości są dwie. Ścianka to mapa sześciu miejsc z zapalonymi lampkami i te miejsca są ulepszone. Dwie takie same ścianki łączą kości w jedną, która ma o lampkę więcej, a na następnym stole dochodzi jej para.
    Pierścienie (atak i ratunek) są tu wyłączone, PDR.guz = 0: za dużo naraz. Wrócą później, w innym miejscu niż stół.
    Zaznaczenie nigdy nie jest obrysem: to, co wybrane, podnosi się ze stołu i pada na nie światło świecy. */
-const SK_IM = ['sk_blat', 'sk_stol0', 'sk_stol1', 'sk_farby', 'sk_kosci', 'sk_bryly', 'sk_plyta', 'sk_kubek', 'sk_kubek_p', 'sk_rynna', 'sk_plyn', 'sk_ton', 'sk_wir'];
+const SK_IM = ['sk_blat', 'sk_stol0', 'sk_stol1', 'sk_farby', 'sk_kosci', 'sk_bryly', 'sk_plyta', 'sk_kubek', 'sk_kubek_p', 'sk_rynna', 'sk_plyn'];
 const LEG = { ogien: 'ogromny wybuch', piorun: 'razi 5 wrogów', natura: 'dwa duszki', zimno: 'trzy sople', woda: 'dwie bańki', trucizna: 'ogromna chmura', swiatlo: 'ogromny promień', smierc: 'dwie nici', kamien: 'sypie kamykami', wiatr: 'ogromny wir' }; // co robi różdżka na złotym miejscu
 const SKROT = { ogien: 'podpala', piorun: 'osłabia', natura: 'łapie w pnącza', zimno: 'spowalnia', woda: 'pryska', trucizna: 'zatruwa', swiatlo: 'bije podwójnie', smierc: 'leczy maga', kamien: 'odpycha', wiatr: 'zdmuchuje' };
 const CO_ROBI = { ogien: ['podpala wroga', 'mocno podpala wroga'], piorun: ['osłabia wroga', 'mocno osłabia wroga'], natura: ['łapie wroga w pnącza', 'na długo łapie wroga w pnącza'], zimno: ['spowalnia wroga', 'mocno spowalnia wroga'], woda: ['pryska na sąsiadów', 'mocno pryska na sąsiadów'], trucizna: ['zatruwa wroga', 'mocno zatruwa wroga'], swiatlo: ['czasem bije podwójnie', 'często bije podwójnie'], smierc: ['leczy maga', 'mocno leczy maga'], kamien: ['odpycha wroga', 'mocno odpycha wroga'], wiatr: ['zdmuchuje wroga', 'mocno zdmuchuje wroga'] }; // opis kości jednym zdaniem: zwykła i ulepszona
@@ -148,14 +148,13 @@ const Stolik = (() => {
     if (wyciete[n]) return wyciete[n]; const i = laz(n); if (!i) return null; const e = document.createElement('canvas'), w = e.width = i.width, h = e.height = i.height, g = e.getContext('2d'); g.drawImage(i, 0, 0); const D = g.getImageData(0, 0, w, h), d = D.data;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (hypot(x - w / 2, y - h / 2) < w * .37) { const q = (y * w + x) * 4; d[q + 3] = max(0, min(255, (max(d[q], d[q + 1], d[q + 2] * .55) - 24) * 14)); } g.putImageData(D, 0, 0); return wyciete[n] = e;
   }
-  function okno(i, D) { // płyn wlany do okna różdżki: jeden żywioł po lewej stronie różdżki, drugi po prawej, a przy combie jeden wspólny wir
-    const o = v.ok[i], O = 40; if (!o.f[0] && !o.f[1]) return; const K_ = sasiedzi(i).map(j => DROGI.find(q => q.w === i && q.j === j).kat), fi = cos(K_[0]) > cos(K_[1]) ? 0 : PI, fala = y => .9 * sin(y * .14 + T * 2.1 + i); // granicą jest sama różdżka: jeden płyn po lewej, drugi po prawej
-    k.save(); k.beginPath(); k.arc(0, 0, O, 0, 7); k.clip(); const al = k.globalAlpha;
-    if (o.c < 1) for (let h = 0; h < 2; h++) { if (!o.r[h] || !o.f[h]) continue; const im_ = barwa('sk_ton', W[o.r[h]].kol), s = h ? -1 : 1; if (!im_) continue; k.save(); k.rotate(fi); k.beginPath(); k.moveTo(s * 50, -44); for (let y = -44; y <= 44; y += 4) k.lineTo(fala(y), y); k.lineTo(s * 50, 44); k.closePath(); k.clip(); k.rotate(-fi);
-      if (o.f[h] < 1) { k.beginPath(); k.arc(cos(K_[h]) * O, sin(K_[h]) * O, 6 + 76 * wsp(o.f[h]), 0, 7); k.clip(); } k.rotate(K_[h] + PI); const Q = 112, a = T * 24 % Q, b = T * 41 % Q; for (const x of [-O - Q + a, -O + a]) k.drawImage(im_, x, -50, Q + .5, Q); k.globalAlpha = al * .2; k.scale(1, -1); for (const x of [-O - Q + b, -O + b]) k.drawImage(im_, x, -62, Q + .5, Q); k.restore(); }
-    if (o.c < 1 && o.f[0] === 1 && o.f[1] === 1 && o.r[0] !== o.r[1]) { k.save(); k.rotate(fi); k.globalAlpha = al * .4; k.strokeStyle = '#fff'; k.lineWidth = 1.8; k.beginPath(); for (let y = -44; y <= 44; y += 4) k.lineTo(fala(y), y); k.stroke(); k.restore(); } // piana tam, gdzie płyny się stykają
-    if (o.c > 0 && o.R) { const im_ = barwa('sk_wir', KOL_COMBO[o.R.nazwa] || W[PDR.r[i] || 'woda'].kol), u = wsp(o.c); if (im_) { if (u < 1) { k.beginPath(); k.arc(0, 0, 44 * u, 0, 7); k.clip(); } k.save(); k.rotate(T * 1.15 + i); k.drawImage(im_, -45, -45, 90, 90); k.restore(); k.save(); k.globalAlpha = al * .12; k.rotate(T * .55); k.drawImage(im_, -58, -58, 116, 116); k.restore(); } }
-    const g = k.createRadialGradient(0, -2, 14, 0, 0, O); g.addColorStop(0, '#05021630'); g.addColorStop(.6, '#05021610'); g.addColorStop(1, '#050216c0'); k.fillStyle = g; k.fillRect(-O, -O, 2 * O, 2 * O); k.restore();
+  const OBR = [1, -1].map(s => Array.from({ length: 136 }, (_, n) => { const a = Math.PI * (.5 + s * n / 67.5); return [Math.cos(a) * 34.5, Math.sin(a) * 34.5, a + s * Math.PI / 2]; })); // obręcz okna od dołu dookoła, w lewo i w prawo
+  function okno(i, D) { // cienka strużka płynu dookoła okna: lewa połowa to jeden żywioł, prawa drugi, a przy combie cała obręcz ma jeden kolor
+    const o = v.ok[i], O = 40; if (!o.f[0] && !o.f[1]) return; const K_ = sasiedzi(i).map(j => DROGI.find(q => q.w === i && q.j === j).kat), lewy = cos(K_[0]) > cos(K_[1]) ? 1 : 0, N = OBR[0].length;
+    k.save(); k.beginPath(); k.arc(0, 0, O, 0, 7); k.clip();
+    if (o.c < 1) for (let h = 0; h < 2; h++) { const im_ = o.r[h] && o.f[h] && barwa('sk_plyn', W[o.r[h]].kol); if (!im_) continue; k.save(); if (o.f[h] < 1) { k.beginPath(); k.arc(cos(K_[h]) * O, sin(K_[h]) * O, 6 + 76 * wsp(o.f[h]), 0, 7); k.clip(); } wzdluz(k, im_, OBR[h === lewy ? 0 : 1], 0, N / 2 + 1, 9, T * 40, .5); k.restore(); }
+    if (o.c > 0 && o.R) { const im_ = barwa('sk_plyn', KOL_COMBO[o.R.nazwa] || '#ffd36a'); if (im_) wzdluz(k, im_, OBR[0], 0, Math.ceil(N * wsp(o.c)), 9, T * 58, .5); }
+    k.restore();
     for (const [n, a] of [['gn_d1', 1], ['gn_d3', v.zl[i]]]) { const e = a > .02 && przodOkna(n); if (e) { k.save(); k.globalAlpha *= a; k.drawImage(e, -D / 2, -D * e.height / e.width / 2, D, D * e.height / e.width); k.restore(); } }
   }
 
