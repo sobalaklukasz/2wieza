@@ -7,18 +7,18 @@ let sterTyp = STERY[store.get('fig_ster')] ? store.get('fig_ster') : 'palec', pr
 let pewny = 0; // kasowanie postępu czeka na drugie dotknięcie
 function rysOpcje() {
   document.querySelectorAll('#o_ster button').forEach(b => b.setAttribute('aria-checked', b.dataset.s === sterTyp)); document.querySelectorAll('#o_jezyk button').forEach(b => b.setAttribute('aria-checked', b.dataset.j === jezyk));
-  $('o_opis').textContent = STERY[sterTyp]; const v = gra_dzw ? Math.round(glosnosc * 100) : 0, s = $('o_glos'); s.value = v; s.style.setProperty('--v', v + '%'); $('o_cisza').firstElementChild.src = `g/${v ? 'ik_glos' : 'ik_cisza'}.webp?v=172`; $('o_cisza').setAttribute('aria-pressed', !v);
+  $('o_opis').textContent = STERY[sterTyp]; const v = gra_dzw ? Math.round(glosnosc * 100) : 0, s = $('o_glos'); s.value = v; s.style.setProperty('--v', v + '%'); $('o_cisza').firstElementChild.src = `g/${v ? 'ik_glos' : 'ik_cisza'}.webp?v=173`; $('o_cisza').setAttribute('aria-pressed', !v);
   $('o_menu').textContent = $('start').hidden ? 'Do menu' : 'Do głównej gry'; const r = $('o_reset'); r.hidden = !store.get('fig_podroz') && !PDR; r.className = pewny ? 'pewny' : ''; r.textContent = pewny ? 'Na pewno? Dotknij jeszcze raz' : 'Skasuj postęp Podróży'; $('o_testy').hidden = !!pewny; $('o_testy').textContent = pokazTesty() ? 'Testy: tak' : 'Testy: nie';
 }
 function otworzOpcje() {
   if (!$('opcje').hidden || S && S.koniec && tryb === 'gra') return; przedOpcjami = tryb; if (tryb === 'gra') { tryb = 'pauza'; puscSter(); if (!PDR) $('ratunek').hidden = true; }
   pewny = 0; rysOpcje(); $('opcje').hidden = false; dzw('karta'); $('o_x').focus({ preventScroll: true });
 }
-function zamknijOpcje() { if ($('opcje').hidden) return; $('opcje').hidden = true; if (tryb === 'pauza') { tryb = 'gra'; $('ratunek').hidden = !!PDR; } dzw('stuk', .5); rysGalke(); }
-$('opcje_ik').onclick = otworzOpcje; $('o_x').onclick = zamknijOpcje; $('opcje').onclick = e => { if (e.target === $('opcje')) zamknijOpcje(); };
-$('o_menu').onclick = () => { if (!$('start').hidden) { location.href = '../'; return; } $('opcje').hidden = true; if (!$('wybor').hidden) pokazStart(); else { wybor(); pokazStart(); } rysGalke(); };
+function zamknijOpcje() { if ($('opcje').hidden) return; $('opcje').hidden = true; if (tryb === 'pauza' && $('pauza').hidden) { tryb = 'gra'; $('ratunek').hidden = !!PDR; } dzw('stuk', .5); rysGalke(); }
+$('opcje_ik').onclick = () => rogEkranu(); $('o_x').onclick = zamknijOpcje; $('opcje').onclick = e => { if (e.target === $('opcje')) zamknijOpcje(); };
+$('o_menu').onclick = () => { if (!$('start').hidden) { location.href = '../'; return; } $('opcje').hidden = $('pauza').hidden = true; if (!$('wybor').hidden) pokazStart(); else { wybor(); pokazStart(); } rysGalke(); };
 $('o_reset').onclick = () => { // do testów: Podróż zaczyna się od zera, ustawienia zostają
-  if (!pewny) { pewny = 1; dzw('stuk', .6); return rysOpcje(); } pewny = 0; store.usun('fig_podroz'); store.usun('fig_test'); store.usun('fig_kosci'); store.usun('fig_ksiega'); if (PDR) { PDR = null; wybor(); } $('opcje').hidden = true; dzw('rozpad'); pokazStart(); rysGalke();
+  if (!pewny) { pewny = 1; dzw('stuk', .6); return rysOpcje(); } pewny = 0; store.usun('fig_podroz'); store.usun('fig_test'); store.usun('fig_kosci'); store.usun('fig_ksiega'); if (PDR) { PDR = null; wybor(); } $('opcje').hidden = $('pauza').hidden = true; dzw('rozpad'); pokazStart(); rysGalke();
 };
 $('o_testy').onclick = () => { store.set('fig_miejsca', pokazTesty() ? '0' : '1'); $('miejsca').hidden = !pokazTesty(); dzw('kulka'); rysOpcje(); }; // obrazki w menu, które przenoszą w dowolne miejsce Podróży
 function ustawGlos(v, wl) { glosnosc = min(1, max(0, v)); gra_dzw = wl; store.set('fig_glos', String(glosnosc)); store.set('fig_dzwiek', wl ? '1' : '0'); budzik(); if (GL) GL.gain.value = glosnosc ** 1.6; rysOpcje(); }
@@ -26,6 +26,26 @@ $('o_glos').oninput = e => { const v = e.target.value / 100; ustawGlos(v || glos
 $('o_cisza').onclick = () => { ustawGlos(glosnosc || .8, !gra_dzw); dzw('dar'); };
 $('o_ster').onclick = e => { const b = e.target.closest('button'); if (!b) return; sterTyp = b.dataset.s; store.set('fig_ster', sterTyp); puscSter(); dzw('kulka'); rysOpcje(); };
 $('o_jezyk').onclick = e => { const b = e.target.closest('button'); if (!b) return; store.set('fig_jezyk', b.dataset.j); ustawJezyk(b.dataset.j); dzw('kulka'); rysOpcje(); };
+
+/* ---------- pauza w Podróży: mag z rzeczami, różdżki z kośćmi i to, co robią, na jednym ekranie ---------- */
+const PA_M = { kap: [14, 118], szyja: [6, 194], plecy: [14, 270], pas: [358, 118], buty: [366, 194], szop: [358, 270] }; // gdzie wokół maga leżą jego rzeczy
+let paW = null; // miejsce, którego opis widać
+function rogEkranu() { if (PDR && tryb === 'gra') otworzPauze(); else otworzOpcje(); }
+function otworzPauze() { if (!$('pauza').hidden || S && S.koniec) return; tryb = 'pauza'; puscSter(); paW = Object.keys(PA_M).find(wMiejscu) || null; rysPauze(); $('pauza').hidden = false; miesciR(); dzw('karta'); $('pa_graj').focus({ preventScroll: true }); }
+function zamknijPauze() { if ($('pauza').hidden) return; $('pauza').hidden = true; tryb = 'gra'; dzw('stuk', .5); rysGalke(); }
+function rysRz() {
+  $('pa_rz').innerHTML = Object.entries(PA_M).map(([m, [x, y]]) => { const k = wMiejscu(m); return `<button data-m="${m}" ${k ? '' : 'disabled'} aria-pressed="${m === paW}" aria-label="${k ? T[k].nazwa : NA[m]}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u))">${k ? `<img src="g/t_${k}.webp?v=173" alt="">` : ''}</button>`; }).join('');
+  const k = paW && wMiejscu(paW); $('pa_op').innerHTML = k ? `<span><b>${T[k].nazwa}</b>${lvR(k) > 1 ? ` <b>${RZYM[lvR(k)]}</b>` : ''} <span>${POZR[k][lvR(k) - 1]}</span></span>` : '<span>Rzeczy zdobędziesz u kupców</span>';
+}
+function rysPauze() {
+  const c = $('pa_mag'), q = c.getContext('2d'); c.width = 609; c.height = 487; q.drawImage(magObraz().n, 0, 0); rysRz();
+  $('pa_ro').innerHTML = rozdzki().map((k, i) => { if (!k) return ''; const R = reR(i), p = poz('r' + i), l = R ? [p ? R.opisU : R.opis] : [LEG[k][p]], ob = [[0, 1], [0, 2], [1, 2]][i].filter(n => n < PDR.ob && PDR.m[n]);
+    if (!R) for (const e of new Set(ob.map(n => PDR.m[n]))) l.push(SKROT[e][max(...ob.map(n => PDR.m[n] === e ? poz('m' + n) : 0))]);
+    return `<div><i class="gl" style="background-image:url(g/gn_d${p + 1}.webp?v=173)"><img src="g/gl_${k}.webp?v=173" alt=""></i><i class="ks">${ob.map(n => `<s role="img" aria-label="${W[PDR.m[n]].nazwa}" style="background-position:${SCIANKA.indexOf(PDR.m[n]) * 10}% 0"></s>`).join('')}</i><p><b>${R ? R.nazwa : W[k].nazwa}</b><span>${l.join(', ')}</span></p></div>`; }).join('');
+}
+function miesciR() { for (const p of document.querySelectorAll('#pa_ro p')) { p.className = ''; if (p.offsetHeight > p.parentNode.offsetHeight * .86) p.className = 'dl'; } } // dłuższy opis dostaje odrobinę mniejsze litery
+$('pa_rz').onclick = e => { const b = e.target.closest('button'); if (!b) return; paW = b.dataset.m; dzw('kulka'); rysRz(); };
+$('pa_graj').onclick = zamknijPauze; $('pa_opcje').onclick = otworzOpcje; $('pa_menu').onclick = () => $('o_menu').onclick();
 
 /* ---------- sterowanie: ster.x i ster.y od -1 do 1 ---------- */
 let bylaGalka = '';

@@ -50,7 +50,7 @@ footer a{display:flex;align-items:center;justify-content:center;width:min(82vw,3
 </main>
 <footer id="dol" hidden><span id="co"></span><a href="./?test">Zagraj z tą muzyką</a></footer>
 <audio id="a" preload="none" playsinline></audio>
-<script src="muz_lista.js?v=172"></script>
+<script src="muz_lista.js?v=173"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), a = $('a'), K = { get: k => { try { return localStorage.getItem('fig_muz_' + k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem('fig_muz_' + k, v); } catch (e) {} } };
@@ -60,7 +60,7 @@ for (const u of UTWORY) {
   e.innerHTML = `<div class="fig"><img src="g/${u.fig}.webp" alt=""></div><div><h3>${u.n}. ${u.nazwa}</h3><p>${u.opis}</p><div class="pasek"><i></i></div></div><div class="obok"><button class="graj" aria-label="Posłuchaj: ${u.nazwa}"><img src="g/ik_glos.webp" alt=""></button><button class="wez"></button></div>`;
   e.querySelector('.graj').onclick = () => sluchaj(u.n); e.querySelector('.wez').onclick = () => { const l = wyb[u.gdzie], i = l.indexOf(u.n); if (i >= 0) l.splice(i, 1); else { if (u.gdzie === 'sklep') l.length = 0; l.push(u.n); l.sort((x, y) => x - y); } K.set(u.gdzie, l.join()); rysuj(); }; $(u.gdzie).append(e);
 }
-function sluchaj(n) { if (gra === n) { a.pause(); gra = 0; } else { gra = n; a.src = `muz/${n}.m4a?v=172`; a.play().catch(() => { gra = 0; rysuj(); }); } rysuj(); }
+function sluchaj(n) { if (gra === n) { a.pause(); gra = 0; } else { gra = n; a.src = `muz/${n}.m4a?v=173`; a.play().catch(() => { gra = 0; rysuj(); }); } rysuj(); }
 a.onended = () => { a.currentTime = 1; a.play(); }; // plik kończy się 0,75 s za końcem pętli, a pętla zaczyna się w 0,25 s
 a.ontimeupdate = () => { const u = UTWORY[gra - 1]; if (u) $('u' + gra).querySelector('.pasek i').style.width = Math.min(100, Math.max(0, a.currentTime - .25) % u.dl / u.dl * 100) + '%'; };
 a.onpause = () => { if (!a.ended && gra && a.currentTime > 0 && !a.seeking) { gra = 0; rysuj(); } };

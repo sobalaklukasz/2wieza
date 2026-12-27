@@ -3,7 +3,7 @@
    W g/logo.webp są trzy warstwy, jedna pod drugą: litery, które stoją, szop z liną i środkowe Z z węzłem. */
 const Logo = (() => {
   const LW = 1100, LH = 428, GRAN = [0, 242, 312, 457, 645, 803, 937, 1100], STOPY = [320, 238], WEZEL = [538, 174], BOK = 30, GORA = 30, DOL = 60, LUZ = 3; // GRAN: granice liter; LUZ: która litera jest na linie
-  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=172'; let ciemne = null, jasne = null, cienie = null; const ZAP = 60;
+  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=173'; let ciemne = null, jasne = null, cienie = null; const ZAP = 60;
   const plotno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function zgas() { /* każda warstwa dostaje własne płótno: Safari rysowało cień także od liter z sąsiedniej warstwy i nad szopem ruszał się ciemny pasek */ jasne = [0, 1, 2].map(n => { const c = plotno(LW, LH); c.getContext('2d').drawImage(obr, 0, -LH * n); return c; });
     ciemne = jasne.map(j => { const c = plotno(LW, LH), g = c.getContext('2d'); g.drawImage(j, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH); return c; });
