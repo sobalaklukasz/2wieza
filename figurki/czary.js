@@ -103,7 +103,7 @@ const ATAK = {
   wiatr(m, c, s) { S.wiry.push({ x: c.x, y: c.y, r: 175, t: 0, d: 1.9, sila: 44 * s, ciag: 2, zre: 1 }); dzw('wiatr'); }
 };
 const RATUNEK = {
-  ogien(m, s) { S.kregi.push({ x: m.x, y: m.y, r: 128, t: 0, typ: 'ogien' }); dzw('wybuch'); for (const w of wZasiegu(m, 150)) { pchnij(w, atan2(w.y - m.y, w.x - m.x), 110); podpal(w, 3, 4 * s); traf(w, 14 * s, sign(w.x - m.x) || 1); } },
+  ogien(m, s) { S.kregi.push({ x: m.x, y: m.y, r: 160, t: 0, typ: 'ogien' }); dzw('wybuch'); for (const w of wZasiegu(m, 200)) { pchnij(w, atan2(w.y - m.y, w.x - m.x), 110); podpal(w, 3, 4 * s); traf(w, 14 * s, sign(w.x - m.x) || 1); } },
   piorun(m) { S.aura = { t: 4.5, co: 0 }; dzw('piorun'); },
   natura(m) { S.kwiat = { x: m.x, y: m.y + 2, t: 0, d: 5.4, n: 0 }; dzw('natura'); },
   zimno(m, s) { S.kregi.push({ x: m.x, y: m.y, r: 132, t: 0, typ: 'lod' }); dzw('ratunek'); for (const w of wZasiegu(m, 160)) { pchnij(w, atan2(w.y - m.y, w.x - m.x), 26); zamroz(w, 2.6); traf(w, 6 * s, 1); } },
@@ -140,7 +140,7 @@ function poSmierci(w, kier) {
   if (w.k === 'szkielet' && !w.wst) { wrog('szkielet', w.x, w.y, 2.6); const g = S.wrogowie[S.wrogowie.length - 1]; g.wst = 1; g.hp = g.max *= .55; g.zGruzu = kier > 0 ? 1 : -1; g.zKosci = 1; }
   if (kap().krew && !w.m.boss) lecz(kap().krew);
   if (w.klat > S.t) { const n = najsil(); if (n) n.klat = max(n.klat || 0, w.klat); }
-  const wy = rz('wyb'), kr = rz('krew'); if (kr && (S.krewN = (S.krewN || 0) + 1) % kr === 0) lecz(1); if (wy) { krag(w, 'ogien', 46 * naCel(w), { re: 1 }); dzw('wybuch'); for (const o of wZasiegu(w, 86).filter(o => o !== w)) rani(o, max(20, w.m.boss ? 0 : w.m.hp * trud(S.od + S.nr) * .2) * wy); }
+  const wy = rz('wyb'), kr = rz('krew'); if (kr && (S.krewN = (S.krewN || 0) + 1) % kr === 0) lecz(1); if (wy) { krag(w, 'ogien', 69 * naCel(w), { re: 1 }); dzw('wybuch'); for (const o of wZasiegu(w, 129).filter(o => o !== w)) rani(o, max(20, w.m.boss ? 0 : w.m.hp * trud(S.od + S.nr) * .2) * wy); }
   if (w.m.boss) { for (const o of S.wrogowie) if (o !== w && !o.pada) { o.straz = 0; o.ukr = 0; o.wst = 1; traf(o, 1e5, 1); } S.kulki = []; S.rzuty = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga' && k.typ !== 'pas'); }
 }
 
@@ -267,6 +267,14 @@ function pasZiemi(k, i, al) { // długi pas składa się z kilku kawałków, co 
   for (let q = n - 1; q >= 0; q--) { g.save(); g.translate(10 + (n > 1 ? q * (L - w) / (n - 1) : 0), 0); if (q % 2) g.scale(1, -1); g.drawImage(i, 0, -H / 2, w, H); g.restore(); }
 }
 function pasSliny(k, i, al, z = 1) { const L = (k.dl - 4) * z, H = k.szer * 2.6 * (1 + .03 * sin(k.t * 14)); g.globalAlpha = al; g.drawImage(i, 10, -H / 2, L, H); } // lepka ślina płynie od króla żab tam, gdzie zaraz strzeli język
+function rysZnak(k) { // znak ataku: krąg z czerwonej kredy widać od razu, a niewidzialna ręka zamalowuje go ślimakiem od środka; gdy dojdzie do brzegu, spada cios
+  if (k.t < 0) return; const f = min(1, k.t / k.d), R = k.r + 14, we = min(1, k.t / .12), wj = 1 - (1 - we) ** 3, z = min(1, f / .88), kon = max(0, (f - .84) / .16), D = R * 2.06 * (1.22 - .22 * wj) * (1 + .035 * sin(kon * PI)), Z = 5, PR = D * .36, th = 2 * PI * Z * z;
+  g.save(); g.translate(k.x + (kon ? 1.8 * sin(k.t * 75) : 0), k.y); g.scale(1, .59); g.globalAlpha = we * (.12 + .2 * z); g.fillStyle = '#c0142a'; g.beginPath(); g.arc(0, 0, R * max(.05, z), 0, 7); g.fill();
+  g.globalAlpha = we; g.drawImage(I.kreda_o, -D / 2, -D / 2, D, D);
+  if (th > .2) { const p = PR / Z, r = q => q < 0 ? 0 : p * q / (2 * PI) + p / 2; g.save(); g.beginPath(); g.moveTo(0, 0); for (let i = 0; i <= 40; i++) { const q = th - 2 * PI + i / 40 * 2 * PI; g.lineTo(cos(q) * r(q), sin(q) * r(q)); } g.closePath(); g.clip(); g.drawImage(I.kreda_s, -D / 2, -D / 2, D, D); g.restore();
+    if (z < 1) { const q = p * th / (2 * PI), x = cos(th) * q, y = sin(th) * q; g.fillStyle = '#ff9a90'; for (let i = 0; i < 6; i++) { const e = (k.t * 5 + i / 6) % 1, a = i * 2.4 + th; g.globalAlpha = we * (1 - e) * .9; g.beginPath(); g.arc(x + cos(a) * 16 * e, y + sin(a) * 16 * e, 2.6 * (1 - e) + .8, 0, 7); g.fill(); } } } // pył kredy sypie się tam, gdzie akurat maluje
+  g.restore(); g.globalAlpha = 1;
+}
 const paszcza = f => f.k === 'krolzab' && f.at && f.at.n0 === 'jezyk' && f.at.t > .55 && f.at.t < 1.36 && !f.pada && V.krolzab_o ? 'krolzab_o' : 0;
 function rysJezyk(s) { // malowany język wysuwa się z paszczy: szybki strzał, chwila w miejscu i powrót; po drodze lekko faluje
   const i = I.jezyk; if (!i || s.t < 0) return; const f = s.t / s.d, w = f < .16 ? 1 - (1 - f / .16) ** 2 : f < .5 ? 1 : max(0, 1 - ((f - .5) / .42) ** 2), x1 = s.x0 + (s.x - s.x0) * w, y1 = s.y0 - s.z0 + (s.y - s.z - s.y0 + s.z0) * w, L = hypot(x1 - s.x0, y1 - s.y0 + s.z0); if (L < 6) return;
@@ -277,12 +285,11 @@ function rysJezyk(s) { // malowany język wysuwa się z paszczy: szybki strzał,
 }
 function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
   if (k.t < 0) return true; const f = k.t / (k.d || .4), al = min(1, f / .1) * min(1, (1 - f) / .5);
-  if (k.typ === 'pas') { // pęknięcie biegnie od potwora tam, gdzie zaraz uderzy; całe widać od razu ciemne, a żar dochodzi do końca tuż przed ciosem
-    const we = min(1, k.t / .1), z = .3 + .7 * min(1, f / .75), kon = 12 + (k.dl - 8) * z; g.save(); g.translate(k.x, k.y); g.rotate(k.kat);
-    g.save(); g.translate(k.dl / 2 + 8, 0); g.scale(k.dl * .62, k.szer * (k.sl ? 2.5 : 1.7)); const c = g.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(0, '#ff3a1a99'); c.addColorStop(.6, '#ff2a1a4d'); c.addColorStop(1, '#ff2a1a00'); g.globalAlpha = we * (.75 + .25 * sin(k.t * (12 + 22 * f))); g.fillStyle = c; g.fillRect(-1, -1, 2, 2); g.restore();
-    if (k.sl) { pasSliny(k, I.pas_slina_c, we * .6); pasSliny(k, I.pas_slina, we, z); g.restore(); return true; }
-    pasZiemi(k, I.pas_ziemi_c, we * .9); g.save(); g.beginPath(); g.rect(-20, -k.szer * 3, kon + 20, k.szer * 6); g.clip(); pasZiemi(k, I.pas_ziemi, we); g.restore();
-    if (z < 1) { const b = g.createRadialGradient(kon, 0, 0, kon, 0, k.szer * .8); b.addColorStop(0, '#ffd08aee'); b.addColorStop(.35, '#ff6a2a99'); b.addColorStop(1, '#ff3a1a00'); g.globalAlpha = we; g.fillStyle = b; g.fillRect(kon - k.szer, -k.szer, k.szer * 2, k.szer * 2); }
+  if (k.typ === 'pas') { // dwie kredowe kreski widać od razu, a groty dorysowują się jeden za drugim od potwora do końca, tuż przed ciosem
+    const we = min(1, k.t / .12), wj = 1 - (1 - we) ** 3, z = min(1, f / .82), kon = max(0, (f - .82) / .18), H = k.szer, x0 = 12, L = k.dl - 6, n = max(2, Math.round(L / (H * 2.1))), kr = I.kreda_l, gr = I.kreda_g, gk = min(9, 5 + H * .12); g.save(); g.translate(k.x, k.y); g.rotate(k.kat); if (kon) g.translate(0, 1.6 * sin(k.t * 75));
+    g.fillStyle = '#c0142a'; g.globalAlpha = we * (.13 + .2 * z); g.fillRect(x0, -H, L * wj * max(.02, z), H * 2);
+    for (const q of [-1, 1]) for (let i = 0, ile = max(1, Math.round(L / 230)); i < ile; i++) { const w = L / ile, p = i * w, dl = min(w + 3, L * wj - p); if (dl > 0) { g.globalAlpha = we; g.drawImage(kr, 0, 0, kr.width * dl / (w + 3), kr.height, x0 + p, q * H - gk / 2, dl, gk); } }
+    const h = H * 1.36, sz = h * gr.width / gr.height; for (let i = 0; i < n; i++) { const cx = x0 + (i + .5) * L / n, q = max(0, min(1, (z * n - i) * 1.15)); g.globalAlpha = we * .2; g.drawImage(gr, cx - sz / 2, -h / 2, sz, h); if (!q) continue; const p = 1 + .35 * (1 - q) ** 2, r = q; g.save(); g.beginPath(); g.rect(cx - sz, -h * .56 * r * p, sz * 2, h * 1.12 * r * p); g.clip(); g.globalAlpha = we; g.drawImage(gr, cx - sz / 2 * p, -h / 2 * p, sz * p, h * p); g.restore(); } // każdy grot rośnie od środka na boki
     g.restore(); return true; }
   if (k.typ === 'bagno') { const s = k.s ?? min(1, k.t / .14) * min(1, (k.d - k.t) / .36), i = laz(k.s !== undefined && !k.kon ? 'bagno2' : 'bagno1'); if (!i || s <= 0) return true; const W = k.r * 2 * (s * (2 - s)) * (1 + .025 * sin(S.t * 9)), H = W * i.height / i.width; g.globalAlpha = min(1, s * 2.5); g.drawImage(i, k.x - W / 2, k.y + W * .3 - H, W, H); return true; }
   if (k.typ === 'slad_p') { g.save(); g.translate(k.x, k.y); g.rotate(k.kat); if (k.sl) pasSliny(k, I.pas_slina, 1 - f); else pasZiemi(k, I.pas_ziemi_c, .9 * (1 - f)); g.restore(); return true; } // po ciosie pęknięcie gaśnie i znika
@@ -333,8 +340,12 @@ function rysSmuge(s) {
   if (s.typ === 'smierc') { const o = s.od && !s.od.pada ? s.od : null; x0 = o ? o.x : m.x + CZUB[s.nr][0]; y0 = o ? o.y - 22 : m.y - m.z - CZUB[s.nr][1]; x = s.cel.x; y = s.cel.y - s.cel.z - 20; }
   if (s.typ === 'grom') { const i = laz('e_grom'); if (i) { const h = 330, w = h * i.width / i.height; g.globalAlpha = 1 - max(0, f - .4) / .6; g.drawImage(i, x - w / 2 + (f < .3 ? 5 * sin(s.t * 160) : 0), s.y - h + 8, w, h); g.globalAlpha = 1; } return; }
   const L = hypot(x - x0, y - y0), k = atan2(y - y0, x - x0); g.save(); g.translate(x0, y0); g.rotate(k);
-  if (s.typ === 'swiatlo') { const h = s.szer * 2.1 * (1 - f * .6), c = g.createLinearGradient(0, -h, 0, h); c.addColorStop(0, '#ffe98a00'); c.addColorStop(.3, '#ffe98a99'); c.addColorStop(.5, '#ffffff'); c.addColorStop(.7, '#ffe98a99'); c.addColorStop(1, '#ffe98a00'); g.globalAlpha = (1 - f) ** .8; g.fillStyle = c; g.beginPath(); g.moveTo(0, -h * .25); g.lineTo(L, -h); g.lineTo(L + h * .8, 0); g.lineTo(L, h); g.lineTo(0, h * .25); g.fill(); }
-  else if (s.typ === 'smierc') { const al = min(1, (1 - f) * 2); for (const [w, kol, a] of [[9 + 3 * (s.gr || 0), '#0a0810', .75], [4.5 + 2 * (s.gr || 0), '#efe8d6', .95]]) { g.globalAlpha = al * a; g.lineWidth = w; g.lineCap = 'round'; g.strokeStyle = kol; g.beginPath(); for (let i = 0; i <= 12; i++) { const q = i / 12, o = sin(q * PI) * 7 * sin(q * 9 - S.t * 16 + (s.faza || 0)); g[i ? 'lineTo' : 'moveTo'](q * L, o); } g.stroke(); } const q = 1 - (S.t * 1.7 + (s.faza || 0)) % 1, i = laz('z_smierc'); if (i) { g.globalAlpha = al; g.translate(q * L, 0); g.rotate(-k); g.drawImage(i, -10, -9, 20, 20 * i.height / i.width); } }
+  if (s.typ === 'swiatlo') { // włócznia ze światła: wystrzeliwuje do przodu, a potem jej ogon dogania grot
+    const i = laz('sw' + (floor(s.t * 18 + (s.nk ??= floor(random() * 3))) % 3 + 1)); if (i) { const w = min(1, f / .22), o = max(0, (f - .4) / .6) ** 1.6 * .82, x0 = o * L, x1 = L * (1 - (1 - w) ** 2) + s.szer * 1.5, h = max(26, s.szer * 5.6) * (1 - .45 * max(0, (f - .4) / .6)); g.globalAlpha = min(1, (1 - f) * 3.2); if (x1 - x0 > 6) g.drawImage(i, x0, -h / 2, x1 - x0, h);
+      for (const [q, r, a] of [[0, s.szer * 2.2, 1 - min(1, f / .45)], [x1 - (x1 - x0) * .2, s.szer * 3.2, (1 - f) * .75]]) { const c = g.createRadialGradient(q, 0, 0, q, 0, r); c.addColorStop(0, '#fff6cc'); c.addColorStop(.35, '#ffd65a99'); c.addColorStop(1, '#ffb52e00'); g.globalAlpha = a; g.fillStyle = c; g.fillRect(q - r, -r, r * 2, r * 2); } } }
+  else if (s.typ === 'smierc') { // koścista ręka na splocie cienia trzyma wroga, a dusze płyną splotem do różdżki
+    const i = laz('sm' + (floor(S.t * 7 + (s.faza || 0)) % 3 + 1)); if (i && L > 8) { const CI = .815, h = (40 + 9 * (s.gr || 0)) * (.94 + .06 * sin(S.t * 11 + (s.faza || 0))), dl = i.width * (1 - CI) * h / i.height * 1.15, x1 = max(4, L - dl * .55), wst = s.wst = min(1, (s.wst || 0) + .16), k1 = x1 * wst; g.globalAlpha = min(1, (1 - f) * 2.4);
+      g.drawImage(i, 0, 0, i.width * CI, i.height, 0, -h / 2, k1 + .6, h); g.drawImage(i, i.width * CI, 0, i.width * (1 - CI), i.height, k1, -h * .575, dl, h * 1.15); } }
   else if (s.typ === 'iskra') { const q = (s.n ??= floor(random() * 3)) + floor(s.t * 14), i = laz('pi' + (q % 3 + 1)); if (i && L > 4) { const h = min(48, max(26, L * i.height / i.width * 1.25)) * (s.re ? .62 : 1); g.globalAlpha = 1 - f * f; g.scale(1, q % 2 ? -1 : 1); g.drawImage(i, 0, -h / 2, L, h); g.restore(); g.save(); g.globalAlpha = (1 - f) * .8; const c = g.createRadialGradient(x, y, 1, x, y, 20); c.addColorStop(0, '#fff3b0'); c.addColorStop(1, '#ffd23a00'); g.fillStyle = c; g.fillRect(x - 20, y - 20, 40, 40); } }
   else if (s.typ === 'grunt') { g.globalAlpha = 1 - f; for (let i = 0; i < 6; i++) { const q = (i + .5) / 6 * L, h = 54 * sin(min(1, f * 2.2) * PI * .5); g.save(); g.translate(q, 0); g.rotate(-k); const p = laz('od' + i % 4); if (p) g.drawImage(p, -22, -h, 44, 44 * p.height / p.width); g.restore(); } }
   g.restore();
