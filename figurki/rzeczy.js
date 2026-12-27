@@ -4,11 +4,11 @@
    Ładuje się przed sklep.js. Obrazek rzeczy: g/t_<id>.webp. */
 const KOLR = ['', '#cfc8b8', '#7fc957', '#57aef0', '#b57bf0', '#ff9a3c', '#ffd84a']; // kolor rzadkości
 const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
-  lisc: ['Liść dębu', 'kap', 1, { zasieg: [8, 12, 16] }], guzik: ['Stary guzik', 'kap', 1, { sila: [6, 9, 12] }],
-  koralik: ['Korale', 'szyja', 1, { zycie: [1, 2, 3] }], muszelka: ['Muszelka', 'szyja', 1, { unik: [8, 12, 16] }],
-  sakiewka: ['Sakiewka', 'pas', 1, { mon: [15, 25, 35] }], marchewka: ['Marchewka', 'pas', 1, { tempo: [6, 9, 12] }],
+  lisc: ['Liść dębu', 'kap', 1, { zasieg: [8, 16, 24] }], guzik: ['Stary guzik', 'kap', 1, { sila: [6, 12, 18] }],
+  koralik: ['Korale', 'szyja', 1, { zycie: [1, 2, 3] }], muszelka: ['Muszelka', 'szyja', 1, { unik: [8, 16, 24] }],
+  sakiewka: ['Sakiewka', 'pas', 1, { mon: [15, 25, 35] }], marchewka: ['Marchewka', 'pas', 1, { tempo: [6, 12, 18] }],
   tarcza: ['Pokrywka', 'plecy', 1, { kule: [25, 34, 50] }], kocyk: ['Kocyk', 'plecy', 1, { kocyk: [4, 3, 2] }],
-  kapcie: ['Kapcie', 'buty', 1, { krok: [8, 12, 16] }], worek: ['Worek', 'szop', 1, { magnes: [1, 1, 1], mon: [0, 15, 30] }],
+  kapcie: ['Kapcie', 'buty', 1, { krok: [8, 16, 24] }], worek: ['Worek', 'szop', 1, { magnes: [1, 1, 1], mon: [0, 15, 30] }],
 
   dzwonek: ['Dzwonek', 'kap', 2, { stop: [1, 1.5, 2] }], szpilka: ['Szpilka', 'kap', 2, { kryt: [6, 9, 12] }],
   bursztyn: ['Bursztyn', 'szyja', 2, { zycie: [2, 3, 4] }], kiel: ['Wilczy kieł', 'szyja', 2, { pierw: [50, 75, 100] }],
@@ -42,8 +42,8 @@ const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
 };
 const lp = v => String(v).replace('.', ',');
 const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
-  sila: v => `czary +${v}%`, tempo: v => `czary ${v}% szybsze`, zasieg: v => `zasięg +${v}%`, krok: v => `mag biega ${v}% szybciej`, zycie: v => v > 0 ? `życie +${v}` : '', mon: v => `monety +${v}%`, magnes: v => 'monety same lecą do maga', darmo: v => ['jedna gra u kupca za darmo', 'dwie gry u kupca za darmo', 'trzy gry u kupca za darmo'][v - 1],
-  unik: v => `${v}% ciosów nie boli`, kule: v => `zatrzymuje ${v}% kul`, kryt: v => `${v}% czarów bije potrójnie`, reak: v => `reakcje +${v}%`, reakZ: v => `zasięg reakcji +${v}%`, guz: v => `przyciski wracają ${v}% szybciej`,
+  sila: v => `czary +${v}%`, tempo: v => `czary ${v}% szybsze`, zasieg: v => `zasięg +${v}%`, krok: v => `mag biega ${v}% szybciej`, zycie: v => v > 0 ? `życie +${v}` : '', mon: v => `monety +${v}%`, magnes: v => 'przyciąga monety', darmo: v => ['jedna gra u kupca za darmo', 'dwie gry u kupca za darmo', 'trzy gry u kupca za darmo'][v - 1],
+  unik: v => `${v}% ciosów nie boli`, kule: v => `zatrzymuje ${v}% kul`, kryt: v => `${v}% czarów bije potrójnie`, reak: v => `comba +${v}%`, reakZ: v => `zasięg comb +${v}%`, guz: v => `przyciski wracają ${v}% szybciej`,
   boss: v => `czary +${v}% na bossa`, pelny: v => `czary +${v}% przy pełnym życiu`, ranny: v => `czary +${v}%, gdy mało życia`, bieg: v => `czary +${v}% w biegu`, stoj: v => `czary +${v}%, gdy mag stoi`, pierw: v => `pierwszy cios we wroga +${v}%`,
   skok: v => `czar skacze na ${v} ${v < 2 ? 'wroga' : 'wrogów'}`, drugi: v => `${v}% czarów leci podwójnie`, krew: v => `co ${v}. zabity wróg leczy`, powal: v => `po walce wraca ${v} ${v < 2 ? 'życie' : 'życia'}`, kocyk: v => `co ${v} walki wraca 1 życie`,
   blok: v => v < 2 ? 'pierwszy cios w walce nie boli' : `${v} pierwsze ciosy w walce nie bolą`, stop: v => `na starcie wrogowie stoją ${lp(v)} s`, niet: v => `po ciosie nic nie boli przez ${lp(v)} s`, szMon: v => `szop znajduje ${v} ${v < 5 ? 'monety' : 'monet'} po walce`,
