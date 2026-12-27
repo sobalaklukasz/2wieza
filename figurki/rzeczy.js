@@ -59,7 +59,7 @@ const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: 
 const rz = e => { let s = 0; for (const k of przedmioty) s += PDR ? RZECZY[k]?.[3][e]?.[lvR(k) - 1] || 0 : SZYBKA[k]?.[e] || 0; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie
 const cenaPoz = (k, p) => p ? ULEPR[p - 1][RZAD[k]] : CENAR[RZAD[k]]; // zakup, a potem poziom II i III
 const uzyteczna = k => { const e = RZECZY[k][3]; return !(e.guz && !PDR.guz || (e.reak || e.reakZ) && PDR.ob < 2); }; // nie proponujemy tego, co jeszcze nic nie da
-function losRzeczy(ile, bez = []) { // prezent albo skrzynia: im dalsza kraina, tym rzadsze rzeczy
+function losRzeczy(ile, bez = []) { // skrzynia: im dalsza kraina, tym rzadsze rzeczy
   const l = []; for (let i = 0; i < 40 && l.length < ile; i++) { const r = min(6, 1 + floor(random() * 3) + floor(PDR.kr / 2)), k = losZ(Object.keys(RZECZY).filter(q => RZAD[q] === r && wolnaRzecz(q) && !T[q].minus && !l.includes(q) && !bez.includes(q))); if (k) l.push(k); } return l;
 }
 
