@@ -69,11 +69,11 @@ const KAP = {
   ogien:    { nazwa: 'Kapelusz ognia', plus: 'czary +25%', minus: 'życie −2', sila: 1.25, hp: -2 },
   piorun:   { nazwa: 'Kapelusz burzy', plus: 'czary 20% szybsze', minus: 'zasięg −18%', tempo: .8, zasieg: .82 },
   natura:   { nazwa: 'Kapelusz natury', plus: 'co 11 s wraca życie', minus: 'czary −12%', regen: 11, sila: .88 },
-  woda:     { nazwa: 'Kapelusz fal', plus: 'krok +22%', minus: 'czary −10%', krok: 1.22, sila: .9 },
+  woda:     { nazwa: 'Kapelusz fal', plus: 'mag biega 22% szybciej', minus: 'czary −10%', krok: 1.22, sila: .9 },
   trucizna: { nazwa: 'Kapelusz jadu', plus: 'zasięg +30%', minus: 'czary 12% wolniejsze', zasieg: 1.3, tempo: 1.12 },
-  zimno:    { nazwa: 'Kapelusz lodu', plus: 'mróz dookoła maga', minus: 'krok −10%', mroz: 110, krok: .9 },
-  kamien:   { nazwa: 'Kapelusz skały', plus: 'pierwszy cios nie boli', minus: 'krok −10%', blok: 1, krok: .9 },
-  swiatlo:  { nazwa: 'Kapelusz światła', plus: 'co 8. cios potrójny', minus: 'życie −1', kryt: .12, hp: -1 },
+  zimno:    { nazwa: 'Kapelusz lodu', plus: 'mróz dookoła maga', minus: 'mag biega 10% wolniej', mroz: 110, krok: .9 },
+  kamien:   { nazwa: 'Kapelusz skały', plus: 'pierwszy cios nie boli', minus: 'mag biega 10% wolniej', blok: 1, krok: .9 },
+  swiatlo:  { nazwa: 'Kapelusz światła', plus: 'co 8. czar bije potrójnie', minus: 'życie −1', kryt: .12, hp: -1 },
   smierc:   { nazwa: 'Kapelusz kości', plus: 'zabici leczą', minus: 'walka nie leczy', krew: .25, bezLecz: 1 },
   wiatr:    { nazwa: 'Kapelusz wichru', plus: 'monety same lecą', minus: 'przyciski wracają 25% wolniej', magnes: 1, cd: 1.25 }
 };
