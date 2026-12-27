@@ -26,7 +26,7 @@ function promienS(b, nr, cel) { // światło: jeden promień przez całą linię
 }
 function wiazka(b, nr, cel) { // śmierć: nić między różdżką a wrogiem
   const m = S.mag; if (cel.ciern) return spal(cel), true; const l = [cel]; for (let i = 1; i < b.ileW; i++) { let n = null, d = 150; for (const o of S.wrogowie) if (zywy(o) && !l.includes(o)) { const q = odl(o, cel); if (q < d) { d = q; n = o; } } if (n) l.push(n); }
-  l.forEach((w, i) => { const id = nr * 10 + i, s = S.smugi.find(q => q.typ === 'smierc' && q.id === id), o = { typ: 'smierc', id, nr, od: i ? l[0] : null, cel: w, dod: i ? null : b.dod, gr: b.gruba, t: 0, d: .3, faza: s ? s.faza : random() * 9 }; if (s) Object.assign(s, o); else S.smugi.push(o); trafMagia(w, b, sign(w.x - m.x) || 1, 1); }); lecz(b.leczy * l.length); return true;
+  l.forEach((w, i) => { const id = nr * 10 + i, s = S.smugi.find(q => q.typ === 'smierc' && q.id === id), o = { typ: 'smierc', id, nr, od: i ? l[0] : null, cel: w, dod: i ? null : b.dod, gr: b.gruba, t: 0, d: .3, faza: s ? s.faza : random() * 9 }; if (s) Object.assign(s, o); else S.smugi.push(o); trafMagia(w, b, sign(w.x - m.x) || 1, 1); }); return true;
 }
 const ogluszenie = (o, b) => { if (!b.razi || o.raCd > S.t) return; o.raCd = S.t + 1.5; o.porazenie = max(o.porazenie, b.razi * (o.m.boss ? .28 : 1)); }; // Mocny grom i Ostre słońce: wróg staje, najwyżej raz na półtorej sekundy
 function trafMagia(w, b, kier, cicho) { ogluszenie(w, b); if (cicho) { w.hp -= oslona(w, b.sila * mnoznik(w)); w.tkn = 1; if (!(w.blCd > S.t)) { w.blysk = .05; w.blCd = S.t + .25; } peka(w); if (w.hp <= 0) traf(w, 1, kier); } else traf(w, b.sila, kier); znak(w, b.k); if (!cicho || random() < .2) dodatki(w, b); czystaMagia(w, b); }
@@ -36,15 +36,15 @@ function trafZywiol(z, w) { // to, co nowe żywioły robią przy trafieniu; true
   if (b.banka) { banka(w, b); if (b.ileB > 1) for (const o of S.wrogowie.filter(o => o !== w && zywy(o) && !(o.banka > 0) && odl(o, w) < 130).sort((p, q) => odl(p, w) - odl(q, w)).slice(0, b.ileB - 1)) { banka(o, b); znak(o, b.k); } }
   if (b.chmura) { dajChmure({ typ: 'jad', x: w.x, y: w.y, r: b.chmura, t: 0, d: b.trwa, sila: b.jad, bron: b, byl: new Set([w]), re: b.re ? 1 : 0 }); dzw('trucizna'); return true; }
   if (b.wir) { S.wiry.push({ x: w.x, y: w.y, r: b.wir, t: 0, d: 1.05, sila: b.bum, ciag: b.ciag, bron: b, re: b.re ? 1 : 0 }); dzw('wiatr'); return true; }
-  if (b.toczy) { pchnij(w, z.kat, b.pchnie); dzw('kamien'); z.tT = z.t; if (z.przebija <= 1 && b.kamyki) pokrusz(z, w); }
+  if (b.toczy) { dzw('kamien'); z.tT = z.t; if (z.przebija <= 1 && b.kamyki) pokrusz(z, w); }
   return false;
 }
 function pokrusz(z, w) { // głaz pęka na końcu drogi, a kamyki same szukają wrogów
   const b = z.b, cele = S.wrogowie.filter(o => o !== w && zywy(o) && odl(o, z) < 210).sort((p, q) => odl(p, z) - odl(q, z)); dzw('rozpad', .6); kurz(z.x, z.y, .8);
-  for (let i = 0; i < b.kamyki; i++) { const c = cele.length ? cele[i % cele.length] : null, a = c ? atan2(c.y - z.y, c.x - z.x) + (i - (b.kamyki - 1) / 2) * .3 : z.kat + (i - (b.kamyki - 1) / 2) * .7; S.zetony.push({ b: { ...b, dl: 18, kamyki: 0, pchnie: 12, sila: b.sila * .45 }, x: z.x, y: z.y, z: 14, cel: c, v: 260, kat: a, byl: w ? [w] : [], skoki: 0, przebija: 2, sila: b.sila * .45, t: .25 }); }
+  for (let i = 0; i < b.kamyki; i++) { const c = cele.length ? cele[i % cele.length] : null, a = c ? atan2(c.y - z.y, c.x - z.x) + (i - (b.kamyki - 1) / 2) * .3 : z.kat + (i - (b.kamyki - 1) / 2) * .7; S.zetony.push({ b: { ...b, dl: 18, kamyki: 0, sila: b.sila * .45 }, x: z.x, y: z.y, z: 14, cel: c, v: 260, kat: a, byl: w ? [w] : [], skoki: 0, przebija: 2, sila: b.sila * .45, t: .25 }); }
 }
 function banka(w, b) { if (w.banka > 0) { w.banka = .01; return; } if (w.m.boss || w.bCd > S.t) { w.wolny = 1; traf(w, b.pryska * .8, 1); return; } if (w.pada) return; w.banka = b.banka; w.wolny = 0; w.bankaP = b.pryska; w.bankaB = b; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.a = 0; } }
-function pekaBanka(w) { w.banka = 0; w.z = 0; w.bCd = S.t + 1.6; dzw('galareta'); S.kregi.push({ x: w.x, y: w.y, r: w.bankaR || 40, t: 0, h: w.bankaY || 20, d: .3, typ: 'peka' }); const k = w.bankaP || 10; for (const o of wZasiegu(w, 54 * (w.bankaB?.plusk || 1))) if (o !== w) { traf(o, k * .7, sign(o.x - w.x) || 1); if (w.bankaB) dodatki(o, w.bankaB); } traf(w, k, 1); if (w.bankaB) dodatki(w, w.bankaB); }
+function pekaBanka(w) { w.banka = 0; w.z = 0; w.bCd = S.t + 1.6; dzw('galareta'); S.kregi.push({ x: w.x, y: w.y, r: w.bankaR || 40, t: 0, h: w.bankaY || 20, d: .3, typ: 'peka' }); const k = w.bankaP || 10; if (!w.bankaB) for (const o of wZasiegu(w, 54)) if (o !== w) traf(o, k * .7, sign(o.x - w.x) || 1); traf(w, k, 1); if (w.bankaB) dodatki(w, w.bankaB); }
 function dajChmure(c) { // chmury tego samego rodzaju łączą się w jedną, zamiast nakładać się na siebie
   const s = S.chmury.find(q => q.typ === c.typ && !q.re === !c.re && odl(q, c) < q.r * .75); if (!s) { S.chmury.push(c); return; } s.d = max(s.d, s.t + c.d); s.sila = max(s.sila, c.sila); if (c.bron) { s.bron = c.bron; s.byl ??= new Set(); }
 }
