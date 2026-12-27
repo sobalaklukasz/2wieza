@@ -3,7 +3,7 @@
    W g/logo.webp są trzy warstwy, jedna pod drugą: litery, które stoją, szop z liną i środkowe Z z węzłem. */
 const Logo = (() => {
   const LW = 1100, LH = 428, GRAN = [0, 242, 312, 457, 645, 803, 937, 1100], STOPY = [320, 238], WEZEL = [538, 174], BOK = 30, GORA = 30, DOL = 60, LUZ = 3; // GRAN: granice liter; LUZ: która litera jest na linie
-  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=130'; let ciemne = null, cienie = null; const ZAP = 60;
+  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=131'; let ciemne = null, cienie = null; const ZAP = 60;
   const plotno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function zgas() { const c = plotno(LW, LH * 3), g = c.getContext('2d'); g.drawImage(obr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH * 3); ciemne = c;
     cienie = [0, 1, 2].map(n => { const q = plotno(LW + 2 * ZAP, LH + 2 * ZAP), k = q.getContext('2d'); k.shadowColor = '#000000bb'; k.shadowBlur = 30; k.shadowOffsetY = 15; k.drawImage(obr, 0, LH * n, LW, LH, ZAP, ZAP, LW, LH); return q; }); } // cień jest w obrazku, bo filtr CSS nad ruszającym się płótnem zostawia w Safari stary ślad
