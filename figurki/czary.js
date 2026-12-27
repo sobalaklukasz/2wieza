@@ -183,7 +183,7 @@ function rzuc(w, x, y, r, d, op = 0) { S.rzuty.push({ kto: S.bije, typ: 'glaz', 
 const zachowaj = { // zwraca true, gdy zwykły ruch ma się teraz nie wykonać
   slimak(w, dt, wol, d, kat) {
     if ((w.st || 0) > (w.stS || 0)) { w.stS = w.st; w.skor = 2.4; w.skTmp = .6; w.skK = kat; S.kregi.push({ typ: 'pas', kto: w, x: w.x, y: w.y, kat, dl: 118, szer: 22, t: 0, d: .6 }); dzw('stuk', 1.4); }
-    if (!(w.skor > 0)) return false; w.skor -= dt; if ((w.skTmp -= dt) > 0) { if (w.skK !== undefined) w.a = 3 * sin(S.t * 60); return true; } w.skTmp = .4; if (w.skK !== undefined) { kat = w.skK; w.skK = undefined; w.a = 0; } // chowa się, drży i pokazuje na czerwono, dokąd potoczy się najpierw
+    if (!(w.skor > 0)) return false; w.skor -= dt; if ((w.skTmp -= dt) > 0) { if (w.skK !== undefined) w.a = 3 * sin(S.t * 60); return true; } w.skTmp = .4; if (w.skK !== undefined) { kat = w.skK; w.skK = undefined; w.a = 0; S.kregi.push({ typ: 'slad_p', x: w.x, y: w.y, kat, dl: 118, szer: 22, t: 0, d: .9 }); } // chowa się, drży i pokazuje na czerwono, dokąd potoczy się najpierw
     for (const o of [0, .5, -.5, 1, -1]) { const x = w.x + cos(kat + o) * 90, y = w.y + sin(kat + o) * 72; if (wolno(x, y) && wolno((x + w.x) / 2, (y + w.y) / 2)) { w.ruch = 'toczy'; dzw('zryw'); skocz(w, x, y, .42, 0); return true; } } return true;
   },
   utopiec(w, dt, wol, d, kat) { // nurkuje w błocie i wynurza się pod magiem; czerwony pierścień ostrzega
@@ -245,7 +245,7 @@ function pas(w, a, dl, szer, d, typ, o = 0) { // czerwony pas na ziemi, potem ud
 }
 function pasy(w, a) {
   const m = S.mag; if (!a.l) return; const L = a.l[0]; if (!(a.p < L.d && a.t >= L.d)) return; dzw('bum'); trzes = max(trzes, 6);
-  for (const l of a.l) { S.smugi.push({ typ: l.typ, x0: w.x, y0: w.y, z0: l.typ === 'jezyk' ? 44 : 2, x: w.x + cos(l.kat) * l.dl, y: w.y + sin(l.kat) * l.dl, z: l.typ === 'jezyk' ? 12 : 2, t: 0, d: l.typ === 'jezyk' ? .34 : .7, szer: l.szer }); const x = m.x - w.x, y = m.y - w.y, q = x * cos(l.kat) + y * sin(l.kat), o = abs(x * sin(l.kat) - y * cos(l.kat)); if (q > 0 && q < l.dl + 10 && o < l.szer + 12) boli(-sign(x) || 1, 0, 1); }
+  for (const l of a.l) { S.kregi.push({ typ: 'slad_p', x: w.x, y: w.y, kat: l.kat, dl: l.dl, szer: l.szer, t: 0, d: 1.1 }); S.smugi.push({ typ: l.typ, x0: w.x, y0: w.y, z0: l.typ === 'jezyk' ? 44 : 2, x: w.x + cos(l.kat) * l.dl, y: w.y + sin(l.kat) * l.dl, z: l.typ === 'jezyk' ? 12 : 2, t: 0, d: l.typ === 'jezyk' ? .34 : .7, szer: l.szer }); const x = m.x - w.x, y = m.y - w.y, q = x * cos(l.kat) + y * sin(l.kat), o = abs(x * sin(l.kat) - y * cos(l.kat)); if (q > 0 && q < l.dl + 10 && o < l.szer + 12) boli(-sign(x) || 1, 0, 1); }
 }
 function boss(w, dt, wol, d) {
   if (w.straz && !S.wrogowie.some(q => q.pilnuje && !q.pada)) { w.straz = 0; w.kamS = 0; dzw('rozpad'); bujnij(w, 12); } // kolos: skała puszcza, gdy padną strażnicy
@@ -261,9 +261,19 @@ function poSkoku(w) { // po wielkim skoku
 const obr = (n, x, y, w, al = 1, k = 1, a = 0) => { const i = laz(n); if (!i) return; const h = w * i.height / i.width; g.save(); g.globalAlpha = al; g.translate(x, y); if (a) g.rotate(a); g.scale(k, 1); g.drawImage(i, -w / 2, -h / 2, w, h); g.restore(); };
 const stoiObr = (n, x, y, w, sy = 1, al = 1, k = 1) => { const i = laz(n); if (!i) return; const h = w * i.height / i.width * sy; g.save(); g.globalAlpha = al; g.translate(x, y); g.scale(k, 1); g.drawImage(i, -w / 2, -h, w, h); g.restore(); };
 function blaskP(x, y, r, kol, al, sp = .57) { const c = g.createRadialGradient(0, 0, 0, 0, 0, r); c.addColorStop(0, kol + 'cc'); c.addColorStop(1, kol + '00'); g.save(); g.translate(x, y); g.scale(1, sp); g.globalAlpha = al; g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
+function pasZiemi(k, i, al) { // długi pas składa się z kilku kawałków, co drugi odbity, żeby skały nie były rozciągnięte
+  const L = k.dl - 4, H = k.szer * 2.7, n = max(1, Math.round(L / (H * 2.9))), w = min(L, L / n * (n > 1 ? 1.3 : 1)); g.globalAlpha = al;
+  for (let q = n - 1; q >= 0; q--) { g.save(); g.translate(10 + (n > 1 ? q * (L - w) / (n - 1) : 0), 0); if (q % 2) g.scale(1, -1); g.drawImage(i, 0, -H / 2, w, H); g.restore(); }
+}
 function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
   if (k.t < 0) return true; const f = k.t / (k.d || .4), al = min(1, f / .1) * min(1, (1 - f) / .5);
-  if (k.typ === 'pas') { const we = min(1, k.t / .1), z = .35 + .65 * f; g.save(); g.translate(k.x, k.y); g.rotate(k.kat); const c = g.createLinearGradient(0, -k.szer, 0, k.szer); c.addColorStop(0, '#ff3a2200'); c.addColorStop(.12, '#ff6a42ee'); c.addColorStop(.24, '#ff2a1a55'); c.addColorStop(.76, '#ff2a1a55'); c.addColorStop(.88, '#ff6a42ee'); c.addColorStop(1, '#ff3a2200'); g.globalAlpha = we * (.6 + .4 * f); g.fillStyle = c; g.fillRect(20, -k.szer, k.dl - 20, 2 * k.szer); g.globalAlpha = we * .55; g.fillStyle = '#ff2a1a'; g.fillRect(20, -k.szer * .72, (k.dl - 20) * z, k.szer * 1.44); g.restore(); return true; }
+  if (k.typ === 'pas') { // pęknięcie biegnie od potwora tam, gdzie zaraz uderzy; całe widać od razu ciemne, a żar dochodzi do końca tuż przed ciosem
+    const we = min(1, k.t / .1), z = .3 + .7 * min(1, f / .75), kon = 12 + (k.dl - 8) * z; g.save(); g.translate(k.x, k.y); g.rotate(k.kat);
+    g.save(); g.translate(k.dl / 2 + 8, 0); g.scale(k.dl * .62, k.szer * 1.7); const c = g.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(0, '#ff3a1a99'); c.addColorStop(.6, '#ff2a1a4d'); c.addColorStop(1, '#ff2a1a00'); g.globalAlpha = we * (.75 + .25 * sin(k.t * (12 + 22 * f))); g.fillStyle = c; g.fillRect(-1, -1, 2, 2); g.restore();
+    pasZiemi(k, I.pas_ziemi_c, we * .9); g.save(); g.beginPath(); g.rect(-20, -k.szer * 3, kon + 20, k.szer * 6); g.clip(); pasZiemi(k, I.pas_ziemi, we); g.restore();
+    if (z < 1) { const b = g.createRadialGradient(kon, 0, 0, kon, 0, k.szer * .8); b.addColorStop(0, '#ffd08aee'); b.addColorStop(.35, '#ff6a2a99'); b.addColorStop(1, '#ff3a1a00'); g.globalAlpha = we; g.fillStyle = b; g.fillRect(kon - k.szer, -k.szer, k.szer * 2, k.szer * 2); }
+    g.restore(); return true; }
+  if (k.typ === 'slad_p') { g.save(); g.translate(k.x, k.y); g.rotate(k.kat); pasZiemi(k, I.pas_ziemi_c, .9 * (1 - f)); g.restore(); return true; } // po ciosie pęknięcie gaśnie i znika
   if (k.typ === 'rea') { const R = k.r * (.3 + .7 * (1 - (1 - f) ** 3)); blaskP(k.x - R * .22, k.y, R * 1.05, k.a, al * .5); blaskP(k.x + R * .22, k.y, R * 1.05, k.b, al * .5);
     for (let i = 1; i < 2; i++) { g.save(); g.translate(k.x, k.y); g.scale(1, .57); g.globalAlpha = al; g.lineWidth = 6 * (1 - f) + 1; g.strokeStyle = i ? k.a : k.b; g.beginPath(); g.arc(0, 0, R * (i ? 1 : .78), i ? 0 : 1, i ? 7 : 6.4); g.stroke(); g.restore(); } obr('e_zderzenie', k.x, k.y - 22, k.r * (.35 + .6 * min(1, f * 2.4)), min(1, (1 - f) / .55) * .85, 1, f * .5); return true; }
   if (k.typ === 'blysk') { blaskP(k.x, k.y, k.r * (.6 + .6 * f), '#fff2b0', (1 - f) ** 1.3); return true; }
