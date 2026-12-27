@@ -45,14 +45,14 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
   ['ogien', 'kamien', 'woda', 'Gejzer', 'wyrzuca wroga i ciska nim o ziemię|wyrzuca wroga i mocno ciska o ziemię', { strzal(q, w, c, n) { // wróg leci i spada, a przy upadku obrywają też ci obok
     const e = w.lata ? bliski(S.mag, 360, w) || w : w; zjawa(n, e.x, e.y + 6, 68, 1.05); dz('woda'); cios(e, 16 * c); if (e.pada) return 2.3;
     if (bezRuchu(e) || !puscSkok(e)) { e.pod = .001; wkolo(e, 84, 38 * c); } else e.lata = { t: 0, c, s: rS, k: random() < .5 ? -1 : 1 }; return 2.3; } }],
-  ['ogien', 'natura', 'natura', 'Pożar lasu', 'ogień goni wrogów i rośnie|wielki ogień goni wrogów i rośnie', { krok(q, dt, c, n) { // pełznie po ziemi za wrogami; im więcej ich spali, tym jest większy
+  ['ogien', 'natura', 'natura', 'Pożar lasu', 'goni wrogów, pali ich i rośnie|goni wrogów, mocno pali i rośnie', { krok(q, dt, c, n) { // pełznie po ziemi za wrogami; im więcej ich spali, tym jest większy
     const e = bliski(q.o || S.mag, 520); if (!e) return; if (!q.o) { q.p = 1; q.co = 0; const s = obokMaga(e, 44); q.o = zjawa(n, s.x, s.y, 46, 1e9, { al: .95 }); dz('ogien'); }
     const o = q.o; idzDo(o, { x: e.x, y: e.y + 6 }, 105, dt); o.w += ((40 + 11 * q.p) * rS - o.w) * min(1, dt * 4); if ((q.co -= dt) > 0) return; q.co = .35;
     for (const w of wZasiegu(o, zR(30 + 9 * q.p))) { podpal(w, 1.4, 2 * c); cios(w, (7 + 1.5 * q.p) * c); if (w.pada) { q.p = min(6, q.p + 1); dz('ogien'); } } } }],
   ['piorun', 'woda', 'woda', 'Burza', 'chmura goni wrogów i razi prądem|chmura goni wrogów i mocno razi', { krok(q, dt, c, n) {
     const e = bliski(q.o || S.mag, 520); if (!e) return; if (!q.o) { q.co = .7; q.o = zjawa(n, S.mag.x, S.mag.y - 10, 68, 1e9, { z: 58, buja: 1, gora: 1 }); }
     const o = q.o; idzDo(o, { x: e.x, y: e.y - 8 }, 135, dt, 2); if ((q.co -= dt * q.tempo) > 0) return; const w = najblizsi(o, 95, 1)[0]; if (!w) return; q.co = 1.1; iskra(o, w, 60); cios(w, 25 * c); if (!w.pada && raz(w, 'r', 1.6)) w.porazenie = max(w.porazenie, w.m.boss ? .12 : .3); for (const x of najblizsi(w, 60, 3, w)) cios(x, 10 * c); dz('piorun'); } }],
-  ['piorun', 'swiatlo', 'wiatr', 'Grom', 'uderza, gdy staniesz po biegu|mocno uderza, gdy staniesz po biegu', { krok(q, dt, c, n) {
+  ['piorun', 'swiatlo', 'wiatr', 'Grom', 'bije piorunem, gdy staniesz po biegu|mocno bije piorunem, gdy staniesz', { krok(q, dt, c, n) {
     const m = S.mag; q.l = min(3, (q.l || 0) + dt * q.tempo * (m.idzie ? 1 : .3)); if (m.idzie || q.l < .7) return; const e = najsil(); if (!e) return; const l = q.l; q.l = 0;
     zjawa(n, e.x, e.y + 8, 58 + 14 * l, .7, { spada: .1, gora: 1 }); iskry(q.nr); dz('piorun', 'bum'); if (l > 2) trzes = max(trzes, 4); cios(e, (24 + 42 * l) * c); if (!e.pada && raz(e, 'r')) e.porazenie = max(e.porazenie, (e.m.boss ? .12 : .35) * l); wkolo(e, 44 + 16 * l, 12 * l * c, { bez: e }); }, rys(q) { if (q.l > .2) blaskP(S.mag.x, S.mag.y, 34 + 16 * q.l, '#ffd84a', .2 + .2 * q.l + .05 * sin(S.t * 14)); } }],
   ['natura', 'trucizna', 'woda', 'Bagienne duszki', 'odciągają wrogów i trują|odciągają wrogów i mocno trują', { krok(q, dt, c, n) {
@@ -61,7 +61,7 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
     wygasKule(q.o, 40); if ((q.tk -= dt) > 0) return; q.tk = .5; for (const w of wZasiegu(q.o, zR(76))) { w.trut = max(w.trut || 0, 2.5 * c); cios(w, 11 * c); } } }],
   ['natura', 'ogien', 'ogien', 'Wściekłe pieńki', 'biegną do wroga i wybuchają|biegną do wroga i mocno wybuchają', { strzal(q, w, c) {
     const s = obokMaga(w, 36); zjawa('re_pien', s.x, s.y, 52, 5, { gora: 1, hop: 1, e: w, krok(o, dt) { if (!zywy(o.e)) o.e = bliski(o, 520); if (!o.e) return zgas(o); if (idzDo(o, o.e, 215, dt, 0) < o.e.r + 16) o.d = o.t; }, kon(o) { if (!o.e) return; krag(o, 'ogien', 46, { re: 1 }); wkolo(o, 100, 42 * c, { pali: 3, zar: 3.5 * c }); dz('wybuch'); } }); dz('natura'); return 2.1; } }],
-  ['zimno', 'trucizna', 'woda', 'Zatruty sopel', 'co trzeci sopel wybucha|co trzeci sopel mocno wybucha', { strzal(q, w, c, n) {
+  ['zimno', 'trucizna', 'woda', 'Zatruty sopel', 'wbija się, a co trzeci wybucha i truje|co trzeci mocno wybucha i truje', { strzal(q, w, c, n) {
     const e = q.e && zywy(q.e) && odl(q.e, S.mag) < 420 ? q.e : w; if (q.e !== e) { q.l?.forEach(o => zgas(o)); q.e = e; q.l = []; } const i = q.l.length;
     q.l.push(zjawa(n, e.x, e.y, 30, 1e9, { za: e, dx: [-.55, .55, 0][i] * e.r, dy: [2, 3, 5][i], kat: [.5, -.5, 0][i], spada: .16, gora: 1, wbity: 1 })); cios(e, 8 * c); dz('zimno'); if (i < 2) return .8;
     q.pek = .24; return 1.2; }, krok(q, dt, c, n) { if (!(q.pek > 0) || (q.pek -= dt) > 0) return; const e = q.e; q.l.forEach(o => zgas(o, .01)); q.e = null; q.l = []; if (e.pada) return; zjawa(n, e.x, e.y + 10, 74, .5); krag(e, 'lod', 40); wkolo(e, 92, 46 * c, { trut: 3 * c, wolno: 2 }); mrozR(e, 1); dz('zimno', 'wybuch'); } }],
@@ -69,21 +69,21 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
     const m = S.mag; if (!q.o) { q.k = 0; q.co = .8; q.o = zjawa(n, m.x, m.y, 46, 1e9, { gora: 1 }); } const o = q.o; q.k += 2.3 * dt; o.x = m.x + cos(q.k) * 64 * rS; o.y = m.y + sin(q.k) * 40 * rS;
     wygasKule(o, 46, k => { if (k.kto && zywy(k.kto)) { promyk(o, k.kto, 24, 6); cios(k.kto, 34 * c); } dz('tarcza'); }); for (const w of wZasiegu(o, zR(26))) if (!(w.luCd > S.t)) { w.luCd = S.t + .9; mrozR(w, .9); cios(w, 26 * c); dz('zimno'); }
     if ((q.co -= dt * q.tempo) > 0) return; const e = bliski(m, 320); if (!e) return; q.co = 1.6; promyk(o, e, 24); cios(e, 26 * c); } }],
-  ['woda', 'ogien', 'ogien', 'Wrzątek', 'parzy wroga coraz mocniej|parzy mocno, a potem jeszcze mocniej', { krok(q, dt, c, n) { // trzyma się jednego wroga; po nim przechodzi na następnego i trochę stygnie
+  ['woda', 'ogien', 'ogien', 'Wrzątek', 'goni wroga i parzy coraz mocniej|goni wroga i bardzo mocno parzy', { krok(q, dt, c, n) { // trzyma się jednego wroga; po nim przechodzi na następnego i trochę stygnie
     if (!q.e || !zywy(q.e)) { const e = bliski(q.o || S.mag, 460); if (!e) return; q.e = e; q.p = (q.p || 0) * .5; if (!q.o) { q.o = zjawa(n, S.mag.x, S.mag.y, 48, 1e9); q.co = 0; } dz('woda'); }
     const o = q.o; if (idzDo(o, { x: q.e.x, y: q.e.y + 12 }, 330, dt, 0) > 30) return; o.w += ((46 + 6 * q.p) * rS - o.w) * min(1, dt * 4); if ((q.co -= dt) > 0) return; q.co = .4; q.p = min(6, q.p + .5); q.e.wolny = max(q.e.wolny, .5); cios(q.e, (4.5 + 2 * q.p) * c); } }],
-  ['woda', 'piorun', 'piorun', 'Bańka pod prądem', 'skacze po wrogach i razi|skacze po wrogach i mocno razi', { krok(q, dt, c, n) {
+  ['woda', 'piorun', 'piorun', 'Bańka pod prądem', 'skacze po wrogach i razi prądem|skacze po wrogach i mocno razi', { krok(q, dt, c, n) {
     if (!q.o) { const e = bliski(S.mag, 380); if (!e) return; q.o = zjawa(n, S.mag.x, S.mag.y, 44, 1e9, { gora: 1, z: 14, cien: 1 }); q.e = e; q.byl = null; q.odb = null; } const o = q.o;
     if (q.odb) { if (idzDo(o, q.odb, 300, dt, 0) < 8 || !stoi(o.x, o.y)) q.odb = null; return; } if (!q.e || !zywy(q.e)) q.e = bliski(o, 460, q.byl) || bliski(o, 460); if (!q.e) return;
     q.co = (q.co || 0) - dt; if (idzDo(o, q.e, 310, dt, 0) > q.e.r + 14 || q.co > 0) return; const e = q.e; q.co = .38; cios(e, 21 * c); if (!e.pada && raz(e, 'r', 2)) e.porazenie = max(e.porazenie, .25); for (const x of najblizsi(e, 110, 1, e)) { iskra(o, x); cios(x, 8 * c); } dz('piorun');
     q.byl = e; q.e = bliski(o, 330, e); if (!q.e) { const k = random() * 2 * PI; q.odb = { x: o.x + cos(k) * 95, y: o.y + sin(k) * 65 }; } } }],
-  ['trucizna', 'ogien', 'wiatr', 'Wybuch gazu', 'najmocniejszy w grupie wrogów|ogromny, najmocniejszy w grupie', { strzal(q, w, c, n) {
+  ['trucizna', 'ogien', 'wiatr', 'Wybuch gazu', 'chmura gazu wybucha w grupie wrogów|chmura gazu mocno wybucha w grupie', { strzal(q, w, c, n) {
     const s = grupa() || w; zjawa('e_jad', s.x, s.y + 16, 60, 1.5, { al: .7, e: w, ros: 125, krok(o, dt) { if (zywy(o.e)) idzDo(o, { x: o.e.x, y: o.e.y + 16 }, 55, dt); }, kon(o) { const p = { x: o.x, y: o.y - 14 }, l = wZasiegu(p, zR(102)), k = 1 + .3 * (min(6, l.length) - 1); zjawa(n, p.x, p.y + 24, 78 + 6 * l.length, .5); krag(p, 'ogien', 52 + 5 * l.length, { re: 1 }); for (const e of l) { podpal(e, 2, 3 * c); cios(e, 54 * c * k); } if (l.length > 2) trzes = max(trzes, 4); dz('wybuch'); } }); dz('trucizna'); return 2.9; } }],
   ['trucizna', 'natura', 'smierc', 'Zaraza', 'truje i przechodzi na innych|mocno truje i przechodzi na innych', { krok(q, dt, c, n) { // każdy skok jest silniejszy
     q.l = (q.l || []).filter(e => { if (!e.pada) return true; for (const x of najblizsi(e, 320, 2).filter(x => !(x.mor > 0))) { x.mor = min(3, e.mor + .45); q.l2.push(x); obok_(n, x, 54, .9); } return false; }).concat(q.l2 || []); q.l2 = [];
     if ((q.co = (q.co ?? .4) - dt * q.tempo) <= 0) { q.co = .15; if (q.l.length < 2) { const e = S.wrogowie.filter(x => zywy(x) && !(x.mor > 0) && odl(x, S.mag) < 400).sort((x, y) => odl(x, S.mag) - odl(y, S.mag))[0]; if (e) { e.mor = 1; q.l.push(e); obok_(n, e, 54, .9); dz('trucizna'); q.co = 1.2; } } }
     if ((q.tk = (q.tk || 0) - dt) > 0) return; q.tk = .5; for (const e of q.l) { e.trut = max(e.trut || 0, .5); rani(e, 11 * c * e.mor); } } }],
-  ['swiatlo', 'zimno', 'zimno', 'Pryzmat', 'trafia pięciu wrogów naraz|mocno trafia pięciu wrogów naraz', { strzal(q, w, c, n) {
+  ['swiatlo', 'zimno', 'zimno', 'Pryzmat', 'dzieli promień na pięciu wrogów|mocno razi promieniem pięciu wrogów', { strzal(q, w, c, n) {
     const m = S.mag; if (!q.o || odl(q.o, w) > 290 || odl(q.o, m) > 420) { zgas(q.o); let s = null; for (const f of [.55, .4, .25]) { const x = m.x + (w.x - m.x) * f, y = m.y + (w.y - m.y) * f; if (stoi(x, y)) { s = { x, y }; break; } } s ||= obokMaga(w, 50); q.o = zjawa(n, s.x, s.y, 58, 1e9, { gora: 1, lsni: 1 }); kurz(s.x, s.y, .7); }
     const o = q.o, l = najblizsi(o, 330, 5); if (!l.length) l.push(w); promyk({ x: m.x + CZUB[q.nr][0], y: m.y }, o, CZUB[q.nr][1], 6); for (const e of l) { promyk(o, e, 22, 5); cios(e, [36, 28][l.length - 1] * c || 23 * c, sign(e.x - o.x) || 1); } dz('swiatlo'); return 1.25; } }],
   ['swiatlo', 'smierc', 'smierc', 'Zaćmienie', 'zatrzymuje wrogów i podwaja ciosy|zatrzymuje, mocno rani, podwaja ciosy', { krok(q, dt, c, n) {
@@ -92,16 +92,16 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
     if (S.zacm > S.t) { q.co = .5; for (const e of najblizsi(m, 420, 3)) cios(e, 14 * c); } else { const e = bliski(m, 340); q.co = e ? 1.1 : .1; if (e) { promyk(od, e, CZUB[q.nr][1], 5); cios(e, 19 * c); dz('swiatlo'); } } } }],
   ['smierc', 'natura', 'piorun', 'Ożywieniec', 'pokonany wróg walczy za ciebie|pokonany wróg mocno bije za ciebie', { krok(q, dt, c, n) { // dopóki nikt nie wstał, z ziemi wyskakuje kościotrup
     q.c = c; for (const d of S.duszki) if (d.ozyw) d.wyn = min(1, (d.wyn ?? 1) + dt * 1.5); if (S.duszki.some(d => d.ozyw && d.zyje > 0)) return; if ((q.co = (q.co ?? .5) - dt * q.tempo) > 0) return; const e = bliski(S.mag, 360); if (!e) return; q.co = 1.4; obok_(n, e, 56, .7); cios(e, 33 * c); dz('smierc'); } }],
-  ['smierc', 'kamien', 'kamien', 'Nagrobki', 'trzymają wrogów i łapią kule|mocno biją, trzymają i łapią kule', { strzal(q, w, c, n) {
+  ['smierc', 'kamien', 'kamien', 'Nagrobki', 'spadają na wrogów, trzymają i łapią kule|mocno biją, trzymają i łapią kule', { strzal(q, w, c, n) {
     q.l = (q.l || []).filter(o => o.t < o.d); if (q.l.length > 1) zgas(q.l.shift()); let tk = 0; q.l.push(zjawa(n, w.x, w.y + 4, 60, 5.6, { spada: .22, gora: 1, kon1(o) { kurz(o.x, o.y, 1.1); wkolo(o, 62, 46 * c, { razi: .6 }); dz('bum'); }, krok(o, dt) { if (o.t < .3) return; wygasKule(o, 48); for (const e of wZasiegu(o, zR(80))) { e.wolny = max(e.wolny, .3); e.wolM = .3; if (!bezRuchu(e) && odl(e, o) > 46 && !e.skacze) pchnij(e, doW(e, o), 60 * dt); } if ((tk -= dt) > 0) return; tk = .5; for (const e of wZasiegu(o, zR(80))) rani(e, 4.5 * c); } })); return 2.8; } }],
   ['kamien', 'ogien', 'ogien', 'Meteoryt', 'spada na wroga, co piąty jest ogromny|mocno uderza, co piąty jest ogromny', { strzal(q, w, c, n) {
     const i = q.i = (q.i || 0) % 5 + 1, W_ = [34, 42, 50, 58, 118][i - 1], s = [14, 20, 27, 34, 96][i - 1], r = [48, 56, 64, 72, 132][i - 1], wl = i > 4; zjawa(n, w.x, w.y + 4, W_, wl ? .8 : .62, { spada: wl ? .5 : .32, skos: 1, gora: 1, kon1(o) { krag(o, 'ogien', r * .52, { re: 1 }); if (wl) { krag(o, 'slad', 70, { d: 1.6 }); trzes = max(trzes, 7); } wkolo(o, r, s * c, { pali: 2, zar: 2.5 * c }); dz('bum'); } }); return 1.45; } }],
-  ['kamien', 'wiatr', 'zimno', 'Śnieżna kula', 'toczy się i porywa wrogów|ogromna, toczy się i porywa wrogów', { strzal(q, w, c, n) {
+  ['kamien', 'wiatr', 'zimno', 'Śnieżna kula', 'toczy się, porywa wrogów i wybucha|ogromna, porywa wrogów i wybucha', { strzal(q, w, c, n) {
     const s = obokMaga(w, 34), k = doW(s, w), l = []; zjawa(n, s.x, s.y, 36, 1.6, { gora: 1, toczy: 1, cien: 1, vx: cos(k) * 270, wx: S.mag.x, wy: S.mag.y, krok(o, dt) {
       const x = o.x + cos(k) * 270 * dt, y = o.y + sin(k) * 245 * dt; if (!stoi(x, y)) { o.d = o.t; return; } o.x = x; o.y = y; if (wolno(x, y)) { o.wx = x; o.wy = y; } o.w += ((36 + 9 * l.length + 12 * o.t) * rS - o.w) * min(1, dt * 8);
       for (const e of wZasiegu(o, zR(30))) if (!l.includes(e)) { if (bezRuchu(e) || l.length > 5 || !puscSkok(e)) { if (bezRuchu(e)) { o.uderz = e; o.d = o.t; } continue; } l.push(e); e.wKuli = o; e.kuK = l.length * 2.4; cios(e, 20 * c, sign(cos(k)) || 1); dz('zimno'); }
     }, kon(o) { for (const e of l) if (e.wKuli === o) { e.wKuli = null; e.x = o.wx + cos(e.kuK) * 12; e.y = o.wy + sin(e.kuK) * 8; if (!wolno(e.x, e.y)) { e.x = o.wx; e.y = o.wy; } e.z = e.a = 0; } krag(o, 'lod', 34 + 4 * l.length); wkolo(o, 88, (50 + 12 * l.length) * c, { mroz: .9 }); dz('zimno', 'bum'); } }); dz('zimno'); return 2.5; } }],
-  ['wiatr', 'piorun', 'woda', 'Oko cyklonu', 'porywa wrogów i kręci nimi|porywa wrogów i mocno ich tłucze', { krok(q, dt, c, n) {
+  ['wiatr', 'piorun', 'woda', 'Oko cyklonu', 'kręci wrogami wokół maga i rani|kręci wrogami wokół maga i mocno rani', { krok(q, dt, c, n) {
     const m = S.mag; if (q.o && q.o.t >= q.o.d) { q.o = null; q.co = 1.3; } if (!q.o) { if ((q.co = (q.co ?? .5) - dt * q.tempo) > 0 || !bliski(m, 235)) return; q.o = zjawa(n, m.x, m.y, 250, 2.6, { plask: 1, al: .62 }); q.tk = .2; dz('wiatr'); } const o = q.o; o.x = m.x; o.y = m.y;
     for (const e of wZasiegu(m, zR(235))) { if (bezRuchu(e) || e.skacze?.duzy || e.lata || e.wKuli) continue; const dx = e.x - m.x, dy = (e.y - m.y) * 1.5, R = hypot(dx, dy) || 1, k = atan2(dy, dx) + dt * 2.7, r = R + (118 - R) * min(1, dt * 2.6), x = m.x + cos(k) * r, y = m.y + sin(k) * r / 1.5; if (wolno(x, y)) { puscSkok(e); e.x = x; e.y = y; } e.wirM = S.t + .08; }
     if ((q.tk -= dt) > 0) return; q.tk = .4; const l = najblizsi(m, 235, 8); for (const e of l) cios(e, 14 * c); if (l[0]) iskra(o, l[floor(random() * l.length)], 4); dz('wiatr'); } }],
@@ -130,7 +130,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, w = celStrzalu(m.x, m.y, 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100), { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=137" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=138" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
