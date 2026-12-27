@@ -2,7 +2,7 @@
 /* Stół z kośćmi: na razie tylko w testach. Zastępuje ognisko, kowadło i tabliczkę z runami.
    Zasady: 1. farby: trzy wylosowane słoiki, każdy maluje jedną ściankę, można użyć ile się chce; 2. rzuty: na początku zawsze lecą wszystkie kości, dlatego wolno zamalować każdą ściankę, a potem gracz trzy razy wrzuca do kubka dowolne kości i rzuca nimi naraz; kości run może przy tym zamieniać miejscami, także kość z kubka z kością na stole;
    3. układanie: kości zamieniają się miejscami, a na stole leżą trzy żywioły wylosowane ze zdobytych, których nie ma w różdżkach. Gracz wymienia, ile chce, a reszta różdżek zostaje. Kości leżą tak aż do następnego stołu.
-   Różdżki i runy ulepszają szklane kulki. Lecą z tego samego kubka i w tych samych rzutach co kości, więc gracz wybiera, czy przerzuca kości, kulki, czy jedno i drugie. Kulka przy miejscu to pierwszy poziom ulepszenia, a dwie razem to drugi.
+   Różdżki i runy ulepszają szklane kulki. Lecą z tego samego kubka i w tych samych rzutach co kości, więc gracz wybiera, czy przerzuca kości, kulki, czy jedno i drugie. Kulka przy miejscu to pierwszy poziom ulepszenia, a dwie razem to drugi. Więcej niż dwie przy jednym miejscu nie staną.
    Dwie kulki przy jednym miejscu dają nową kulkę na stałe, najwyżej raz na stół. Wyskakuje spomiędzy nich i od razu leci za darmo.
    Pierścienie (atak i ratunek) są tu wyłączone, PDR.guz = 0: za dużo naraz. Wrócą później, w innym miejscu niż stół.
    Zaznaczenie nigdy nie jest obrysem: to, co wybrane, podnosi się ze stołu i pada na nie światło świecy. */
@@ -69,7 +69,7 @@ const Stolik = (() => {
   function rzucKubkiem() { if (!v || v.faza !== 'rzuty' || !czeka() || !v.rzuty || wRuchu()) return; v.rzuty--; v.dar = 0; v.op = null; v.kub.juz = 1; teksty(); } // jeden rzut, wszystkie kości z kubka
   function doKubka(j, op) { v.pew = 0; const o = v.ko[j]; Object.assign(o, { stan: 'skok', t: -op, x0: o.x, y0: o.y, os: los(0, 7) }); v.kub.w.push(j); v.kub.stan = 'zbiera'; v.kub.t = 0; v.kub.ost = 1e9; v.kub.juz = 0; }
   function wysyp() { // wynik losuje się tutaj, a kość dotacza się do wylosowanej ścianki
-    v.kub.stan = 'rzuca'; v.kub.t = 0; v.kub.s = random() < .5 ? -1 : 1; v.kub.syp = 0; v.kub.w.sort((a, b) => a - b).forEach((j, n) => { const o = v.ko[j]; o.stan = 'rzut'; o.t = -.2 - n * .07; o.st = 0; if (j > 9) { o.r = planK([KUB[0] + v.kub.s * 46 + los(-9, 9), KUB[1] - 84]); [o.x, o.y] = o.r.P[0]; return; } da(j).g = floor(random() * 6); delete da(j).nowa; o.r = plan(mj(j)); }); v.kub.w = [];
+    v.kub.stan = 'rzuca'; v.kub.t = 0; v.kub.s = random() < .5 ? -1 : 1; v.kub.syp = 0; v.kub.w.sort((a, b) => a - b).forEach((j, n) => { const o = v.ko[j]; o.stan = 'rzut'; o.r = null; o.t = -.2 - n * .07; o.st = 0; if (j > 9) { o.r = planK([KUB[0] + v.kub.s * 46 + los(-9, 9), KUB[1] - 84]); [o.x, o.y] = o.r.P[0]; return; } da(j).g = floor(random() * 6); delete da(j).nowa; o.r = plan(mj(j)); }); v.kub.w = [];
   }
   function plan(cel) {
     const Bk = BOK, s = v.kub.s, C = [KUB[0] + s * 46 + los(-7, 7), KUB[1] - 84], wew = ([x, y]) => x > 54 && x < 386 && y > 66 && y < 336; let naj = null; // kość odbija się tylko od sukna, więc nigdy nie wpada na napisy
@@ -96,8 +96,9 @@ const Stolik = (() => {
   /* ---------- kulki: odbijają się od opraw jak we fliperze i zatrzymują przy miejscu, które ulepszą ---------- */
   const styk = (i, a) => { const [x, y] = PZ[i], e = atan2(SR[1] - y, SR[0] - x) + a; return [x + cos(e) * 66, y + sin(e) * 66]; }; // punkt przy oprawie od strony środka kręgu
   function mjK(j) { const m = K.kul[j - 10].m, l = kule().filter(q => q === j || K.kul[q - 10].m === m && lezy(q)), n = l.indexOf(j) - (l.length - 1) / 2; return styk(m, n * .44); }
-  function planK(C, nie = -1) { // miejsce losuje się od razu, każde z taką samą szansą, a droga prowadzi do niego przez kilka odbić
-    const m = tasuj([0, 1, 2, 3, 4, 5].filter(q => otw(q) && q !== nie))[0], P = [C, [SR[0] + los(-34, 34), SR[1] + los(-28, 28)]], tt = [0, .4], ods = []; let o = -1; const ile_ = 2 + floor(random() * 3), l = []; for (let i = 0; i < ile_; i++) { o = tasuj([0, 1, 2, 3, 4, 5].filter(q => q !== o && (i < ile_ - 1 || q !== m)))[0]; l.push(o); } l.push(m);
+  const przy = m => kule().filter(j => { const o = v.ko[j]; return o.stan === 'rzut' ? o.r && o.r.m === m : !/kubek|skok/.test(o.stan) && K.kul[j - 10].m === m; }).length; // ile kulek leży przy miejscu albo już do niego leci
+  function planK(C, nie = -1) { // miejsce losuje się od razu, każde z taką samą szansą, ale najwyżej dwie kulki na miejsce, a droga prowadzi do niego przez kilka odbić
+    const wol = [0, 1, 2, 3, 4, 5].filter(q => otw(q) && q !== nie), m = tasuj(wol.filter(q => przy(q) < 2))[0] ?? tasuj(wol)[0], P = [C, [SR[0] + los(-34, 34), SR[1] + los(-28, 28)]], tt = [0, .4], ods = []; let o = -1; const ile_ = 2 + floor(random() * 3), l = []; for (let i = 0; i < ile_; i++) { o = tasuj([0, 1, 2, 3, 4, 5].filter(q => q !== o && (i < ile_ - 1 || q !== m)))[0]; l.push(o); } l.push(m);
     l.forEach((q, i) => { const a = P[P.length - 1], b = styk(q, los(-.5, .5)), d = hypot(b[0] - a[0], b[1] - a[1]); P.push(b); tt.push(tt[tt.length - 1] + max(.07, d / (560 * .86 ** i))); }); return { P, tt, m, h: los(80, 120) };
   }
   function kulaLot(o, j, dt) { const { P, tt, h } = o.r, t = max(0, o.t); let i = 0; while (i < tt.length - 2 && t >= tt[i + 1]) i++; const u = o1((t - tt[i]) / (tt[i + 1] - tt[i])), x = P[i][0] + (P[i + 1][0] - P[i][0]) * u, y = P[i][1] + (P[i + 1][1] - P[i][1]) * u; o.H = i ? i === 1 ? 14 * sin(PI * u) : 0 : (1 - u) * 34 + 4 * h * u * (1 - u); if (dt) o.kat += hypot(x - o.x, y - o.y) / RK * .5; o.x = x; o.y = y;
@@ -106,7 +107,7 @@ const Stolik = (() => {
   }
   const paraK = () => [0, 1, 2, 3, 4, 5].find(m => kule().filter(j => lezy(j) && K.kul[j - 10].m === m).length > 1);
   function nowaK() { // spomiędzy dwóch kulek wyskakuje trzecia i od razu leci
-    const m = paraK(), [x, y] = styk(m, 0); K.kul.push({ m }); const j = 9 + K.kul.length; v.ko[j] = { stan: 'rzut', x, y, t: 0, kat: 0, r: planK([x, y], m) /* nie wraca tam, skąd wyskoczyła */ }; v.trzes = 6; v.dar = 1; blysk_(x, y, '#c79aff', 1.7); dzw('dar'); teksty();
+    const m = paraK(), [x, y] = styk(m, 0), r = planK([x, y], m); /* nie wraca tam, skąd wyskoczyła */ K.kul.push({ m: r.m }); v.ko[9 + K.kul.length] = { stan: 'rzut', x, y, t: 0, kat: 0, r }; v.trzes = 6; v.dar = 1; blysk_(x, y, '#c79aff', 1.7); dzw('dar'); teksty();
   }
   function kuleRuch(dt) {
     for (const j of kule()) { const o = v.ko[j]; if (o.stan === 'rzut') kulaLot(o, j, dt); else if (o.stan === 'lezy' && !(v.cg && v.cg.leci && v.cg.i === j)) { const [x, y] = mjK(j), m = 1 - exp(-13 * dt); o.x += (x - o.x) * m; o.y += (y - o.y) * m; } }
