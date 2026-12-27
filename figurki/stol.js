@@ -49,10 +49,11 @@ const Stolik = (() => {
 
   /* ---------- fazy ---------- */
   const mj = j => j > 2 ? K.s.length > 1 ? S2[j - 3] : SR : [PZ[j + 3][0], PZ[j + 3][1] - 6]; // miejsce kości w kręgu
-  function ps(j) { // środek rozłożonej siatki kości na suknie
-    const n = min(3, ile()); return n < 2 ? [220, 190] : n < 3 ? [j ? 311 : 129, 180] : [[129, 112], [311, 112], [220, 252]][j];
+  function ps(j) { // gdzie leży środkowa ścianka rozłożonej kości
+    const n = min(3, ile()); return n < 2 ? [220, 158] : n < 3 ? [j ? 311 : 129, 146] : [[106, 109], [334, 109], [220, 226]][j]; // trzeci krzyż wchodzi między ramiona dwóch pierwszych
   }
-  const kratka = (j, i) => { const [x, y] = ps(j); return [x + (i % 3 - 1) * 54, y + (floor(i / 3) - .5) * 54]; };
+  const KR = 46, wKrzyzu = (j, i) => { const n = SCI[i][2], [a, b, c_] = SCI[da(j).g].map(q => q[0] * n[0] + q[1] * n[1] + q[2] * n[2]); return c_ > .5 ? [0, 0] : c_ < -.5 ? [0, 2] : [Math.round(a), Math.round(b)]; }; // prawdziwa siatka sześcianu: w środku ścianka z wierzchu, dookoła jej sąsiadki, na końcu spód
+  const kratka = (j, i) => { const [x, y] = ps(j), [a, b] = wKrzyzu(j, i); return [x + a * KR, y + b * KR]; };
   const poz_ = (s, d, f) => v.za.push({ t: -d, d: s, f, raz: 0 }); // drobne odliczanie na wspólnym zegarze
   function doRzutow() {
     v.faza = 'rzuty'; v.wyb = null; for (const j of kostki()) { const o = v.ko[j]; if (j < 3) [o.x, o.y] = ps(j); o.stan = 'sklada'; o.t = 0; } dzw('karta');  teksty();
@@ -184,6 +185,14 @@ const Stolik = (() => {
       const sw = -.42 * q.N[0] - .5 * q.N[1] + .76 * q.N[2], ci = max(0, min(.56, (.7 - sw) * .46)); if (ci > .02) { k.fillStyle = `rgba(14,6,16,${ci})`; k.beginPath(); k.roundRect ? k.roundRect(5, 5, 190, 190, 22) : k.rect(5, 5, 190, 190); k.fill(); } k.restore(); }
     k.restore();
   }
+  function zwin(j, x, y, u) { // krzyż składa się w kość: u = 0 leży płasko, u = 1 to gotowa kość
+    const t = u * PI / 2, h = (KR + (BOK - KR) * u) / 2, cy = cos(YAW * u), sy = sin(YAW * u), cn = cos(NACH * u), sn = sin(NACH * u), S = sin(t), C = cos(t), kr = ([a, b]) => a ? [a * C, 0, -S] : [0, b * C, -S];
+    const ob = ([a, b, c_]) => [a * cy - b * sy, a * sy + b * cy, c_], rz = q => { const [a, b, c_] = ob(q); return [x + a, y + b * cn - (c_ + h * u) * sn]; }, gl = q => { const [, b, c_] = ob(q); return b * sn + c_ * cn; };
+    const l = [0, 1, 2, 3, 4, 5].map(i => { const [a, b] = wKrzyzu(j, i); let c_ = [0, 0, 0], U = [1, 0, 0], V = [0, 1, 0]; if (a) { const d = kr([a, 0]); c_ = [a * h + d[0] * h, 0, d[2] * h]; U = d.map(q => q * a); } else if (b) { const s = Math.sign(b), d = kr([0, s]); c_ = [0, s * h + d[1] * h, d[2] * h]; V = d.map(q => q * s); if (b > 1) { const e = [0, cos(2 * t), -sin(2 * t)]; c_ = [0, h + d[1] * 2 * h + e[1] * h, d[2] * 2 * h + e[2] * h]; V = e; } }
+      return { i, c: c_, U, V, N: [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]] }; }).sort((p, q) => gl(p.c) - gl(q.c));
+    for (const q of l) { const p = (a, b) => rz([0, 1, 2].map(n => q.c[n] + (q.U[n] * a + q.V[n] * b) * h)), O = p(-1, -1), A = p(1, -1), B = p(-1, 1), G = p(1, 1), wid = (A[0] - O[0]) * (B[1] - O[1]) - (A[1] - O[1]) * (B[0] - O[0]) > 0; k.fillStyle = k.strokeStyle = '#6f5c43'; k.lineWidth = 2; k.lineJoin = 'round'; k.beginPath(); for (const e of [O, A, G, B]) k.lineTo(...e); k.closePath(); k.fill(); k.stroke(); if (!wid) continue;
+      const [im_, sx] = sciana(j, q.i); if (!im_) continue; k.save(); k.transform((A[0] - O[0]) / 200, (A[1] - O[1]) / 200, (B[0] - O[0]) / 200, (B[1] - O[1]) / 200, O[0], O[1]); k.drawImage(im_, sx, 0, 200, 200, 0, 0, 200, 200); const N = ob(q.N), sw = -.42 * N[0] - .5 * N[1] + .76 * N[2], ci = max(0, min(.56, (.7 - sw) * .46)); if (ci > .02) { k.fillStyle = `rgba(14,6,16,${ci})`; k.fillRect(5, 5, 190, 190); } k.restore(); }
+  }
   function cienKosci(x, y, H, s, al = 1) { cienK ||= (() => { const e = document.createElement('canvas'); e.width = e.height = 96; const g = e.getContext('2d'), q = g.createRadialGradient(48, 48, 18, 48, 48, 48); q.addColorStop(0, '#02060af0'); q.addColorStop(.55, '#02060aa0'); q.addColorStop(1, '#02060a00'); g.fillStyle = q; g.fillRect(0, 0, 96, 96); return e; })(); const w = s * (2 + H / 160), h = w * .78; k.save(); k.globalAlpha *= al * max(.18, .9 - H / 190); k.drawImage(cienK, x - w / 2 + 5 + H * .16, y + s * .5 * SA - h / 2 + 2 + H * .1, w, h); k.restore(); }
   const Rf = g => razy(Rz(YAW), SCI[g]), wys = R => (abs(R[2][0]) + abs(R[2][1]) + abs(R[2][2])) * BOK / 2;
   const droga_ = p => { const n = floor(p / (PI / 2) + 1e-6), q = p - n * PI / 2; return BOK * (n + .5) - BOK / Math.SQRT2 * cos(PI / 4 + q); }, zwol = (u, a) => u + a * sin(2 * PI * u) / (2 * PI);
@@ -234,9 +243,10 @@ const Stolik = (() => {
       for (let n = 0; n < PDR.guz; n++) { const [x, y] = PP[n], p = v.sk[6 + n]; if (p > .02) swiatlo(x, y, 74, p * .85); k.save(); k.translate(x, y - 6 * p); k.scale(1 + .1 * p, 1 + .1 * p); const i = laz('guz' + n); if (i) k.drawImage(i, -43, -43, 86, 86 * i.height / i.width); if (PDR.p[n]) pasek('sk_bryly', RR.indexOf(PDR.p[n]), 10, 0, 0, 50); k.restore(); } k.restore(); }
     // farby: rozłożone kości na suknie i słoiki na desce
     const s = wsp(o1(a.siatki)), wy = v.wyb !== null && v.sloje[v.wyb]; if (f === 'farby') { for (const j of kostki()) { if (j > 2) continue; const d = da(j), [x, y] = ps(j); k.save();
-        if (s > .5) { k.save(); k.globalAlpha *= (s - .5) * 2; const g = k.createRadialGradient(x, y, 30, x, y, 118); g.addColorStop(0, '#021014cc'); g.addColorStop(1, '#02101400'); k.fillStyle = g; k.fillRect(x - 118, y - 84, 236, 168); k.restore(); }
-        const goraS = i => i === d.g && s > .9; for (const i of [0, 1, 2, 3, 4, 5].sort((q, w) => goraS(q) - goraS(w))) { const [cx, cy] = kratka(j, i), po = v.pop && v.pop.j === j && v.pop.i === i ? 1 + .32 * sin(PI * o1(v.pop.t / .26)) : 1, g = goraS(i), X = x + (cx - x) * s, Y = y + (cy - y) * s - (g ? 4 : 0) - (wy && !g ? 2.5 * sin(T * 6 - i % 3 * .8 - floor(i / 3) * .5) : 0);
-          if (g) cienKosci(X, Y - 6, 6, 40); plasko(j, i, X, Y, 50 * po * (g ? 1.1 : 1) * (.6 + .4 * s)); }
+        if (s > .5) { k.save(); k.globalAlpha *= (s - .5) * 2; k.fillStyle = '#02101440'; for (const d of [7, 4]) for (let i = 0; i < 6; i++) { const [a, b] = kratka(j, i); k.fillRect(a - KR / 2 - d + 2, b - KR / 2 - d + 5, KR + 2 * d, KR + 2 * d); } k.restore(); }
+        if (s < 1) { zwin(j, x, y, 1 - s); k.restore(); continue; }
+        const goraS = i => i === d.g && s > .9; for (const i of [0, 1, 2, 3, 4, 5].sort((q, w) => goraS(q) - goraS(w))) { const [cx, cy] = kratka(j, i), po = v.pop && v.pop.j === j && v.pop.i === i ? 1 + .32 * sin(PI * o1(v.pop.t / .26)) : 1, g = goraS(i), X = x + (cx - x) * s, Y = y + (cy - y) * s - (g ? 4 : 0) - (wy && !g ? 1.3 * sin(T * 6 - i * .9) : 0);
+          if (g) cienKosci(X, Y - 6, 6, 40); plasko(j, i, X, Y, KR * po * (g ? 1.12 : 1)); }
         k.restore(); }
       v.sloje.forEach((q, n) => { const [x, y] = slojXY(n), w = q.uz ? 0 : 1, sel = v.wyb === n, Y = y + (1 - s) * 60 - (sel ? 12 : 0); k.save(); k.globalAlpha = s; if (sel) swiatlo(x, Y + 10, 84, .8); cienK && k.drawImage(cienK, x - 62, y + 22, 124, 46); k.globalAlpha = s * (w ? 1 : .3); if (v.cg && v.cg.leci && v.cg.a === 's' && v.cg.i === n) k.globalAlpha *= .4;
         pasek('sk_farby', RR.indexOf(q.r), 10, x, Y, sel ? 122 : 114); const i = laz('sk_kosci'); if (i) k.drawImage(i, RR.indexOf(q.r) * 200, 0, 200, 200, x - 24, Y + 3, 48, 48); k.restore(); }); }
@@ -245,10 +255,10 @@ const Stolik = (() => {
     kubekRys(0); const wol = f === 'rzuty' && v.rzuty && !wRuchu() ? kostki().filter(j => lezy(j) && (j < 3 || K.p < 6)) : [];
     // kości: najpierw leżące, na wierzchu lecące
     const l = kostki().filter(j => v.ko[j].stan !== 'siatka' && v.ko[j].stan !== 'kubek').map(j => { const o = v.ko[j], P = { j, x: o.x, y: o.y, H: 0, R: Rf(da(j).g), s: BOK, al: 1, g: 0 };
-      if (o.stan === 'sklada' && j < 3) { const u = wsp(o1(o.t / .22)); P.siatka = 1 - u; } if (o.stan === 'sunie') { const u = wsp(o1(o.t / .3)), [x, y] = mj(j); P.x = o.x0 + (x - o.x0) * u; P.y = o.y0 + (y - o.y0) * u; P.H = 26 * sin(PI * u); }
+      if (o.stan === 'sklada' && j < 3) { const u = wsp(o1(o.t / .46)); P.siatka = 1 - u; } if (o.stan === 'sunie') { const u = wsp(o1(o.t / .3)), [x, y] = mj(j); P.x = o.x0 + (x - o.x0) * u; P.y = o.y0 + (y - o.y0) * u; P.H = 26 * sin(PI * u); }
       if (o.stan === 'skok') { const u = o1(o.t / .36); P.x = o.x0 + (KUB[0] - o.x0) * u; P.y = o.y0 + (KUB[1] - 26 - o.y0) * wsp(u) + 34 * max(0, u - .8) * 5; P.H = 150 * sin(PI * min(1, u * 1.02)); P.R = razy(przewrot([cos(o.os), sin(o.os)], u * 6), P.R); P.s = BOK * (1 - .32 * u); P.g = 2; P.sk = u; }
       if (o.stan === 'rzut' && o.t >= 0) { const q = lot(o, j); Object.assign(P, q); P.g = 1; P.s = BOK * min(1, .7 + o.t * 1.6); if (q.kon) P.kon = 1; } else if (o.stan === 'rzut') P.al = 0; if (v.cg && v.cg.leci && v.cg.a === 'k' && v.cg.i === j) { P.x = v.cg.px; P.y = v.cg.py; P.H = 22; P.g = 3; } if (v.lacz && j > 2 && v.lacz.t > 0) { const u = o1(v.lacz.t / .55), z = u < .4 ? -16 * sin(PI * u / .4) : 36 * ((u - .4) / .6) ** 2, n = j > 3 ? -1 : 1; P.x = S2[j - 3][0] + n * z; P.H = 46 * sin(PI * min(1, u * 1.05) * .5); P.R = razy(Rz(n * u * u * 9), P.R); P.g = 2; } const h = wol.indexOf(j); if (h >= 0) { const u = (T * .8 - h * .2) % 1.6; if (u > 0 && u < .26) P.H = 15 * sin(PI * u / .26); } if (f === 'uklad' && v.kSel === j || f === 'rzuty' && v.op === j && o.stan === 'lezy') { P.H = 17 + 2 * sin(T * 4); P.lit = 1; } return P; }).sort((p, q) => p.g - q.g || p.y - q.y);
-    for (const P of l) if (P.al && !P.siatka) cienKosci(P.x, P.y, P.H, P.s, P.sk ? 1 - P.sk : 1); for (const P of l) { if (!P.al) continue; if (P.siatka) { for (let i = 0; i < 6; i++) if (i !== da(P.j).g) { const [cx, cy] = kratka(P.j, i); plasko(P.j, i, P.x + (cx - P.x) * P.siatka, P.y + (cy - P.y) * P.siatka, 50); } const [cx, cy] = kratka(P.j, da(P.j).g); plasko(P.j, da(P.j).g, P.x + (cx - P.x) * P.siatka, P.y + (cy - P.y) * P.siatka, 50 + 12 * (1 - P.siatka)); continue; }
+    for (const P of l) if (P.al && !P.siatka) cienKosci(P.x, P.y, P.H, P.s, P.sk ? 1 - P.sk : 1); for (const P of l) { if (!P.al) continue; if (P.siatka) { zwin(P.j, P.x, P.y, 1 - P.siatka); continue; }
       if (P.lit) swiatlo(P.x, P.y, 66, .8); rysKosc(P.j, P.R, P.x, P.y, P.H, P.s); if (P.sk > .72) kubekRys(1); }
     for (const P of l) if (P.kon) padlo(P.j);
     // błyski, krople i żar
@@ -268,7 +278,7 @@ const Stolik = (() => {
     for (let i = 0; i < 6; i++) if (v.zl[i] && !zlote(i)) v.zl[i] = max(0, v.zl[i] - dt * 5); // zgaszone lampki
     for (let i = 0; i < 8 + ILEZ; i++) { const g = v.cg && v.cg.leci ? v.cg : null, id = i > 7 ? 'e' + (i - 8) : i > 5 ? 'p' + (i - 6) : i > 2 ? 'k' + (i - 3) : 'r' + i, moze = g && (id[0] === 'k' ? g.a === 'k' && 'k' + g.i !== id : id[0] === 'r' ? g.a === 'e' || g.a === 'r' && 'r' + g.i !== id : id[0] === 'e' && g.a === 'r' && !!K.los[i - 8]), c = f !== 'uklad' ? 0 : g ? !moze ? 0 : g.nad === id ? 1.5 : .45 + .2 * sin(T * 6) : v.sel === id ? 1 : 0; v.sk[i] += (c - v.sk[i]) * min(1, dt * 14); }
     drogiRuch(dt); kubekRuch(dt); if (v.lacz && (v.lacz.t += dt) > .55) polacz();
-    for (const j of kostki()) { const o = v.ko[j]; o.t += dt; if (o.stan === 'sklada' && o.t > .24) Object.assign(o, { stan: 'sunie', t: 0, x0: o.x, y0: o.y }); if (o.stan === 'sunie' && o.t > .3) { const [x, y] = mj(j); Object.assign(o, { stan: 'lezy', x, y }); dzw('stuk', .8); zgraj(); if (j > 2 && f === 'rzuty') { zar(j); para(); } if (f === 'uklad') { if (!wRuchu()) poKlocku(); } else teksty(); } if (o.stan === 'skok' && o.t > .36) { o.stan = 'kubek'; dzw('stuk', .9); v.kub.vs = 5.5; teksty(); } }
+    for (const j of kostki()) { const o = v.ko[j]; o.t += dt; if (o.stan === 'sklada' && o.t > .48) Object.assign(o, { stan: 'sunie', t: 0, x0: o.x, y0: o.y }); if (o.stan === 'sunie' && o.t > .3) { const [x, y] = mj(j); Object.assign(o, { stan: 'lezy', x, y }); dzw('stuk', .8); zgraj(); if (j > 2 && f === 'rzuty') { zar(j); para(); } if (f === 'uklad') { if (!wRuchu()) poKlocku(); } else teksty(); } if (o.stan === 'skok' && o.t > .36) { o.stan = 'kubek'; dzw('stuk', .9); v.kub.vs = 5.5; teksty(); } }
     const q = v.kub; q.t += dt; if (q.juz && q.stan === 'zbiera' && q.ost > 1e8 && q.w.every(j => v.ko[j].stan === 'kubek')) q.ost = q.t; if (q.stan === 'zbiera' && q.t > q.ost) { if (floor((q.t - q.ost) * 13) !== floor((q.t - q.ost - dt) * 13)) dzw('stuk', .7 + random() * .3); if (q.t - q.ost > (q.w.length > 1 ? 1 : .8)) wysyp(); } if (q.stan === 'rzuca' && q.t > .8) { q.stan = 'pusty'; }
     for (const [n, l] of [['iskry'], ['kregi'], ['loty']]) { for (const e of v[n]) { e.t += dt; if (e.vx !== undefined) { e.x += e.vx * dt; e.y += e.vy * dt; if (e.g) e.vy += e.g * dt; } } const kon = v[n].filter(e => e.t >= e.d); v[n] = v[n].filter(e => e.t < e.d); if (n === 'loty') for (const e of kon) e.f(); } rysuj_(dt);
   }
@@ -276,7 +286,7 @@ const Stolik = (() => {
   /* ---------- dotyk ---------- */
   const pkt = e => { const r = c.getBoundingClientRect(), s = r.width / 440; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; }, blisko = (x, y, [a, b], r) => hypot(a - x, b - y) < r;
   function co(x, y) { // co leży pod palcem
-    if (v.faza === 'farby') { for (const j of kostki()) if (j < 3) for (let i = 0; i < 6; i++) { const [a, b] = kratka(j, i); if (abs(a - x) < 27 && abs(b - y) < 27) return { a: 'f', j, i }; } for (let n = 0; n < v.sloje.length; n++) { const [a, b] = slojXY(n); if (abs(a - x) < 62 && abs(b - y) < 56) return { a: 's', i: n }; } return null; }
+    if (v.faza === 'farby') { for (const j of kostki()) if (j < 3) for (let i = 0; i < 6; i++) { const [a, b] = kratka(j, i); if (abs(a - x) <= KR / 2 && abs(b - y) <= KR / 2) return { a: 'f', j, i }; } for (let n = 0; n < v.sloje.length; n++) { const [a, b] = slojXY(n); if (abs(a - x) < 62 && abs(b - y) < 56) return { a: 's', i: n }; } return null; }
     if (v.faza === 'rzuty' && (v.kub.w.length || v.op !== null) && abs(x - KUB[0]) < 68 && y > 358 && y < 520) return { a: 'kub', ...chwyt(x, y) };
     const kk = kostki().filter(lezy).map(j => [hypot(mj(j)[0] - x, mj(j)[1] - y), j]).sort((a, b) => a[0] - b[0])[0]; if (kk && kk[0] < 44) return { a: 'k', i: kk[1] }; if (v.faza !== 'uklad') return null;
     for (let n = 0; n < PDR.guz; n++) if (blisko(x, y, PP[n], 48)) return { a: 'p', i: n }; for (let i = 0; i < PDR.roz; i++) if (blisko(x, y, PZ[i], 57)) return { a: 'r', i }; for (let n = 0; n < K.los.length; n++) if (blisko(x, y, taca(n), 58) && K.los[n]) return { a: 'e', i: n }; return null;
