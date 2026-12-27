@@ -3,10 +3,11 @@
    W g/logo.webp są trzy warstwy, jedna pod drugą: litery, które stoją, szop z liną i środkowe Z z węzłem. */
 const Logo = (() => {
   const LW = 1100, LH = 428, GRAN = [0, 242, 312, 457, 645, 803, 937, 1100], STOPY = [320, 238], WEZEL = [538, 174], BOK = 30, GORA = 30, DOL = 60, LUZ = 3; // GRAN: granice liter; LUZ: która litera jest na linie
-  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=164'; let ciemne = null, cienie = null; const ZAP = 60;
+  const { sin, min, max, floor, random, PI, round } = Math, los = (a, b) => a + random() * (b - a), obr = new Image(); obr.src = 'g/logo.webp?v=165'; let ciemne = null, jasne = null, cienie = null; const ZAP = 60;
   const plotno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  function zgas() { const c = plotno(LW, LH * 3), g = c.getContext('2d'); g.drawImage(obr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH * 3); ciemne = c;
-    cienie = [0, 1, 2].map(n => { const q = plotno(LW + 2 * ZAP, LH + 2 * ZAP), k = q.getContext('2d'); k.shadowColor = '#000000bb'; k.shadowBlur = 30; k.shadowOffsetY = 15; k.drawImage(obr, 0, LH * n, LW, LH, ZAP, ZAP, LW, LH); return q; }); } // cień jest w obrazku, bo filtr CSS nad ruszającym się płótnem zostawia w Safari stary ślad
+  function zgas() { /* każda warstwa dostaje własne płótno: Safari rysowało cień także od liter z sąsiedniej warstwy i nad szopem ruszał się ciemny pasek */ jasne = [0, 1, 2].map(n => { const c = plotno(LW, LH); c.getContext('2d').drawImage(obr, 0, -LH * n); return c; });
+    ciemne = jasne.map(j => { const c = plotno(LW, LH), g = c.getContext('2d'); g.drawImage(j, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .8; g.fillStyle = '#0a0820'; g.fillRect(0, 0, LW, LH); return c; });
+    cienie = [0, 1, 2].map(n => { const q = plotno(LW + 2 * ZAP, LH + 2 * ZAP), k = q.getContext('2d'); k.shadowColor = '#000000bb'; k.shadowBlur = 30; k.shadowOffsetY = 15; k.drawImage(jasne[n], ZAP, ZAP); return q; }); } // cień jest w obrazku, bo filtr CSS nad ruszającym się płótnem zostawia w Safari stary ślad
   /* Ruch jest jeden dla całej strony: gdy ekran ładowania znika, logo w menu pod nim stoi dokładnie tak samo i nic nie prześwituje. */
   const L = GRAN.slice(1).map(() => ({ swieci: 0, jasno: 0 })); let t = 0, bylo = 0, kr = [], nast = .5, ile = 0, ciag = 0, kS = 0, vS = 0, kZ = 0, vZ = 0;
   /* Seria: 2-4 krótkie szarpnięcia, potem odpoczynek. Szop odchyla się wokół stóp, a Z wisi na węźle i kołysze się samo jak na sprężynie. */
@@ -25,9 +26,9 @@ const Logo = (() => {
     const c = plotno(8, 8); c.setAttribute('aria-hidden', 'true'); e.append(c); const g = c.getContext('2d'); let id = 0, sz = 0;
     function rys() {
       const k = c.width / (LW + 2 * BOK); g.setTransform(k, 0, 0, k, BOK * k, GORA * k); g.clearRect(-BOK, -GORA, LW + 2 * BOK, LH + GORA + DOL);
-      const cien = n => g.drawImage(cienie[n], -ZAP, -ZAP); cien(0); L.forEach((l, i) => { if (i === LUZ) return; const x = GRAN[i], w = GRAN[i + 1] - x; if (l.jasno < 1) g.drawImage(ciemne, x, 0, w, LH, x, 0, w, LH); if (l.jasno) { g.globalAlpha = l.jasno; g.drawImage(obr, x, 0, w, LH, x, 0, w, LH); g.globalAlpha = 1; } });
+      const cien = n => g.drawImage(cienie[n], -ZAP, -ZAP); cien(0); L.forEach((l, i) => { if (i === LUZ) return; const x = GRAN[i], w = GRAN[i + 1] - x; if (l.jasno < 1) g.drawImage(ciemne[0], x, 0, w, LH, x, 0, w, LH); if (l.jasno) { g.globalAlpha = l.jasno; g.drawImage(jasne[0], x, 0, w, LH, x, 0, w, LH); g.globalAlpha = 1; } });
       for (const q of kr) { g.save(); g.globalAlpha = min(1, (.75 - q.t) * 4); g.translate(q.x, q.y); g.rotate(q.o); g.fillStyle = q.k; g.beginPath(); g.moveTo(-q.r, q.r * .5); g.lineTo(-q.r * .2, -q.r); g.lineTo(q.r, -q.r * .1); g.lineTo(q.r * .3, q.r * .9); g.fill(); g.restore(); }
-      const l = L[LUZ], w = n => { cien(n); if (l.jasno < 1) g.drawImage(ciemne, 0, LH * n, LW, LH, 0, 0, LW, LH); if (l.jasno) { g.globalAlpha = l.jasno; g.drawImage(obr, 0, LH * n, LW, LH, 0, 0, LW, LH); g.globalAlpha = 1; } }, obrot = ([x, y], a) => { g.translate(x, y); g.rotate(a * PI / 180); g.translate(-x, -y); };
+      const l = L[LUZ], w = n => { cien(n); if (l.jasno < 1) g.drawImage(ciemne[n], 0, 0); if (l.jasno) { g.globalAlpha = l.jasno; g.drawImage(jasne[n], 0, 0); g.globalAlpha = 1; } }, obrot = ([x, y], a) => { g.translate(x, y); g.rotate(a * PI / 180); g.translate(-x, -y); };
       g.save(); obrot(STOPY, kS + .15 * sin(t * 1.7)); w(1); obrot(WEZEL, kZ); w(2); g.restore();
     }
     function klatka(czas) {
