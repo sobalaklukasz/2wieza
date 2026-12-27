@@ -396,7 +396,7 @@ const Stolik = (() => {
     const l = tasuj([0, 1, 2, 3, 4, 5].filter(i => i < 3 ? i < s.roz : i - 3 < s.ob).flatMap(i => [i, i])).slice(0, n); q.kul = l.map(m => ({ m })); for (const m of l) s.mie[mie(m)] = (s.mie[mie(m)] || 0) + 1;
   }
   function sam() { // od razu stół z połowy drogi: wszystkie żywioły i miejsca, a kulki dopiero przychodzą
-    const s = stanNa(3, 4); Object.assign(s, { okno: 1, runy: [...RUNY], r: tasuj([...RUNY]).slice(0, 3), m: [null, null, null], p: [null, null], roz: 3, ob: 3, guz: 0, mie: {}, czysta: 0, przeb: 0, prz: [], prp: {}, ile: 999, ksiega: [], kosci: nowy() });
+    const s = stanNa(3, 4); Object.assign(s, { okno: 1, runy: [...RUNY], r: tasuj([...RUNY]).slice(0, 3), m: [null, null, null], p: [null, null], roz: 3, ob: 3, guz: 0, mie: {}, czysta: 0, prz: [], prp: {}, ile: 999, ksiega: [], kosci: nowy() });
     s.kosci.d = [0, 1, 2].map(() => ({ ...kosc(RUNY), nowa: 0 })); s.kosci.n = 6;
     podroz(s).then(() => { const t = setInterval(() => { if (PDR !== s) return clearInterval(t); if (tryb === 'gra' && S.ogn && !S.pokaz && !S.stoj) { clearInterval(t); otworz(); } }, 200); });
   }
