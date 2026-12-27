@@ -67,7 +67,7 @@ const mocRz = () => (1 + .55 * PDR.kr) * (1 + rz('sila') / 100);
 const warunki = () => { const m = S.mag; return (m.hp >= m.max ? rz('pelny') : 0) + (m.hp <= m.max / 2 ? rz('ranny') : 0) + (m.idzie ? rz('bieg') : rz('stoj')); }; // dodatek do siły czaru zależny od tego, co robi mag
 const naWroga = w => 1 + ((w.m.boss ? rz('boss') : 0) + (w.tkn ? 0 : rz('pierw'))) / 100;
 function trafRzeczy(w) { // przy każdym bezpośrednim trafieniu
-  const t = rz('trut'), p = rz('pchn'); if (t) w.trut = max(w.trut || 0, t * (1 + .3 * PDR.kr)); if (p && !(w.pchCd > S.t)) { w.pchCd = S.t + .4; pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), p); }
+  const t = rz('trut'), p = rz('pchn'); if (t) zatruj(w, t * (1 + .3 * PDR.kr)); if (p && !(w.pchCd > S.t)) { w.pchCd = S.t + .4; pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), p); }
 }
 function kolceRz(w) { const v = rz('kolce'); if (!v || !w || !zywy(w) || odl(w, S.mag) > 130) return; traf(w, v * mocRz(), sign(w.x - S.mag.x) || 1); pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 40); }
 function ratujeRz() { // raz po każdym starcie mag nie umiera

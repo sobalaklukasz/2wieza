@@ -78,7 +78,7 @@ const ZES = {}, LAZ = {}; let zestaw = -1, wczytuje = 0;
 const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos', ...['goblin', 'kret', 'lis', 'niedzwiedz', 'krasnolud', 'sroka', 'ropucha'].map(k => 'ps_' + k)];
 const EFEKTY = ['e_dym', 'e_fala', 'e_grom', 'e_jad', 'e_kamienie', 'e_kolce', 'e_kwiat', 'e_meteor', 'e_plusk', 'e_slup', 'e_wir', 'e_klatwa', 'e_zderzenie', 'kaluza1', 'kaluza2', 'kaluza3', 'kaluza4', 'z_woda', 'z_trucizna', 'z_swiatlo', 'z_smierc', 'z_kamien', 'z_wiatr'];
 const ELEM = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 's1', 's2', 's3', 's4', 's5', 'k1', 'k2', 'k3', 'k4', 'b1', 'b2', 'b3'], PLIKI = [...Array.from({ length: 12 }, (_, i) => 'h0_' + i), 'bruk', 'r_ld', 'r_pd', 'r_lg', 'r_pg', ...ELEM.flatMap(n => ['l_' + n, 'c_' + n])];
-function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=163`; }); }
+function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=164`; }); }
 function laz(n) { if (I[n]) return I[n]; if (!LAZ[n]) { LAZ[n] = 1; obrazek(n).then(i => { I[n] = i; if (/^(kap|mr)_/.test(n) && tryb === 'tablica' && !Object.keys(leca).length) rysMagaT(); }, () => { setTimeout(() => { LAZ[n] = 0; }, 4000); }); } return null; } // obrazek, który doczytuje się dopiero, gdy jest potrzebny
 function potworyKrainy(nr) { const l = new Set(nr > 3 ? ['wampir'] : []); for (const p of KRAINY[nr].m) for (const n of p.fale.flat()) { const k = goly(n); l.add(k); for (const s of M[k].slugi || []) l.add(s); } if (PDR) for (const k of Kupcy.krainy(nr)) l.add(k); return [...l].filter(k => NOWE_FIG.includes(k)); }
 function zloty(i) { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffb52e'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'source-over'; k.globalAlpha = .22; k.fillStyle = '#ffc23a'; k.fillRect(0, 0, c.width, c.height); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c; }
@@ -110,7 +110,7 @@ async function wejdzDo(nr) { // ekran ładowania z tytułem gry i nazwą krainy
 }
 
 /* ---------- co stoi na polanach ---------- */
-const OLTARZ = { czysta: 1, przeb: 1 }, maDar = d => d === 'r2' ? PDR.roz > 2 : d === 'atak' ? PDR.guz > 0 : d === 'ratunek' ? PDR.guz > 1 : !!PDR[d];
+const OLTARZ = { czysta: 1, przeb: 1 }, maDar = d => d === 'r1' ? PDR.roz > 1 : d === 'r2' ? PDR.roz > 2 : d === 'atak' ? PDR.guz > 0 : d === 'ratunek' ? PDR.guz > 1 : !!PDR[d];
 const kluczSk = p => p.skrytka === 'czysta' ? PDR.r[0] : p.skrytka; // w świątyni skrzynię otwiera żywioł głównej różdżki
 /* Kamienie przycisków leżą przy pierwszym ognisku jaskini i cmentarza, bo tylko przy ogniu da się włożyć w nie runę. Kto ma starszy zapis, znajdzie zaległy kamień przy najbliższym ognisku. */
 const guzKr = kr => PDR && PDR.kosci ? 0 : max(0, min(2, kr - 1)), guzTu = p => p.ognisko && PDR.guz < guzKr(PDR.kr) && !S.mapa.some(q => q.ognisko && q.nr < p.nr);
@@ -128,11 +128,15 @@ function rozstaw(p) {
     S.rzeczy.push(fig(k, x, y, { p, gosc: 1, t: -1.1 - .2 * (s < 0) })); S.glazy.push({ x, y, r: 24 }); break; }
   for (let n = 0, t = 0; n < (p.kaluze || 0) && t < 90; t++) { const q = p.pola[floor(random() * p.pola.length)], x = hx(q[0]) + los(-24, 24), y = hy(q[1]) + los(-16, 16); if (![[-56, 0], [56, 0], [0, -34], [0, 34]].every(o => na(x + o[0], y + o[1])) || hypot(x - p.sr.x, (y - p.sr.y) * FL) < 120 || S.kaluze.some(o => hypot(o.x - x, (o.y - y) * FL) < 150)) continue; S.kaluze.push({ x, y, r: los(48, 60), n: (p.nr * 3 + n) % 4 + 1, l: random() < .5 ? -1 : 1, p, prad: 0 }); n++; }
 }
+function polozRozdzke(p) { // spada na widoku, ale nie prosto na maga: trzeba po nią podejść
+  const m = S.mag; let c = p.sr, naj = 1e9; for (let i = 0; i < 200; i++) { const a = random() * 2 * PI, r = los(95, 150), q = { x: m.x + cos(a) * r, y: m.y + sin(a) * r * .8 }; if (!wolno(q.x, q.y, 26) || !wPolanie(p, q)) continue; const d = hypot(q.x - p.sr.x, q.y - p.sr.y); if (d < naj) { naj = d; c = q; } }
+  S.rzeczy.push({ dar: 'r1', x: c.x, y: c.y, z: 0, p, t: -.5 });
+}
 function wezDar(o) {
   const m = S.mag, d = o.dar, ol = OLTARZ[d]; dzw('dar'); bujnij(m, 9); if (ol) { o.wziety = 1; o.blask = S.t; } else o.nie = 1; krag({ x: o.x, y: o.y }, 'blysk', 80, { d: .5 });
-  let g_ = null; if (d === 'r2') { PDR.roz = 3; PDR.ob = max(PDR.ob, 2); g_ = 'r2'; }
+  let g_ = null; if (d === 'r1') { PDR.roz = 2; g_ = 'r1'; } if (d === 'r2') { PDR.roz = 3; PDR.ob = max(PDR.ob, 2); g_ = 'r2'; }
   if (d === 'czysta') { PDR.czysta = 1; napis(m, ['Czysta magia!', 'Trzy takie same różdżki: +50%'], 3.4); } if (d === 'przeb') { PDR.przeb = 1; iskry(0); dzw('wybuch'); S.kregi.push({ x: m.x, y: m.y, r: 130, t: 0, typ: 'rea', a: (W[PDR.r[0]] || W.ogien).kol, b: '#fff6d8', d: .7 }); napis(m, ['Różdżka się budzi!', 'Pierwsza bije mocniej o 25%'], 3); }
-  zapisz(); if (g_) { nowe_g = g_; nowaRozdzka(2); }
+  zapisz(); if (g_) { nowe_g = g_; nowaRozdzka(+g_[1]); }
 }
 function krokRzeczy(p) { // goście odzywają się, gdy mag podejdzie
   krokKupca();
@@ -142,7 +146,7 @@ function rysDar(o, lista) {
   const ol = OLTARZ[o.dar], spad = o.t < .34 ? (1 - (max(0, o.t) / .34) ** 2) * 260 : 0, kol = '#ffd76a';
   if (ol) { const i = laz('oltarz'), w = 128, sw = o.wziety ? .35 : .75 + .2 * sin(S.t * 3); blaskP(o.x, o.y, 118, o.dar === 'przeb' && PDR.r[0] ? W[PDR.r[0]].kol : kol, sw); rysCien(o.x, o.y + 4, spad, 50); if (i) lista.push([o.y + 6, () => g.drawImage(i, o.x - w / 2, o.y - w * i.height / i.width * .62 - spad, w, w * i.height / i.width)]);
     if (!o.wziety && o.t > .34 && PDR.r[0]) { const n = o.dar === 'czysta' ? 3 : 1, ru = I['zy_' + PDR.r[0]]; lista.push([o.y + 40, () => { for (let q = 0; q < n; q++) { const a = S.t * 1.3 + q / n * 2 * PI, R = n > 1 ? 34 : 0; zeton(ru, o.x + cos(a) * R, o.y - 62 + sin(a) * R * .4 + 4 * sin(S.t * 2.6), n > 1 ? 38 : 58); } }]); } return; }
-  const z = spad + 10 + 4 * sin(S.t * 2.6), i = laz(o.dar === 'r2' ? 'rz_pusta' : o.dar === 'atak' ? 'guz0' : 'guz1'), w = o.dar === 'r2' ? 104 : 66; if (o.t > .34) blaskP(o.x, o.y, 78 + 6 * sin(S.t * 3), kol, .8); rysCien(o.x, o.y, z, 20); if (i) lista.push([o.y, () => g.drawImage(i, o.x - w / 2, o.y - z - w * .8, w, w * i.height / i.width)]);
+  const z = spad + 10 + 4 * sin(S.t * 2.6), i = laz(o.dar[0] === 'r' && o.dar !== 'ratunek' ? 'rz_pusta' : o.dar === 'atak' ? 'guz0' : 'guz1'), w = /^r\d/.test(o.dar) ? 104 : 66; if (o.t > .34) blaskP(o.x, o.y, 78 + 6 * sin(S.t * 3), kol, .8); rysCien(o.x, o.y, z, 20); if (i) lista.push([o.y, () => g.drawImage(i, o.x - w / 2, o.y - z - w * .8, w, w * i.height / i.width)]);
 }
 function rysKlucz(lista) { // nad zamkniętą bramą do skrzyni wisi znak żywiołu, który ją otwiera
   for (const p of S.mapa) if (p.bSk && p.bSk.zamk && p.stan !== 'czeka' && p.bSk.f > .9) { const b = p.bSk, y = b.sy - b.h * .75 - 18 + 3 * sin(S.t * 2.4), sk = kluczSk(p), kol = W[sk].kol; lista.push([b.sy + 60, () => { blaskP(b.x, y, 40, kol, .7, 1); zeton(I['ru_' + sk], b.x, y, 36); }]); }
@@ -183,7 +187,7 @@ function guziki() {
   const gra_ = tryb === 'gra' && S && !S.koniec && !S.pokaz;
   for (const n of [0, 1]) {
     const e = $(n ? 'ratunek' : 'atak'), k = PDR ? n < PDR.guz && PDR.p[n] : n ? 'test' : null, jest = gra_ && !!k; if (e.hidden === jest) e.hidden = !jest; if (!jest) continue;
-    if (bylGuz[n] !== k) { bylGuz[n] = k; const a = e.querySelector('img'), b = e.querySelector('canvas'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=163`; b.hidden = k === 'test'; b.op = ''; e.style.opacity = ''; if (k !== 'test') { e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
+    if (bylGuz[n] !== k) { bylGuz[n] = k; const a = e.querySelector('img'), b = e.querySelector('canvas'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=164`; b.hidden = k === 'test'; b.op = ''; e.style.opacity = ''; if (k !== 'test') { e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
     const cd = PDR ? S.cd[n] / (S.cdm[n] || 1) : max(0, S.mag.ratunek) / czasTarczy(); if (k === 'test') e.style.opacity = cd > 0 ? .35 + .4 * (1 - cd) : 1; else zarRuny(e, k, 1 - cd);
     e.classList.toggle('podpowiedz', !!PDR && !(PDR.uzyte >> n & 1) && cd <= 0 && S.wrogowie.some(zywy));
   }

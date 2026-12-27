@@ -8,6 +8,7 @@ function lecz(q) { const m = S.mag; if (m.pada || m.hp >= m.max) return; m.lek =
 function iskierki(f, kol, ile = 6) { for (let i = 0; i < ile; i++) S.okruchy.push({ x: f.x + los(-20, 20), y: f.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: kol[i % kol.length], t: 0 }); }
 function pchnij(w, kat, ile) { const s = w.m.boss ? .15 : 1 / w.waga ** .4; w.px = (w.px || 0) + cos(kat) * ile * s; w.py = (w.py || 0) + sin(kat) * ile * s * .8; }
 function rani(w, ile) { if (w.pada || w.ukr) return; w.hp -= oslona(w, ile * (w.klat > S.t ? 2 : 1)); peka(w); if (w.hp <= 0) traf(w, 1, 1); } // cicha rana: jad, żar
+const zatruj = (w, ile, t = 5) => { w.trut = max(w.trut || 0, ile); w.trutT = max(w.trutT || 0, t); }; // zatrucie rani jeszcze kilka sekund po trafieniu
 const wZasiegu = (c, r) => S.wrogowie.filter(o => zywy(o) && odl(o, c) < r + o.r * .5);
 
 /* ---------- nowe różdżki ---------- */
@@ -51,7 +52,7 @@ function dajChmure(c) { // chmury tego samego rodzaju łączą się w jedną, za
 const licz = (l, k) => l.reduce((a, q) => a + (q === k), 0);
 function dodatkiNowe(w, b, k, n) { const u = b.dodU?.[k] ?? 1; /* poziom miejsca, w którym leży */ // efekty nowych run obok różdżki; n = 1 albo 2, gdy ta sama runa leży po obu stronach
   if (k === 'woda' && !(w.plCd > S.t)) { w.plCd = S.t + .5; S.kregi.push({ x: w.x, y: w.y, r: 40 + 14 * n, t: 0, typ: 'woda' }); for (const o of wZasiegu(w, 52 + 18 * n)) if (o !== w) { rani(o, 4 * u * n * (b.rytm || 1) * (1 + .5 * PDR.kr)); if (n > 1) o.wolny = 1.2; } }
-  if (k === 'trucizna') w.trut = max(w.trut || 0, 4.5 * u * n * (1 + .5 * PDR.kr));
+  if (k === 'trucizna') zatruj(w, 4.5 * u * n * (1 + .5 * PDR.kr));
   if (k === 'swiatlo' && random() < .16 * n * u) { traf(w, b.sila * 1.2, 1); if (!w.pada) w.porazenie = max(w.porazenie, n > 1 ? .5 : .12); S.kregi.push({ x: w.x, y: w.y, r: 26, t: 0, typ: 'blysk', d: .3 }); }
   if (k === 'smierc') lecz(.05 * n * u * (b.rytm || 1));
   if (k === 'kamien') { pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 17 * n * u); if (n > 1 && !w.m.boss) w.porazenie = max(w.porazenie, .25); }
@@ -147,7 +148,7 @@ function poSmierci(w, kier) {
 function stany(w, dt) {
   if (w.px || w.py) { const v = min(1, dt * 9), x = w.px * v, y = w.py * v; if (!w.skacze) { if ((!w.m.stoi || hypot(w.x + x - w.x0, w.y + y - w.y0) < (w.kukla ? 44 : 78)) && (w.kukla || wolno(w.x + x, w.y + y))) { w.x += x; w.y += y; } else w.px = w.py = 0; } w.px -= x; w.py -= y; if (abs(w.px) + abs(w.py) < 1) w.px = w.py = 0; }
   if (stanR(w, dt)) return true;
-  if (w.trut > 0) { w.trT = (w.trT || 0) + dt; if (w.trT > .6) { w.trT = 0; rani(w, w.trut * .6); if (w.pada) return true; } }
+  if (w.trut > 0) { if ((w.trutT -= dt) <= 0) w.trut = 0; w.trT = (w.trT || 0) + dt; if (w.trT > .6) { w.trT = 0; rani(w, w.trut * .6); if (w.pada) return true; } }
   if (w.banka > 0) { w.banka -= dt; w.z += (16 + 3 * sin(S.t * 5) - w.z) * min(1, dt * 8); if (w.banka <= 0) pekaBanka(w); return true; }
   if (S.stopDo > S.t + (w.m.boss ? S.stopV / 2 : 0) && !w.kukla && !w.skacze) return true; const mr = max(kap().mroz || 0, rz('mroz')); if (mr && odl(w, S.mag) < mr) w.wolny = max(w.wolny, .3);
   for (const c of S.chmury) if (c.typ === 'dym' && c.t > 0 && odl(w, c) < c.r) { w.wDymie = S.t + .3; } if (w.wDymie > S.t && !w.skacze) { w.a = 5 * sin(S.t * 7 + w.waga * 40); return true; }
@@ -163,7 +164,7 @@ function krokCzarow(dt, p) {
   for (const n of [0, 1]) S.cd[n] = max(0, S.cd[n] - dt * (S.wrogowie.length || p.stan === 'walka' && !p.ognisko ? 1 : 2.5));
   if (kap().regen && !m.pada && S.wrogowie.some(w => zywy(w) && !w.kukla)) { S.regen = (S.regen || 0) + dt; if (S.regen > kap().regen) { S.regen = 0; lecz(1); } }
   if (kap().magnes || rz('magnes')) for (const q of S.monety) if (q.t > .7) { const k = atan2(m.y - q.y, m.x - q.x), v = min(odl(q, m), 260 * dt); q.x += cos(k) * v; q.y += sin(k) * v; }
-  for (const c of S.chmury) { c.t += dt; if (c.t < 0) continue; if ((c.co = (c.co ?? .1) - dt) > 0) continue; c.co = .4; if (c.typ === 'dym') { S.kulki = S.kulki.filter(q => odl(q, c) > c.r); continue; } for (const w of wZasiegu(c, c.r * .92)) { if (c.typ === 'para') w.wolny = max(w.wolny, .8); if (c.typ === 'zar') { w.pali = max(w.pali, 1.2); w.zar = max(w.zar || 0, 3); } if (c.typ === 'jad') { znak(w, 'trucizna'); w.wJadzie = S.t + .5; } if (c.bron && !c.byl.has(w)) { c.byl.add(w); dodatki(w, c.bron); } rani(w, c.sila * .4 * 2.4); } } S.chmury = S.chmury.filter(c => c.t < c.d);
+  for (const c of S.chmury) { c.t += dt; if (c.t < 0) continue; if ((c.co = (c.co ?? .1) - dt) > 0) continue; c.co = .4; if (c.typ === 'dym') { S.kulki = S.kulki.filter(q => odl(q, c) > c.r); continue; } for (const w of wZasiegu(c, c.r * .92)) { if (c.typ === 'para') w.wolny = max(w.wolny, .8); if (c.typ === 'zar') { w.pali = max(w.pali, 1.2); w.zar = max(w.zar || 0, 3); } /* sama chmura rani tylko tych, którzy w niej stoją; zatruwa dopiero runa trucizny przy różdżce, i to dopóki wróg nie wyjdzie */ if (c.typ === 'jad' && c.bron?.dod?.includes('trucizna') && c.byl.has(w)) dodatkiNowe(w, c.bron, 'trucizna', licz(c.bron.dod, 'trucizna')); if (c.bron && !c.byl.has(w)) { c.byl.add(w); dodatki(w, c.bron); } rani(w, c.sila * .4 * 2.4); } } S.chmury = S.chmury.filter(c => c.t < c.d);
   for (const v of S.wiry) { v.t += dt; for (const w of wZasiegu(v, v.r)) { if (w.m.boss || w.straz || w.kukla) continue; const o = odl(w, v), k = atan2(v.y - w.y, v.x - w.x), s = min(o, (90 + 90 * (v.ciag || 1)) * dt); if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = w.a = 0; } if (o > 10 && wolno(w.x + cos(k) * s, w.y + sin(k) * s)) { w.x += cos(k) * s; w.y += sin(k) * s; } w.porazenie = max(w.porazenie, .06); } if (v.zre) S.kulki = S.kulki.filter(q => odl(q, v) > v.r);
     if (v.t >= v.d) { if (!v.re) { S.kregi.push({ x: v.x, y: v.y, r: v.r * .8, t: 0, typ: 'wiatr' }); dzw('wybuch'); trzes = max(trzes, v.zre ? 9 : 4); } for (const w of wZasiegu(v, v.r * .8)) { if (v.zre && !w.m.boss && !w.zl && w.hp < w.max * .5) traf(w, w.hp + 1, 1); else traf(w, v.sila, sign(w.x - v.x) || 1); if (v.bron) dodatki(w, v.bron); } if (v.kon) v.kon(v); } } S.wiry = S.wiry.filter(v => v.t < v.d);
   for (const s of S.smugi) s.t += dt; S.smugi = S.smugi.filter(s => s.t < s.d && !(s.cel && s.cel.pada && s.t > .1));
@@ -186,12 +187,12 @@ const zachowaj = { // zwraca true, gdy zwykły ruch ma się teraz nie wykonać
     if (!(w.skor > 0)) return false; w.skor -= dt; if ((w.skTmp -= dt) > 0) { if (w.skK !== undefined) w.a = 3 * sin(S.t * 60); return true; } w.skTmp = .4; if (w.skK !== undefined) { kat = w.skK; w.skK = undefined; w.a = 0; S.kregi.push({ typ: 'slad_p', x: w.x, y: w.y, kat, dl: 118, szer: 22, t: 0, d: .9 }); } // chowa się, drży i pokazuje na czerwono, dokąd potoczy się najpierw
     for (const o of [0, .5, -.5, 1, -1]) { const x = w.x + cos(kat + o) * 90, y = w.y + sin(kat + o) * 72; if (wolno(x, y) && wolno((x + w.x) / 2, (y + w.y) / 2)) { w.ruch = 'toczy'; dzw('zryw'); skocz(w, x, y, .42, 0); return true; } } return true;
   },
-  utopiec(w, dt, wol, d, kat) { // nurkuje w błocie i wynurza się pod magiem; czerwony pierścień ostrzega
-    const m = S.mag, n = w.nur ??= { f: 'gora', t: los(1.2, 2.2) }; n.t -= dt * wol;
-    if (n.f === 'gora') { w.wyn = min(1, (w.wyn ?? 1) + dt * 5); if (n.t < .9 && !n.rzut && d < 300) { n.rzut = 1; kulka(w, kat, 120); dzw('kulka'); bujnij(w, 10); } if (n.t <= 0) { n.f = 'tonie'; n.t = .35; dzw('galareta'); } }
-    else if (n.f === 'tonie') { w.wyn = max(0, n.t / .35); if (n.t <= 0) { n.f = 'pod'; n.t = 2.4; n.min = .9; w.ukr = 1; } }
-    else if (n.f === 'pod') { n.min -= dt; if (S.t - (w.pyl || 0) > .1) { w.pyl = S.t; kurz(w.x, w.y, .5); } const v = 165 * dt; for (const o of [0, .7, -.7, 1.4, -1.4]) { const x = w.x + cos(kat + o) * v, y = w.y + sin(kat + o) * v * .85; if (wolno(x, y)) { w.x = x; w.y = y; break; } } if (n.t <= 0 || n.min < 0 && d < 34) { n.f = 'cel'; n.t = .62; S.kregi.push({ x: w.x, y: w.y, r: 40, t: 0, typ: 'uwaga', d: .62, za: () => n.f === 'cel' && !w.pada ? .62 - n.t : 99 }); } }
-    else if (n.t <= 0) { w.ukr = 0; w.wyn = .2; n.f = 'gora'; n.t = los(2.3, 3); n.rzut = 0; dzw('galareta', 1.3); kurz(w.x, w.y, 1.6); S.kregi.push({ x: w.x, y: w.y, r: 44, t: 0, typ: 'woda', bl: 1 }); if (odl(w, m) < 54) boli(sign(w.x - m.x) || 1); }
+  utopiec(w, dt, wol, d, kat) { // pod nogami otwiera się błoto, topielec powoli w nim tonie, płynie pod ziemią i wynurza się pod magiem; pierścień ostrzega
+    const m = S.mag, n = w.nur ??= { f: 'gora', t: los(1.2, 2.2) }, R = FIG.utopiec[2] * skala(w) * 1.55; n.t -= dt * wol;
+    if (n.f === 'gora') { w.wyn = min(1, (w.wyn ?? 1) + dt * 3.4); if (w.wyn >= 1 && n.b && n.t > .5) n.b = zamknijB(n.b); if (n.t < 1.1 && !n.rzut && d < 300) { n.rzut = 1; kulka(w, kat, 120); dzw('kulka'); bujnij(w, 10); } if (n.t < .28 && !n.b) { n.b = bagno(w, R); bujnij(w, 7); } if (n.t <= 0) { n.b ||= bagno(w, R); n.f = 'tonie'; n.t = .8; n.pl = 0; dzw('galareta', .8); } }
+    else if (n.f === 'tonie') { const f = min(1, 1 - n.t / .8); w.wyn = max(0, 1 - f ** 1.5); if (f > n.pl) { n.pl += .3; blotko(w.x, w.y, 5, .7); if (n.pl > .4) bujnij(w, 5 * (n.pl > .7 ? -1 : 1)); } if (n.t <= 0) { n.f = 'pod'; n.t = 2.4; n.min = .8; w.ukr = 1; w.wyn = 0; n.b = zamknijB(n.b); blotko(w.x, w.y, 8, 1); dzw('galareta', 1.2); } }
+    else if (n.f === 'pod') { n.min -= dt; if (S.t - (w.pyl || 0) > .12) { w.pyl = S.t; S.kregi.unshift({ typ: 'bagno', x: w.x + los(-4, 4), y: w.y + los(-3, 3), r: R * .42, t: 0, d: .62 }); if (random() < .4) blotko(w.x, w.y, 1, .5); } const v = 165 * dt; for (const o of [0, .7, -.7, 1.4, -1.4]) { const x = w.x + cos(kat + o) * v, y = w.y + sin(kat + o) * v * .85; if (wolno(x, y)) { w.x = x; w.y = y; break; } } if (n.t <= 0 || n.min < 0 && d < 34) { n.f = 'cel'; n.t = .62; n.b = bagno(w, R * .92); S.kregi.push({ x: w.x, y: w.y, r: 40, t: 0, typ: 'uwaga', d: .62, za: () => n.f === 'cel' && !w.pada ? .62 - n.t : 99 }); } }
+    else if (n.t <= 0) { w.ukr = 0; w.wyn = .02; n.f = 'gora'; n.t = los(2.5, 3.2); n.rzut = 0; dzw('galareta', 1.3); blotko(w.x, w.y, 16, 1.5); bujnij(w, 9); if (odl(w, m) < 54) boli(sign(w.x - m.x) || 1); }
     return true;
   },
   troll(w, dt, wol, d) { w.rz = (w.rz ?? los(1.2, 2.4)) - dt * wol; if (w.rz <= 0 && d < 360) { w.rz = los(2.8, 3.8); const m = S.mag, x = m.x + (ster.x || 0) * 30, y = m.y + (ster.y || 0) * 24; bujnij(w, 16); rzuc(w, stoi(x, y) ? x : m.x, stoi(x, y) ? y : m.y, 44, 1.05); w.czeka = .7; return true; } return false; },
@@ -283,6 +284,7 @@ function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
     pasZiemi(k, I.pas_ziemi_c, we * .9); g.save(); g.beginPath(); g.rect(-20, -k.szer * 3, kon + 20, k.szer * 6); g.clip(); pasZiemi(k, I.pas_ziemi, we); g.restore();
     if (z < 1) { const b = g.createRadialGradient(kon, 0, 0, kon, 0, k.szer * .8); b.addColorStop(0, '#ffd08aee'); b.addColorStop(.35, '#ff6a2a99'); b.addColorStop(1, '#ff3a1a00'); g.globalAlpha = we; g.fillStyle = b; g.fillRect(kon - k.szer, -k.szer, k.szer * 2, k.szer * 2); }
     g.restore(); return true; }
+  if (k.typ === 'bagno') { const s = k.s ?? min(1, k.t / .14) * min(1, (k.d - k.t) / .36), i = laz(k.s !== undefined && !k.kon ? 'bagno2' : 'bagno1'); if (!i || s <= 0) return true; const W = k.r * 2 * (s * (2 - s)) * (1 + .025 * sin(S.t * 9)), H = W * i.height / i.width; g.globalAlpha = min(1, s * 2.5); g.drawImage(i, k.x - W / 2, k.y + W * .3 - H, W, H); return true; }
   if (k.typ === 'slad_p') { g.save(); g.translate(k.x, k.y); g.rotate(k.kat); if (k.sl) pasSliny(k, I.pas_slina, 1 - f); else pasZiemi(k, I.pas_ziemi_c, .9 * (1 - f)); g.restore(); return true; } // po ciosie pęknięcie gaśnie i znika
   if (k.typ === 'rea') { const R = k.r * (.3 + .7 * (1 - (1 - f) ** 3)); blaskP(k.x - R * .22, k.y, R * 1.05, k.a, al * .5); blaskP(k.x + R * .22, k.y, R * 1.05, k.b, al * .5);
     for (let i = 1; i < 2; i++) { g.save(); g.translate(k.x, k.y); g.scale(1, .57); g.globalAlpha = al; g.lineWidth = 6 * (1 - f) + 1; g.strokeStyle = i ? k.a : k.b; g.beginPath(); g.arc(0, 0, R * (i ? 1 : .78), i ? 0 : 1, i ? 7 : 6.4); g.stroke(); g.restore(); } obr('e_zderzenie', k.x, k.y - 22, k.r * (.35 + .6 * min(1, f * 2.4)), min(1, (1 - f) / .55) * .85, 1, f * .5); return true; }
@@ -292,6 +294,11 @@ function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
   if (k.typ === 'woda') { const w = k.r * 2.5 * (.35 + .65 * (1 - (1 - f) ** 3)); if (k.bl) { blaskP(k.x, k.y, k.r * 1.2, '#8a6b45', al); return true; } blaskP(k.x, k.y, k.r * 1.3, '#4a9cff', (1 - f) ** 1.4); obr('e_plusk', k.x, k.y - 4, w * .78, al); return true; }
   return false;
 }
+function bagno(w, r) { // kałuża błota otwiera się pod topielcem i zamyka, gdy schowa się cały albo cały wyjdzie
+  const k = { typ: 'bagno', x: w.x, y: w.y, r, t: 0, d: 9, s: 0, o: S.t, za: () => { const dt = S.t - k.o, on = !w.pada && !k.kon; k.o = S.t; k.s = max(0, min(1, k.s + (on ? dt / .26 : -dt / .4))); return !on && k.s <= 0 ? 99 : 0; } }; S.kregi.unshift(k); return k;
+}
+const zamknijB = k => { if (k) k.kon = 1; return null; };
+function blotko(x, y, ile, sila) { for (let i = 0; i < ile; i++) { const a = random() * 2 * PI, v = los(20, 62) * sila; S.okruchy.push({ x: x + cos(a) * 16, y: y + sin(a) * 8 + 2, z: 3, vx: cos(a) * v, vy: sin(a) * v * .55, vz: los(70, 150) * sila ** .6, o: 0, vo: los(-6, 6), r: los(1.8, 4), kol: ['#6b5426', '#8a6e36', '#40330f'][i % 3], t: 0 }); } }
 const KOLCH = { jad: ['e_jad', '#a6e02a'], dym: ['e_dym', '#8f9bb8'], para: ['e_dym', '#d8ecff'], zar: [null, '#ffb84a'] };
 function rysCzary(lista) {
   rysReakcje(lista); if (PDR) { rysSzyld(lista); rysRzeczyNaZiemi(lista); }

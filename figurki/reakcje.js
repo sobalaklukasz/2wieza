@@ -26,7 +26,7 @@ const mrozR = (q, t) => { if (!q.pada && raz(q, 'm')) zamroz(q, t); };
 function cios(o, ile, kx) { if (o.pada) return; traf(o, ile, kx || sign(o.x - S.mag.x) || 1); if (!o.pada) trafRzeczy(o); }
 function wkolo(c, r, sila, o = {}) { // cios w koło: stany działają także na bossa, tylko krócej
   const l = wZasiegu(c, zR(r)); for (const q of l) {
-    const b = q.m.boss; if (o.pali) podpal(q, o.pali, o.zar || 4); if (o.trut) q.trut = max(q.trut || 0, o.trut); if (o.razi && raz(q, 'r')) q.porazenie = max(q.porazenie, b ? .15 : o.razi); if (o.wolno) q.wolny = max(q.wolny, o.wolno); if (o.mroz) mrozR(q, o.mroz);
+    const b = q.m.boss; if (o.pali) podpal(q, o.pali, o.zar || 4); if (o.trut) zatruj(q, o.trut); if (o.razi && raz(q, 'r')) q.porazenie = max(q.porazenie, b ? .15 : o.razi); if (o.wolno) q.wolny = max(q.wolny, o.wolno); if (o.mroz) mrozR(q, o.mroz);
     if (q !== o.bez) cios(q, sila * (q === c ? 1 : .85), sign(q.x - c.x) || 1);
   } return l;
 }
@@ -58,7 +58,7 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
   ['natura', 'trucizna', 'woda', 'Bagienne duszki', 'odciągają wrogów i trują|odciągają wrogów i mocno trują', { krok(q, dt, c, n) {
     if (q.o && q.o.t >= q.o.d) { q.o = S.wabik = null; q.co = 2; } if (!q.o) { if ((q.co = (q.co ?? .5) - dt * q.tempo) > 0) return; const e = bliski(S.mag, 460); if (!e) return; let s = null; for (const r of [130, 100, 70, 40]) { const p = obokMaga(e, r); if (wolno(p.x, p.y, 14)) { s = p; break; } } s ||= S.mag;
       q.tk = .4; q.o = S.wabik = zjawa(n, s.x, s.y, 68, 7, { gora: 1, kiwa: 1, r: 18, z: 0, kon(o) { krag(o, 'blysk', 60, { d: .4 }); kurz(o.x, o.y, 1); wkolo(o, 98, 34 * c, { trut: 3.5 * c }); dz('galareta'); } }); kurz(s.x, s.y, 1); dz('natura'); return; }
-    wygasKule(q.o, 40); if ((q.tk -= dt) > 0) return; q.tk = .5; for (const w of wZasiegu(q.o, zR(76))) { w.trut = max(w.trut || 0, 2.5 * c); cios(w, 11 * c); } } }],
+    wygasKule(q.o, 40); if ((q.tk -= dt) > 0) return; q.tk = .5; for (const w of wZasiegu(q.o, zR(76))) { zatruj(w, 2.5 * c); cios(w, 11 * c); } } }],
   ['natura', 'ogien', 'ogien', 'Wściekłe pieńki', 'biegną do wroga i wybuchają|biegną do wroga i mocno wybuchają', { strzal(q, w, c) {
     const s = obokMaga(w, 36); zjawa('re_pien', s.x, s.y, 52, 5, { gora: 1, hop: 1, e: w, krok(o, dt) { if (!o.e || !zywy(o.e)) o.e = bliski(o, 520); if (!o.e) return zgas(o); if (idzDo(o, o.e, 215, dt, 0) < o.e.r + 16) o.d = o.t; }, kon(o) { if (!o.e) return; krag(o, 'ogien', 46, { re: 1 }); wkolo(o, 100, 42 * c, { pali: 3, zar: 3.5 * c }); dz('wybuch'); } }); dz('natura'); return 2.1; } }],
   ['zimno', 'trucizna', 'woda', 'Zatruty sopel', 'wbija się, a co trzeci wybucha i truje|co trzeci mocno wybucha i truje', { strzal(q, w, c, n) {
@@ -82,7 +82,7 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
   ['trucizna', 'natura', 'smierc', 'Zaraza', 'truje i przechodzi na innych|mocno truje i przechodzi na innych', { krok(q, dt, c, n) { // każdy skok jest silniejszy
     q.l = (q.l || []).filter(e => { if (!e.pada) return true; for (const x of najblizsi(e, 320, 2).filter(x => !(x.mor > 0))) { x.mor = min(3, e.mor + .45); q.l2.push(x); obok_(n, x, 54, .9); } return false; }).concat(q.l2 || []); q.l2 = [];
     if ((q.co = (q.co ?? .4) - dt * q.tempo) <= 0) { q.co = .15; if (q.l.length < 2) { const e = S.wrogowie.filter(x => zywy(x) && !(x.mor > 0) && odl(x, S.mag) < 400).sort((x, y) => odl(x, S.mag) - odl(y, S.mag))[0]; if (e) { e.mor = 1; q.l.push(e); obok_(n, e, 54, .9); dz('trucizna'); q.co = 1.2; } } }
-    if ((q.tk = (q.tk || 0) - dt) > 0) return; q.tk = .5; for (const e of q.l) { e.trut = max(e.trut || 0, .5); rani(e, 11 * c * e.mor); } } }],
+    if ((q.tk = (q.tk || 0) - dt) > 0) return; q.tk = .5; for (const e of q.l) { zatruj(e, .5); rani(e, 11 * c * e.mor); } } }],
   ['swiatlo', 'zimno', 'zimno', 'Pryzmat', 'dzieli promień na pięciu wrogów|mocno razi promieniem pięciu wrogów', { strzal(q, w, c, n) {
     const m = S.mag; if (!q.o || odl(q.o, w) > 290 || odl(q.o, m) > 420) { zgas(q.o); let s = null; for (const f of [.55, .4, .25]) { const x = m.x + (w.x - m.x) * f, y = m.y + (w.y - m.y) * f; if (stoi(x, y)) { s = { x, y }; break; } } s ||= obokMaga(w, 50); q.o = zjawa(n, s.x, s.y, 58, 1e9, { gora: 1, lsni: 1 }); kurz(s.x, s.y, .7); }
     const o = q.o, l = najblizsi(o, 330, 5); if (!l.length) l.push(w); promyk({ x: m.x + CZUB[q.nr][0], y: m.y }, o, CZUB[q.nr][1], 6); for (const e of l) { promyk(o, e, 22, 5); cios(e, [36, 28][l.length - 1] * c || 23 * c, sign(e.x - o.x) || 1); } dz('swiatlo'); return 1.25; } }],
@@ -108,14 +108,15 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
   ['wiatr', 'trucizna', 'trucizna', 'Trujący tuman', 'idzie tam, gdzie ty, i truje|idzie tam, gdzie ty, i mocno truje', { krok(q, dt, c, n) { // idzie tam, gdzie mag, a przy tym sam ciągnie do najbliższego wroga; bez tego odlatywał przy każdym uniku
     const m = S.mag; if (!q.o) { const e = bliski(m, 430); if (!e) return; const s = obokMaga(e, 70); q.o = zjawa(n, s.x, s.y, 80, 1e9, { gora: 1, kiwa: 2, al: .92 }); q.x = m.x; q.y = m.y; q.co = .2; dz('wiatr'); }
     const o = q.o, dx = m.x - q.x, dy = m.y - q.y; q.x = m.x; q.y = m.y; if (hypot(dx, dy) < 40) { const x = o.x + dx * 1.2, y = o.y + dy * 1.2; if (stoi(x, y) && odl({ x, y }, m) < 400) { o.x = x; o.y = y; } else { o.x += dx; o.y += dy; } } const e = bliski(o, 400); if (e) idzDo(o, { x: e.x, y: e.y + 4 }, m.idzie ? 300 : 230, dt);
-    if ((q.co -= dt) > 0) return; q.co = .3; for (const w of wZasiegu(o, zR(56))) { w.trut = max(w.trut || 0, 2 * c); cios(w, 8 * c); } } }]
+    if ((q.co -= dt) > 0) return; q.co = .3; for (const w of wZasiegu(o, zR(56))) { zatruj(w, 2 * c); cios(w, 8 * c); } } }]
 ]) { const id = k + '_' + para(a, b); const [zw, ul] = opis.split('|'); REAKCJE[id] = { id, k, a, b, nazwa, opis: zw, opisU: ul, ...f }; } // opisU: ta sama reakcja na ulepszonym miejscu
 
 const przepis = (k, l) => k && l.length === 2 && l[0] && l[1] ? REAKCJE[k + '_' + para(l[0], l[1])] || null : null;
 const sasiedzi = i => [[0, 1], [0, 2], [1, 2]][i], uklad = () => ({ r: PDR.r.slice(0, PDR.roz), m: PDR.m.slice(0, PDR.ob) });
 const suroweU = u => u.r.map((k, i) => przepis(k, sasiedzi(i).map(n => u.m[n]))), reakcjeU = u => suroweU(u).map((R, i, l) => R && l.findIndex(q => q && q.id === R.id) === i ? R : null); // to samo combo działa tylko w pierwszej z różdżek
 const zajetaR = i => { const R = suroweU(uklad())[i]; return R && !reakcjeU(uklad())[i] ? R : null; }; // combo, które ma już inna różdżka
-const reR = i => PDR ? reakcjeU(uklad())[i] || null : null; // combo różdżki i przy podanym układzie
+const wProbie = () => !!(PDR && S && S.zalozona && S.mapa[S.nr]?.proba === 2); // na kukłach strzela tylko różdżka z nową runą, i to bez comba
+const reR = i => PDR && !wProbie() ? reakcjeU(uklad())[i] || null : null; // combo różdżki i przy podanym układzie
 const doUlozenia = () => { const w = PDR.roz, o = PDR.ob; return o < 2 ? [] : Object.values(REAKCJE).filter(R => [R.k, R.a, R.b].every(q => PDR.runy.includes(q))); }; // na co gracz ma już runy
 
 const RYT = { tempo: 1 };
@@ -131,7 +132,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, w = celStrzalu(m.x, m.y, 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100), { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=163" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=164" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
