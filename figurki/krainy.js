@@ -3,39 +3,39 @@
    Ładuje się przed podroz.js i gra.js, a z ich funkcji korzysta dopiero w trakcie gry. */
 
 /* c, j: połowa szerokości i wysokości polany w polach; zapis: tu wraca się po przegranej; runa: leży przy ognisku, żeby od razu dało się ją włożyć w różdżkę; dar: leży na polanie i trzeba go podnieść przed walką;
-   skrytka: skrzynia za bramą, którą otwiera podany żywioł (autor kazał je usunąć, żadna kraina ich teraz nie ma); ob: ile miejsc między różdżkami jest otwartych od tego ogniska; oferta: co czeka przy ogniu */
+   skrytka: skrzynia za bramą, którą otwiera podany żywioł (autor kazał je usunąć, żadna kraina ich teraz nie ma); ob: ile kości run jest od tego stołu; lekcja: czego uczy ten stół (stol.js); oferta: co czeka przy ogniu */
 const KRAINY = [
   { id: '', nazwa: 'Mroczny las', koniec: 'Las za tobą', m: [
     { c: 2, j: 3, fale: [], wieza: 1, zapis: 1 },
     { c: 2, j: 4, fale: [['!slime'], ['slime', 'slime', 'slime']], zapis: 1 },
     { c: 2, j: 5, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']] },
     { c: 2, j: 5, fale: [['!ropucha'], ['ropucha', 'slime', 'slime']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'piorun' },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'piorun', lekcja: 1 },
     { c: 3, j: 5, fale: [['ropucha', 'slime', 'slime'], ['ropucha', 'ropucha', 'slime']] },
     { c: 3, j: 5, fale: [['!grzyb'], ['grzyb', 'grzyb', 'slime']] },
     { c: 2, j: 5, fale: [['!duch'], ['duch', 'duch', 'grzyb']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'natura' },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'natura', lekcja: 2 },
     { c: 3, j: 6, fale: [['krolowa']], boss: 1 },
     { c: 2, j: 5, fale: [['!golem'], ['golem', 'slime']], zapis: 1 } // próba drugiej różdżki
   ] },
   { id: 'bagno', nazwa: 'Mgliste bagno', koniec: 'Bagno za tobą', m: [ // reakcje żywiołów, kałuże, trzecia różdżka
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'kapelusz', ob: 2 },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'kapelusz', lekcja: 3 },
     { c: 2, j: 5, fale: [['!slimak'], ['slimak', 'slime', 'slime']] },
     { c: 3, j: 5, fale: [['slime', 'slime', 'ropucha'], ['slimak', 'slimak', 'slime']], kaluze: 2 },
     { c: 3, j: 5, fale: [['!komar'], ['komar', 'komar', 'komar'], ['komar', 'komar', 'slimak']], kaluze: 2 },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'woda' },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'woda', ob: 2, lekcja: 4 },
     { c: 3, j: 5, fale: [['slimak', 'slime', 'slime', 'slime'], ['ropucha', 'ropucha', 'komar']], kaluze: 2 },
     { c: 3, j: 5, fale: [['!utopiec'], ['utopiec', 'komar', 'komar']], dar: 'r2', kaluze: 2 },
     { c: 3, j: 6, fale: [['utopiec', 'utopiec', 'slimak'], ['+ropucha', 'komar', 'komar', 'slime']], kaluze: 3 },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'trucizna', ob: 3 },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'trucizna', ob: 3, lekcja: 5 },
     { c: 3, j: 6, fale: [['krolzab']], boss: 1, kaluze: 2 }
   ] },
-  { id: 'jaskinia', nazwa: 'Lodowa jaskinia', koniec: 'Jaskinia za tobą', bez: ['l_s2'], m: [ // przycisk ataku
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'dar' },
+  { id: 'jaskinia', nazwa: 'Lodowa jaskinia', koniec: 'Jaskinia za tobą', bez: ['l_s2'], m: [ // kulki
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, oferta: 'dar', lekcja: 6 },
     { c: 2, j: 5, fale: [['!pajak'], ['pajak', 'pajak', 'pajak']] },
     { c: 3, j: 5, fale: [['pajak', 'pajak', 'pajak'], ['pajak', 'pajak', 'slimak']] },
     { c: 3, j: 5, fale: [['!nietoperz'], ['nietoperz', 'nietoperz', 'nietoperz', 'pajak']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'zimno' },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, runa: 'zimno', lekcja: 7 },
     { c: 3, j: 5, fale: [['golem', 'pajak', 'pajak'], ['pajak', 'pajak', 'pajak', 'nietoperz']] },
     { c: 3, j: 6, fale: [['pajak', 'pajak', 'pajak', 'pajak'], ['!troll'], ['troll', 'nietoperz', 'nietoperz']], },
     { c: 3, j: 5, fale: [['troll', 'pajak', 'pajak'], ['+pajak', 'pajak', 'nietoperz', 'nietoperz']] },
@@ -79,7 +79,7 @@ const ZES = {}, LAZ = {}; let zestaw = -1, wczytuje = 0;
 const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'kupiec', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos'];
 const EFEKTY = ['e_dym', 'e_fala', 'e_grom', 'e_jad', 'e_kamienie', 'e_kolce', 'e_kwiat', 'e_meteor', 'e_plusk', 'e_slup', 'e_wir', 'e_klatwa', 'e_zderzenie', 'kaluza1', 'kaluza2', 'kaluza3', 'kaluza4', 'z_woda', 'z_trucizna', 'z_swiatlo', 'z_smierc', 'z_kamien', 'z_wiatr'];
 const ELEM = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 's1', 's2', 's3', 's4', 's5', 'k1', 'k2', 'k3', 'k4', 'b1', 'b2', 'b3'], PLIKI = [...Array.from({ length: 12 }, (_, i) => 'h0_' + i), 'bruk', 'r_ld', 'r_pd', 'r_lg', 'r_pg', ...ELEM.flatMap(n => ['l_' + n, 'c_' + n])];
-function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=135`; }); }
+function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=136`; }); }
 function laz(n) { if (I[n]) return I[n]; if (!LAZ[n]) { LAZ[n] = 1; obrazek(n).then(i => { I[n] = i; if (/^(kap|mr)_/.test(n) && tryb === 'tablica' && !Object.keys(leca).length) rysMagaT(); }, () => { setTimeout(() => { LAZ[n] = 0; }, 4000); }); } return null; } // obrazek, który doczytuje się dopiero, gdy jest potrzebny
 function potworyKrainy(nr) { const l = new Set(nr > 3 ? ['wampir'] : []); for (const p of KRAINY[nr].m) for (const n of p.fale.flat()) { const k = goly(n); l.add(k); for (const s of M[k].slugi || []) l.add(s); } l.add('kupiec'); return [...l].filter(k => NOWE_FIG.includes(k)); }
 function zloty(i) { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffb52e'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'source-over'; k.globalAlpha = .22; k.fillStyle = '#ffc23a'; k.fillRect(0, 0, c.width, c.height); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c; }
@@ -184,7 +184,7 @@ function guziki() {
   const gra_ = tryb === 'gra' && S && !S.koniec && !S.pokaz;
   for (const n of [0, 1]) {
     const e = $(n ? 'ratunek' : 'atak'), k = PDR ? n < PDR.guz && PDR.p[n] : n ? 'test' : null, jest = gra_ && !!k; if (e.hidden === jest) e.hidden = !jest; if (!jest) continue;
-    if (bylGuz[n] !== k) { bylGuz[n] = k; const a = e.querySelector('img'), b = e.querySelector('canvas'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=135`; b.hidden = k === 'test'; b.op = ''; e.style.opacity = ''; if (k !== 'test') { e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
+    if (bylGuz[n] !== k) { bylGuz[n] = k; const a = e.querySelector('img'), b = e.querySelector('canvas'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=136`; b.hidden = k === 'test'; b.op = ''; e.style.opacity = ''; if (k !== 'test') { e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
     const cd = PDR ? S.cd[n] / (S.cdm[n] || 1) : max(0, S.mag.ratunek) / czasTarczy(); if (k === 'test') e.style.opacity = cd > 0 ? .35 + .4 * (1 - cd) : 1; else zarRuny(e, k, 1 - cd);
     e.classList.toggle('podpowiedz', !!PDR && !(PDR.uzyte >> n & 1) && cd <= 0 && S.wrogowie.some(zywy));
   }
