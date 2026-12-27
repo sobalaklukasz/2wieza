@@ -93,7 +93,7 @@ const Stolik = (() => {
   function maluj(n, j, i) { // farba leci na ściankę; druga farba na tej samej ściance zdejmuje poprzednią
     const s = v.sloje[n]; if (!s || s.uz || j > 2) return dzw('stuk', .6); const d = da(j); if (d.f[i] === s.r) return dzw('stuk', .6); const st = v.sloje.find(q => q.uz && q.uz.j === j && q.uz.i === i); if (st) zmyj(st);
     s.uz = { j, i, byl: d.f[i], leci: 1 }; v.wyb = null; const [x, y] = kratka(j, i), [sx, sy] = slojXY(n), kol = W[s.r].kol; dzw('kulka');
-    v.loty.push({ x0: sx, y0: sy - 34, x, y, t: 0, d: .34, kol, r: 13, luk: (x < sx ? -1 : 1) * 46, plama: 1, f: () => { if (!s.uz) return; s.uz.leci = 0; d.f[i] = s.r; plusk(x, y, kol); dzw('galareta'); v.pop = { j, i, t: 0 }; teksty(); } }); teksty();
+    v.loty.push({ x0: sx, y0: sy - 34, x, y, t: 0, d: .34, kol, r: 13, luk: (x < sx ? -1 : 1) * 46, plama: 1, f: () => { if (!s.uz) return; s.uz.leci = 0; s.uz.od = T; d.f[i] = s.r; plusk(x, y, kol); dzw('galareta'); v.pop = { j, i, t: 0 }; teksty(); } }); teksty();
   }
   function zmyj(s) { const { j, i, byl, leci } = s.uz, d = da(j); if (!leci) d.f[i] = byl; s.uz = null; dzw('kulka'); }
   const slojXY = n => { const l = v.sloje.length; return [220 + (n - (l - 1) / 2) * 132, 560]; };
@@ -191,6 +191,14 @@ const Stolik = (() => {
       const sw = -.42 * q.N[0] - .5 * q.N[1] + .76 * q.N[2], ci = max(0, min(.56, (.7 - sw) * .46)); if (ci > .02) { k.fillStyle = `rgba(14,6,16,${ci})`; k.beginPath(); k.roundRect ? k.roundRect(5, 5, 190, 190, 22) : k.rect(5, 5, 190, 190); k.fill(); } k.restore(); }
     k.restore();
   }
+  const FARBA_ = {};
+  function mokra(r, x, y, w, t, z) { // świeżo pomalowana ścianka: farba ze słoika leży na górnej krawędzi i powoli ścieka; t: ile sekund od pomalowania, z: który układ zacieków
+    const im_ = laz('sk_farby'); if (!im_) return; const u = 1 - (1 - o1(t / 1.5)) ** 3, H = im_.height, kap = max(0, sin((t + z * 1.3) * 1.15)) ** 6, q = FARBA_[r] ||= (() => { const e = document.createElement('canvas'); e.width = e.height = 1; const g = e.getContext('2d'); g.drawImage(im_, (RR.indexOf(r) + .35) * H, H * .2, H * .3, H * .1, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); })(), kol = (m, d = 0) => `rgb(${q.map(c => max(0, min(255, Math.round(c * m + d))))})`;
+    k.save(); k.translate(x, y); k.scale(w / 50 * (z % 2 ? -1 : 1), w / 50); const D = [[18, 7 + z % 3 * 2, 2], [-7, 4 + (z + 1) % 3, 1.7], [-17.5, 14 + z % 2 * 3, 2.4]].map(([a, l, h], n) => [a, -21 + (l + (n > 1 ? 4.5 : 1.5) * kap) * u, h]); // zacieki od prawej do lewej: gdzie, dokąd sięga, pół szerokości
+    const ksz = () => { k.beginPath(); k.moveTo(-24.6, -20.5); k.quadraticCurveTo(-25.4, -26, -19, -26); k.quadraticCurveTo(-8, -27.4, 3, -26); k.quadraticCurveTo(12, -25.4, 19, -26.2); k.quadraticCurveTo(25.4, -26, 24.6, -20); let px = 24.6; for (const [a, e, h] of D) { const g = min(-17.5, e); k.quadraticCurveTo((px + a) / 2, -22.8, a + h + 1.4, -20.6); k.quadraticCurveTo(a + h, -19.6, a + h, g); k.lineTo(a + h, e); k.arc(a, e, h + .4, 0, PI); k.lineTo(a - h, g); k.quadraticCurveTo(a - h, -19.6, a - h - 1.4, -20.6); px = a - h; } k.quadraticCurveTo(-23.5, -20.5, -24.6, -20.5); k.closePath(); };
+    k.save(); k.translate(.7, 1.6); ksz(); k.fillStyle = '#10060480'; k.fill(); k.restore(); ksz(); const g = k.createLinearGradient(0, -26, 0, -8); g.addColorStop(0, kol(1.12, 34)); g.addColorStop(.35, kol(1.08, 12)); g.addColorStop(1, kol(.98)); k.fillStyle = g; k.fill();
+    k.strokeStyle = kol(.34); k.lineWidth = .9; k.stroke(); k.strokeStyle = k.fillStyle = '#ffffffc0'; k.lineCap = 'round'; k.lineWidth = 1.1; k.beginPath(); k.moveTo(-19, -24.2); k.quadraticCurveTo(-11, -25.2, -4, -24.3); k.stroke(); for (const [a, e, h] of D) if (e > -16) { k.beginPath(); k.arc(a - h * .3, e - .2, h * .34, 0, 7); k.fill(); } k.restore();
+  }
   function cienKosci(x, y, H, s, al = 1) { cienK ||= (() => { const e = document.createElement('canvas'); e.width = e.height = 96; const g = e.getContext('2d'), q = g.createRadialGradient(48, 48, 18, 48, 48, 48); q.addColorStop(0, '#02060af0'); q.addColorStop(.55, '#02060aa0'); q.addColorStop(1, '#02060a00'); g.fillStyle = q; g.fillRect(0, 0, 96, 96); return e; })(); const w = s * (2 + H / 160), h = w * .78; k.save(); k.globalAlpha *= al * max(.18, .9 - H / 190); k.drawImage(cienK, x - w / 2 + 5 + H * .16, y + s * .5 * SA - h / 2 + 2 + H * .1, w, h); k.restore(); }
   const Rf = g => razy(Rz(YAW), SCI[g]), wys = R => (abs(R[2][0]) + abs(R[2][1]) + abs(R[2][2])) * BOK / 2;
   const droga_ = p => { const n = floor(p / (PI / 2) + 1e-6), q = p - n * PI / 2; return BOK * (n + .5) - BOK / Math.SQRT2 * cos(PI / 4 + q); }, zwol = (u, a) => u + a * sin(2 * PI * u) / (2 * PI);
@@ -243,7 +251,7 @@ const Stolik = (() => {
     const s = wsp(o1(a.siatki)), wy = v.wyb !== null && v.sloje[v.wyb]; if (f === 'farby') { for (const j of kostki()) { if (j > 2) continue; const [x, y] = ps(j); k.save();
         if (s > .5) { k.save(); k.globalAlpha *= (s - .5) * 2; const g = k.createRadialGradient(x, y, 30, x, y, 118); g.addColorStop(0, '#021014cc'); g.addColorStop(1, '#02101400'); k.fillStyle = g; k.fillRect(x - 118, y - 118, 236, 236); k.restore(); }
         for (let i = 0; i < 6; i++) { const [cx, cy] = kratka(j, i), po = v.pop && v.pop.j === j && v.pop.i === i ? 1 + .32 * sin(PI * o1(v.pop.t / .26)) : 1, X = x + (cx - x) * s, Y = y + (cy - y) * s - (wy ? 2.5 * sin(T * 6 - i % 3 * .8 - floor(i / 3) * .5) : 0);
-          plasko(j, i, X, Y, 50 * po * (.6 + .4 * s)); }
+          plasko(j, i, X, Y, 50 * po * (.6 + .4 * s)); const m = v.sloje.find(q => q.uz && !q.uz.leci && q.uz.j === j && q.uz.i === i); if (m) mokra(m.r, X, Y, 50 * po, T - m.uz.od, j + i); }
         k.restore(); }
       v.sloje.forEach((q, n) => { const [x, y] = slojXY(n), w = q.uz ? 0 : 1, sel = v.wyb === n, Y = y + (1 - s) * 60 - (sel ? 12 : 0); k.save(); k.globalAlpha = s; if (sel) swiatlo(x, Y + 10, 84, .8); cienK && k.drawImage(cienK, x - 62, y + 22, 124, 46); k.globalAlpha = s * (w ? 1 : .3); if (v.cg && v.cg.leci && v.cg.a === 's' && v.cg.i === n) k.globalAlpha *= .4;
         pasek('sk_farby', RR.indexOf(q.r), 10, x, Y, sel ? 122 : 114); const i = laz('sk_kosci'); if (i) k.drawImage(i, RR.indexOf(q.r) * 200, 0, 200, 200, x - 24, Y + 3, 48, 48); k.restore(); }); }
