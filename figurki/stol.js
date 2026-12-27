@@ -16,7 +16,7 @@ const KOL_COMBO = { 'Gejzer': '#25cdb4', 'Pożar lasu': '#d8a60a', 'Burza': '#46
 const Stolik = (() => {
   const RR = 'ogien piorun natura zimno woda trucizna swiatlo smierc kamien wiatr'.split(' '); // kolejność na arkuszach
   const PZ = [[220, 92], [76, 232], [364, 232], [99, 114], [341, 114], [220, 312]], SR = [220, 203], PP = [[60, 312], [380, 312]], KUB = [220, 450]; // różdżki, kości run, środek kręgu, pierścienie, kubek
-  const BOK = 54, RZUTY = 3, FARB = 3, ILEZ = 3, KULEK = 8, RK = 14, LAPA = [4, 2]; // najwyżej tyle kulek i ich promień; LAPA: czubek palca na obrazku łapy
+  const BOK = 54, RZUTY = 3, FARB = 3, ILEZ = 3, KULEK = 8, RK = 14, LAPA = [6, 2]; // najwyżej tyle kulek i ich promień; LAPA: czubek palca na obrazku łapy
   let K = null, v = null, c = null, k = null, T = 0, bylo = 0, cienK = null, przod = null; 
 
   /* ---------- stan ---------- */
