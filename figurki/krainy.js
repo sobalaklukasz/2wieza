@@ -70,18 +70,17 @@ const KRAINY = [
 ];
 const TRUD = [1, 1.7, 5.5, 10, 14.5, 18], TEMPO = [1, 1.1, 1.25, 1.45, 1.55], trud = nr => PDR.kr ? TRUD[PDR.kr] + (TRUD[PDR.kr + 1] - TRUD[PDR.kr]) * nr / 10 : 1; // o ile więcej życia mają potwory w kolejnych krainach i o ile są szybsze
 const MOWA = { // co mówią goście przy ogniskach: [kraina * 100 + miejsce] = [kto, tekst]
-  8: ['kupiec', 'Tanio. Prawie.'], 104: ['kupiec', 'Towar trochę mokry.'], 204: ['kupiec', 'Zimno w plecy.'], 304: ['kupiec', 'Tu widać mało.'],
   400: ['wampir', 'Przegrałem. Siadam.'], 404: ['wampir', 'Herbata wystygła.'], 408: ['wampir', 'Najpierw strażnicy!']
 };
 
 /* ---------- wczytywanie krainy: jej kafle wchodzą na miejsce leśnych pod tymi samymi nazwami ---------- */
 const ZES = {}, LAZ = {}; let zestaw = -1, wczytuje = 0;
-const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'kupiec', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos'];
+const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos', ...['goblin', 'kret', 'lis', 'niedzwiedz', 'krasnolud', 'sroka', 'ropucha'].map(k => 'ps_' + k)];
 const EFEKTY = ['e_dym', 'e_fala', 'e_grom', 'e_jad', 'e_kamienie', 'e_kolce', 'e_kwiat', 'e_meteor', 'e_plusk', 'e_slup', 'e_wir', 'e_klatwa', 'e_zderzenie', 'kaluza1', 'kaluza2', 'kaluza3', 'kaluza4', 'z_woda', 'z_trucizna', 'z_swiatlo', 'z_smierc', 'z_kamien', 'z_wiatr'];
 const ELEM = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 's1', 's2', 's3', 's4', 's5', 'k1', 'k2', 'k3', 'k4', 'b1', 'b2', 'b3'], PLIKI = [...Array.from({ length: 12 }, (_, i) => 'h0_' + i), 'bruk', 'r_ld', 'r_pd', 'r_lg', 'r_pg', ...ELEM.flatMap(n => ['l_' + n, 'c_' + n])];
-function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=154`; }); }
+function obrazek(n, kat = '') { return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = `g/${kat}${n}.webp?v=155`; }); }
 function laz(n) { if (I[n]) return I[n]; if (!LAZ[n]) { LAZ[n] = 1; obrazek(n).then(i => { I[n] = i; if (/^(kap|mr)_/.test(n) && tryb === 'tablica' && !Object.keys(leca).length) rysMagaT(); }, () => { setTimeout(() => { LAZ[n] = 0; }, 4000); }); } return null; } // obrazek, który doczytuje się dopiero, gdy jest potrzebny
-function potworyKrainy(nr) { const l = new Set(nr > 3 ? ['wampir'] : []); for (const p of KRAINY[nr].m) for (const n of p.fale.flat()) { const k = goly(n); l.add(k); for (const s of M[k].slugi || []) l.add(s); } l.add('kupiec'); return [...l].filter(k => NOWE_FIG.includes(k)); }
+function potworyKrainy(nr) { const l = new Set(nr > 3 ? ['wampir'] : []); for (const p of KRAINY[nr].m) for (const n of p.fale.flat()) { const k = goly(n); l.add(k); for (const s of M[k].slugi || []) l.add(s); } if (PDR) for (const k of Kupcy.krainy(nr)) l.add(k); return [...l].filter(k => NOWE_FIG.includes(k)); }
 function zloty(i) { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffb52e'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'source-over'; k.globalAlpha = .22; k.fillStyle = '#ffc23a'; k.fillRect(0, 0, c.width, c.height); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c; }
 /* Obrazki okna z runami: muszą być w pamięci, zanim zacznie się Podróż, bo inaczej okno domalowuje się na oczach gracza. Razem z nimi kapelusz i różdżki, które mag ma teraz na sobie. */
 let male_ = null; const MALE = () => male_ ||= ['blysk', 'ulepsz', 'klejnot', 'klejnot0', 'gn_d1', 'gn_d2', 'gn_d3', 'gn_m1', 'gn_m2', 'gn_m3', 'wieko', 'wieko_m', 'gl_pusta', 'ksiega_ik', 'e_dym', ...RUNY.flatMap(k => ['gl_' + k, ...new Set(U[k].map(u => 'u_' + k + u.o))]), ...Object.keys(KAP).map(k => 'ki_' + k)]; // dopiero przy użyciu, bo runy i kapelusze są w plikach wczytywanych później
@@ -90,10 +89,10 @@ async function grzejMale() { // w menu, po cichu: najpierw okno, potem pozostał
   const wez = l => Promise.all(l.filter(n => !I[n]).map(n => obrazek(n).then(i => { I[n] ||= i; }, () => {}))); await wez(MALE()); await wez([...Object.keys(REAKCJE).map(k => 're_' + k), 're_pien', 'e_jad', 'e_kolce']); await wez(Object.keys(RZECZY).map(k => 't_' + k)); await wez(Object.keys(NOS).map(k => 'no_' + k)); await wez(Object.keys(KAP).filter(Boolean).map(k => 'kap_' + k)); for (const k of RUNY) await wez(mrRuny(k));
 }
 async function wczytajKraine(nr, post = () => {}) {
-  const K = KRAINY[nr], obr = {}, pot = potworyKrainy(nr).filter(n => !V[n]), l = [...(ZES[nr] ? [] : PLIKI.map(n => [K.id + '/', n, obr])), ...pot.flatMap(n => (n === 'kupiec' ? [n] : [n, n + '_p1', n + '_p2', ...(n === 'krolzab' ? ['krolzab_u', 'jezyk', 'pas_slina'] : [])]).map(q => ['', q, I])), ...[...new Set([...(nr ? EFEKTY : []), ...(nr === 2 ? ['siec_z'] : nr === 4 ? ['wsk_d', 'wsk_k'] : []), ...male()])].filter(n => !I[n]).map(n => ['', n, I])];
+  const K = KRAINY[nr], obr = {}, pot = potworyKrainy(nr).filter(n => !V[n]), l = [...(ZES[nr] ? [] : PLIKI.map(n => [K.id + '/', n, obr])), ...pot.flatMap(n => (/^ps_/.test(n) ? [n] : [n, n + '_p1', n + '_p2', ...(n === 'krolzab' ? ['krolzab_u', 'jezyk', 'pas_slina'] : [])]).map(q => ['', q, I])), ...[...new Set([...(nr ? EFEKTY : []), ...(nr === 2 ? ['siec_z'] : nr === 4 ? ['wsk_d', 'wsk_k'] : []), ...male()])].filter(n => !I[n]).map(n => ['', n, I])];
   let jest = 0; await Promise.all(l.map(async ([kat, n, o]) => { o[n] = await obrazek(n, kat); post(++jest / l.length); })); post(1);
   if (!ZES[nr]) { const lista = (re, naj, wys) => Object.fromEntries(Object.keys(obr).filter(k => re.test(k) && !(K.bez || []).includes(k)).map(k => [k.slice(2), [min(naj, wys * obr[k].width / obr[k].height), 1]])); ZES[nr] = { obr, listy: [lista(/^l_d/, 158, 172), lista(/^l_k/, 100, 95), lista(/^l_s/, 84, 80)] }; }
-  const wV = n => { V[n] = { n: I[n], b: filtr(I[n], '#fff', .5) }; }; for (const n of pot) { wV(n); if (n !== 'kupiec') { wV(n + '_p1'); wV(n + '_p2'); } if (n === 'krolzab') { I.pas_slina_c = filtr(I.pas_slina, '#0e1a0a', .55); for (const s of ['', '_p1', '_p2']) { const i = I[n + s], c = I['krolzab_o' + s] = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.drawImage(I.krolzab_u, 0, 0); wV('krolzab_o' + s); } } /* ta sama figurka z otwartą paszczą, na czas ataku językiem */ }
+  const wV = n => { V[n] = { n: I[n], b: filtr(I[n], '#fff', .5) }; }; for (const n of pot) { wV(n); if (!/^ps_/.test(n)) { wV(n + '_p1'); wV(n + '_p2'); } if (n === 'krolzab') { I.pas_slina_c = filtr(I.pas_slina, '#0e1a0a', .55); for (const s of ['', '_p1', '_p2']) { const i = I[n + s], c = I['krolzab_o' + s] = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.drawImage(I.krolzab_u, 0, 0); wV('krolzab_o' + s); } } /* ta sama figurka z otwartą paszczą, na czas ataku językiem */ }
   for (const n of new Set(K.m.flatMap(p => p.fale.flat()).filter(n => n[0] === '+').map(n => IMG[n.slice(1)] || n.slice(1)))) if (!V[n + '_zloty']) for (const s of ['', '_p1', '_p2']) { I[n + '_zloty' + s] = zloty(I[n + s]); wV(n + '_zloty' + s); }
 }
 function ustawZestaw(nr) { // podmienia kafle i drzewa na zestaw krainy i przyciemnia je dla dalszych rzędów
@@ -123,7 +122,7 @@ function rozstaw(p) {
   const na = (x, y) => p.zbior.has(poleNa(x, y));
   if (p.dar && (OLTARZ[p.dar] || !maDar(p.dar))) { S.rzeczy.push({ dar: p.dar, wziety: maDar(p.dar), x: p.sr.x, y: p.sr.y, z: 0, p, t: -.7 }); if (OLTARZ[p.dar]) S.glazy.push({ x: p.sr.x, y: p.sr.y, r: 40 }); }
   if (!p.proba) kamienOgniska(p);
-  if (p.ognisko && p.nr === nrSklepu()) postawKupca(p, na);
+  if (Kupcy.jest(p)) postawKupca(p, na);
   if (p.ognisko) for (const [k, s] of (PDR.kr > 3 ? [['wampir', -1]] : [])) for (const [a, b] of [[112, -34], [118, 26], [92, -70], [100, 56], [-112, -34], [-112, 30]]) { // goście stoją przy ogniu, ale nie na drodze
     const x = p.sr.x + a * s, y = p.sr.y + b, z = sign(a) * s; if (![[0, 0], [34 * z, 0], [0, -20], [0, 20]].every(q => na(x + q[0], y + q[1])) || [p.we, p.wy].some(q => hypot(q.x - x, q.y - y) < 80) || S.rzeczy.some(o => o.gosc && hypot(o.x - x, o.y - y) < 70)) continue;
     S.rzeczy.push(fig(k, x, y, { p, gosc: 1, t: -1.1 - .2 * (s < 0) })); S.glazy.push({ x, y, r: 24 }); break; }
@@ -137,7 +136,7 @@ function wezDar(o) {
 }
 function krokRzeczy(p) { // goście odzywają się, gdy mag podejdzie
   krokKupca();
-  for (const o of S.rzeczy) if (o.gosc && !o.rzekl && o.t > .5 && o.p === p && odl(o, S.mag) < 190 && tryb === 'gra') { o.rzekl = 1; const q = MOWA[kluczM(p)]; if (q && q[0] === o.k) { napis(o, q[1], 2.8); bujnij(o, 7); } }
+  for (const o of S.rzeczy) if (o.gosc && !o.rzekl && o.t > .5 && o.p === p && odl(o, S.mag) < 190 && tryb === 'gra') { o.rzekl = 1; const q = o.sklep ? [o.k, Kupcy.mowa(o.k)] : MOWA[kluczM(p)]; if (q && q[0] === o.k) { napis(o, q[1], 2.8); bujnij(o, 7); } }
 }
 function rysDar(o, lista) {
   const ol = OLTARZ[o.dar], spad = o.t < .34 ? (1 - (max(0, o.t) / .34) ** 2) * 260 : 0, kol = '#ffd76a';
@@ -184,7 +183,7 @@ function guziki() {
   const gra_ = tryb === 'gra' && S && !S.koniec && !S.pokaz;
   for (const n of [0, 1]) {
     const e = $(n ? 'ratunek' : 'atak'), k = PDR ? n < PDR.guz && PDR.p[n] : n ? 'test' : null, jest = gra_ && !!k; if (e.hidden === jest) e.hidden = !jest; if (!jest) continue;
-    if (bylGuz[n] !== k) { bylGuz[n] = k; const a = e.querySelector('img'), b = e.querySelector('canvas'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=154`; b.hidden = k === 'test'; b.op = ''; e.style.opacity = ''; if (k !== 'test') { e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
+    if (bylGuz[n] !== k) { bylGuz[n] = k; const a = e.querySelector('img'), b = e.querySelector('canvas'); a.src = k === 'test' ? 'g/przycisk_ratunek.webp' : `g/guz${n}.webp?v=155`; b.hidden = k === 'test'; b.op = ''; e.style.opacity = ''; if (k !== 'test') { e.setAttribute('aria-label', (n ? 'Ratunek: ' : 'Atak: ') + OPISP[k][n]); } else e.setAttribute('aria-label', 'Ratunek: odepchnij i zamroź'); }
     const cd = PDR ? S.cd[n] / (S.cdm[n] || 1) : max(0, S.mag.ratunek) / czasTarczy(); if (k === 'test') e.style.opacity = cd > 0 ? .35 + .4 * (1 - cd) : 1; else zarRuny(e, k, 1 - cd);
     e.classList.toggle('podpowiedz', !!PDR && !(PDR.uzyte >> n & 1) && cd <= 0 && S.wrogowie.some(zywy));
   }

@@ -1,8 +1,8 @@
 'use strict';
-/* Sześćdziesiąt rzeczy z Podróży: sześć rzadkości (tyle, ile oczek na kości kupca), po dziesięć w każdej, i po dziesięć na każde miejsce na postaci.
+/* Sześćdziesiąt rzeczy z Podróży: sześć rzadkości, po dziesięć w każdej, i po dziesięć na każde miejsce na postaci.
    Rzecz to tylko lista efektów z liczbami na poziomy I, II i III. Opis składa się sam z EF, a grę zmieniają miejsca, które pytają rz('efekt').
    Ładuje się przed sklep.js. Obrazek rzeczy: g/t_<id>.webp. */
-const CENAR = [0, 10, 16, 26, 40, 54, 70], ULEPR = [[0, 20, 28, 40, 58, 80, 110], [0, 35, 48, 66, 92, 125, 165]], KOLR = ['', '#cfc8b8', '#7fc957', '#57aef0', '#b57bf0', '#ff9a3c', '#ffd84a']; // im rzadsza rzecz, tym dużo droższa: tak zdecydował autor; złoto pochłaniają też rzuty oraz poziomy II i III
+const KOLR = ['', '#cfc8b8', '#7fc957', '#57aef0', '#b57bf0', '#ff9a3c', '#ffd84a']; // kolor rzadkości
 const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
   lisc: ['Liść dębu', 'kap', 1, { zasieg: [8, 12, 16] }], guzik: ['Stary guzik', 'kap', 1, { sila: [6, 9, 12] }],
   koralik: ['Korale', 'szyja', 1, { zycie: [1, 2, 3] }], muszelka: ['Muszelka', 'szyja', 1, { unik: [8, 12, 16] }],
@@ -12,7 +12,7 @@ const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
 
   dzwonek: ['Dzwonek', 'kap', 2, { stop: [1, 1.5, 2] }], szpilka: ['Szpilka', 'kap', 2, { kryt: [6, 9, 12] }],
   bursztyn: ['Bursztyn', 'szyja', 2, { zycie: [2, 3, 4] }], kiel: ['Wilczy kieł', 'szyja', 2, { pierw: [50, 75, 100] }],
-  kostka: ['Kostka do gry', 'pas', 2, { rzut: [40, 55, 70] }], wachlarz: ['Wachlarz', 'plecy', 2, { pchn: [12, 19, 26] }],
+  kostka: ['Kostka do gry', 'pas', 2, { darmo: [1, 2, 3] }], wachlarz: ['Wachlarz', 'plecy', 2, { pchn: [12, 19, 26] }],
   buty: ['Stare buty', 'buty', 2, { krok: [15, 22, 30] }], kalosze: ['Kalosze', 'buty', 2, { unik: [12, 17, 22] }],
   miska: ['Miska', 'szop', 2, { szMon: [4, 6, 8] }], gwizdek: ['Gwizdek', 'szop', 2, { guz: [20, 27, 35] }],
 
@@ -42,7 +42,7 @@ const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
 };
 const lp = v => String(v).replace('.', ',');
 const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
-  sila: v => `czary +${v}%`, tempo: v => `czary ${v}% szybsze`, zasieg: v => `zasięg +${v}%`, krok: v => `mag biega ${v}% szybciej`, zycie: v => v > 0 ? `życie +${v}` : '', mon: v => `monety +${v}%`, magnes: v => 'monety same lecą do maga', rzut: v => `rzut kością ${v}% tańszy`,
+  sila: v => `czary +${v}%`, tempo: v => `czary ${v}% szybsze`, zasieg: v => `zasięg +${v}%`, krok: v => `mag biega ${v}% szybciej`, zycie: v => v > 0 ? `życie +${v}` : '', mon: v => `monety +${v}%`, magnes: v => 'monety same lecą do maga', darmo: v => ['jedna gra u kupca za darmo', 'dwie gry u kupca za darmo', 'trzy gry u kupca za darmo'][v - 1],
   unik: v => `${v}% ciosów nie boli`, kule: v => `zatrzymuje ${v}% kul`, kryt: v => `${v}% czarów bije potrójnie`, reak: v => `reakcje +${v}%`, reakZ: v => `zasięg reakcji +${v}%`, guz: v => `przyciski wracają ${v}% szybciej`,
   boss: v => `czary +${v}% na bossa`, pelny: v => `czary +${v}% przy pełnym życiu`, ranny: v => `czary +${v}%, gdy mało życia`, bieg: v => `czary +${v}% w biegu`, stoj: v => `czary +${v}%, gdy mag stoi`, pierw: v => `pierwszy cios we wroga +${v}%`,
   skok: v => `czar skacze na ${v} ${v < 2 ? 'wroga' : 'wrogów'}`, drugi: v => `${v}% czarów leci podwójnie`, krew: v => `co ${v}. zabity wróg leczy`, powal: v => `po walce wraca ${v} ${v < 2 ? 'życie' : 'życia'}`, kocyk: v => `co ${v} walki wraca 1 życie`,
@@ -57,7 +57,6 @@ const GDZIE = {}, POZR = {}, RZAD = {}; // miejsce, opisy trzech poziomów i rza
 for (const [k, [, m, r, ef]] of Object.entries(RZECZY)) { GDZIE[k] = m; RZAD[k] = r; POZR[k] = [0, 1, 2].map(n => Object.entries(ef).map(([e, v]) => v[n] ? typeof EF[e] === 'function' ? EF[e](v[n]) : EF[e][n] : '').filter(Boolean).join(', ')); }
 const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: { tempo: 20 }, buty: { krok: 15 }, klepsydra: { guz: 30 }, bursztyn: { zycie: 2 } }; // te same rzeczy w szybkiej walce, bez poziomów
 const rz = e => { let s = 0; for (const k of przedmioty) s += PDR ? RZECZY[k]?.[3][e]?.[lvR(k) - 1] || 0 : SZYBKA[k]?.[e] || 0; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie
-const cenaPoz = (k, p) => p ? ULEPR[p - 1][RZAD[k]] : CENAR[RZAD[k]]; // zakup, a potem poziom II i III
 const uzyteczna = k => { const e = RZECZY[k][3]; return !(e.guz && !PDR.guz || (e.reak || e.reakZ) && PDR.ob < 2); }; // nie proponujemy tego, co jeszcze nic nie da
 function losRzeczy(ile, bez = []) { // skrzynia: im dalsza kraina, tym rzadsze rzeczy
   const l = []; for (let i = 0; i < 40 && l.length < ile; i++) { const r = min(6, 1 + floor(random() * 3) + floor(PDR.kr / 2)), k = losZ(Object.keys(RZECZY).filter(q => RZAD[q] === r && wolnaRzecz(q) && !T[q].minus && !l.includes(q) && !bez.includes(q))); if (k) l.push(k); } return l;
