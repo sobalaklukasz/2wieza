@@ -91,7 +91,7 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
     if (S.zacm > S.t) for (const e of S.wrogowie) if (zywy(e)) e.klat = max(e.klat || 0, S.zacm); if ((q.co = (q.co ?? .3) - dt) > 0) return; const m = S.mag, od = { x: m.x + CZUB[q.nr][0], y: m.y };
     if (S.zacm > S.t) { q.co = .5; for (const e of najblizsi(m, 420, 3)) cios(e, 14 * c); } else { const e = bliski(m, 340); q.co = e ? 1.1 : .1; if (e) { promyk(od, e, CZUB[q.nr][1], 5); cios(e, 19 * c); dz('swiatlo'); } } } }],
   ['smierc', 'natura', 'piorun', 'Ożywieniec', 'pokonany wróg walczy za ciebie|pokonany wróg mocno bije za ciebie', { krok(q, dt, c, n) { // dopóki nikt nie wstał, z ziemi wyskakuje kościotrup
-    q.c = c; for (const d of S.duszki) if (d.ozyw) d.wyn = min(1, (d.wyn ?? 1) + dt * 1.5); if (S.duszki.some(d => d.ozyw && d.zyje > 0)) return; if ((q.co = (q.co ?? .5) - dt * q.tempo) > 0) return; const e = bliski(S.mag, 360); if (!e) return; q.co = 1.4; obok_(n, e, 56, .7); cios(e, 33 * c); dz('smierc'); } }],
+    q.c = c; if (S.duszki.some(d => d.ozyw && d.zyje > 0)) return; if ((q.co = (q.co ?? .5) - dt * q.tempo) > 0) return; const e = bliski(S.mag, 360); if (!e) return; q.co = 1.4; obok_(n, e, 56, .7); cios(e, 33 * c); dz('smierc'); } }],
   ['smierc', 'kamien', 'kamien', 'Nagrobki', 'spadają na wrogów, trzymają i łapią kule|mocno biją, trzymają i łapią kule', { strzal(q, w, c, n) {
     q.l = (q.l || []).filter(o => o.t < o.d); if (q.l.length > 1) zgas(q.l.shift()); let tk = 0; q.l.push(zjawa(n, w.x, w.y + 4, 60, 5.6, { spada: .22, gora: 1, kon1(o) { kurz(o.x, o.y, 1.1); wkolo(o, 62, 46 * c, { razi: .6 }); dz('bum'); }, krok(o, dt) { if (o.t < .3) return; wygasKule(o, 48); for (const e of wZasiegu(o, zR(80))) { e.wolny = max(e.wolny, .3); e.wolM = .3; if (!bezRuchu(e) && odl(e, o) > 46 && !e.skacze) pchnij(e, doW(e, o), 60 * dt); } if ((tk -= dt) > 0) return; tk = .5; for (const e of wZasiegu(o, zR(80))) rani(e, 4.5 * c); } })); return 2.8; } }],
   ['kamien', 'ogien', 'ogien', 'Meteoryt', 'spada na wroga, co piąty jest ogromny|mocno uderza, co piąty jest ogromny', { strzal(q, w, c, n) {
@@ -132,7 +132,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, w = celStrzalu(m.x, m.y, 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100), { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=167" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=168" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
@@ -153,7 +153,7 @@ function stanR(w, dt) { // true = wróg nie może teraz nic zrobić
   return S.zacm > S.t && !w.m.boss && !w.kukla && !w.skacze;
 }
 function wskrzes(w) { // Ożywieniec: jeden pokonany wróg wstaje i walczy po stronie maga
-  const q = Object.values(S.kom || {}).find(q => q.R.id === 'smierc_natura_piorun'); if (!q || w.m.boss || w.zGruzu || S.duszki.some(d => d.ozyw && d.zyje > 0)) return;
+  const q = Object.values(S.kom || {}).find(q => q.R.id === 'smierc_natura_piorun'); if (!q || w.m.boss || w.zGruzu || !S.wrogowie.some(o => o !== w && zywy(o)) /* po walce nikt już nie wstaje */ || S.duszki.some(d => d.ozyw && d.zyje > 0)) return;
   S.duszki.push(fig(w.k, w.x, w.y, { img: w.img, sk: w.sk, r: w.r, waga: w.waga, ozyw: 1, wyn: 0, t: .35, czeka: .8, zyje: 11, nr: 7, b: { k: 'natura', sila: 19 * (q.c || 1), zyje: 11, dod: [], zas: 1 } })); kurz(w.x, w.y, 1.4); dzw('smierc'); pierwszyR(q.R);
 }
 /* ---------- rysowanie ---------- */
