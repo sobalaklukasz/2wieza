@@ -169,16 +169,16 @@ const Stolik = (() => {
     if (!front && q.stan === 'zbiera' && q.t > q.ost) { const i = laz('sk_kubek'); if (i) k.drawImage(i, -46, -60, 92, 92 * i.height / i.width); q.w.forEach((j, n) => { const e = (q.t - q.ost) * 21 + n * 2.1, m = q.w.length; rysKosc(j, razy(Rz(e * .7 + n), przewrot([1, 0], e * .5)), (n - (m - 1) / 2) * 26 + 5 * sin(e * 1.3), -38 - 26 * abs(sin(e)), 0, 33); }); k.restore(); return kubekRys(1); }
     let i = laz('sk_kubek'); if (i && front) { if (!przod) { przod = document.createElement('canvas'); przod.width = i.width; przod.height = i.height; const g = przod.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 0, i.width, 62); g.beginPath(); g.ellipse(153, 62, 121, 62, 0, 0, 7); g.fill(); } i = przod; } if (i) k.drawImage(i, -46, -60, 92, 92 * i.height / i.width); k.restore();
   }
-  function gniazdo(i) {
-    const [x, y] = PZ[i], r = i < 3, D = r ? 108 : 104, n = r ? 'gn_d' : 'gn_m'; if (!otw(i)) { k.save(); k.globalAlpha *= .55; obr(r ? 'wieko' : 'wieko_m', x, y, D); k.restore(); return; }
+  function gniazdo(i, pod) { // pod: samo światło pod oprawami, żeby nie padało na sąsiednie; oprawa nigdy się nie rusza, podnosi się tylko różdżka
+    const [x, y] = PZ[i], r = i < 3, D = r ? 104 : 100, n = r ? 'gn_d' : 'gn_m'; if (!otw(i)) { if (pod) return; k.save(); k.globalAlpha *= .55; obr(r ? 'wieko' : 'wieko_m', x, y, D); k.restore(); return; }
     const R = r && !(wRuchu() && v.faza === 'rzuty') && reR(i), p = v.sk[i], leci = r && v.cg && v.cg.leci && v.cg.a === 'r' && v.cg.i === i;
-    if (R) { swiatlo(x, y, D * .86, .75 + .12 * sin(T * 3 + i)); if (random() < .05) v.iskry.push({ x: x + los(-46, 46), y: y + los(-20, 40), vx: 0, vy: los(-50, -24), t: 0, d: los(.5, .9), r: los(1.6, 3), kol: '#ffe2a0' }); } if (p > .02) { swiatlo(x, y, D * .92, p * .8); cienKosci(x + 3 * p, y - 8 + 9 * p, 10 * p, D * .62, p); }
-    k.save(); k.translate(x, y - 7 * p); k.scale(1 + .1 * p, 1 + .1 * p); obr(n + 1, 0, 0, D); if (v.zl[i] > .02) { k.save(); k.globalAlpha *= v.zl[i]; obr(n + 3, 0, 0, D); k.restore(); }
-    if (r && PDR.r[i]) { if (leci) k.globalAlpha *= .25; obr('gl_' + PDR.r[i], PDR.r[i] === 'smierc' ? -3 : 0, -7, 80); } k.restore();
+    if (pod) { if (R) { swiatlo(x, y, D * .86, .75 + .12 * sin(T * 3 + i)); if (random() < .05) v.iskry.push({ x: x + los(-46, 46), y: y + los(-20, 40), vx: 0, vy: los(-50, -24), t: 0, d: los(.5, .9), r: los(1.6, 3), kol: '#ffe2a0' }); } if (p > .02) swiatlo(x, y, D * .92, min(1, p * .85)); return; }
+    k.save(); k.translate(x, y); obr(n + 1, 0, 0, D); if (v.zl[i] > .02) { k.save(); k.globalAlpha *= v.zl[i]; obr(n + 3, 0, 0, D); k.restore(); }
+    if (r && p > .02) swiatlo(0, 0, 42, min(1, p * .6)); if (r && PDR.r[i]) { k.translate(0, -5 * p); k.scale(1 + .13 * p, 1 + .13 * p); if (leci) k.globalAlpha *= .25; obr('gl_' + PDR.r[i], PDR.r[i] === 'smierc' ? -3 : 0, -7, 80); } k.restore();
   }
   function rysuj_(dt) {
     const a = v.a, f = v.faza; k.setTransform(k.dp, 0, 0, k.dp, 0, 0); k.clearRect(0, 0, 440, 764); if (v.trzes > .1) { k.translate(los(-1, 1) * v.trzes * .5, los(-1, 1) * v.trzes * .5); v.trzes *= exp(-12 * dt); }
-    if (a.krag > .01) { k.save(); k.globalAlpha = a.krag; for (let i = 5; i >= 0; i--) gniazdo(i); 
+    if (a.krag > .01) { k.save(); k.globalAlpha = a.krag; for (let i = 0; i < 6; i++) gniazdo(i, 1); for (let i = 5; i >= 0; i--) gniazdo(i); 
       for (let n = 0; n < PDR.guz; n++) { const [x, y] = PP[n], p = v.sk[6 + n]; if (p > .02) swiatlo(x, y, 74, p * .85); k.save(); k.translate(x, y - 6 * p); k.scale(1 + .1 * p, 1 + .1 * p); const i = laz('guz' + n); if (i) k.drawImage(i, -43, -43, 86, 86 * i.height / i.width); if (PDR.p[n]) pasek('sk_bryly', RR.indexOf(PDR.p[n]), 10, 0, 0, 50); k.restore(); } k.restore(); }
     // farby: rozłożone kości na suknie i słoiki na desce
     const s = wsp(o1(a.siatki)), wy = v.wyb !== null && v.sloje[v.wyb]; if (f === 'farby') { for (const j of kostki()) { if (j > 2) continue; const d = da(j), [x, y] = ps(j), p = pom(j); k.save();
