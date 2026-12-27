@@ -117,7 +117,7 @@ const Stolik = (() => {
     if (!v) return; const f = v.faza, h = $('sk_hi'), g = $('sk_dalej'), kr = $('sk_karty'), ruch = wRuchu(), op = f === 'rzuty' && v.op !== null; let a = '', b = ''; h.className = f; kr.className = f + (op ? ' opis' : ''); kr.hidden = f === 'farby';
     if (f === 'farby') { a = 'Farby'; b = v.wyb !== null ? 'Wybierz ściankę do zamalowania' : K.d.slice(0, ile()).some(d => d.nowa) ? 'Nowa kość na stole' : 'Możesz zamalować do trzech ścianek'; g.textContent = v.sloje.some(s => s.uz) ? 'Dalej' : 'Nie maluję'; g.disabled = v.sloje.some(s => s.uz && s.uz.leci); }
     if (f === 'rzuty') { a = v.pew ? v.rzuty === 1 ? 'Masz jeszcze 1 rzut' : `Masz jeszcze ${v.rzuty} rzuty` : v.lacz ? 'Dwie takie same!' : v.dup ? 'Kość się podwaja!' : ruch ? 'Kości się toczą' : v.kub.w.length ? kostki().some(j => lezy(j) && (j < 3 || K.p < 6)) ? 'Dorzuć kości albo rzucaj' : 'Wyciągnij kość albo rzucaj' : v.pol ? msc(K.p) : v.rzuty ? 'Przeciągnij kości do kubka' : 'Koniec rzutów'; g.textContent = v.kub.w.length || v.rzuty || ruch ? 'Rzuć' : 'Układam'; g.disabled = ruch; $('sk_ile').textContent = v.rzuty ? rz_(v.rzuty) : ''; $('sk_ile').className = ruch ? 'cicho' : ''; }
-    if (f === 'uklad') { a = 'Ułóż różdżki'; g.textContent = 'W drogę'; g.disabled = false; }
+    if (f === 'uklad') { const nl = K.los.filter(Boolean).length; a = 'Ułóż różdżki'; b = nl > 1 ? 'Możesz użyć żywiołów poniżej' : nl ? 'Możesz użyć żywiołu poniżej' : ''; g.textContent = 'W drogę'; g.disabled = false; }
     g.classList.toggle('pusty', f === 'rzuty' && !ruch && !v.kub.w.length && v.rzuty > 0); const ko = $('sk_koncz'); ko.hidden = f !== 'rzuty' || !v.rzuty || ruch || !!v.kub.w.length; ko.textContent = v.pew ? 'Na pewno?' : 'Układam'; ko.className = v.pew ? 'pewny' : '';
     $('sk_ile').hidden = f !== 'rzuty' || !v.rzuty; const H = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}`; if (h.st !== H) h.innerHTML = h.st = H;
     const Q = op ? opisK(v.op) : [0, 1, 2].filter(otw).map(i => { const r = PDR.r[i], R = reR(i), zl = zlote(i), l = []; if (R) l.push([zl ? R.opisU : R.opis, zl]); else if (!r) l.push(['pusta', 0]); else { if (zl) l.push([LEG[r], 1]); const ob = sasiedzi(i).filter(n => n < ile() && PDR.m[n]); for (const q of new Set(ob.map(n => PDR.m[n]))) { const u = ob.some(n => PDR.m[n] === q && zlote(3 + n)); l.push([SKROT[q][+u], u]); } if (!l.length) l.push([W[r].opis, 0]); if (zajetaR(i)) l.push(['takie combo ma już inna różdżka', 0]); }
@@ -279,7 +279,7 @@ const Stolik = (() => {
     for (const q of v.iskry) { const u = q.t / q.d; k.globalAlpha = q.pyl ? .4 * (1 - u) : 1 - u * u; k.fillStyle = q.kol; k.beginPath(); k.arc(q.x, q.y, q.r * (q.pyl ? 1 + u : 1 - .5 * u), 0, 7); k.fill(); } k.globalAlpha = 1;
     if (v.cg && v.cg.leci) { const g = v.cg; if (g.a === 'e' || g.a === 'r') { cienKosci(g.px, g.py + 40, 30, 50); pasek('sk_bryly', RR.indexOf(naM(g.a + g.i)), 10, g.px, g.py, 92); } if (g.a === 's') { const q = v.sloje[g.i]; pasek('sk_farby', RR.indexOf(q.r), 10, g.px, g.py, 104); } }
   }
-  const taca = n => [220 + (n - (K.los.length - 1) / 2) * 126, 608];
+  const taca = n => [220 + (n - (K.los.length - 1) / 2) * 126, 615];
 
   function klatka(t, nr) {
     if (!v || v.nr !== nr) return; requestAnimationFrame(q => klatka(q, nr)); const dt = min(.05, (t - bylo) / 1000 || 0); bylo = t; if (tryb === 'stolik') ruch(dt); // pod księgą stół odpoczywa
