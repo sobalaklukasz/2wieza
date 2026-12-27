@@ -1,15 +1,16 @@
 'use strict';
 /* Stół z kośćmi: na razie tylko w testach. Zastępuje ognisko, kowadło i tabliczkę z runami.
-   Zasady: 1. farby: trzy wylosowane słoiki, każdy maluje jedną ściankę, można użyć ile się chce; 2. rzuty: gracz wrzuca do kubka dowolne kości i rzuca wszystkimi naraz, trzy razy na stół; pomalowana kość sama czeka w kubku;
+   Zasady: 1. farby: trzy wylosowane słoiki, każdy maluje jedną ściankę, można użyć ile się chce; 2. rzuty: gracz wrzuca do kubka dowolne kości i rzuca wszystkimi naraz, trzy razy na stół; nic nie rzuca się samo, a ścianki, która leży na wierzchu, nie da się zamalować (inaczej farba zastąpiłaby rzuty);
    3. układanie: kości zamieniają się miejscami, a do różdżek wchodzi każdy zdobyty żywioł, każdy raz. Kości leżą tak aż do następnego stołu.
    Stalowe kości są dwie. Ścianka to mapa sześciu miejsc z zapalonymi lampkami i te miejsca są ulepszone. Dwie takie same ścianki łączą kości w jedną, która ma o lampkę więcej, a na następnym stole dochodzi jej para.
+   Pierścienie (atak i ratunek) są tu wyłączone, PDR.guz = 0: za dużo naraz. Wrócą później, w innym miejscu niż stół.
    Zaznaczenie nigdy nie jest obrysem: to, co wybrane, podnosi się ze stołu i pada na nie światło świecy. */
-const SK_IM = ['sk_blat', 'sk_stol0', 'sk_stol1', 'sk_farby', 'sk_kosci', 'sk_bryly', 'sk_plyta', 'sk_kubek', 'sk_kubek_p'];
+const SK_IM = ['sk_blat', 'sk_stol0', 'sk_stol1', 'sk_farby', 'sk_kosci', 'sk_bryly', 'sk_plyta', 'sk_kubek', 'sk_kubek_p', 'sk_rynna', 'sk_plyn'];
 const LEG = { ogien: 'ogromny wybuch', piorun: 'razi 5 wrogów', natura: 'dwa duszki', zimno: 'trzy sople', woda: 'dwie bańki', trucizna: 'ogromna chmura', swiatlo: 'ogromny promień', smierc: 'dwie nici', kamien: 'sypie kamykami', wiatr: 'ogromny wir' }; // co robi różdżka na złotym miejscu
 const SKROT = { ogien: 'podpala', piorun: 'osłabia', natura: 'łapie w pnącza', zimno: 'spowalnia', woda: 'pryska', trucizna: 'zatruwa', swiatlo: 'bije podwójnie', smierc: 'leczy maga', kamien: 'odpycha', wiatr: 'zdmuchuje' };
 const Stolik = (() => {
   const RR = 'ogien piorun natura zimno woda trucizna swiatlo smierc kamien wiatr'.split(' '); // kolejność na arkuszach
-  const PZ = [[220, 97], [88, 226], [352, 226], [121, 127], [319, 127], [220, 301]], SR = [220, 199], S2 = [[184, 201], [256, 201]], CZ = [[82, 304], [358, 304]], PP = [[60, 312], [380, 312]], KUB = [220, 450]; // różdżki, kości run, stalowa kość, para stalowych, para czekająca na rzut, pierścienie, kubek
+  const PZ = [[220, 92], [76, 232], [364, 232], [99, 114], [341, 114], [220, 312]], SR = [220, 204], S2 = [[184, 206], [256, 206]], CZ = [[82, 304], [358, 304]], PP = [[60, 312], [380, 312]], KUB = [220, 450]; // różdżki, kości run, stalowa kość, para stalowych, para czekająca na rzut, pierścienie, kubek
   const LP = [[100, 42], [44, 136], [156, 136], [57, 84], [143, 84], [100, 154]]; // te same miejsca na stalowej ściance
   const RING = [0, 4, 2, 5, 1, 3], KROK = [0, 1, 3, 2, 4, 5]; // miejsca dookoła kręgu i to, w jakiej kolejności ścianka zapala kolejne lampki
   const TACA = ['ogien', 'piorun', 'woda', 'natura', 'trucizna', 'zimno', 'kamien', 'swiatlo', 'smierc', 'wiatr'], BOK = 54, RZUTY = 3, FARB = 3;
@@ -18,7 +19,7 @@ const Stolik = (() => {
   /* ---------- stan ---------- */
   const kosc = l => { const z = tasuj([...l]); return { f: tasuj([0, 1, 2, 3, 4, 5].map(i => z[i % z.length])), g: floor(random() * 6), nowa: 1 }; };
   const nowy = () => ({ d: [], s: [], p: 1, n: 0 }), stalowa = () => ({ g: floor(random() * 6), nowa: 1 }), lampki = g => KROK.slice(0, K.p).map(q => RING[(g + q) % 6]); // s: stalowe kości, p: ile lampek ma każda ścianka
-  const ile = () => PDR.ob, lezy = j => v.ko[j] && v.ko[j].stan === 'lezy', kostki = () => [...K.d.slice(0, ile()).keys(), ...K.s.map((_, n) => 3 + n)], czeka = () => v.kub.stan === 'zbiera' && !v.kub.juz, wRuchu = () => !!v.lacz || kostki().some(j => !lezy(j) && !(czeka() && /skok|kubek/.test(v.ko[j].stan))), wyjma = j => czeka() && v.kub.w.includes(j) && !v.mus.includes(j), // czeka: kości leżą w kubku i można jeszcze dorzucać; wyjma: tę wolno z niego wyjąć
+  const ile = () => PDR.ob, lezy = j => v.ko[j] && v.ko[j].stan === 'lezy', kostki = () => [...K.d.slice(0, ile()).keys(), ...K.s.map((_, n) => 3 + n)], czeka = () => v.kub.stan === 'zbiera' && !v.kub.juz, wRuchu = () => !!v.lacz || kostki().some(j => !lezy(j) && !(czeka() && /skok|kubek/.test(v.ko[j].stan))), wyjma = j => czeka() && v.kub.w.includes(j), // czeka: kości leżą w kubku i można jeszcze dorzucać; wyjma: tę wolno z niego wyjąć
      da = j => j > 2 ? K.s[j - 3] : K.d[j];
   function zgraj() { // układ na stole od razu trafia do Podróży, więc comba liczy ta sama funkcja co w walce
     for (let j = 0; j < 3; j++) PDR.m[j] = j < ile() && K.d[j] && (!v || lezy(j)) ? K.d[j].f[K.d[j].g] : null;
@@ -29,10 +30,10 @@ const Stolik = (() => {
 
   /* ---------- wejście i wyjście ---------- */
   function otworz(nowaR = null) {
-    K = PDR.kosci; if (!K.s) { K.p = K.z ? max(1, Math.round(K.z.n.reduce((a, b) => a + b) / 6)) : 1; K.s = K.z ? [{ g: K.z.g }] : []; delete K.z; } tryb = 'stolik'; przyOgnisku = true; palec = null; ster.x = ster.y = 0; for (const q in klaw) klaw[q] = 0; const od = !PDR.okno && PDR.ulO.includes(idOgniska());
+    K = PDR.kosci; PDR.guz = 0; if (!K.s) { K.p = K.z ? max(1, Math.round(K.z.n.reduce((a, b) => a + b) / 6)) : 1; K.s = K.z ? [{ g: K.z.g }] : []; delete K.z; } tryb = 'stolik'; przyOgnisku = true; palec = null; ster.x = ster.y = 0; for (const q in klaw) klaw[q] = 0; const od = !PDR.okno && PDR.ulO.includes(idOgniska());
     for (let j = 0; j < ile(); j++) K.d[j] ||= kosc(PDR.runy); if (PDR.kr > 1 && !od) { if (!K.s.length) K.s.push(stalowa()); if (K.s.length < 2 && K.p < 6) K.s.push(stalowa()); }
     for (let n = 0; n < PDR.guz; n++) PDR.p[n] ||= PDR.runy[PDR.runy.length - 1 - n] || PDR.runy[0];
-    v = { faza: od ? 'uklad' : 'farby', ko: {}, sloje: [], wyb: null, rzuty: RZUTY, sel: 'r0', a: { siatki: 0, krag: od ? 1 : 0, kubek: 0, taca: 0, wejscie: 0 }, zl: [0, 0, 0, 0, 0, 0], iskry: [], loty: [], kregi: [], za: [], sk: [0, 0, 0, 0, 0, 0, 0, 0], lacz: null, pol: 0, mus: [], kub: { stan: 'pusty', t: 0, w: [], s: 1, kat: 0, x: 0, y: 0, sq: 0, vs: 0 }, byl: PDR.r.join(), trz: null, cg: null };
+    v = { faza: od ? 'uklad' : 'farby', ko: {}, sloje: [], wyb: null, rzuty: RZUTY, sel: 'r0', a: { siatki: 0, krag: od ? 1 : 0, kubek: 0, taca: 0, wejscie: 0 }, zl: [0, 0, 0, 0, 0, 0], iskry: [], loty: [], kregi: [], za: [], sk: [0, 0, 0, 0, 0, 0, 0, 0], lacz: null, pol: 0, op: null, zak: 0, pl: DROGI.map(() => ({ r: null, a: 0, b: 0 })), kub: { stan: 'pusty', t: 0, w: [], s: 1, kat: 0, x: 0, y: 0, sq: 0, vs: 0 }, byl: PDR.r.join(), trz: null, cg: null };
     if (!od) { const zn = PDR.runy, l = []; if (nowaR || S.zalozona) l.push(nowaR || S.zalozona.k); let p = []; while (l.length < FARB) { if (!p.length) p = tasuj(zn.filter(q => zn.length <= FARB || !l.includes(q))); l.push(p.pop()); } v.sloje = tasuj(l).map(r => ({ r, uz: null })); }
     for (const j of kostki()) { const [x, y] = od || j < 3 ? mj(j) : CZ[j - 3]; v.ko[j] = { stan: od ? 'lezy' : j > 2 ? 'czeka' : 'siatka', x, y, t: 0 }; } if (od) zgraj(); else { PDR.m = [null, null, null]; PDR.mie = {}; } if (od) for (let i = 0; i < 6; i++) v.zl[i] = +zlote(i);
     $('stolik').hidden = false; dzw('karta'); rozmiar_(); teksty(); T = 0; bylo = 0; v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => klatka(t, v.nr));
@@ -49,19 +50,18 @@ const Stolik = (() => {
     const n = min(3, ile()); return n < 2 ? [220, 190] : n < 3 ? [j ? 311 : 129, 180] : [[129, 112], [311, 112], [220, 252]][j];
   }
   const kratka = (j, i) => { const [x, y] = ps(j); return [x + (i % 3 - 1) * 54, y + (floor(i / 3) - .5) * 54]; };
-  const pom = j => v.sloje.some(s => s.uz && s.uz.j === j) || !!da(j).nowa; // ta kość musi być rzucona
   const poz_ = (s, d, f) => v.za.push({ t: -d, d: s, f, raz: 0 }); // drobne odliczanie na wspólnym zegarze
   function doRzutow() {
-    v.faza = 'rzuty'; v.wyb = null; const l = v.mus = kostki().filter(pom); for (const j of kostki()) { const o = v.ko[j]; if (j < 3) [o.x, o.y] = ps(j); o.stan = 'sklada'; o.t = 0; o.po = l.includes(j) ? 'kubek' : 'miejsce'; } dzw('karta');  teksty();
+    v.faza = 'rzuty'; v.wyb = null; for (const j of kostki()) { const o = v.ko[j]; if (j < 3) [o.x, o.y] = ps(j); o.stan = 'sklada'; o.t = 0; } dzw('karta');  teksty();
   }
   function rzuc(j) { // kość wskakuje do kubka i czeka tam na rzut
-    if (v.faza !== 'rzuty' || !lezy(j) || wRuchu()) return; if (!v.rzuty || j > 2 && K.p > 5) return dzw('stuk', .6); v.pol = 0; dzw('kulka'); doKubka(j, 0); zgraj(); teksty();
+    if (v.faza !== 'rzuty' || !lezy(j) || wRuchu()) return; if (!v.rzuty || j > 2 && K.p > 5) return dzw('stuk', .6); v.pol = 0; v.op = null; dzw('kulka'); doKubka(j, 0); zgraj(); teksty();
   }
-  function wyjmij(j) { v.kub.w = v.kub.w.filter(q => q !== j); Object.assign(v.ko[j], { stan: 'sunie', t: 0, x0: KUB[0], y0: KUB[1] - 60 }); if (!v.kub.w.length) v.kub.stan = 'pusty'; dzw('kulka'); teksty(); }
-  function rzucKubkiem() { if (!v || v.faza !== 'rzuty' || !czeka() || !v.rzuty || wRuchu()) return; v.rzuty--; v.pol = 0; v.kub.juz = 1; teksty(); } // jeden rzut, wszystkie kości z kubka
+  function wyjmij(j) { v.op = null; v.kub.w = v.kub.w.filter(q => q !== j); Object.assign(v.ko[j], { stan: 'sunie', t: 0, x0: KUB[0], y0: KUB[1] - 60 }); if (!v.kub.w.length) v.kub.stan = 'pusty'; dzw('kulka'); teksty(); }
+  function rzucKubkiem() { if (!v || v.faza !== 'rzuty' || !czeka() || !v.rzuty || wRuchu()) return; v.rzuty--; v.pol = 0; v.op = null; v.kub.juz = 1; teksty(); } // jeden rzut, wszystkie kości z kubka
   function doKubka(j, op) { const o = v.ko[j]; Object.assign(o, { stan: 'skok', t: -op, x0: o.x, y0: o.y, os: los(0, 7) }); v.kub.w.push(j); v.kub.stan = 'zbiera'; v.kub.t = 0; v.kub.ost = 1e9; v.kub.juz = 0; }
   function wysyp() { // wynik losuje się tutaj, a kość dotacza się do wylosowanej ścianki
-    v.kub.stan = 'rzuca'; v.kub.t = 0; v.mus = []; v.kub.s = random() < .5 ? -1 : 1; v.kub.syp = 0; v.kub.w.sort((a, b) => a - b).forEach((j, n) => { da(j).g = floor(random() * 6); delete da(j).nowa; const o = v.ko[j]; o.stan = 'rzut'; o.t = -.2 - n * .08; o.r = plan(mj(j), j); }); v.kub.w = [];
+    v.kub.stan = 'rzuca'; v.kub.t = 0; v.kub.s = random() < .5 ? -1 : 1; v.kub.syp = 0; v.kub.w.sort((a, b) => a - b).forEach((j, n) => { da(j).g = floor(random() * 6); delete da(j).nowa; const o = v.ko[j]; o.stan = 'rzut'; o.t = -.2 - n * .08; o.r = plan(mj(j), j); }); v.kub.w = [];
   }
   function plan(cel, j) {
     const s = v.kub.s, C = [KUB[0] + s * 46 + los(-7, 7), KUB[1] - 84], wew = ([x, y]) => x > 54 && x < 386 && y > 66 && y < 336; let naj = null; // kość odbija się tylko od sukna, więc nigdy nie wpada na napisy
@@ -70,16 +70,17 @@ const Stolik = (() => {
     return { C, B, G, d, psi: a - Math.round((a - YAW) / (PI / 2)) * PI / 2, sig: los(-2.4, 2.4), tau: los(.7, 1.2) * (random() < .5 ? -1 : 1), h: los(84, 120), w: los(5.4, 7.6), lean: random() < .4 ? los(.42, .7) : 0, t1: los(.36, .44), t2: .27, t3: .17, t4: los(.3, .42), sp: j > 2 ? 1.5 : 1 };
   }
   function padlo(j) { // kość leży: błysk w kolorze żywiołu, a stalowa rozsyła żar na wylosowane miejsca
-    const o = v.ko[j], [x, y] = mj(j); Object.assign(o, { stan: 'lezy', x, y, t: 0 }); zgraj(); if (j < 3) { const r = da(j).f[da(j).g]; blysk_(x, y, W[r].kol, 1); dzw(r === 'natura' ? 'pnacza' : r); } else { zar(j); if (K.s.length > 1 && lezy(3) && lezy(4) && K.s[0].g === K.s[1].g) v.lacz = { t: -.7 }; }
+    const o = v.ko[j], [x, y] = mj(j); Object.assign(o, { stan: 'lezy', x, y, t: 0 }); zgraj(); if (j < 3) { const r = da(j).f[da(j).g]; blysk_(x, y, W[r].kol, 1); dzw(r === 'natura' ? 'pnacza' : r); } else { zar(j); para(); }
     if (!wRuchu()) { const n = v.mam || 0; v.mam = mam(); if (v.mam > n) dzw('dar'); } teksty();
   }
+  function para() { if (K.s.length > 1 && lezy(3) && lezy(4) && K.s[0].g === K.s[1].g && !v.lacz) { v.lacz = { t: -.7 }; v.op = null; } }
   function zar(j) { const [a, b] = mj(j); blysk_(a, b, '#ffc24a', 1); dzw('kuje'); lampki(da(j).g).filter(i => v.zl[i] < 1).forEach((i, n) => v.loty.push({ x0: a, y0: b, x: PZ[i][0], y: PZ[i][1], t: -.12 - n * .13, d: .36, kol: '#ffb63a', r: 9, luk: n % 2 ? 40 : -40, f: () => { if (!zlote(i)) return; v.zl[i] = 1; blysk_(PZ[i][0], PZ[i][1], '#ffd36a', 1.25); dzw('kuje'); } })); }
   function polacz() { // dwie takie same stalowe kości zderzają się i zostaje jedna, z lampką więcej
     K.p = min(6, K.p + 1); K.s = [{ g: K.s[0].g }]; delete v.ko[4]; v.ko[3] = { stan: 'lezy', x: SR[0], y: SR[1], t: 0 }; v.lacz = null; v.pol = 1; v.trzes = 8; blysk_(SR[0], SR[1], '#ffd36a', 1.9); dzw('dar'); zgraj(); zar(3); teksty();
   }
-  function doRozdzek() { v.faza = 'uklad'; v.sel = PDR.guz && !v.bylP && nowe_g && nowe_g[0] === 'p' ? nowe_g : 'r0'; nowe_g = null; dzw('karta'); teksty(); }
+  function doRozdzek() { v.faza = 'uklad'; v.op = null; v.sel = PDR.guz && !v.bylP && nowe_g && nowe_g[0] === 'p' ? nowe_g : 'r0'; nowe_g = null; dzw('karta'); teksty(); }
   function maluj(n, j, i) { // farba leci na ściankę; druga farba na tej samej ściance zdejmuje poprzednią
-    const s = v.sloje[n]; if (!s || s.uz || j > 2) return dzw('stuk', .6); const d = da(j); if (d.f[i] === s.r) return dzw('stuk', .6); const st = v.sloje.find(q => q.uz && q.uz.j === j && q.uz.i === i); if (st) zmyj(st);
+    const s = v.sloje[n]; if (!s || s.uz || j > 2) return dzw('stuk', .6); const d = da(j); if (i === d.g) { v.zak = 1; v.wyb = null; dzw('stuk', .6); return teksty(); } v.zak = 0; if (d.f[i] === s.r) return dzw('stuk', .6); const st = v.sloje.find(q => q.uz && q.uz.j === j && q.uz.i === i); if (st) zmyj(st);
     s.uz = { j, i, byl: d.f[i], leci: 1 }; v.wyb = null; const [x, y] = kratka(j, i), [sx, sy] = slojXY(n), kol = W[s.r].kol; dzw('kulka');
     v.loty.push({ x0: sx, y0: sy - 34, x, y, t: 0, d: .34, kol, r: 13, luk: (x < sx ? -1 : 1) * 46, plama: 1, f: () => { if (!s.uz) return; s.uz.leci = 0; d.f[i] = s.r; plusk(x, y, kol); dzw('galareta'); v.pop = { j, i, t: 0 }; teksty(); } }); teksty();
   }
@@ -98,13 +99,41 @@ const Stolik = (() => {
   /* ---------- napisy: to jedyna część w zwykłych elementach strony, żeby działało tłumaczenie ---------- */
   const rz_ = n => n === 1 ? 'Został 1 rzut' : `Zostały ${n} rzuty`, msc = n => `Ta kość ulepsza teraz ${n} ${n < 5 ? 'miejsca' : 'miejsc'}`, spis = l => l.map(q => `<q${q[1] ? ' class="zl"' : ''}>${q[0]}</q>`).join('');
   function teksty() {
-    if (!v) return; const f = v.faza, h = $('sk_hi'), g = $('sk_dalej'), kr = $('sk_karty'), ruch = wRuchu(); let a = '', b = ''; h.className = f; kr.className = f; kr.hidden = f === 'farby';
-    if (f === 'farby') { const m = v.sloje.some(s => s.uz), now = kostki().filter(j => da(j).nowa), st = now.filter(j => j > 2).length; a = 'Farby'; b = v.wyb !== null ? 'Wybierz ściankę do zamalowania' : m ? 'Pomalowana kość wraca do kubka' : st ? (st > 1 ? 'Nowe stalowe kości' : 'Druga stalowa kość') + ': dwie takie same się połączą' : now.length ? 'Nowa kość na stole' : 'Użyj, ile chcesz, na dowolnych kościach'; g.textContent = kostki().some(pom) ? 'Do kubka' : 'Nie maluję'; g.disabled = v.sloje.some(s => s.uz && s.uz.leci); }
-    if (f === 'rzuty') { a = v.lacz ? 'Dwie takie same!' : ruch ? 'Kości się toczą' : v.kub.w.length ? kostki().some(j => lezy(j) && (j < 3 || K.p < 6)) ? 'Dorzuć kości albo rzuć kubkiem' : 'Wszystkie kości są w kubku' : v.pol ? msc(K.p) : v.rzuty ? 'Wrzuć do kubka dowolne kości' : 'Koniec rzutów'; g.textContent = v.kub.w.length ? 'Rzuć' : 'Układam'; g.disabled = ruch; $('sk_ile').textContent = v.rzuty ? rz_(v.rzuty) : ''; $('sk_ile').className = ruch ? 'cicho' : ''; }
+    if (!v) return; const f = v.faza, h = $('sk_hi'), g = $('sk_dalej'), kr = $('sk_karty'), ruch = wRuchu(), op = f === 'rzuty' && v.op !== null; let a = '', b = ''; h.className = f; kr.className = f + (op ? ' opis' : ''); kr.hidden = f === 'farby';
+    if (f === 'farby') { const now = kostki().filter(j => da(j).nowa), st = now.filter(j => j > 2).length; a = 'Farby'; b = v.wyb !== null ? 'Wybierz ściankę do zamalowania' : v.zak ? 'Ścianki na wierzchu nie da się zamalować' : st ? (st > 1 ? 'Nowe stalowe kości' : 'Druga stalowa kość') + ': dwie takie same się połączą' : now.length ? 'Nowa kość na stole' : 'Użyj, ile chcesz, na dowolnych kościach'; g.textContent = v.sloje.some(s => s.uz) ? 'Dalej' : 'Nie maluję'; g.disabled = v.sloje.some(s => s.uz && s.uz.leci); }
+    if (f === 'rzuty') { a = v.lacz ? 'Dwie takie same!' : ruch ? 'Kości się toczą' : v.kub.w.length ? kostki().some(j => lezy(j) && (j < 3 || K.p < 6)) ? 'Dorzuć kości albo rzuć kubkiem' : 'Wszystkie kości są w kubku' : v.pol ? msc(K.p) : v.rzuty ? 'Przeciągnij kości do kubka' : 'Koniec rzutów'; g.textContent = v.kub.w.length ? 'Rzuć' : 'Układam'; g.disabled = ruch; $('sk_ile').textContent = v.rzuty ? rz_(v.rzuty) : ''; $('sk_ile').className = ruch ? 'cicho' : ''; }
     if (f === 'uklad') { const pu = [0, 1, 2].some(i => i < PDR.roz && !PDR.r[i]) || !v.wlozyl; a = v.sel[0] === 'p' ? (v.sel === 'p0' ? 'Atak: ' : 'Ratunek: ') + OPISP[PDR.p[+v.sel[1]]][+v.sel[1]] : !pu && ile() > 1 ? 'Przeciągnij kość, żeby zmienić jej miejsce' : PDR.guz ? 'Włóż żywioły do różdżek i pierścieni' : 'Włóż żywioły do różdżek'; g.textContent = 'W drogę'; g.disabled = false; }
     $('sk_ile').hidden = f !== 'rzuty' || !v.rzuty; const H = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}`; if (h.st !== H) h.innerHTML = h.st = H;
-    const Q = [0, 1, 2].filter(otw).map(i => { const r = PDR.r[i], R = reR(i), zl = zlote(i), l = []; if (R) l.push([R.opis, 0], ...(zl ? [['ogromne i mocniejsze', 1]] : [])); else if (!r) l.push(['pusta', 0]); else { if (zl) l.push([LEG[r], 1]); const ob = sasiedzi(i).filter(n => n < ile() && PDR.m[n]); for (const q of new Set(ob.map(n => PDR.m[n]))) l.push([SKROT[q], ob.some(n => PDR.m[n] === q && zlote(3 + n))]); if (!l.length) l.push([W[r].opis, 0]); if (zajetaR(i)) l.push(['to combo ma inna różdżka', 0]); }
-      return `<button data-r="${i}"><i class="${zl ? 'zl' : ''}">${R ? im('re_' + R.id) : r ? `<s style="--n:${RR.indexOf(r)}"></s>` : ''}</i><p><b>${R ? R.nazwa : r ? W[r].nazwa : 'Różdżka'}</b>${spis(l)}</p></button>`; }).join(''); if (kr.st !== Q) { kr.innerHTML = kr.st = Q; if (!kr.hidden) for (const b of kr.children) if (b.lastChild.offsetHeight > 24) b.classList.add('mal'); }
+    const Q = op ? opisK(v.op) : [0, 1, 2].filter(otw).map(i => { const r = PDR.r[i], R = reR(i), zl = zlote(i), l = []; if (R) l.push([R.opis, 0], ...(zl ? [['ogromne i mocniejsze', 1]] : [])); else if (!r) l.push(['pusta', 0]); else { if (zl) l.push([LEG[r], 1]); const ob = sasiedzi(i).filter(n => n < ile() && PDR.m[n]); for (const q of new Set(ob.map(n => PDR.m[n]))) l.push([SKROT[q], ob.some(n => PDR.m[n] === q && zlote(3 + n))]); if (!l.length) l.push([W[r].opis, 0]); if (zajetaR(i)) l.push(['to combo ma inna różdżka', 0]); }
+      return `<button data-r="${i}"><i class="${zl ? 'zl' : ''}">${R ? im('re_' + R.id) : r ? `<s style="--n:${RR.indexOf(r)}"></s>` : ''}</i><p><b>${R ? R.nazwa : r ? W[r].nazwa : 'Różdżka'}</b>${spis(l)}</p></button>`; }).join(''); if (kr.st !== Q) { kr.innerHTML = kr.st = Q; if (!kr.hidden && !op) for (const b of kr.children) if (b.lastChild.offsetHeight > 24) b.classList.add('mal'); }
+  }
+
+  function opisK(j) { // co daje dotknięta kość: nic się przez to nie rzuca
+    const nr = i => { const r = PDR.r[i]; return r ? W[r].nazwa : 'pusta'; }, w = v.kub.w.includes(j), g = da(j).g; let i_, n, l = [], sc = '';
+    if (j > 2) { const m = lampki(g), a = m.filter(i => i < 3 && otw(i)).map(nr), b = m.filter(i => i > 2 && otw(i)).map(i => K.d[i - 3].f[K.d[i - 3].g]).map(r => W[r].nazwa), q = plyta(g, K.p); i_ = q ? `<img src="${q.toDataURL()}" alt="">` : ''; n = 'Stalowa kość'; if (a.length) l.push(`Ulepsza różdżki: ${a.join(', ')}`); if (b.length) l.push(`Ulepsza kości: ${b.join(', ')}`); if (!l.length) l.push('Nic teraz nie ulepsza'); if (K.s.length > 1) l.push('Dwie takie same połączą się w lepszą'); }
+    else { const d = da(j), r = d.f[g], s = q => `<s style="--n:${RR.indexOf(q)}"></s>`; i_ = s(r); n = W[r].nazwa; l = [OBOK[r], `Działa na różdżki: ${[0, 1, 2].filter(i => otw(i) && sasiedzi(i).includes(j)).map(nr).join(', ')}`]; if (zlote(3 + j)) l[0] += '</span><span class="zl">działa mocniej'; sc = `<em>${d.f.filter((_, i) => i !== g).map(s).join('')}</em>`; }
+    return `<i>${i_}</i><p><b>${n}</b>${l.map(q => `<span>${q}</span>`).join('')}${sc}</p>${w ? '<button data-k="0">Wyjmij</button>' : v.rzuty && (j < 3 || K.p < 6) ? '<button data-k="1">Do kubka</button>' : ''}`;
+  }
+
+  /* ---------- rynny: płyn z każdej kości spływa do obu różdżek, na które ona działa ---------- */
+  const DROGI = [[0, 0], [1, 0], [0, 1], [2, 1], [1, 2], [2, 2]].map(([w, j]) => { // łuk na zewnątrz kręgu, od kości do różdżki
+    const A = PZ[3 + j], B = PZ[w], M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], d = Math.hypot(B[0] - A[0], B[1] - A[1]), s = Math.sign((A[1] - B[1]) * (M[0] - 220) + (B[0] - A[0]) * (M[1] - 204)) || 1, q = s * (j > 1 ? .42 : .5), C = [M[0] + (A[1] - B[1]) * q, M[1] + (B[0] - A[0]) * q], P = []; let px = A[0], py = A[1], L = 0;
+    for (let i = 1; i <= 400; i++) { const t = i / 400, u = 1 - t, x = u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], y = u * u * A[1] + 2 * u * t * C[1] + t * t * B[1]; L += Math.hypot(x - px, y - py); if (L >= P.length * 1.6) { if (Math.hypot(x - A[0], y - A[1]) > 38 && Math.hypot(x - B[0], y - B[1]) > 40) P.push([x, y, Math.atan2(y - py, x - px)]); else L = P.length * 1.6; } px = x; py = y; } return { w, j, P }; });
+  const plyny = {}; let rynny = null;
+  function plyn(r) { // malowany szary nurt zabarwiony na kolor żywiołu
+    if (plyny[r]) return plyny[r]; const i = laz('sk_plyn'); if (!i) return null; const e = document.createElement('canvas'); e.width = i.width; e.height = i.height; const g = e.getContext('2d'); g.drawImage(i, 0, 0); const D = g.getImageData(0, 0, e.width, e.height), d = D.data; g.fillStyle = W[r].kol; g.fillRect(0, 0, 1, 1); const c_ = g.getImageData(0, 0, 1, 1).data;
+    for (let n = 0; n < d.length; n += 4) { const l = d[n] / 255; for (let q = 0; q < 3; q++) d[n + q] = l < .66 ? c_[q] * (.3 + 1.06 * l) : c_[q] + (255 - c_[q]) * (l - .66) * 1.9; } g.putImageData(D, 0, 0); return plyny[r] = e;
+  }
+  const wzdluz = (g, im_, P, n0, n1, sz, prz, sk) => { const w = im_.width, h = im_.height, kr = 1.6 * h / sz * sk; for (let n = max(0, n0); n < min(P.length, n1); n++) { const [x, y, a] = P[n], sx = (((n * kr - prz) % (w - kr - 2)) + w - kr - 2) % (w - kr - 2); g.save(); g.translate(x, y); g.rotate(a); g.drawImage(im_, sx, 0, kr + 1, h, -1.1, -sz / 2, 2.5, sz); g.restore(); } };
+  function drogi() {
+    const id = PDR.roz + '_' + ile() + '_' + k.dp, i = laz('sk_rynna'); if (!i) return; const jest = q => otw(q.w) && otw(3 + q.j);
+    if (!rynny || rynny.id !== id) { rynny = document.createElement('canvas'); rynny.id = id; rynny.width = 440 * k.dp; rynny.height = 400 * k.dp; const g = rynny.getContext('2d'); g.scale(k.dp, k.dp); for (const q of DROGI) if (jest(q)) { g.strokeStyle = '#02060a66'; g.lineWidth = 30; g.lineCap = 'round'; g.beginPath(); q.P.forEach(([x, y], n) => n ? g.lineTo(x + 2, y + 4) : g.moveTo(x + 2, y + 4)); g.stroke(); wzdluz(g, i, q.P, 0, 1e9, 27, 0, 1); } }
+    k.drawImage(rynny, 0, 0, 440, 400);
+    DROGI.forEach((q, n) => { const e = v.pl[n]; if (!jest(q) || !e.r || e.a <= e.b) return; const im_ = plyn(e.r); if (!im_) return; const L = q.P.length, zl = zlote(3 + q.j); wzdluz(k, im_, q.P, floor(e.b * L), Math.ceil(e.a * L), 15 + .8 * sin(T * 2.6 + n), T * (zl ? 105 : 62), .62); if (e.a < 1) { const p = q.P[min(L - 1, floor(e.a * L))]; k.fillStyle = W[e.r].kol; k.beginPath(); k.arc(p[0], p[1], 7.5, 0, 7); k.fill(); }
+      if (e.a === 1 && random() < (zl ? .07 : .025)) { const p = q.P[floor(random() * L)]; v.iskry.push({ x: p[0], y: p[1], vx: los(-8, 8), vy: los(-26, -10), t: 0, d: los(.4, .8), r: los(1.4, 2.8), kol: W[e.r].kol }); } });
+  }
+  function drogiRuch(dt) { // nowy żywioł napełnia rynnę od strony kości, a po podniesieniu kości płyn spływa do końca
+    DROGI.forEach((q, n) => { const e = v.pl[n], c_ = v.faza !== 'farby' && lezy(q.j) && !(v.cg && v.cg.leci && v.cg.a === 'k' && v.cg.i === q.j) ? PDR.m[q.j] : null; if (c_ && c_ === e.r && !e.b) e.a = min(1, e.a + dt * 2.2); else if (e.r && e.b < e.a) { e.b = min(e.a, e.b + dt * 4); if (e.a < 1) e.a = min(1, e.a + dt * 2.2); } else { e.r = c_; e.a = e.b = 0; } });
   }
 
   /* ---------- rysowanie ---------- */
@@ -147,9 +176,6 @@ const Stolik = (() => {
 
   function pyl(x, y, n) { for (let i = 0; i < n; i++) { const a = random() * 7, q = los(20, 80); v.iskry.push({ x: x + cos(a) * 16, y: y + 18 + sin(a) * 10, vx: cos(a) * q, vy: sin(a) * q * .6, t: 0, d: los(.25, .5), r: los(3, 7), kol: '#7fb0a8', pyl: 1 }); } }
   function plusk(x, y, kol) { for (let i = 0; i < 16; i++) { const a = random() * 7, q = los(40, 190); v.iskry.push({ x, y, vx: cos(a) * q, vy: sin(a) * q - 50, g: 380, t: 0, d: los(.25, .55), r: los(2, 5.5), kol }); } }
-  function klekso(x, y, kol, z) { // świeża farba wychodzi spod ścianki i spływa
-    k.fillStyle = kol; for (let i = 0; i < 9; i++) { const a = i * .7 + z * 1.7, r = 24 + 5 * sin(z * 3.1 + i * 2.3); k.beginPath(); k.arc(x + cos(a) * r, y + sin(a) * r, 7 + 3 * sin(z + i * 1.9), 0, 7); k.fill(); } for (const [d, h, w] of [[-13, 15, 4], [2, 23, 5], [15, 11, 3.5]]) { k.beginPath(); k.roundRect ? k.roundRect(x + d - w, y + 20, 2 * w, h, w) : k.rect(x + d - w, y + 20, 2 * w, h); k.fill(); }
-  }
   function blysk_(x, y, kol, s) { v.kregi.push({ x, y, t: 0, d: .42, kol, R: 62 * s, bl: 1 }); for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI + random() * .4, q = los(70, 210) * s; v.iskry.push({ x: x + cos(a) * 24, y: y + sin(a) * 24, vx: cos(a) * q, vy: sin(a) * q, t: 0, d: los(.25, .5), r: los(1.8, 3.6), kol: i % 3 ? kol : '#fff3cf' }); } }
 
   const swiatlo = (x, y, r, al) => { const q = k.createRadialGradient(x, y, r * .2, x, y, r); q.addColorStop(0, '#ffdf9a'); q.addColorStop(.55, '#ffc46a66'); q.addColorStop(1, '#ffb04a00'); k.save(); k.globalAlpha *= al; k.fillStyle = q; k.fillRect(x - r, y - r, 2 * r, 2 * r); k.restore(); }; // miękkie światło świecy zamiast obrysu
@@ -178,14 +204,14 @@ const Stolik = (() => {
   }
   function rysuj_(dt) {
     const a = v.a, f = v.faza; k.setTransform(k.dp, 0, 0, k.dp, 0, 0); k.clearRect(0, 0, 440, 764); if (v.trzes > .1) { k.translate(los(-1, 1) * v.trzes * .5, los(-1, 1) * v.trzes * .5); v.trzes *= exp(-12 * dt); }
-    if (a.krag > .01) { k.save(); k.globalAlpha = a.krag; for (let i = 0; i < 6; i++) gniazdo(i, 1); for (let i = 5; i >= 0; i--) gniazdo(i); 
+    if (a.krag > .01) { k.save(); k.globalAlpha = a.krag; drogi(); for (let i = 0; i < 6; i++) gniazdo(i, 1); for (let i = 5; i >= 0; i--) gniazdo(i); 
       for (let n = 0; n < PDR.guz; n++) { const [x, y] = PP[n], p = v.sk[6 + n]; if (p > .02) swiatlo(x, y, 74, p * .85); k.save(); k.translate(x, y - 6 * p); k.scale(1 + .1 * p, 1 + .1 * p); const i = laz('guz' + n); if (i) k.drawImage(i, -43, -43, 86, 86 * i.height / i.width); if (PDR.p[n]) pasek('sk_bryly', RR.indexOf(PDR.p[n]), 10, 0, 0, 50); k.restore(); } k.restore(); }
     // farby: rozłożone kości na suknie i słoiki na desce
-    const s = wsp(o1(a.siatki)), wy = v.wyb !== null && v.sloje[v.wyb]; if (f === 'farby') { for (const j of kostki()) { if (j > 2) continue; const d = da(j), [x, y] = ps(j), p = pom(j); k.save();
+    const s = wsp(o1(a.siatki)), wy = v.wyb !== null && v.sloje[v.wyb]; if (f === 'farby') { for (const j of kostki()) { if (j > 2) continue; const d = da(j), [x, y] = ps(j); k.save();
         if (s > .5) { k.save(); k.globalAlpha *= (s - .5) * 2; const g = k.createRadialGradient(x, y, 30, x, y, 118); g.addColorStop(0, '#021014cc'); g.addColorStop(1, '#02101400'); k.fillStyle = g; k.fillRect(x - 118, y - 84, 236, 168); k.restore(); }
-        const goraS = i => i === d.g && !d.nowa && s > .9 && !p; for (const i of [0, 1, 2, 3, 4, 5].sort((q, w) => goraS(q) - goraS(w))) { const [cx, cy] = kratka(j, i), po = v.pop && v.pop.j === j && v.pop.i === i ? 1 + .32 * sin(PI * o1(v.pop.t / .26)) : 1, m = v.sloje.some(q => q.uz && q.uz.j === j && q.uz.i === i && !q.uz.leci), g = goraS(i), X = x + (cx - x) * s, Y = y + (cy - y) * s - (g ? 4 : 0) - (wy ? 2.5 * sin(T * 6 - i % 3 * .8 - floor(i / 3) * .5) : 0);
-          if (g) cienKosci(X, Y - 6, 6, 40); if (m) klekso(X, Y, W[d.f[i]].kol, j * 6 + i); plasko(j, i, X, Y, 50 * po * (g ? 1.1 : 1) * (.6 + .4 * s)); }
-        if (p && s > .9) obr('sk_kubek', x + 84, y - 54 + 2 * sin(T * 3), 30); k.restore(); }
+        const goraS = i => i === d.g && s > .9; for (const i of [0, 1, 2, 3, 4, 5].sort((q, w) => goraS(q) - goraS(w))) { const [cx, cy] = kratka(j, i), po = v.pop && v.pop.j === j && v.pop.i === i ? 1 + .32 * sin(PI * o1(v.pop.t / .26)) : 1, g = goraS(i), X = x + (cx - x) * s, Y = y + (cy - y) * s - (g ? 4 : 0) - (wy && !g ? 2.5 * sin(T * 6 - i % 3 * .8 - floor(i / 3) * .5) : 0);
+          if (g) cienKosci(X, Y - 6, 6, 40); plasko(j, i, X, Y, 50 * po * (g ? 1.1 : 1) * (.6 + .4 * s)); }
+        k.restore(); }
       v.sloje.forEach((q, n) => { const [x, y] = slojXY(n), w = q.uz ? 0 : 1, sel = v.wyb === n, Y = y + (1 - s) * 60 - (sel ? 12 : 0); k.save(); k.globalAlpha = s; if (sel) swiatlo(x, Y + 10, 84, .8); cienK && k.drawImage(cienK, x - 62, y + 22, 124, 46); k.globalAlpha = s * (w ? 1 : .3); if (v.cg && v.cg.leci && v.cg.a === 's' && v.cg.i === n) k.globalAlpha *= .4;
         pasek('sk_farby', RR.indexOf(q.r), 10, x, Y, sel ? 122 : 114); const i = laz('sk_kosci'); if (i) k.drawImage(i, RR.indexOf(q.r) * 200, 0, 200, 200, x - 24, Y + 3, 48, 48); k.restore(); }); }
     if (a.taca > .01) { TACA.forEach((r, n) => { const [x, y0] = taca(n), ma_ = PDR.runy.includes(r), y = y0 + (1 - wsp(a.taca)) * 60, w = PDR.r.indexOf(r); k.save(); k.globalAlpha = a.taca; k.fillStyle = '#a2583a55'; k.beginPath(); k.arc(x, y + 2.5, 36, 0, 7); k.fill(); const g = k.createRadialGradient(x, y + 12, 8, x, y, 37); g.addColorStop(0, '#321610'); g.addColorStop(.75, '#1d0b08'); g.addColorStop(1, '#0c0403'); k.fillStyle = g; k.beginPath(); k.arc(x, y, 36, 0, 7); k.fill(); // wgłębienie w desce
@@ -195,7 +221,7 @@ const Stolik = (() => {
     const l = kostki().filter(j => v.ko[j].stan !== 'siatka' && v.ko[j].stan !== 'kubek').map(j => { const o = v.ko[j], P = { j, x: o.x, y: o.y, H: 0, R: Rf(da(j).g), s: BOK, al: 1, g: 0 };
       if (o.stan === 'sklada' && j < 3) { const u = wsp(o1(o.t / .22)); P.siatka = 1 - u; } if (o.stan === 'sunie') { const u = wsp(o1(o.t / .3)), [x, y] = mj(j); P.x = o.x0 + (x - o.x0) * u; P.y = o.y0 + (y - o.y0) * u; P.H = 26 * sin(PI * u); }
       if (o.stan === 'skok') { const u = o1(o.t / .36); P.x = o.x0 + (KUB[0] - o.x0) * u; P.y = o.y0 + (KUB[1] - 26 - o.y0) * wsp(u) + 34 * max(0, u - .8) * 5; P.H = 150 * sin(PI * min(1, u * 1.02)); P.R = razy(przewrot([cos(o.os), sin(o.os)], u * 6), P.R); P.s = BOK * (1 - .32 * u); P.g = 2; P.sk = u; }
-      if (o.stan === 'rzut' && o.t >= 0) { const q = lot(o, j); Object.assign(P, q); P.g = 1; P.s = BOK * min(1, .7 + o.t * 1.6); if (q.kon) P.kon = 1; } else if (o.stan === 'rzut') P.al = 0; if (v.cg && v.cg.leci && v.cg.a === 'k' && v.cg.i === j) { P.x = v.cg.px; P.y = v.cg.py; P.H = 22; P.g = 3; } if (v.lacz && j > 2 && v.lacz.t > 0) { const u = o1(v.lacz.t / .55), z = u < .4 ? -16 * sin(PI * u / .4) : 36 * ((u - .4) / .6) ** 2, n = j > 3 ? -1 : 1; P.x = S2[j - 3][0] + n * z; P.H = 46 * sin(PI * min(1, u * 1.05) * .5); P.R = razy(Rz(n * u * u * 9), P.R); P.g = 2; } const h = wol.indexOf(j); if (h >= 0) { const u = (T * .8 - h * .2) % 1.6; if (u > 0 && u < .26) P.H = 15 * sin(PI * u / .26); } if (f === 'uklad' && v.kSel === j) { P.H = 17 + 2 * sin(T * 4); P.lit = 1; } return P; }).sort((p, q) => p.g - q.g || p.y - q.y);
+      if (o.stan === 'rzut' && o.t >= 0) { const q = lot(o, j); Object.assign(P, q); P.g = 1; P.s = BOK * min(1, .7 + o.t * 1.6); if (q.kon) P.kon = 1; } else if (o.stan === 'rzut') P.al = 0; if (v.cg && v.cg.leci && v.cg.a === 'k' && v.cg.i === j) { P.x = v.cg.px; P.y = v.cg.py; P.H = 22; P.g = 3; } if (v.lacz && j > 2 && v.lacz.t > 0) { const u = o1(v.lacz.t / .55), z = u < .4 ? -16 * sin(PI * u / .4) : 36 * ((u - .4) / .6) ** 2, n = j > 3 ? -1 : 1; P.x = S2[j - 3][0] + n * z; P.H = 46 * sin(PI * min(1, u * 1.05) * .5); P.R = razy(Rz(n * u * u * 9), P.R); P.g = 2; } const h = wol.indexOf(j); if (h >= 0) { const u = (T * .8 - h * .2) % 1.6; if (u > 0 && u < .26) P.H = 15 * sin(PI * u / .26); } if (f === 'uklad' && v.kSel === j || f === 'rzuty' && v.op === j && o.stan === 'lezy') { P.H = 17 + 2 * sin(T * 4); P.lit = 1; } return P; }).sort((p, q) => p.g - q.g || p.y - q.y);
     for (const P of l) if (P.al && !P.siatka) cienKosci(P.x, P.y, P.H, P.s, P.sk ? 1 - P.sk : 1); for (const P of l) { if (!P.al) continue; if (P.siatka) { for (let i = 0; i < 6; i++) if (i !== da(P.j).g) { const [cx, cy] = kratka(P.j, i); plasko(P.j, i, P.x + (cx - P.x) * P.siatka, P.y + (cy - P.y) * P.siatka, 50); } const [cx, cy] = kratka(P.j, da(P.j).g); plasko(P.j, da(P.j).g, P.x + (cx - P.x) * P.siatka, P.y + (cy - P.y) * P.siatka, 50 + 12 * (1 - P.siatka)); continue; }
       if (P.lit) swiatlo(P.x, P.y, 66, .8); rysKosc(P.j, P.R, P.x, P.y, P.H, P.s); if (P.sk > .72) kubekRys(1); }
     for (const P of l) if (P.kon) padlo(P.j);
@@ -215,8 +241,8 @@ const Stolik = (() => {
     if (f === 'farby') a.siatki = min(1, a.siatki + dt / .4); ku('krag', f === 'farby' ? 0 : 1); ku('kubek', f === 'rzuty' ? 1 : 0); ku('taca', f === 'uklad' ? 1 : 0); if (v.pop && (v.pop.t += dt) > .3) v.pop = null;
     for (let i = 0; i < 6; i++) if (v.zl[i] && !zlote(i)) v.zl[i] = max(0, v.zl[i] - dt * 5); // zgaszone lampki
     for (let i = 0; i < 8; i++) { const g = v.cg && v.cg.leci ? v.cg : null, id = i > 5 ? 'p' + (i - 6) : i > 2 ? 'k' + (i - 3) : 'r' + i, moze = g && (id[0] === 'k' ? g.a === 'k' && 'k' + g.i !== id : id[0] === 'r' ? g.a === 'e' || g.a === 'r' : g.a === 'e'), c = f !== 'uklad' ? 0 : g ? !moze ? 0 : g.nad === id ? 1.5 : .45 + .2 * sin(T * 6) : v.sel === id ? 1 : 0; v.sk[i] += (c - v.sk[i]) * min(1, dt * 14); }
-    kubekRuch(dt); if (v.lacz && (v.lacz.t += dt) > .55) polacz();
-    for (const j of kostki()) { const o = v.ko[j]; o.t += dt; if (o.stan === 'sklada' && o.t > .24) { if (o.po === 'kubek') { doKubka(j, .1 * v.mus.indexOf(j)); teksty(); } else { Object.assign(o, { stan: 'sunie', t: 0, x0: o.x, y0: o.y }); } } if (o.stan === 'sunie' && o.t > .3) { const [x, y] = mj(j); Object.assign(o, { stan: 'lezy', x, y }); dzw('stuk', .8); zgraj(); if (j > 2 && f === 'rzuty') zar(j); if (f === 'uklad') { if (!wRuchu()) poKlocku(); } else teksty(); } if (o.stan === 'skok' && o.t > .36) { o.stan = 'kubek'; dzw('stuk', .9); v.kub.vs = 5.5; teksty(); } }
+    drogiRuch(dt); kubekRuch(dt); if (v.lacz && (v.lacz.t += dt) > .55) polacz();
+    for (const j of kostki()) { const o = v.ko[j]; o.t += dt; if (o.stan === 'sklada' && o.t > .24) Object.assign(o, { stan: 'sunie', t: 0, x0: o.x, y0: o.y }); if (o.stan === 'sunie' && o.t > .3) { const [x, y] = mj(j); Object.assign(o, { stan: 'lezy', x, y }); dzw('stuk', .8); zgraj(); if (j > 2 && f === 'rzuty') { zar(j); para(); } if (f === 'uklad') { if (!wRuchu()) poKlocku(); } else teksty(); } if (o.stan === 'skok' && o.t > .36) { o.stan = 'kubek'; dzw('stuk', .9); v.kub.vs = 5.5; teksty(); } }
     const q = v.kub; q.t += dt; if (q.juz && q.stan === 'zbiera' && q.ost > 1e8 && q.w.every(j => v.ko[j].stan === 'kubek')) q.ost = q.t; if (q.stan === 'zbiera' && q.t > q.ost) { if (floor((q.t - q.ost) * 13) !== floor((q.t - q.ost - dt) * 13)) dzw('stuk', .7 + random() * .3); if (q.t - q.ost > (q.w.length > 1 ? 1 : .8)) wysyp(); } if (q.stan === 'rzuca' && q.t > .8) { q.stan = 'pusty'; }
     for (const [n, l] of [['iskry'], ['kregi'], ['loty']]) { for (const e of v[n]) { e.t += dt; if (e.vx !== undefined) { e.x += e.vx * dt; e.y += e.vy * dt; if (e.g) e.vy += e.g * dt; } } const kon = v[n].filter(e => e.t >= e.d); v[n] = v[n].filter(e => e.t < e.d); if (n === 'loty') for (const e of kon) e.f(); } rysuj_(dt);
   }
@@ -225,7 +251,7 @@ const Stolik = (() => {
   const pkt = e => { const r = c.getBoundingClientRect(), s = r.width / 440; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; }, blisko = (x, y, [a, b], r) => hypot(a - x, b - y) < r;
   function co(x, y) { // co leży pod palcem
     if (v.faza === 'farby') { for (const j of kostki()) if (j < 3) for (let i = 0; i < 6; i++) { const [a, b] = kratka(j, i); if (abs(a - x) < 27 && abs(b - y) < 27) return { a: 'f', j, i }; } for (let n = 0; n < v.sloje.length; n++) { const [a, b] = slojXY(n); if (abs(a - x) < 62 && abs(b - y) < 56) return { a: 's', i: n }; } return null; }
-    if (v.faza === 'rzuty' && v.kub.w.length && abs(x - KUB[0]) < 68 && y > 372 && y < 520) return { a: 'kub' };
+    if (v.faza === 'rzuty' && (v.kub.w.length || v.op !== null) && abs(x - KUB[0]) < 68 && y > 372 && y < 520) return { a: 'kub' };
     const kk = kostki().filter(j => lezy(j) || wyjma(j)).map(j => [hypot(mj(j)[0] - x, mj(j)[1] - y), j]).sort((a, b) => a[0] - b[0])[0]; if (kk && kk[0] < 44) return { a: 'k', i: kk[1] }; if (v.faza !== 'uklad') return null;
     for (let n = 0; n < PDR.guz; n++) if (blisko(x, y, PP[n], 48)) return { a: 'p', i: n }; for (let i = 0; i < PDR.roz; i++) if (blisko(x, y, PZ[i], 57)) return { a: 'r', i }; for (let n = 0; n < 10; n++) if (blisko(x, y, taca(n), 41) && PDR.runy.includes(TACA[n])) return { a: 'e', i: TACA[n] }; return null;
   }
@@ -233,15 +259,15 @@ const Stolik = (() => {
   function stuknij(q) {
     if (q.a === 's') { const s = v.sloje[q.i]; if (s.uz) { if (!s.uz.leci) { zmyj(s); teksty(); } return; } v.wyb = v.wyb === q.i ? null : q.i; dzw('kulka'); return teksty(); }
     if (q.a === 'f') { if (v.wyb !== null) return maluj(v.wyb, q.j, q.i); const s = v.sloje.find(e => e.uz && !e.uz.leci && e.uz.j === q.j && e.uz.i === q.i); if (s) { zmyj(s); return teksty(); } const w = v.sloje.findIndex(e => !e.uz); if (w >= 0 && v.sloje.filter(e => !e.uz).length === 1) maluj(w, q.j, q.i); else dzw('stuk', .6); return; }
-    if (q.a === 'kub') return rzucKubkiem(); if (q.a === 'k') { if (v.faza === 'rzuty') return wyjma(q.i) ? wyjmij(q.i) : rzuc(q.i); if (q.i > 2) return; if (v.kSel === undefined || v.kSel === null) v.kSel = q.i; else { const a = v.kSel; v.kSel = null; if (a !== q.i) return zamien(a, q.i); } dzw('kulka'); return; }
+    if (q.a === 'kub') return v.op !== null && lezy(v.op) ? rzuc(v.op) : rzucKubkiem(); if (q.a === 'k') { if (v.faza === 'rzuty') { if (wRuchu()) return; v.op = v.op === q.i ? null : q.i; dzw('kulka'); return teksty(); } if (q.i > 2) return; if (v.kSel === undefined || v.kSel === null) v.kSel = q.i; else { const a = v.kSel; v.kSel = null; if (a !== q.i) return zamien(a, q.i); } dzw('kulka'); return; }
     if (q.a === 'r' || q.a === 'p') { v.sel = q.a + q.i; v.kSel = null; dzw('kulka'); return teksty(); } if (q.a === 'e') wsadz(q.i, v.sel);
   }
   function podepnij() {
-    const e = $('sk_c'); e.addEventListener('pointerdown', z => { if (!v || v.cg || z.button) return; const [x, y] = pkt(z), q = co(x, y); if (!q) { if (v.wyb !== null) { v.wyb = null; teksty(); } return; } v.cg = { ...q, id: z.pointerId, x, y, px: x, py: y, leci: 0 }; try { e.setPointerCapture(z.pointerId); } catch (_) {} });
-    e.addEventListener('pointermove', z => { const g = v && v.cg; if (!g || g.id !== z.pointerId) return; const [x, y] = pkt(z), moze = g.a === 's' ? !v.sloje[g.i].uz : v.faza === 'rzuty' ? g.a === 'k' && lezy(g.i) && v.rzuty && !wRuchu() && (g.i < 3 || K.p < 6) : v.faza === 'uklad' && (g.a === 'e' || g.a === 'r' && PDR.r[g.i] || g.a === 'k' && g.i < 3); if (!g.leci && moze && hypot(x - g.x, y - g.y) > 9) { g.leci = 1; if (g.a === 's') { v.wyb = g.i; teksty(); } dzw('kulka'); } g.px = x; g.py = y - 24; if (g.leci) { const n = cel(g.px, g.py, g.a); g.nad = n; } });
+    const e = $('sk_c'); e.addEventListener('pointerdown', z => { if (!v || v.cg || z.button) return; const [x, y] = pkt(z), q = co(x, y); if (!q) { if (v.wyb !== null || v.op !== null) { v.wyb = v.op = null; teksty(); } return; } v.cg = { ...q, id: z.pointerId, x, y, px: x, py: y, leci: 0 }; try { e.setPointerCapture(z.pointerId); } catch (_) {} });
+    e.addEventListener('pointermove', z => { const g = v && v.cg; if (!g || g.id !== z.pointerId) return; const [x, y] = pkt(z), moze = g.a === 's' ? !v.sloje[g.i].uz : v.faza === 'rzuty' ? g.a === 'k' && lezy(g.i) && v.rzuty && !wRuchu() && (g.i < 3 || K.p < 6) : v.faza === 'uklad' && (g.a === 'e' || g.a === 'r' && PDR.r[g.i] || g.a === 'k' && g.i < 3); if (!g.leci && moze && hypot(x - g.x, y - g.y) > 9) { g.leci = 1; if (v.op !== null) { v.op = null; teksty(); } if (g.a === 's') { v.wyb = g.i; teksty(); } dzw('kulka'); } g.px = x; g.py = y - 24; if (g.leci) { const n = cel(g.px, g.py, g.a); g.nad = n; } });
     const pusc = z => { const g = v && v.cg; if (!g || g.id !== z.pointerId) return; if (z.type === 'pointercancel') { v.cg = null; v.wyb = null; return teksty(); } if (!g.leci) { v.cg = null; return stuknij(g); } const n = cel(g.px, g.py, g.a) || cel(...pkt(z), g.a);
       if (g.a === 's') { v.cg = null; if (n) maluj(g.i, n.j, n.i); else { v.wyb = null; teksty(); } return; } if (g.a === 'k' && v.faza === 'rzuty') { const o = v.ko[g.i]; v.cg = null; if (g.py > 330) { o.x = g.px; o.y = g.py; return rzuc(g.i); } Object.assign(o, { stan: 'sunie', t: 0, x0: g.px, y0: g.py }); return teksty(); } if (g.a === 'k') { if (n && +n[1] !== g.i) zamien(g.i, +n[1]); else { const o = v.ko[g.i]; Object.assign(o, { stan: 'sunie', t: 0, x0: g.px, y0: g.py }); } v.cg = null; return; } v.cg = null; if (n) { v.sel = n; wsadz(g.a === 'e' ? g.i : PDR.r[g.i], n); } }; e.addEventListener('pointerup', pusc); e.addEventListener('pointercancel', pusc);
-    $('sk_dalej').onclick = dalej_; $('sk_karty').onclick = z => { const b = z.target.closest('button'); if (b && v && v.faza === 'uklad') { v.sel = 'r' + b.dataset.r; dzw('kulka'); teksty(); } };
+    $('sk_dalej').onclick = dalej_; $('sk_karty').onclick = z => { const q = z.target.closest('[data-k]'); if (q && v && v.op !== null) return +q.dataset.k ? rzuc(v.op) : wyjma(v.op) && wyjmij(v.op); const b = z.target.closest('button'); if (b && b.dataset.r && v && v.faza === 'uklad') { v.sel = 'r' + b.dataset.r; dzw('kulka'); teksty(); } };
     $('sk_ksiega').onclick = () => { if (!v || wRuchu() && v.faza === 'rzuty') return; $('stolik').hidden = true; otworzOferte('ksiega', () => { tryb = 'stolik'; $('stolik').hidden = false; teksty(); }); }; addEventListener('resize', () => { if (v) rozmiar_(); });
   }
   function dalej_() { if (!v || $('sk_dalej').disabled) return; if (v.faza === 'farby') doRzutow(); else if (v.faza === 'rzuty') { if (v.kub.w.length) rzucKubkiem(); else if (!wRuchu()) doRozdzek(); } else zejdz(); }
@@ -250,10 +276,10 @@ const Stolik = (() => {
   function naPlanszy(o) { // stół spada na polanę tak jak ognisko; po odejściu świeca gaśnie, a kubek leży do góry dnem
     if (o.t < 0) return; const q = min(1, o.t / .34), z = (1 - q * q) * 330, i = laz(o.gas !== null && S.t > o.gas ? 'sk_stol1' : 'sk_stol0'); if (!i) return; const w = 112, h = w * i.height / i.width; g.globalAlpha = min(1, o.t / .12); g.drawImage(i, o.x - w / 2, o.y + 26 - z - h, w, h); g.globalAlpha = 1;
   }
-  const czytaj_ = () => { try { const s = JSON.parse(store.get('fig_kosci') || 'null'); return s && s.kosci && !s.koniec && KRAINY[s.kr] && KRAINY[s.kr].m[s.nr] ? s : null; } catch (e) { return null; } };
+  const czytaj_ = () => { try { const s = JSON.parse(store.get('fig_kosci') || 'null'); return s && s.kosci && !s.koniec && KRAINY[s.kr] && KRAINY[s.kr].m[s.nr] ? (s.guz = 0, s) : null; } catch (e) { return null; } };
   const podrozK = od => podroz(!od && czytaj_() || { ...nowaPdr(), test: 1, kosci: nowy() });
   function sam() { // od razu stół z połowy drogi: wszystkie żywioły i miejsca, a stalowe kości dopiero przychodzą
-    const s = stanNa(3, 4); Object.assign(s, { okno: 1, runy: [...RUNY], r: tasuj([...RUNY]).slice(0, 3), m: [null, null, null], p: ['kamien', 'swiatlo'], roz: 3, ob: 3, guz: 2, mie: {}, czysta: 0, przeb: 0, prz: [], prp: {}, ile: 999, ksiega: [], kosci: nowy() });
+    const s = stanNa(3, 4); Object.assign(s, { okno: 1, runy: [...RUNY], r: tasuj([...RUNY]).slice(0, 3), m: [null, null, null], p: [null, null], roz: 3, ob: 3, guz: 0, mie: {}, czysta: 0, przeb: 0, prz: [], prp: {}, ile: 999, ksiega: [], kosci: nowy() });
     s.kosci.d = [0, 1, 2].map(() => ({ ...kosc(RUNY), nowa: 0 })); s.kosci.n = 6;
     podroz(s).then(() => { const t = setInterval(() => { if (PDR !== s) return clearInterval(t); if (tryb === 'gra' && S.ogn && !S.pokaz && !S.stoj) { clearInterval(t); otworz(); } }, 200); });
   }
