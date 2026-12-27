@@ -146,7 +146,7 @@ const Stolik = (() => {
 
   function kubekRys(front) { // stojący kubek; front = sama przednia ścianka, żeby kość wpadała do środka
     const a = v.a.kubek; if (a < .02) return; const q = v.kub, [x, y] = KUB, dy = (1 - wsp(a)) * 220, rz = q.stan === 'rzuca'; if (rz && front) return; k.save(); k.globalAlpha = min(1, a * 2);
-    if (rz) { const u = o1(q.t / .1), w = o1((q.t - .42) / .22), kat = -.76 * (1 - w) * u, i = laz(w > .5 ? 'sk_kubek' : 'sk_kubek_p'); k.translate(x, y + dy - 14 * u * (1 - w)); if (i) { if (w > .5) k.drawImage(i, -43, -56, 86, 86 * i.height / i.width); else { k.rotate(kat); k.drawImage(i, -61, -62, 122, 122 * i.height / i.width); } } k.restore(); return; }
+    if (rz) { const u = o1(q.t / .1), w = o1((q.t - .42) / .22), kat = -.18 * u - .4 * w, i = laz(w > .5 ? 'sk_kubek' : 'sk_kubek_p'); k.translate(x, y + dy - 26 * u * (1 - w)); if (i) { if (w > .5) k.drawImage(i, -43, -56, 86, 86 * i.height / i.width); else { k.rotate(kat); k.drawImage(i, -57, -61, 114, 114 * i.height / i.width); } } k.restore(); return; }
     const sh = q.stan === 'zbiera' && q.t > q.ost, w = sh ? sin(q.t * 46) : 0; k.translate(x + w * 5, y + dy + (sh ? -10 - 5 * abs(cos(q.t * 46)) : 0)); k.rotate(w * .13); let i = laz('sk_kubek'); if (i && front) { if (!przod) { przod = document.createElement('canvas'); przod.width = i.width; przod.height = i.height; const g = przod.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 0, i.width, 62); g.beginPath(); g.ellipse(153, 62, 121, 62, 0, 0, 7); g.fill(); } i = przod; } if (i) k.drawImage(i, -43, -56, 86, 86 * i.height / i.width); k.restore();
   }
   function gniazdo(i) {
