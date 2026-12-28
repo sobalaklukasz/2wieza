@@ -12,6 +12,10 @@ Tła trzech wersji menu do wyboru, 846×1832, bez logo i przycisków. Wybrane tr
 2. `menu13_tlo_2.png`: Figurki na planszy
 3. `menu13_tlo_3.png`: Mag siedzi na kości
 
+## `obrazy/`
+
+Namalowane obrazy na zapas, z podglądem w każdym folderze: [`obrazy/README.md`](obrazy/README.md).
+
 ## Na wierzchu
 
 - `pub.sh`: publikacja nowej wersji gry
@@ -24,7 +28,7 @@ Tła trzech wersji menu do wyboru, 846×1832, bez logo i przycisków. Wybrane tr
 - `mA*.py`: mag Podróży (ciało, zęby, różdżki); `mB2.py`, `mB3.py`: postacie Egzaminu; `glowy.py`: głowy postaci
 - `las5.py`: arena lasu; `ubiera.js`: ubieranie maga; `menu10.py`, `menu13.py`, `mag6.py`: makiety
 
-Potrzebują oryginalnych obrazów `k_N.png`, których w repo nie ma, więc działają od razu tylko dla nowych malowań; dla starych są wzorem. `mB3.py` szuka też starych różdżek w `stare/figurki/g/`. Można je wyjąć z historii (z głównego katalogu repo):
+Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako `N_nazwa.webp`: skopiować tu i zapisać jako `k_N.png`. Pozostałych w repo nie ma. `mB3.py` szuka też starych różdżek w `stare/figurki/g/`. Można je wyjąć z historii (z głównego katalogu repo):
 
     mkdir -p figurki/robocze/grafiki/stare
     git archive d7e3abf figurki/g | tar -x -C figurki/robocze/grafiki/stare

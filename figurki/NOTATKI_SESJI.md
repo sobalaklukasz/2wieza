@@ -194,8 +194,8 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 
 ## 8. Pliki robocze
 
-W `robocze/` (opis w `robocze/README.md`) są: tła trzech wersji menu, skrypty do malowania i wycinania grafik, boty do mierzenia balansu oraz nuty i instrumenty, z których powstała muzyka. Gra z tego folderu nie korzysta.
+W `robocze/` (opis w `robocze/README.md`) są: tła trzech wersji menu, 268 namalowanych obrazów na zapas (`robocze/obrazy/`, z podglądami; większość nieużyta w grze), skrypty do malowania i wycinania grafik, boty do mierzenia balansu oraz nuty i instrumenty, z których powstała muzyka. Gra z tego folderu nie korzysta.
 
-Nie ma w repo, zostało tylko na pierwszym komputerze w folderze tymczasowym: oryginalne obrazy z malowania (około 450) i polecenia do nich oraz jednorazowe skrypty poprawek, które są już wprowadzone w kodzie. Przeróbka starej grafiki bez oryginału oznacza pracę na gotowym pliku z `g/` albo malowanie od nowa.
+Nie ma w repo, zostało tylko na pierwszym komputerze w folderze tymczasowym: pozostałe obrazy z malowania (około 190, głównie powtórki i poprawki), polecenia do nich oraz jednorazowe skrypty poprawek, które są już wprowadzone w kodzie. Przeróbka starej grafiki bez oryginału oznacza pracę na gotowym pliku z `g/` albo malowanie od nowa.
 
 Raporty i makiety w formie stron są na koncie autora w claude.ai, w artefaktach.
