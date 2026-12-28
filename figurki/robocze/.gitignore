@@ -6,6 +6,7 @@ __pycache__/
 grafiki/*.png
 grafiki/*.jpg
 grafiki/art/
+grafiki/areny/
 grafiki/stare/
 grafiki/menu1*/
 grafiki/mag*/

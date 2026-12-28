@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-28, na stronie jest **v201**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-28, na stronie jest **v202**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -8,7 +8,6 @@ Stan na 2026-12-28, na stronie jest **v201**. Dokument jest dla kolejnej sesji n
 
 ## 1. Co czeka
 
-- **Wygląd aren (makiety z 2026-12-28, czekają na wybór autora, nic nie jest w grze):** 1 pień drwala (las), 2 cmentarz przy pełni, 3 smok pod lodem (jaskinia), 4 mapa gwiazd (świątynia), 5 wyspa na bagnie, 6 arena nad przepaścią, 7 las w burzy, 8 stół do gry, 9 sala egzaminacyjna, 10 obóz hordy. Moja propozycja: 1–5 jako drugi wygląd areny w każdej krainie, 9 na bossa w Egzaminie. Obrazy tylko na drugim komputerze: `robocze/grafiki/k_811`–`k_820.png` i `areny_*.jpg` (poza gitem), polecenia do malowania w `robocze/grafiki/areny_maluj.py`.
 **Na decyzję autora**
 
 1. **Menu główne i ekran ładowania**, trzy makiety „menu13” (ta sama scena co dziś, z drobnymi akcentami planszówki):
@@ -27,6 +26,7 @@ Stan na 2026-12-28, na stronie jest **v201**. Dokument jest dla kolejnej sesji n
 
 **Na ocenę autora po zagraniu**
 
+- dziesięć nowych wyglądów aren (v202), nie były oglądane na iPhonie;
 - czterej nowi magowie (Żarosław, Sztormir, Neonidas, Rąbisław): umiejętności, spadające drzewo, disco;
 - twarze Drzemisławy, Blefomira, Pechosława, Zmarzliny i Dukaty, trzecia wersja;
 - szop z młotem w łapach, kamienne kości klątwy z ikonkami, wir wiatru tylko na podłodze;
@@ -125,7 +125,8 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Po przejściu Podróży głównym, złotym przyciskiem menu jest Egzamin, a Podróż schodzi pod niego (autor, 2026-12-28). Zaczęty egzamin: na złotym jest „Wróć do egzaminu” (`menuEgz`).
 - Okna mają stałą wysokość, nic się nie przesuwa przy dwóch liniach tekstu.
 - Opisy krótkie, pełne zdania mówiące, co się dzieje, najwyżej dwie linie.
-- Rogi ekranu to zawsze gałęzie drzew pasujące do krainy.
+- Rogi ekranu to zawsze gałęzie drzew pasujące do krainy. Wyjątek od v202: stół do gry i sala egzaminacyjna, bo na wybranych makietach gałęzi nie było.
+- **Dziesięć wyglądów aren** (autor, 2026-12-28: „Wszystkie 10” z makiet), moduł `areny.js`. Gdzie który stoi, to mój wybór: las 3 pień drwala, 6 obóz hordy, boss las w burzy; bagno 3, 6 i boss wyspa na bagnie; jaskinia 3, 6 i boss smok pod lodem; cmentarz 3, 6 i boss cmentarz przy pełni; świątynia 3 i 7 arena nad przepaścią, 5 i boss mapa gwiazd. Egzamin: pierwsza arena jak wylosowana kraina (w lesie na zmianę pień i burza, w świątyni gwiazdy i przepaść), druga to obóz przy Hordzie, a poza tym co drugi egzamin stół do gry; boss zawsze w sali egzaminacyjnej. Wyzwanie dnia: druga arena jak kraina, boss w sali. Zmienia się tylko wygląd: kształt areny, przejścia i zasady walki są te same.
 - Bez podświetlania obrysem w jednym kolorze: przedmiot się podnosi i pada na niego światło.
 
 **Styl**
@@ -155,6 +156,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `egzamin.js` | cały tryb Egzamin i wyzwania dnia |
 | `magowie.js` | czterej nowi magowie: `Moce` (umiejętności i ich rysowanie), `USTA` (gdzie mają usta), `KAPEL` (o ile przesunąć rzeczy na kapeluszu) |
 | `komisja.js` | Egzamin przed komisją: kości, układy, areny na czas, oceny, poprawka |
+| `areny.js` | dziesięć wyglądów aren: tabela `WYG` (wielka rzecz nad górnym brzegiem, drobne rzeczy między drzewami, własna podłoga i otoczenie), `NAK` (rysunki na ziemi), `SWIATLA`, deszcz i błyskawica. Miejsce dostaje wygląd polem `wyg` w `krainy.js`, `komisja.js` albo `egzamin.js` |
 | `kupcy.js` | kupcy i minigry |
 | `rzeczy.js`, `sklep.js` | lista rzeczy i efektów; zakładanie i rysowanie na magu |
 | `opcje.js` | opcje, sterowanie, ekran pauzy |
@@ -170,7 +172,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=201` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=202` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -179,7 +181,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 201 202 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 202 203 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
@@ -236,6 +238,7 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 | `szop_mlot` | trzy pozy szopa: czeka, zamach, uderzenie |
 | `zy_*` | żywioły leżące na planszy |
 | `t_*`, `no_*` | rzeczy: ikona i wersja na postaci |
+| `ar_*` | wyglądy aren: `_0` wielka rzecz (900 px), `_1`–`_6` drobne rzeczy, `ar_woda/niebo/blat/parkiet` otoczenie, `ar_bloto/deska/parkiet` podłoga, `ar_szkielet/mapa` rysunki na ziemi, `ar_klif` skała pod kaflami; wczytują się tylko te z bieżącej mapy. Skrypty `robocze/grafiki/areny_*.py`, oryginały w `robocze/grafiki/areny/` (poza gitem) |
 | `ps_*` | kupcy i ich minigry |
 | `lad0`–`lad4`, `menu`, `final` | ekrany ładowania krain, menu, zakończenie |
 
