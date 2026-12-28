@@ -251,7 +251,7 @@ function podepnij() {
 const miejsce = () => S.mapa.find(p => jest(p)) || S.mapa[S.nr];
 function nast(id) { PDR.kup ||= losuj(); if (!id) { PDR.kup.push(PDR.kup.shift()); id = PDR.kup[0]; } const p = miejsce(); PDR.skl[kluczM(p)] = { id, pol: polka(p), gry: GIER, dar: 0, wer: 6 }; otworz(p); }
 function sam(id) { // z menu prosto do wybranego kupca, z zapasem złota
-  const s = stanNa(0, 8); Object.assign(s, { okno: 1, runy: [...RUNY], r: ['piorun', 'ogien', 'zimno'], m: [null, null, null], p: [null, null], roz: 3, ob: 3, guz: 0, mie: {}, prz: [], prp: {}, skl: {}, zet: 0, ile: 999, ksiega: [], kosci: Stolik.nowy(), kup: [id, ...tasuj(KUPCY.map(k => k.id).filter(k => k !== id))] });
+  const s = stanNa(0, 8); Object.assign(s, { okno: 1, runy: [...RUNY], r: ['piorun', 'ogien', 'zimno'], m: [null, null, null], p: [null, null], roz: 3, ob: 3, guz: 0, mie: {}, prz: [], prp: {}, skl: {}, zet: 999, ile: 999, ksiega: [], kosci: Stolik.nowy(), kup: [id, ...tasuj(KUPCY.map(k => k.id).filter(k => k !== id))] });
   podroz(s).then(() => { grzej(id); const t = setInterval(() => { if (PDR !== s) return clearInterval(t); if (tryb === 'gra' && S.mapa && !S.pokaz) { clearInterval(t); for (const o of S.rzeczy) if (o.sklep) o.byl = 1; nast(id); } }, 60); });
 }
 return { otworz, zamknij, wroc, schowaj, podepnij, grzej, losuj, kto, jest, krainy, mowa, sam, nast, KUPCY, stoj: 0, _: { P, klatka, zagraj, get G() { return G; }, get s() { return { ek, zysk, wyb, kon, st, K: K && K.id }; }, set ek(v) { ek = v; }, set zysk(v) { zysk = v; }, set kon(v) { kon = v; } } };
