@@ -26,6 +26,7 @@ Namalowane obrazy na zapas, z podglądem w każdym folderze: [`obrazy/README.md`
 - `maluj.sh`: malowanie obrazów przez Codex CLI
 - `tnij.py`: wycinanie z tła, kości klątwy i szop z młotem
 - `mA*.py`: mag Podróży (ciało, zęby, różdżki); `mB2.py`, `mB3.py`: postacie Egzaminu; `glowy.py`: głowy postaci
+- `pom4.py`, `nowi4.py`, `broda4.py`, `drzewo4.py`: czterej nowi magowie, żarząca się broda i jej siwy dół (z namalowanego `k_791`; `k_792`–`k_796` to makiety, których autor nie wybrał), drzewo, topór i kula disco (bez cv2, zapisują do `mag4/`); `oczy4.py` wkleja Neonidasowi oczy z `k_740` (wynik `k_747`, przed `nowi4.py`); `wlosy4.py` robi trzy etapy rudych włosów Sztormira i potworka w dwóch pozach (po `nowi4.py`); `postacie4.py` dokłada ich głowy i kopiuje wszystko do `g/`. Oryginały `k_70*`–`k_77*.png` są tylko na komputerze autora: to wizerunki prawdziwych osób, zdjęć nie wrzucać do repo
 - `spod.py`: mierzy podstawki figurek do cieni (tabela `SPOD` w `gra.js`)
 - `las5.py`: arena lasu; `ubiera.js`: ubieranie maga; `menu10.py`, `menu13.py`, `mag6.py`: makiety
 
@@ -47,4 +48,4 @@ Boty pisane były dla wcześniejszych wersji. Po zmianie zasad trzeba je sprawdz
 
 ## `muzyka/`
 
-Utwory liczone od zera w Pythonie: `instr.py` instrumenty, `silnik.py` składanie i pogłos, `utwory.py` nuty, `koduj.ps1` zapis do formatu gry (Windows), `barwa.py`, `zgrzyty.py`, `proba.py` pomiary.
+Utwory liczone od zera w Pythonie: `instr.py` instrumenty, `silnik.py` składanie i pogłos, `utwory.py` nuty, `koduj.ps1` zapis do formatu gry (Windows), `disco.py` muzyka na umiejętność Neonidasa (własne instrumenty, 120 uderzeń na minutę jak taniec, cztery części po 3 s co 4 s w jednym pliku; zapis przez ffmpeg), `barwa.py`, `zgrzyty.py`, `proba.py` pomiary.

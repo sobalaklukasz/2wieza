@@ -24,7 +24,7 @@ const NOS = { // lewy górny róg obrazka no_* na magu 609 × 487; szop ma włas
 const PODEST = 'sakiewka marchewka kostka papryczka klepsydra kula mlotek fiolka zegar butelka'.split(' '), MIEJSCE_P = [367, 437]; // rzecz z pasa leży na podeście przy prawym bucie: środek i dół
 const naSobie = () => Object.keys(NOS).filter(q => q === 'buty_t' ? ma('buty') || ma('wiatrowe') : ma(q));
 function dolozRzeczy(k, za = false) { /* za: peleryna wisi za plecami, więc rysuje się przed ciałem */ // rysuje na płótnie maga wszystko, co ma na sobie; najwyższy poziom lekko świeci
-  for (const q of naSobie()) if ((q === 'peleryna') === za) { const i = I['no_' + q]; if (!i) continue; k.save(); if (lvR(q) === NAJR) { k.shadowColor = '#ffc94a'; k.shadowBlur = 11; } k.drawImage(i, ...NOS[q]); k.restore(); }
+  for (const q of naSobie()) if ((q === 'peleryna') === za) { const i = I['no_' + q]; if (!i) continue; k.save(); if (lvR(q) === NAJR) { k.shadowColor = '#ffc94a'; k.shadowBlur = 11; } k.drawImage(i, ...nosP(q)); k.restore(); }
   const q = !za && wMiejscu('pas'), i = q && I['no_' + q]; if (i) { k.save(); if (lvR(q) === NAJR) { k.shadowColor = '#ffc94a'; k.shadowBlur = 11; } k.drawImage(i, MIEJSCE_P[0] - i.width / 2, MIEJSCE_P[1] - i.height + 8); k.restore(); }
 }
 const rzeczyGotowe = () => [...naSobie(), ...przedmioty.filter(q => PODEST.includes(q))].map(q => laz('no_' + q)).every(Boolean); // bez tego figurka zapamiętałaby się bez rzeczy

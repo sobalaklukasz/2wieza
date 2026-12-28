@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-28, na stronie jest **v191**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-28, na stronie jest **v192**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -18,8 +18,11 @@ Stan na 2026-12-28, na stronie jest **v191**. Dokument jest dla kolejnej sesji n
    Pokazane ponownie 2026-12-28, bez odpowiedzi. Tła są w `robocze/menu/`.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
-**Na ocenę autora po zagraniu (v189–190)**
+3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
 
+**Na ocenę autora po zagraniu**
+
+- czterej nowi magowie (Żarosław, Sztormir, Neonidas, Rąbisław): umiejętności, spadające drzewo, disco;
 - twarze Drzemisławy, Blefomira, Pechosława, Zmarzliny i Dukaty, trzecia wersja;
 - szop z młotem w łapach, kamienne kości klątwy z ikonkami, wir wiatru tylko na podłodze;
 - stałe klątwy w 50 wyzwaniach: dobrane na oko, trudność niezmierzona.
@@ -54,7 +57,11 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 
 **Egzamin** (szybka gra, otwiera się po Podróży albo przy włączonych testach):
 
-- 10 postaci, każda z zaletą i silną wadą (`POSTACIE`);
+- 14 postaci, każda z zaletą i silną wadą (`POSTACIE`); cztery ostatnie mają własne mechaniki w `magowie.js`:
+  - Żarosław: każdy pokonany wróg rozpala brodę, czary +5%, najwyżej +100%; jeden cios gasi żar do zera; bez ataku broda co 2 s traci stopień (najpierw gaśnie, potem siwieje od dołu): czary -5%, najsłabiej -20%; gdy znowu czaruje, siwizna w tym samym tempie znika, pokonany wróg cofa ją o stopień, cios jej nie zmienia; liczy się tylko, gdy żyją wrogowie;
+  - Sztormir: w walce rosną mu rude włosy (10 s, trzy etapy), a potem zeskakują z głowy i 9 s biją wrogów jako potworek (`kudlacz`, chodzi jak duszek różdżki natury); cios kasuje włosy, gdy potworek walczy, włosy nie rosną;
+  - Neonidas: co 12 s walki 3 s disco: wrogowie tańczą i nie atakują, on też nie czaruje; gra wtedy jego własna muzyka (`muz/disco.m4a`, cztery części po kolei), a zwykła milknie;
+  - Rąbisław: co dziesiąty czar ścina drzewo, które pada na wrogów; może przygnieść i jego (przy stole nie rani);
 - poziomy 0–8; kolejne poziomy dokładają kości klątwy: 3× d12, 2× d8, 2× d6, 1× d4 (`KLATWY`, `KOSCI_KL`);
 - 5 biomów w losowej kolejności, każdy z cechą (`CECHY`): stół, kupiec od drugiego biomu, trzy areny, boss;
 - 50 wyzwań dnia po 3 biomy (`WYZWANIA`), każde z 2–4 stałymi klątwami i z osobnym zapisem;
@@ -70,6 +77,11 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Każde combo to własna mechanika, nie suma dwóch efektów run.
 - Ulepszenie wzmacnia to, co jest (większy wybuch, więcej sopli), nie dodaje nowego efektu.
 - Bez darmowych rzeczy na początku krain i bez darmowego kapelusza na bagnie.
+- Sztormir jest łysy i nigdy nie nosi nakryć głowy, więc nie dostaje rzeczy na kapelusz (`LYSI`).
+- Umiejętność Sztormira wynika z łysej głowy: rude włosy zamieniają się w pomocnika. Dawny rozpęd od chodzenia autor odrzucił (2026-12-28).
+- Twarz Rąbisława ma być malowana, nie fotograficzna; głowa Sztormira ma naturalny kształt, nie „żarówkę” (2026-12-28).
+- Broda Żarosława daje najwyżej +100%; gdy mag nie atakuje, siwieje i osłabia czary po -5%, najwyżej do -20% (2026-12-28). Broda siwieje od dołu, co -5% wyżej, góra i wąsy zostają rude (autor wybrał makietę A z sześciu, 2026-12-28). Odrzucone: cała siwa, cienkie włoski, osobne kosmyki. Mój wybór: stopień co 2 s i jedna skala dla żaru i siwizny.
+- Neonidas ma w czasie umiejętności specjalną muzykę (2026-12-28).
 - Usunięte na stałe: przebudzenie pierwszej różdżki i ołtarz, licytacja u sroki, rzut kością o rzadkość rzeczy, kulki, latarnia i stalowe kości, linie łączące miejsca z rzeczami na magu, hrabia przy stołach (jest tylko bossem cmentarza).
 - Bez zmian, nie proponować ponownie: pasek życia wrogów, obrys wroga za magiem, brak podpowiedzi o combach, koszt śmierci.
 - „Pomiń rzuty” jest małe i pyta „Na pewno?”; duży przycisk to zawsze „Rzuć”. Pierwszego malowania nie da się pominąć.
@@ -113,6 +125,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `reakcje.js` | 20 comb, ich opisy i wyrównanie siły `WYR` |
 | `stol.js` | stół z kośćmi i młot szopa (`szopM`, `stoiM`, `SZ_M`) |
 | `egzamin.js` | cały tryb Egzamin i wyzwania dnia |
+| `magowie.js` | czterej nowi magowie: `Moce` (umiejętności i ich rysowanie), `USTA` (gdzie mają usta), `KAPEL` (o ile przesunąć rzeczy na kapeluszu) |
 | `kupcy.js` | kupcy i minigry |
 | `rzeczy.js`, `sklep.js` | lista rzeczy i efektów; zakładanie i rysowanie na magu |
 | `opcje.js` | opcje, sterowanie, ekran pauzy |
@@ -128,7 +141,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=191` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=192` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -137,7 +150,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 191 192 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 192 193 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
@@ -184,9 +197,10 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 
 | Pliki w `g/` | Co to |
 |---|---|
-| `mb_*`, `mz_*` | dziewięć postaci Egzaminu bez Kichota: ciało i zęby na wierzchu |
+| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s1`–`s4` jej siwy dół w czterech stopniach |
+| `dr_1`–`dr_3`, `dr_topor`, `ek_kula` | drzewo Rąbisława (stoi, krzyczy, leży), jego topór, kula disco Neonidasa |
 | `ma_*`, `mn_*`, `kn_*` | mag Podróży, czyli Kichot: ciało i zęby, różdżki, nakrycia głowy |
-| `ek_glowy` | głowy dziesięciu postaci |
+| `ek_glowy` | głowy czternastu postaci |
 | `ek_12/8/6/4` | puste kości klątwy, wybór poziomu |
 | `ek_k12/k8/k6/k4` | kości z ikonkami, komórki 150×150 w kolejności z `KLATWY` |
 | `szop_mlot` | trzy pozy szopa: czeka, zamach, uderzenie |

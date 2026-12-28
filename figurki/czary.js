@@ -150,7 +150,7 @@ function stany(w, dt) {
   if (stanR(w, dt)) return true;
   if (w.trut > 0) { if ((w.trutT -= dt) <= 0) w.trut = 0; w.trT = (w.trT || 0) + dt; if (w.trT > .6) { w.trT = 0; rani(w, w.trut * .6); if (w.pada) return true; } }
   if (w.banka > 0) { w.banka -= dt; w.z += (16 + 3 * sin(S.t * 5) - w.z) * min(1, dt * 8); if (w.banka <= 0) pekaBanka(w); return true; }
-  if (S.stopDo > S.t + (w.m.boss ? S.stopV / 2 : 0) && !w.kukla && !w.skacze) return true; const mr = max(kap().mroz || 0, rz('mroz')); if (mr && odl(w, S.mag) < mr) w.wolny = max(w.wolny, .3);
+  if (Moce.tancza(w)) return true; if (S.stopDo > S.t + (w.m.boss ? S.stopV / 2 : 0) && !w.kukla && !w.skacze) return true; const mr = max(kap().mroz || 0, rz('mroz')); if (mr && odl(w, S.mag) < mr) w.wolny = max(w.wolny, .3);
   for (const c of S.chmury) if (c.typ === 'dym' && c.t > 0 && odl(w, c) < c.r) { w.wDymie = S.t + .3; } if (w.wDymie > S.t && !w.skacze) { w.a = 5 * sin(S.t * 7 + w.waga * 40); return true; }
   return false;
 }

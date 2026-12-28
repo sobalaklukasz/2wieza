@@ -13,7 +13,12 @@ const POSTACIE = [ // id, imię, trzy startowe różdżki (null: losowe), zaleta
   ['glazimir', 'Głazimir', ['kamien', 'natura', 'ogien'], ['Ma 9 żyć', '9 lives'], ['Chodzi o 30% wolniej', 'Walks 30% slower'], { zycie: 3, krok: -30 }],
   ['lunetta', 'Lunetta', ['swiatlo', 'piorun', 'wiatr'], ['Zasięg czarów +35%', 'Spell range +35%'], ['Z bliska bije 3 razy słabiej', 'Hits 3 times weaker up close'], { zasieg: 35 }],
   ['bulgot', 'Bulgot', ['trucizna', 'natura', 'woda'], ['W każdej walce jedna różdżka dostaje losowe combo', 'In every fight one wand gets a random combo'], ['Pozostałe różdżki biją 2 razy słabiej', 'The other wands hit half as hard'], {}],
-  ['dukata', 'Dukata', ['wiatr', 'swiatlo', 'smierc'], ['Zbiera o połowę więcej monet', 'Collects 50% more coins'], ['Ma 4 życia, a każdy cios zabiera jej 5 monet', '4 lives, and every hit costs 5 coins'], { zycie: -2, mon: 50 }]
+  ['dukata', 'Dukata', ['wiatr', 'swiatlo', 'smierc'], ['Zbiera o połowę więcej monet', 'Collects 50% more coins'], ['Ma 4 życia, a każdy cios zabiera jej 5 monet', '4 lives, and every hit costs 5 coins'], { zycie: -2, mon: 50 }],
+  /* czterej nowi magowie: umiejętności w magowie.js */
+  ['zaroslaw', 'Żarosław', ['ogien', 'kamien', 'smierc'], ['Każdy pokonany wróg rozpala brodę: czary +5%, do +100%', 'Each kill lights up his beard: spells +5%, up to +100%'], ['Cios gasi brodę. Bez ataku siwieje: czary -5%, do -20%', 'A hit puts it out. It greys when idle: spells -5%, to -20%'], {}],
+  ['sztormir', 'Sztormir', ['woda', 'wiatr', 'piorun'], ['Rosną mu rude włosy, a potem zeskakują i biją wrogów', 'Red hair grows on him, then jumps off and fights enemies'], ['Po ciosie włosy wypadają. Nie nosi kapeluszy', 'A hit makes the hair fall out. He wears no hats'], {}],
+  ['neonidas', 'Neonidas', ['swiatlo', 'piorun', 'trucizna'], ['Co 12 sekund włącza disco: wrogowie tańczą i nie atakują', 'Disco every 12 seconds: enemies dance and do not attack'], ['On też tańczy i wtedy nie czaruje', 'He dances too and casts nothing then'], {}],
+  ['rabislaw', 'Rąbisław', ['natura', 'kamien', 'wiatr'], ['Co dziesiąty czar przewraca drzewo na wrogów', 'Every tenth spell drops a tree on enemies'], ['Drzewo może przygnieść i jego', 'The tree can crush him too'], {}]
 ].map(([id, n, r, plus, minus, ef]) => ({ id, n, r, plus: plus[0], minus: minus[0], ef, en: [plus, minus] }));
 const POST_ = Object.fromEntries(POSTACIE.map(p => [p.id, p]));
 
@@ -111,9 +116,9 @@ const wSzale = () => { const p = PDR.egz && egz('szal') && S.mapa && S.mapa[S.nr
 const tempoW = w => PDR.egz ? (1.12 + .06 * PDR.egz.f) * (1 + egz('wtempo') / (w && w.m.boss ? 250 : 100)) /* boss przyspiesza mniej, żeby było widać, co szykuje */ * (wSzale() ? 1.5 : 1) : TEMPO[PDR.kr];
 function mocE(nr, k, R) { // ile razy mocniejszy jest czar tej postaci
   const E = PDR && PDR.egz, m = S.mag; if (!E) return 1; if (E.p === 'drzemislawa') return m.idzie ? R && R.krok ? .05 : 1 : 2; if (E.p === 'mogilka') return k === 'smierc' || R && (R.a === 'smierc' || R.b === 'smierc') ? 1.4 : 1;
-  if (E.p === 'pechoslaw') return 1 + .25 * max(0, m.max - m.hp); if (E.p === 'bulgot') return S.bulg ? S.bulg.nr === nr ? 1 : .5 : .5; return 1;
+  if (E.p === 'zaroslaw') return Moce.mocne(); if (E.p === 'pechoslaw') return 1 + .25 * max(0, m.max - m.hp); if (E.p === 'bulgot') return S.bulg ? S.bulg.nr === nr ? 1 : .5 : .5; return 1;
 }
-const bezCzaru = () => PDR && PDR.egz && PDR.egz.p === 'drzemislawa' && S.mag.idzie > .12;
+const bezCzaru = () => PDR && PDR.egz && (PDR.egz.p === 'drzemislawa' && S.mag.idzie > .12 || Moce.disco());
 const egzRe = i => egz('bezcomb') ? null : S && S.bulg && S.bulg.nr === i ? S.bulg.R : undefined; // combo narzucone przez klątwę albo Bulgota
 
 const Egz = (() => {
@@ -150,11 +155,11 @@ const Egz = (() => {
   }
 
   /* ---------- w trakcie walki ---------- */
-  function cios(duzy) { const E = PDR.egz; let n = 1 + (duzy && E.f > 1 ? 1 : 0) + egz('cios') + (egz('cios2') && (E.bol || 0) % 2 ? 1 : 0) + (wSzale() ? 1 : 0); if (E.p === 'mogilka') n *= 2; if (E.p === 'dukata' && S.ile) S.ile = max(0, S.ile - 5); E.bol = (E.bol || 0) + 1; return n; }
-  function zabity(w) { const E = PDR.egz; if (w.kukla) return; E.zab++; if (E.p === 'mogilka' && E.zab % 6 === 0) lecz(1);
+  function cios(duzy) { const E = PDR.egz; Moce.cios(); let n = 1 + (duzy && E.f > 1 ? 1 : 0) + egz('cios') + (egz('cios2') && (E.bol || 0) % 2 ? 1 : 0) + (wSzale() ? 1 : 0); if (E.p === 'mogilka') n *= 2; if (E.p === 'dukata' && S.ile) S.ile = max(0, S.ile - 5); E.bol = (E.bol || 0) + 1; return n; }
+  function zabity(w) { const E = PDR.egz; if (w.kukla) return; E.zab++; Moce.zabity(); if (E.p === 'mogilka' && E.zab % 6 === 0) lecz(1);
     if (egz('wstaje') && !w.m.boss && !w.wst && w.k !== 'szkielet' && w.k !== 'golemik') { wrog((w.zl ? '+' : '') + w.k, w.x, w.y, 1.5); const g_ = S.wrogowie[S.wrogowie.length - 1]; g_.wst = 1; g_.hp = g_.max *= .5; g_.m = { ...g_.m, mon: 0 }; } }
   function fala_(p) { if (PDR.egz.p === 'bulgot' && !p.fala && p.fale.length) { const nr = floor(random() * PDR.roz), l = Object.values(REAKCJE); S.bulg = egz('bezcomb') ? null : { nr, R: l[floor(random() * l.length)] }; } }
-  function krok(dt, p) { if (p.stan === 'walka' && p.fale.length && !S.mag.pada && !S.koniec) { PDR.egz.czas += dt; p.czasW = (p.czasW || 0) + dt; if (egz('szal') && !p.szal && p.czasW > egz('szal')) { p.szal = 1; napis(S.szop, 'Wpadli w szał!', 2.4); dzw('klatwa'); trzes = 6; } } }
+  function krok(dt, p) { Moce.krok(dt); if (p.stan === 'walka' && p.fale.length && !S.mag.pada && !S.koniec) { PDR.egz.czas += dt; p.czasW = (p.czasW || 0) + dt; if (egz('szal') && !p.szal && p.czasW > egz('szal')) { p.szal = 1; napis(S.szop, 'Wpadli w szał!', 2.4); dzw('klatwa'); trzes = 6; } } }
   function arena(p) { // punkty za arenę: tym więcej, im dalej, im szybciej i im mniej ciosów
     const E = PDR.egz; if (!p.fale.length || p.pktB) return; p.pktB = 1; S.bulg = null; const f = E.f + 1, t = p.czasW || 0; E.ar++; if (p.boss) E.pkt.b += 250 * f; else E.pkt.a += 100 * f; E.pkt.c += Math.round(max(0, (p.boss ? 90 : 60) - t) * 2 * f); if (!E.bol) E.pkt.a += 40 * f; E.bol = 0; E.hp = S.mag.hp;
   }
@@ -173,11 +178,11 @@ const Egz = (() => {
 
   /* ---------- ekrany ---------- */
   let ek = '', wyb = { p: 'kichot', l: 0 }, zakl = 'e', petlaK = 0, wyn = null, pewny_ = 0; try { const q = JSON.parse(store.get('fig_egz_w') || 'null'); if (q && POST_[q.p]) wyb = { p: q.p, l: max(0, min(8, q.l | 0)) }; } catch (e) {}
-  const img = (n, k = '') => `<img src="g/${n}.webp?v=191" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
+  const img = (n, k = '') => `<img src="g/${n}.webp?v=192" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
   const cyfry = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), czas_ = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`;
   function rysPostac(c, p, r) { // ta sama figurka co w grze: ciało postaci i jej trzy różdżki
     const k = c.getContext('2d'), l = r || [null, null, null], n = q => l[q] ? l[q] : 'pusta', cialo = p === 'kichot' ? I.ma_cialo : laz('mb_' + p), zeby = p === 'kichot' ? I.ma_zeby : laz('mz_' + p), w = [laz('mn_p_' + n(2)), laz('mn_l_' + n(1)), laz('mn_u_' + n(0))]; c.width = 609; c.height = 487; if (!cialo || !zeby) return false;
-    if (w[0]) k.drawImage(w[0], ...MN.p); if (w[1]) k.drawImage(w[1], ...MN.l); k.drawImage(cialo, 0, 0); if (w[2]) k.drawImage(w[2], ...MN.u); p === 'kichot' ? k.drawImage(zeby, 0, 0) : k.drawImage(zeby, 270, 250); return w.every(Boolean);
+    if (w[0]) k.drawImage(w[0], ...MN.p); if (w[1]) k.drawImage(w[1], ...MN.l); k.drawImage(cialo, 0, 0); const [ux, uy] = ustaP(p); if (w[2]) k.drawImage(w[2], MN.u[0] + ux, MN.u[1] + uy); p === 'kichot' ? k.drawImage(zeby, 0, 0) : k.drawImage(zeby, 270 + ux, 250 + uy); return w.every(Boolean);
   }
   function figura(sel, p, r) { const c = $('egz').querySelector(sel); if (!c) return; const nr = ++petlaK, rob = () => { if (nr !== petlaK || !c.isConnected) return; if (!rysPostac(c, p, r)) setTimeout(rob, 120); }; rob(); }
   function pokaz(n) { const inny = ek !== n; ek = n; const e = $('egz'); e.hidden = false; e.className = 'e_' + n; e.innerHTML = `<div class="ek${inny ? ' wchodzi' : ''}">${EKR[n]()}</div>`; if (PO[n]) PO[n](); }
@@ -194,7 +199,7 @@ const Egz = (() => {
       ${s ? `<div class="rzad"><button class="maly" data-a="start">${pewny_ ? 'Na pewno?' : 'Nowy'}</button><button class="glowny" data-a="wroc">Wróć do egzaminu</button></div>` : '<button class="glowny" data-a="start">Zacznij egzamin</button>'}<div class="dol"><button class="maly" data-a="wyzwanie">Wyzwanie dnia</button><button class="maly" data-a="ranking">Ranking</button></div>`;
     },
     klatwy() { const l = PDR.egz.kl; return `${gora('Kości klątwy', 'cofnij')}<ol class="klat" style="--w:${min(74, 580 / l.length)}">${l.map(([k, n]) => `<li><i class="tor">${kostkaK(k, n)}</i><span>${KLATWY[k][n][0][0]}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Dalej</button>`; },
-    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=191" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
+    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=192" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
     spis() { const E = PDR.egz, w = wyzw(PDR), l = [...(w ? [[0, w[5][0]]] : []), ...E.kl.map(([k, n]) => [k, KLATWY[k][n][0][0], n])]; return `<h1>Twoje klątwy</h1><ol class="klat stoi" style="--w:${min(74, 580 / l.length)}">${l.map(([k, t, n]) => `<li>${k ? kostkaK(k, n) : glowa(E.p)}<span>${t}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Wróć</button>`; },
     wyzwanie() {
       const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(), s = nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz }), l = czytajL('fig_rankd').filter(q => q.dz === dz); return gora('Wyzwanie dnia', 'wybor') + `<canvas class="post"></canvas><div class="opis wyz"><p><b>${w[0][0]}</b><span>${w[5][0]}</span></p></div>
@@ -229,7 +234,7 @@ const Egz = (() => {
   function zmien(o) { const i = POSTACIE.findIndex(p => p.id === wyb.p); wybierz_(POSTACIE[(i + o + POSTACIE.length) % POSTACIE.length].id); }
   function wybierz_(p) { wyb.p = p; pewny_ = 0; zapamietaj(); dzw('kulka'); pokaz('wybor'); }
   const zapamietaj = () => store.set('fig_egz_w', JSON.stringify(wyb));
-  function otworz() { for (const k in KLATWY) new Image().src = `g/ek_k${k}.webp?v=191`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
+  function otworz() { for (const k in KLATWY) new Image().src = `g/ek_k${k}.webp?v=192`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
   function koniec() { // po bossie następny biom, po śmierci albo po ostatnim bossie wynik
     const E = PDR.egz, s = PDR; $('koniec').hidden = true; if (S.wygrana) { s.ile = S.ile; s.prz = przedmioty; nastepny(s); if (E.f < ileBiomow(s)) { zapiszE(); return pokaz('biom'); } }
     if (S.wygrana && E.w === null) store.set('fig_egz_z', String(max(+(store.get('fig_egz_z') || -1), E.l))); E.kon = 1; store.usun(E.w === null ? 'fig_egz' : 'fig_egzd'); const { m } = doRankingu(E, S.wygrana); wyn = { E, wyg: !!S.wygrana, zab: S.zab, m, r: s.r }; pokaz('koniec'); dzw(S.wygrana ? 'dar' : 'rozpad');
