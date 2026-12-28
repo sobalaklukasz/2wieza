@@ -124,7 +124,7 @@ function grom(x, y) { S.smugi.push({ typ: 'grom', x, y, x0: x, y0: y, t: 0, d: .
 /* ---------- co chroni potwora i maga ---------- */
 const mnoznik = w => naWroga(w) * (w.nael > 0 ? w.naM || 1.35 : 1) * (w.klat > S.t ? 2 : 1);
 function oslona(w, ile) { // ile obrażeń naprawdę dochodzi
-  if (w.skor > 0) return ile * .25; if (w.kam > 0) return ile * .12; if (w.straz) return ile * .06;
+  if (w.skor > 0) return ile * .25; if (w.kam > 0) return ile * .12; if (w.straz || w.skorupa > 0) { if (!(w.taCd > S.t)) { w.taCd = S.t + .45; dzw('tarcza'); } if (w.straz) return ile * .06; w.skorupa -= ile; if (w.skorupa <= 0) { w.skorupa = 0; dzw('rozpad'); wstrzas(5); iskierki(w, ['#bfe9ff', '#6fb7e8', '#ffffff'], 24); } return 0; }
   if (w.tar > 0 && ile > 0) { w.tar -= min(1, ile / 5); w.blysk = .08; dzw('tarcza'); if (w.tar <= 0) { w.tar = 0; w.st = max(w.st || 0, 1); dzw('rozpad'); for (let i = 0; i < 12; i++) S.okruchy.push({ x: w.x + los(-18, 18), y: w.y + 4, z: los(18, 46), vx: los(-90, 90), vy: los(-20, 40), vz: los(40, 160), o: los(0, 6), vo: los(-9, 9), r: los(3, 6), kol: '#e0b85a', t: 0 }); } return 0; }
   return ile;
 }
@@ -236,6 +236,10 @@ const ATAKI = { // z = zegar ataku, zwraca true, gdy skończony
     z.n = n; z.f = min(1, max(0, (q - .52) / .28)); if (q >= .8 && !a.bum) { a.bum = 1; dzw('stuk', n % 2 ? 1.35 : 1); trzes = max(trzes, 4); let traf_ = 0; for (const h of z.l) { const k = h.k + z.s * h.kr * (n + 1), x = m.x - z.x, y = m.y - z.y, p = x * cos(k) + y * sin(k); kurz(z.x + cos(k) * h.dl * .8, z.y + sin(k) * h.dl * .8, .8); if (p > 0 && p < h.dl + 10 && abs(x * sin(k) - y * cos(k)) < h.szer + 12) traf_ = 1; } if (traf_) boli(sign(z.x - m.x) || 1, 0, 1); }
     return false;
   },
+  jezyki(w, a) { if (!a.k) for (const o of [0, -.55, .55]) pas(w, a, 330, 30, .95, 'jezyk', o); else pasy(w, a); return a.t > 1.7; }, // trzy jęzory naraz
+  oblawa(w, a) { const m = S.mag; if (!a.k) { a.k = 1; bujnij(w, 12); for (let i = 0; i < 8; i++) { const k = i / 8 * 2 * PI, x = m.x + cos(k) * 112, y = m.y + sin(k) * 94; if (stoi(x, y)) rzuc(null, x, y, 40, 1, i * .05); } } if (a.p < 1.2 && a.t >= 1.2) rzuc(null, m.x, m.y, 60, .95); return a.t > 2.7; }, // głazy zamykają krąg wokół maga, a ostatni leci w środek
+  zamiec(w, a) { const m = S.mag; for (const t of [.5, 1.5]) if (a.p < t && a.t >= t) { const o = random() * 2 * PI, v = 92; for (let i = 0; i < 9; i++) { const k = o + i / 12 * 2 * PI, x = m.x + cos(k) * 185, y = m.y + sin(k) * 150; kulka(w, k + PI, v); Object.assign(S.kulki[S.kulki.length - 1], { x, y }); } dzw('klatwa'); bujnij(w, 10); } return a.t > 2.8; }, // nietoperze zlatują się do maga, z jednej strony zostaje przejście
+  krzyz(w, a) { if (!a.k) for (const o of [0, PI / 2, PI, -PI / 2]) pas(w, a, 380, 32, .95, 'grunt', o); else pasy(w, a); if (a.t > 1.25 && !a.n) { a.n = 1; a.t = a.p = a.k = 0; a.l = null; } return a.t > 1.6; }, // cztery pęknięcia na krzyż, zaraz potem drugi raz
   sluga(w, a) { if (!a.k) { a.k = 1; bujnij(w, 14); dzw('klatwa'); if (S.wrogowie.filter(q => !q.pada).length < 6) for (const q of [-1, 1]) for (const r of [96, 76, 120]) { const x = w.x + q * r, y = w.y + 12; if (wolno(x, y)) { wrog(w.m.slugi[floor(random() * w.m.slugi.length)], x, y, .2); break; } } } return a.t > 1; },
   znik(w, a) { // hrabia rozpływa się i staje za plecami maga
     if (a.t < .35) w.niewid = 1 - a.t / .35; else if (!a.k) { a.k = 1; w.ukr = 1; const m = S.mag; let c = null; for (let i = 0; i < 24 && !c; i++) { const k = random() * 2 * PI, r = i < 14 ? 95 : 140, x = m.x + cos(k) * r, y = m.y + sin(k) * r * .8; if (wolno(x, y, 34)) c = { x, y }; } if (c) { w.x = c.x; w.y = c.y; } const t0 = a.t; S.kregi.push({ x: w.x, y: w.y, r: w.m.promien, t: 0, typ: 'uwaga', d: 1.1 - t0, za: () => w.at === a && !w.pada ? a.t - t0 : 99 }); dzw('zryw'); }
@@ -248,9 +252,24 @@ function pasy(w, a) {
   const m = S.mag; if (!a.l) return; const L = a.l[0]; if (!(a.p < L.d && a.t >= L.d)) return; dzw('bum'); trzes = max(trzes, 6);
   for (const l of a.l) { S.kregi.push({ typ: 'slad_p', sl: l.typ === 'jezyk', x: w.x, y: w.y, kat: l.kat, dl: l.dl, szer: l.szer, t: 0, d: 1.1 }); S.smugi.push({ typ: l.typ, x0: w.x + (l.typ === 'jezyk' ? 5 : 0), y0: w.y, z0: l.typ === 'jezyk' ? 104 * skala(w) : 2, x: w.x + cos(l.kat) * l.dl, y: w.y + sin(l.kat) * l.dl, z: l.typ === 'jezyk' ? 12 : 2, t: 0, d: l.typ === 'jezyk' ? .5 : .7, szer: l.szer }); const x = m.x - w.x, y = m.y - w.y, q = x * cos(l.kat) + y * sin(l.kat), o = abs(x * sin(l.kat) - y * cos(l.kat)); if (q > 0 && q < l.dl + 10 && o < l.szer + 12) boli(-sign(x) || 1, 0, 1); }
 }
+/* druga faza: od połowy życia boss dostaje wzmocnienie ze znakiem nad głową, dodatkowy atak i chodzi o 30% szybciej */
+const FAZA2 = {
+  krolowa: { tarcza: 'slime', mow: 'Ma tarczę. Najpierw pomocnicy.', m: { strzal: 3.2 } },
+  krolzab: { zly: 1, atak: 'jezyki', mow: 'Wkurzył się.', co: .65 },
+  kroltroli: { lod: .1, atak: 'oblawa', mow: 'Ma tarczę z lodu. Rozbij ją.' },
+  wampir: { pije: .03, atak: 'zamiec', mow: 'Gdy cię trafi, leczy się.' },
+  kolos: { tarcza: 'astrolab', atak: 'krzyz', mow: 'Ma tarczę. Najpierw pomocnicy.', drugi: .25 }
+};
+function tarczaB(w, kto) { // tarcza trzyma się, dopóki stoją pomocnicy
+  let n = 0; for (const q of [[-120, 10], [120, 10], [0, 110], [0, -110], [-80, 80], [80, 80]]) if (n < 2 && wolno(w.x + q[0], w.y + q[1])) { wrog(kto, w.x + q[0], w.y + q[1], .2 + n * .2); S.wrogowie[S.wrogowie.length - 1].pilnuje = 1; n++; } if (n) w.straz = 1;
+}
+function faza2(w) {
+  if (w.straz && !S.wrogowie.some(q => q.pilnuje && !q.pada)) { w.straz = 0; dzw('rozpad'); bujnij(w, 12); iskierki(w, ['#9fb2c8', '#e0b85a'], 16); }
+  const F = FAZA2[w.k]; if (!F || w.t < .34 || w.pada || w.ukr || w.skacze || w.cel || S.pokaz) return; const f = w.hp < w.max * (F.drugi || 0) ? 2 : w.hp < w.max / 2 ? 1 : 0; if (f <= (w.faza || 0)) return;
+  if (!w.faza) { const m = w.m = { ...w.m, ...F.m, czeka: w.m.czeka / 1.3 }; w.szyb = 1.3; if (F.m) w.strzal = 1.4; if (F.co) m.co *= F.co; if (F.atak) { m.ataki = [F.atak, ...m.ataki]; w.atN = -1; } if (F.zly) w.zly = 1; if (F.pije) w.pije = F.pije; if (F.lod) w.skorupa = w.max * F.lod; napis(S.szop, F.mow, 2.8); }
+  w.faza = f; w.at = null; w.niewid = 1; w.z = w.a = 0; w.atCd = 1.3; if (F.tarcza) tarczaB(w, F.tarcza); dzw('bum'); wstrzas(8); bujnij(w, 14);
+}
 function boss(w, dt, wol, d) {
-  if (w.straz && !S.wrogowie.some(q => q.pilnuje && !q.pada)) { w.straz = 0; w.kamS = 0; dzw('rozpad'); bujnij(w, 12); } // kolos: skała puszcza, gdy padną strażnicy
-  if (w.k === 'kolos') { const f = w.hp < w.max / 3 ? 2 : w.hp < w.max * 2 / 3 ? 1 : 0; if (f > (w.faza || 0)) { w.faza = f; w.at = null; w.skacze = w.cel = null; w.z = w.a = 0; w.straz = 1; w.atCd = 1.4; dzw('bum'); wstrzas(8); let n = 0; for (const q of [[-120, 10], [120, 10], [0, 110], [0, -110], [-80, 80], [80, 80]]) if (n < 2 && wolno(w.x + q[0], w.y + q[1])) { wrog('astrolab', w.x + q[0], w.y + q[1], .2 + n * .2); S.wrogowie[S.wrogowie.length - 1].pilnuje = 1; n++; } if (!n) w.straz = 0; } }
   if (w.at) { const a = w.at; a.p = a.t; a.t += dt * (w.lod > 0 ? 0 : 1); if (w.cel || w.skacze) return false; if (ATAKI[a.n0](w, a, dt)) { w.at = null; w.z = 0; w.atCd = w.m.co * (w.hp < w.max / 2 ? .7 : 1) * los(.85, 1.15); } return !(w.cel || w.skacze); }
   w.atCd = (w.atCd ?? 1.3) - dt * wol; if (w.atCd > 0 || d > 460 || w.skacze) return false; const l = w.m.ataki; w.atN = ((w.atN ?? -1) + 1) % l.length; w.at = { n0: l[w.atN], t: 0, p: 0 }; return true;
 }
