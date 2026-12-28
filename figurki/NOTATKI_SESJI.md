@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-28, na stronie jest **v200**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-28, na stronie jest **v201**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -64,7 +64,7 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 **Egzamin** (szybka gra, otwiera się po Podróży albo przy włączonych testach):
 
 - 14 postaci, każda z zaletą i silną wadą (`POSTACIE`); cztery ostatnie mają własne mechaniki w `magowie.js`:
-  - Żarosław: każdy pokonany wróg rozpala brodę, czary +5%, najwyżej +100%; jeden cios gasi żar do zera; bez ataku broda co 2 s traci stopień (najpierw gaśnie, potem siwieje od dołu): czary -5%, najsłabiej -20%; gdy znowu czaruje, siwizna w tym samym tempie znika, pokonany wróg cofa ją o stopień, cios jej nie zmienia; liczy się tylko, gdy żyją wrogowie;
+  - Żarosław: na początku siwa broda i zero stopni żaru; każdy atak głównej różdżki (tej w ustach, combo też się liczy) daje 1 stopień, najwyżej 15, każdy to +5% obrażeń (razem +75%); gdy przez 3 s nie atakuje żadną różdżką, traci 1 stopień i tak co 3 s, także w drodze między arenami; zabici wrogowie i ciosy nic nie zmieniają; kolor brody zależy od stopni (siwa, ruda schodzi od góry, potem coraz mocniej się żarzy);
   - Sztormir: w walce rosną mu rude włosy (10 s, trzy etapy), a potem zeskakują z głowy i 9 s biją wrogów jako potworek (`kudlacz`, chodzi jak duszek różdżki natury); cios kasuje włosy, gdy potworek walczy, włosy nie rosną;
   - Neonidas: co 12 s walki 3 s disco: wrogowie tańczą i nie atakują, on też nie czaruje; gra wtedy jego własna muzyka (`muz/disco.m4a`, cztery części po kolei), a zwykła milknie;
   - Rąbisław: co dziesiąty czar ścina drzewo, które pada na wrogów; może przygnieść i jego (przy stole nie rani);
@@ -99,7 +99,9 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Gracz nie musi robić pierwszego możliwego comba (2026-12-28): stół z drugą kością tylko je podpowiada, a rzuty i układanie można zawsze pominąć.
 - Combo na ulepszonym miejscu różdżki zyskuje tyle samo co zwykła różdżka jego żywiołu (2026-12-28, tabela `ZYSK` w `reakcje.js`, zmierzona w walce z grupą i z jednym wrogiem). Średnio 1,5 raza na 1. poziomie i 2,2 raza na 2.; wcześniej comba miały 1,3 i 1,55. Po zmianie dodatków zwykłej różdżki (`moc` w `gra.js`) trzeba zmierzyć `ZYSK` od nowa. 
 - Przy pierwszym złotym potworze szop mówi, że jest silniejszy, ale da więcej złota (2026-12-28). Raz na Podróż (`PDR.zlo`); w Egzaminie tylko temu, kto złotego jeszcze nie widział (`fig_zloty`).
-- Broda Żarosława daje najwyżej +100%; gdy mag nie atakuje, siwieje i osłabia czary po -5%, najwyżej do -20% (2026-12-28). Broda siwieje od dołu, co -5% wyżej, góra i wąsy zostają rude (autor wybrał makietę A z sześciu, 2026-12-28). Odrzucone: cała siwa, cienkie włoski, osobne kosmyki. Mój wybór: stopień co 2 s i jedna skala dla żaru i siwizny.
+- Żarosław od v201 (autor, 2026-12-28): domyślnie siwa broda, każdy atak głównej różdżki = 1 stopień (najwyżej 15), każdy +5% obrażeń, bez ataku -1 stopień co 3 s, kolor brody zależy od stopni. Zastępuje dawne zasady (premia za zabitych, cios gasi żar, siwienie do -20%). Mój wybór: główna różdżka to ta w ustach, śmierć (rani bez przerwy) daje stopień najwyżej co 0,6 s, ruda schodzi od góry, a broda gaśnie też w drodze. Odrzucone wcześniej: cienkie siwe włoski i osobne kosmyki.
+- Słoiki z farbami nigdy na siebie nie nachodzą (autor, 2026-12-28): do czterech w jednym rzędzie, pięć i sześć w dwóch.
+- Serce życia jest delikatnie podzielone na tyle części, ile żyć ma postać (autor, 2026-12-28); rysy biegną tam, gdzie zatrzyma się żywica.
 - Neonidas ma w czasie umiejętności specjalną muzykę (2026-12-28).
 - **Egzamin to egzamin przed komisją** (2026-12-28, zastąpił Egzamin bez końca i poziomy trudności 0–8). Słowa autora: komisja losuje kośćmi krainę, 5 potworów na start (ze wszystkich krain), bossa i rodzaj aren; jeden darmowy przerzut dowolnej liczby kości; runy losuje się na początku, potem 2 areny na czas (im więcej zarobisz, tym więcej masz w sklepie), sklep i boss; następne egzaminy dokładają kości potworów, drugą kość bossów, trudniejsze ścianki albo łatwą klątwę; 10 egzaminów, na końcu 2 najtrudniejsze klątwy; każda kraina ma cechę trochę dobrą i trochę złą; układy jak w pokerze; oceny liczą się do rankingu; poprawka za reklamę.
 - Odrzucone przy tym przez autora: stała zapłata za arenę, kara za przerzut, wybór jednego z dwóch utrudnień.
@@ -167,7 +169,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=200` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=201` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -176,7 +178,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 200 201 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 201 202 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
@@ -223,7 +225,7 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 
 | Pliki w `g/` | Co to |
 |---|---|
-| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s1`–`s4` jej siwy dół w czterech stopniach |
+| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s0` cała siwa broda, `s1`–`s3` jej coraz niższy siwy dół (`robocze/grafiki/broda5.py`, główka: `glowa_siwa.py`) |
 | `dr_1`–`dr_3`, `dr_topor`, `ek_kula` | drzewo Rąbisława (stoi, krzyczy, leży), jego topór, kula disco Neonidasa |
 | `ma_*`, `mn_*`, `kn_*` | mag Podróży, czyli Kichot: ciało i zęby, różdżki, nakrycia głowy |
 | `ek_glowy` | głowy czternastu postaci |
