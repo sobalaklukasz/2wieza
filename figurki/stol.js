@@ -16,7 +16,7 @@ const KOL_COMBO = { 'Gejzer': '#25cdb4', 'Pożar lasu': '#d8a60a', 'Burza': '#46
 const Stolik = (() => {
   const RR = 'ogien piorun natura zimno woda trucizna swiatlo smierc kamien wiatr'.split(' '); // kolejność na arkuszach
   const PZ = [[220, 92], [76, 232], [364, 232], [99, 114], [341, 114], [220, 312]], SR = [220, 203], PP = [[60, 312], [380, 312]], KUB = [220, 450]; // różdżki, kości run, środek kręgu, pierścienie, kubek
-  const BOK = 54, ILE_R = () => max(1, 3 + rz('rzuty')), ILE_F = () => max(0, min(6, 3 + rz('farby'))), ILE_Z = () => min(7, 3 + rz('zywioly')), NAJ_Z = 7, LAPA = [6, 2]; // LAPA: czubek palca na obrazku łapy
+  const BOK = 54, RO = (a, b) => PDR.egz ? (PDR.egz.f >= a) + (PDR.egz.f >= b) : 0, /* w egzaminie stół rośnie z biomami, żeby na końcu prawie zawsze dało się złożyć dwa lub trzy comba */ ILE_R = () => max(1, 3 + rz('rzuty') + RO(3, 9)), ILE_F = () => max(0, min(6, 3 + rz('farby') + RO(2, 4))), ILE_Z = () => min(7, 3 + rz('zywioly') + RO(1, 3)), NAJ_Z = 7, LAPA = [6, 2]; // LAPA: czubek palca na obrazku łapy
   const KOSZT = i => i < 3 ? [2, 3] : [1, 2], KOLEJ = [0, 4, 2, 5, 1, 3]; // ile uderzeń na pierwszy i drugi poziom; którędy biegnie światło
   let K = null, v = null, c = null, k = null, T = 0, bylo = 0, cienK = null, przod = null; 
 
@@ -48,7 +48,7 @@ const Stolik = (() => {
     v.cb = !od && !PDR.okno && ile() > 1 && (lek === 4 || !PDR.ksiega.length) ? 1 : 0; /* pierwsze combo trzeba ułożyć: 1 jeszcze nie ma, 2 kości już pasują */
     v.musi = !od && (lek === 2 || lek === 3 && !!brak); /* pierwszego malowania nie można pominąć */
     for (const j of kostki()) { const [x, y] = mj(j); v.ko[j] = { stan: od ? 'lezy' : 'siatka', x, y, t: 0 }; } if (od) zgraj(); else { zgraj(); PDR.m = [null, null, null]; } for (let i = 0; i < 6; i++) v.zl[i] = poziom(i);
-    $('stolik').hidden = false; T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=187`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
+    $('stolik').hidden = false; T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=188`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
   }
   function zejdz() { // różdżki błyskają, świeca gaśnie, a mag idzie dalej
     zgraj(); K.n++; for (const j of kostki()) delete da(j).nowa; const b = v.byl.split(','); v = null; $('stolik').hidden = true; tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null; const pu = S.puste, st0 = S; S.puste = 0; S.psik = null; /* żywioły wracają ze stołu do różdżek */
@@ -185,7 +185,7 @@ const Stolik = (() => {
 
   function opisM() { // co teraz robi miejsce, w które uderzył szop
     const i = v.ml.i, zl = poziom(i), w = i < 3, r = w ? PDR.r[i] : PDR.m[i - 3]; if (!r) return ''; $('sk_karty').classList.add('opis');
-    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${[1, 2].map(n => `<img src="g/klejnot${n > zl ? '0' : ''}.webp?v=187" alt="">`).join('')}</u>`;
+    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${[1, 2].map(n => `<img src="g/klejnot${n > zl ? '0' : ''}.webp?v=188" alt="">`).join('')}</u>`;
   }
   function opisK(j) { // co daje dotknięta kość: nic się przez to nie rzuca
     const w = v.kub.w.includes(j), g = da(j).g, l = q => `<s style="--n:${RR.indexOf(q)}"></s>`; const d = da(j), r = d.f[g];
