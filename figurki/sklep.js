@@ -31,7 +31,7 @@ const rzeczyGotowe = () => [...naSobie(), ...przedmioty.filter(q => PODEST.inclu
 const znakRzeczy = () => przedmioty.filter(q => NOS[q] || PODEST.includes(q)).map(q => q + lvR(q)).join();
 const SZN = { trabka: [34, 104, 70], rozga: [36, 92, 64] };
 function szopObraz() { // szop trzyma swoją rzecz w łapkach
-  const r = wMiejscu('szop'), i = r && laz('t_' + r); if (!i) return V.szop; const zl = lvR(r) === NAJR, id = 'szop_' + r + zl; if (V[id]) return V[id]; const b = I.szop, c = document.createElement('canvas'), k = c.getContext('2d'), [sx, sy, w] = SZN[r] || [40, 101, 58]; c.width = b.width; c.height = b.height; k.drawImage(b, 0, 0);
+  const r = wMiejscu('szop'), i = r && laz('t_' + r); if (!i) return V.szop; const zl = lvR(r) === NAJR, id = 'szop_' + r + zl; if (V[id]) return V[id]; const b = I.szop, c = document.createElement('canvas'), k = c.getContext('2d'), [sx, sy, w] = SZN[r] || [32, 101 - 16 * i.height / i.width, 74]; /* na tyle duże, żeby w grze było je widać */ c.width = b.width; c.height = b.height; k.drawImage(b, 0, 0);
   k.shadowColor = zl ? '#ffc94a' : '#12091ccc'; k.shadowBlur = zl ? 12 : 6; k.shadowOffsetY = zl ? 0 : 3; k.drawImage(i, sx, sy, w, w * i.height / i.width); return V[id] = { n: c, b: filtr(c, '#fff', .5) };
 }
 
