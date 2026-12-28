@@ -2,7 +2,7 @@
 /* Rzeczy maga i kupiec na trasie. Mag ma pięć miejsc, a szop szóste; w każdym mieści się jedna rzecz, na poziomie od I do III. Same rzeczy i to, co robią, są w rzeczy.js, a okno kupca z mini grami w kupcy.js.
    Stół z kośćmi jest od run i za darmo, kupiec od rzeczy i za monety. Ładuje się przed podroz.js, dane T są w gra.js, więc korzystamy z nich dopiero w funkcjach. */
 const RZYM = ['', 'I', 'II', 'III'], NAJR = 3;
-const NA = { kap: 'Kapelusz', szyja: 'Szyja', pas: 'Pas', plecy: 'Ramię', buty: 'Buty', szop: 'Szop' };
+const NA = { kap: 'Kapelusz', szyja: 'Szyja', pas: 'Pas', plecy: 'Ramię', buty: 'Buty', szop: 'Szop', stol: 'Stół' };
 const lvR = k => ma(k) ? PDR ? PDR.prp[k] || 1 : 1 : 0; // poziom rzeczy
 const wMiejscu = m => przedmioty.find(k => GDZIE[k] === m) || null, wolnaRzecz = k => !ma(k) && uzyteczna(k);
 function zmienZycie(f) { const m = S.mag, b = m.max; f(); m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b))); zycie(); }

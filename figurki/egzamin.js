@@ -24,20 +24,20 @@ const KLATWY = { // cztery kości, na każdej tyle klątw, ile ma ścianek
     [['Pociski wrogów lecą o 30% szybciej', 'Enemy shots fly 30% faster'], { kulV: 30 }], [['Zasięg czarów mniejszy o 12%', 'Spell range 12% shorter'], { zasieg: -12 }], [['Mag chodzi o 10% wolniej', 'The mage walks 10% slower'], { krok: -10 }], [['1 wróg więcej w każdej fali', '1 more enemy in every wave'], { wrog: 1 }]
   ],
   8: [
-    [['1 rzut kośćmi mniej', '1 dice roll less'], { rzuty: -1 }], [['Każdy cios zabiera o 1 życie więcej', 'Every hit takes 1 more life'], { cios: 1 }], [['Comba o 30% słabsze', 'Combos 30% weaker'], { reak: -30 }], [['Wrogowie mają 45% więcej życia', 'Enemies have 45% more health'], { hp: 45, bossHp: 45 }],
+    [['1 rzut kośćmi mniej', '1 dice roll less'], { rzuty: -1 }], [['Co drugi cios zabiera o 1 życie więcej', 'Every second hit takes 1 more life'], { cios2: 1 }], [['Comba o 30% słabsze', 'Combos 30% weaker'], { reak: -30 }], [['Wrogowie mają 45% więcej życia', 'Enemies have 45% more health'], { hp: 45, bossHp: 45 }],
     [['W każdej fali jest złoty wróg', 'Every wave has a golden enemy'], { zloty: 1 }], [['Po walce nie wraca życie', 'No healing after fights'], { bezlecz: 1 }], [['Czary o 20% słabsze', 'Spells 20% weaker'], { sila: -20 }], [['U kupca tylko 1 gra', 'Only 1 game at each merchant'], { gier: -2 }]
   ],
   6: [
-    [['1 kość run mniej', '1 rune die less'], { kosci: -1 }], [['Żaden kupiec nie przyjdzie', 'No merchants will come'], { bezkupca: 1 }], [['Comba nie działają', 'Combos do not work'], { bezcomb: 1 }], [['Szop zgubił młot, nie ma ulepszeń', 'The raccoon lost his hammer, no upgrades'], { bezmlota: 1 }], [['Wrogowie mają 2 razy więcej życia', 'Enemies have twice the health'], { hp: 100, bossHp: 100 }], [['Mag ma o połowę mniej życia', 'The mage has half the lives'], { pol: 1 }]
+    [['1 kość run mniej', '1 rune die less'], { kosci: -1 }], [['Żaden kupiec nie przyjdzie', 'No merchants will come'], { bezkupca: 1 }], [['Comba nie działają', 'Combos do not work'], { bezcomb: 1 }], [['Szop zgubił młot, nie ma ulepszeń', 'The raccoon lost his hammer, no upgrades'], { bezmlota: 1 }], [['Wrogowie mają 70% więcej życia', 'Enemies have 70% more health'], { hp: 70, bossHp: 70 }], [['Mag ma o połowę mniej życia', 'The mage has half the lives'], { pol: 1 }]
   ],
   4: [
-    [['1 różdżka mniej', '1 wand less'], { roz: -1 }], [['Przychodzi trzech bossów naraz', 'Three bosses come at once'], { bossy: 2 }], [['2 razy więcej wrogów', 'Twice as many enemies'], { ile: 100 }], [['Po 35 sekundach walki wrogowie wpadają w szał', 'After 35 seconds of a fight enemies go berserk'], { szal: 35 }]
+    [['1 różdżka mniej', '1 wand less'], { roz: -1 }], [['Przychodzi trzech bossów naraz', 'Three bosses come at once'], { bossy: 2 }], [['2 razy więcej wrogów, każdy ma 25% mniej życia', 'Twice as many enemies, each with 25% less health'], { ile: 100, hp: -25 }], [['Po 45 sekundach walki wrogowie wpadają w szał', 'After 45 seconds of a fight enemies go berserk'], { szal: 45 }]
   ]
 };
 const KOSCI_KL = [12, 12, 12, 8, 8, 6, 6, 4], TRUDN = l => l < 4 ? 'łatwy' : l < 6 ? 'średni' : l < 8 ? 'trudny' : 'mega trudny'; // którą kością rzuca się na kolejnych poziomach
 const CECHY = [ // cecha biomu: nazwa, zdanie, efekty (ta sama kolejność co KRAINY)
   { n: ['Roje', 'Swarms'], t: ['2 razy więcej wrogów, każdy ma połowę życia', 'Twice as many enemies, each with half the health'], ef: { roj: 1 } },
-  { n: ['Pośpiech', 'Haste'], t: ['Wrogowie są o 40% szybsi', 'Enemies are 40% faster'], ef: { wtempo: 40 } },
+  { n: ['Pośpiech', 'Haste'], t: ['Wrogowie są o 30% szybsi', 'Enemies are 30% faster'], ef: { wtempo: 30 } },
   { n: ['Olbrzymy', 'Giants'], t: ['Wrogów jest mało, ale mają 2 razy więcej życia', 'Few enemies, but with twice the health'], ef: { olbrzym: 1 } },
   { n: ['Nieumarli', 'Undead'], t: ['Każdy pokonany wróg raz wraca', 'Every defeated enemy comes back once'], ef: { wstaje: 1 } },
   { n: ['Pancerze', 'Armour'], t: ['Słabe trafienia prawie nie ranią', 'Weak hits barely hurt'], ef: { panc: 1 } }
@@ -117,7 +117,7 @@ const bezCzaru = () => PDR && PDR.egz && PDR.egz.p === 'drzemislawa' && S.mag.id
 const egzRe = i => egz('bezcomb') ? null : S && S.bulg && S.bulg.nr === i ? S.bulg.R : undefined; // combo narzucone przez klątwę albo Bulgota
 
 const Egz = (() => {
-  const AREN = 3, SK = [.75, 1, 1.25], ROSNIE = [1, 1.5, 2.15, 2.95, 3.9], ZYCIE_A = 1500, ZYCIE_B = 4200; // ile razem życia mają wrogowie pierwszej areny i boss w pierwszym biomie, i jak to rośnie
+  const AREN = 3, SK = [.75, 1, 1.25], ROSNIE = [.8, 1.35, 2.15, 3.1, 4.3], ZYCIE_A = 1500, ZYCIE_B = 4200; // ile razem życia mają wrogowie pierwszej areny i boss w pierwszym biomie, i jak to rośnie
   const mieszaj = s => { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; };
   const ziarno = s => { let a = mieszaj(String(s)); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }; // te same losy dla tego samego napisu: wyzwanie dnia jest dla wszystkich identyczne
   const tas = (l, R) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = floor(R() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -140,17 +140,17 @@ const Egz = (() => {
     const baza = l => l.reduce((a, n) => a + M[goly(n)].hp * (n[0] === '+' ? 2 : 1) * (n === 'golem' ? 1.5 : 1) * (goly(n) === 'szkielet' || efE.wstaje ? 1.5 : 1), 0), mon = l => l.reduce((a, n) => a + M[goly(n)].mon * (n[0] === '+' ? 3 : 1), 0), m = [{ c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, kupiec: E.f > 0 && !efE.bezkupca ? 1 : 0 }];
     for (let a = 0; a < AREN; a++) {
       const rodz = tas([...new Set(tas(pula, R))], R).slice(0, a ? 3 : 2), los_ = () => wez(pula.filter(k => rodz.includes(k))), nf = a > 1 ? 3 : 2, n0 = 3 + (a > 0) + (E.f > 2), n = efE.roj ? Math.min(9, Math.round(n0 * 1.9)) : efE.olbrzym ? max(2, Math.round(n0 * .5)) : n0;
-      const fale = Array.from({ length: nf }, () => Array.from({ length: n }, los_)), skala_ = ZYCIE_A * ros * SK[a] / baza(fale.flat()), monM = (24 + 5 * a) / mon(fale.flat());
-      for (const f of fale) { for (let q = Math.round(f.length * (efE.ile || 0) / 100) + (efE.wrog || 0); q > 0; q--) f.push(los_()); if (efE.zloty) f[0] = '+' + f[0]; } m.push({ c: 3, j: a > 1 ? 6 : 5, fale, zapis: 1, hpM: skala_ * zyc, monM, kaluze: kr === 1 ? 2 : 0 });
+      const fale = Array.from({ length: nf }, () => Array.from({ length: n }, los_)), skala_ = ZYCIE_A * ros * SK[a] / baza(fale.flat()); let tlok = 1;
+      for (const f of fale) { for (let q = Math.round(f.length * (efE.ile || 0) / 100) + (efE.wrog || 0); q > 0; q--) f.push(los_()); if (f.length > 13) { tlok = max(tlok, f.length / 13); f.length = 13; } if (efE.zloty) f[0] = '+' + f[0]; } const monM = (24 + 5 * a) / mon(fale.flat()); /* najwyżej 13 wrogów naraz, za to z większym życiem */ m.push({ c: 3, j: a > 1 ? 6 : 5, fale, zapis: 1, hpM: skala_ * zyc * tlok, monM, kaluze: kr === 1 ? 2 : 0 });
     }
-    const b = BOSS_E[kr], n = 1 + (efE.bossy || 0), obst = efE.roj ? Array.from({ length: 4 }, () => wez(['slime', 'slime', 'ropucha'].filter(k => PULA_E[kr][k]).concat(pula))) : []; m.push({ c: 3, j: 6, fale: [[...Array(n).fill(b), ...obst]], boss: 1, zapis: 1, hpB: ZYCIE_B * ros * zycB * (n > 1 ? .55 : 1) / M[b].hp, hpM: ZYCIE_A * ros * zyc * .06 / 45, monM: 34 / M[b].mon / n, kaluze: kr === 1 ? 2 : 0 }); return m;
+    const b = BOSS_E[kr], n = 1 + (efE.bossy || 0), obst = efE.roj ? Array.from({ length: 4 }, () => wez(['slime', 'slime', 'ropucha'].filter(k => PULA_E[kr][k]).concat(pula))) : []; m.push({ c: 3, j: 6, fale: [[...Array(n).fill(b), ...obst]], boss: 1, zapis: 1, hpB: ZYCIE_B * ros * zycB * (n > 1 ? .42 : 1) / M[b].hp, hpM: ZYCIE_A * ros * zyc * .06 / 45, monM: 34 / M[b].mon / n, kaluze: kr === 1 ? 2 : 0 }); return m;
   }
   function grafiki(m) { // złote odmiany potworów, których nie ma w Podróży
     for (const n of new Set(m.flatMap(p => p.fale.flat()).filter(n => n[0] === '+').map(n => IMG[goly(n)] || goly(n)))) { FIG[n + '_zloty'] ||= FIG[n]; for (const q of ['', '_p1', '_p2']) if (!V[n + '_zloty' + q] && I[n + q]) { const i = I[n + '_zloty' + q] = zloty(I[n + q]); V[n + '_zloty' + q] = { n: i, b: filtr(i, '#fff', .5) }; } }
   }
 
   /* ---------- w trakcie walki ---------- */
-  function cios(duzy) { const E = PDR.egz; let n = 1 + (duzy && E.f > 1 ? 1 : 0) + egz('cios') + (wSzale() ? 1 : 0); if (E.p === 'mogilka') n *= 2; if (E.p === 'dukata' && S.ile) S.ile = max(0, S.ile - 5); E.bol = (E.bol || 0) + 1; return n; }
+  function cios(duzy) { const E = PDR.egz; let n = 1 + (duzy && E.f > 1 ? 1 : 0) + egz('cios') + (egz('cios2') && (E.bol || 0) % 2 ? 1 : 0) + (wSzale() ? 1 : 0); if (E.p === 'mogilka') n *= 2; if (E.p === 'dukata' && S.ile) S.ile = max(0, S.ile - 5); E.bol = (E.bol || 0) + 1; return n; }
   function zabity(w) { const E = PDR.egz; if (w.kukla) return; E.zab++; if (E.p === 'mogilka' && E.zab % 8 === 0) lecz(1);
     if (egz('wstaje') && !w.m.boss && !w.wst && w.k !== 'szkielet' && w.k !== 'golemik') { wrog((w.zl ? '+' : '') + w.k, w.x, w.y, 1.5); const g_ = S.wrogowie[S.wrogowie.length - 1]; g_.wst = 1; g_.hp = g_.max *= .5; g_.m = { ...g_.m, mon: 0 }; } }
   function fala_(p) { if (PDR.egz.p === 'bulgot' && !p.fala && p.fale.length) { const nr = floor(random() * PDR.roz), l = Object.values(REAKCJE); S.bulg = egz('bezcomb') ? null : { nr, R: l[floor(random() * l.length)] }; } }
@@ -173,7 +173,7 @@ const Egz = (() => {
 
   /* ---------- ekrany ---------- */
   let ek = '', wyb = { p: 'kichot', l: 0 }, zakl = 'e', petlaK = 0, wyn = null, pewny_ = 0; try { const q = JSON.parse(store.get('fig_egz_w') || 'null'); if (q && POST_[q.p]) wyb = { p: q.p, l: max(0, min(8, q.l | 0)) }; } catch (e) {}
-  const img = (n, k = '') => `<img src="g/${n}.webp?v=186" alt="" ${k}>`, kostkaK = (k, kl = '', t = '') => `<i class="ko_kl k${k} ${kl}">${t}</i>`, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
+  const img = (n, k = '') => `<img src="g/${n}.webp?v=187" alt="" ${k}>`, kostkaK = (k, kl = '', t = '') => `<i class="ko_kl k${k} ${kl}">${t}</i>`, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
   const cyfry = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), czas_ = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`;
   function rysPostac(c, p, r) { // ta sama figurka co w grze: ciało postaci i jej trzy różdżki
     const k = c.getContext('2d'), l = r || [null, null, null], n = q => l[q] ? l[q] : 'pusta', cialo = p === 'kichot' ? I.ma_cialo : laz('mb_' + p), zeby = p === 'kichot' ? I.ma_zeby : laz('mz_' + p), w = [laz('mn_p_' + n(2)), laz('mn_l_' + n(1)), laz('mn_u_' + n(0))]; c.width = 609; c.height = 487; if (!cialo || !zeby) return false;
@@ -194,7 +194,7 @@ const Egz = (() => {
       ${s ? `<div class="rzad"><button class="maly" data-a="start">${pewny_ ? 'Na pewno?' : 'Nowy'}</button><button class="glowny" data-a="wroc">Wróć do egzaminu</button></div>` : '<button class="glowny" data-a="start">Zacznij egzamin</button>'}<div class="dol"><button class="maly" data-a="wyzwanie">Wyzwanie dnia</button><button class="maly" data-a="ranking">Ranking</button></div>`;
     },
     klatwy() { const l = PDR.egz.kl; return `<h1>Kości klątwy</h1><ol class="klat" style="--w:${min(74, 580 / l.length)}">${l.map(([k, n]) => `<li><i class="tor">${kostkaK(k, '', n + 1)}</i><span>${KLATWY[k][n][0][0]}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Dalej</button>`; },
-    biom() { const E = PDR.egz, c = CECHY[E.cecha], w = wyzw(PDR); return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=186" alt=""><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${w || E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
+    biom() { const E = PDR.egz, c = CECHY[E.cecha], w = wyzw(PDR); return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=187" alt=""><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${w || E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
     spis() { const E = PDR.egz, w = wyzw(PDR), l = [...(w ? [[0, w[5][0]]] : []), ...E.kl.map(([k, n]) => [k, KLATWY[k][n][0][0], n + 1])]; return `<h1>Twoje klątwy</h1><ol class="klat stoi" style="--w:${min(74, 580 / l.length)}">${l.map(([k, t, n]) => `<li>${k ? kostkaK(k, '', n) : glowa(E.p)}<span>${t}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Wróć</button>`; },
     wyzwanie() {
       const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(), s = nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz }), l = czytajL('fig_rankd').filter(q => q.dz === dz); return gora('Wyzwanie dnia', 'wybor') + `<canvas class="post"></canvas><div class="opis wyz"><p><b>${w[0][0]}</b><span>${w[5][0]}</span></p></div>

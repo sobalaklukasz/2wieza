@@ -5,7 +5,7 @@
 const SKLEPY = [[8], [4], [0, 8], [4], [0, 4]], CENAGRY = [20, 35, 45, 55, 65]; // przy których stołach stoi kupiec w każdej krainie (razem siedmiu) i ile kosztuje u niego jedna gra
 const Kupcy = (() => {
 const wsp = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); }, im = n => I[n] || laz(n), f_ = (t, n) => tl(t).replace('{}', n); // napis z liczbą
-const W = 440, H = 764, P = { x: 220, y: 400, d: 0, dn: 0 }, RZ = ['', 'I', 'II', 'III'], CENA = [0, 3, 4, 6, 8, 10, 12], MAX = 12, GIER = 3, MJ = ['kap', 'szyja', 'pas', 'plecy', 'buty', 'szop'], RUP = ['but', 'osc', 'garnek', 'podkowa', 'kubas', 'ogryzek'];
+const W = 440, H = 764, P = { x: 220, y: 400, d: 0, dn: 0 }, RZ = ['', 'I', 'II', 'III'], CENA = [0, 3, 4, 6, 8, 10, 12], MAX = 12, GIER = 3, MJ = ['kap', 'szyja', 'pas', 'plecy', 'buty', 'szop', 'stol'], RUP = ['but', 'osc', 'garnek', 'podkowa', 'kubas', 'ogryzek'];
 let cv = null, g = null, gra = 0, sk = 1, T = 0, trz = 0, nap = [], loty = [], G = null, ek = 'sklep', st = null, zysk = 0, K = null, wyb = 0, kon = 0, czas = 0, trzos = 0, hop = 0; // st: stan tego kupca w zapisie { id, pol: półka, gry: ile zostało, dar: ile gier było za darmo }
 
 /* ---------- rysowanie ---------- */
@@ -163,7 +163,9 @@ const PO_NIC = ['miska', 'sakiewka', 'worek', 'kostka']; // u ostatniego kupca m
 function polka(p_) { // cztery rzeczy, od pospolitej do rzadkiej; najwyżej dwie z nich to te, które mag już ma, żeby dało się je ulepszyć; najrzadsze (6) dopiero od jaskini, bo jedna taka w lesie wygrywała całą Podróż
   const ost = PDR.egz ? PDR.egz.f >= Egz.ileBiomow(PDR) - 1 : PDR.kr > 3 && p_ && p_.nr > 0, dobra = k => uzyteczna(k) && !(ost && PO_NIC.includes(k)), wcz = PDR.egz ? PDR.egz.f < 2 : PDR.kr < 2 && !PDR.okno;
   const byl = [], z = (a, b) => { const l = Object.keys(RZECZY).filter(k => RZAD[k] >= a && RZAD[k] <= b && dobra(k) && !byl.includes(k) && lvR(k) < 3), n = losZ(l); byl.push(n); return n; }, p = [z(1, 2), z(2, 3), z(3, 4), wcz ? z(4, 5) : z(5, 6)], gd = tasuj([0, 1, 2]);
-  tasuj(przedmioty.filter(k => lvR(k) < 3 && dobra(k) && !p.includes(k))).slice(0, 2).forEach((k, i) => { p[gd[i]] = k; }); return p.sort((a, b) => CENA[RZAD[a]] - CENA[RZAD[b]]);
+  tasuj(przedmioty.filter(k => lvR(k) < 3 && dobra(k) && !p.includes(k))).slice(0, 2).forEach((k, i) => { p[gd[i]] = k; });
+  if ((PDR.egz || PDR.kr > 0) && !wMiejscu('stol') && !p.some(k => GDZIE[k] === 'stol')) { const l = Object.keys(RZECZY).filter(k => GDZIE[k] === 'stol' && dobra(k) && RZAD[k] < (wcz ? 6 : 7)), n = losZ(l); if (n) { const i = p.reduce((a, k, j) => !lvR(k) && (a < 0 || abs(RZAD[k] - RZAD[n]) < abs(RZAD[p[a]] - RZAD[n])) ? j : a, -1); if (i >= 0) p[i] = n; } } // dopóki nic nie leży na stole, kupiec zawsze ma coś na stół
+  return p.sort((a, b) => CENA[RZAD[a]] - CENA[RZAD[b]]);
 }
 const losuj = () => tasuj(KUPCY.map(k => k.id)), kto = (p, kr = PDR.kr) => (PDR.kup ||= losuj())[PDR.egz ? PDR.egz.f % 7 : (SKLEPY.slice(0, kr).flat().length + max(0, SKLEPY[kr].indexOf(p.nr))) % 7], jest = p => PDR.egz ? !!p.kupiec : !!p.ognisko && SKLEPY[PDR.kr].includes(p.nr), krainy = nr => PDR.egz ? ['ps_' + kto({ nr: 0 })] : SKLEPY[nr].map(n => 'ps_' + kto({ nr: n }, nr)), mowa = k => KUPCY.find(q => 'ps_' + q.id === k)?.m;
 const OBR = { goblin: ['ps_tor', 'ps_tor0', 'ps_celownik', 'zy_piorun', 'pi1', 'pi2', 'pi3', 'piorun', 'e_zderzenie', 'gn_d1', 'mr_p_piorun', 'mr_p_piorun2', 'mr_p_piorun3'], kret: ['ps_kopalnia', 'ps_wagon', 'ps_lina', 'ps_bloczek', 'ps_szoplina'], lis: ['ps_kubek'], niedzwiedz: ['ps_niedzwiedz2', 'ps_kubek'], krasnolud: ['ps_stol', 't_worek'], sroka: ['ps_pas', 'ps_pas1', 'ps_wskaz', 'ps_celownik'], ropucha: ['ps_kociol', 'ps_babel', 'ps_kreda'] };
@@ -172,7 +174,7 @@ const grzej = id => { for (const n of ['ui_tlo', 'ui_kasa', 'ui_pergamin', 'plyt
 /* ---------- zakładanie: rzecz leci z półki prosto na maga ---------- */
 const MG = { x: 206, y: 226, s: .64 }, SP = { x: 366, y: 316, h: 118 };
 let U = null; // { m: miejsce, k, lv, nowa, st: stara rzecz, zw: żetony za nią, x: skąd leci, t, mag i szop: jak wyglądali przed zmianą }
-function gdzieRzecz(k, m) { if (PODEST.includes(k)) { const p = MIEJSCE_P; return [MG.x + (p[0] - 304.5) * MG.s, MG.y + (p[1] - 26 - 243.5) * MG.s]; } if (m === 'szop') return [SP.x - 8, SP.y + 12]; const i = im('no_' + k), b = NOS[k]; return b ? [MG.x + (b[0] + (i ? i.width : 60) / 2 - 304.5) * MG.s, MG.y + (b[1] + (i ? i.height : 60) / 2 - 243.5) * MG.s] : [MG.x, MG.y]; }
+function gdzieRzecz(k, m) { if (m === 'stol') return [66, 326]; if (PODEST.includes(k)) { const p = MIEJSCE_P; return [MG.x + (p[0] - 304.5) * MG.s, MG.y + (p[1] - 26 - 243.5) * MG.s]; } if (m === 'szop') return [SP.x - 8, SP.y + 12]; const i = im('no_' + k), b = NOS[k]; return b ? [MG.x + (b[0] + (i ? i.width : 60) / 2 - 304.5) * MG.s, MG.y + (b[1] + (i ? i.height : 60) / 2 - 243.5) * MG.s] : [MG.x, MG.y]; }
 function wymien() { // żetony za rzecz: stan zmienia się od razu, a lot na maga to już tylko obraz
   const k = cel(), m = GDZIE[k], lv = lvR(k) + 1, o = noszone(m), in_ = o && o.k !== k ? o : null, zw = in_ ? zaIle(in_) : 0; U = { m, k, lv, nowa: 1, st: in_, zw, x: 62 + wyb * 105.3, t: 0, mag: magObraz().n, szop: szopObraz().n }; PDR.zet += zw - CENA[RZAD[k]];
   zmienZycie(() => { if (in_) { przedmioty.splice(przedmioty.indexOf(in_.k), 1); delete PDR.prp[in_.k]; } if (lv < 2) przedmioty.push(k); PDR.prp[k] = lv; }); st.pol[wyb] = null; const n = st.pol.findIndex(q => q); if (n >= 0) wyb = n; ek = 'ubiera'; P.dn = 0; dzw('moneta'); zapisz(); magObraz(); szopObraz();
@@ -180,6 +182,7 @@ function wymien() { // żetony za rzecz: stan zmienia się od razu, a lot na mag
 function rysUbiera(dt) {
   const u = U; u.t += dt; licznik(4, S.ile); licznik(298, zetony(), 1, trzos); drewno(362); cien(MG.x, 372, 92); cien(SP.x, 372, 52); const przed = u.nowa && u.t < .75; hop = max(0, hop - dt * 2);
   const a = przed ? u.mag : magObraz().n, b = przed ? u.szop : szopObraz().n, h = abs(sin(hop * PI * 2)) * 12 * hop; g.drawImage(a, MG.x - a.width * MG.s / 2, MG.y - a.height * MG.s / 2 - h, a.width * MG.s, a.height * MG.s); g.drawImage(b, SP.x - b.width * SP.h / b.height / 2, SP.y - SP.h / 2 - h * .6, b.width * SP.h / b.height, SP.h);
+  { const q = wMiejscu('stol'); if (q && !(przed && u.m === 'stol')) { cien(66, 372, 40); wKole('t_' + q, 66, 330 - h * .4, 38); } } // rzecz na stół leży obok maga
   if (P.dn && P.y > 90 && P.y < 380 && !przed) { P.dn = 0; hop = 1; if (random() < .3) { mow('PSIK!'); dzw('kich'); trz = 8; } else dzw(P.x > 310 ? 'szop' : 'stuk'); }
   if (u.nowa) { const [cx, cy] = gdzieRzecz(u.k, u.m); if (u.t < .75) { const q = wsp((u.t - .1) / .65); if (u.st && u.t > .3) { const e = (u.t - .3) / .45; wKole('t_' + u.st.k, cx + (430 - cx) * e, cy - sin(e * PI) * 60 + 120 * e, 30, { a: 1 - e, rot: e * 5 }); } wKole('t_' + u.k, u.x + (cx - u.x) * q, 346 + (cy - 346) * q - sin(q * PI) * 90, 46 - 18 * q, { rot: sin(q * PI) * .5 }); } else if (u.t < 1.25) { const e = (u.t - .75) / .5; rys('blysk', cx, cy, 60 + 130 * e, { a: 1 - e }); if (!u.byl) { u.byl = 1; trz = 5; dzw(u.lv > 2 ? 'dar' : 'karta'); for (let i = 0; i < u.zw; i++) loty.push({ v: 1, x: 400 - i * 9, y: 330 + i * 5, t: -.09 * i, sk: 1 }); } } }
   const p = im('ui_pergamin'), gl = { goly: 1 }, z = noszone(u.m); if (p) g.drawImage(p, 6, 392, 428, 152);
@@ -188,7 +191,7 @@ function rysUbiera(dt) {
   miejsca(594, u.m); if (guz(80, 648, 280, 66, 'Do półki', { s: 25 }).klik) { ek = 'sklep'; U = null; }
 }
 function miejsca(y, na) { // sześć miejsc; dotknięcie pokazuje maga i opis tego, co nosi
-  MJ.forEach((m, i) => { const x = 46 + i * 69.6, z = U && U.nowa && U.m === m && U.t < .75 ? null : noszone(m); rys(m === na ? 'gn_d3' : 'gn_m1', x, y, m === na ? 66 : 52); if (z) { wKole('t_' + z.k, x, y - 1, m === na ? 20 : 17); tx(RZ[z.lv], x + 19, y + 17, 16, '#ffd66b'); } if (P.dn && hypot(P.x - x, P.y - y) < 33) { P.dn = 0; dzw('kulka'); U = { m, t: 9, byl: 1 }; ek = 'ubiera'; } });
+  MJ.forEach((m, i) => { const x = 36 + i * 61.4, z = U && U.nowa && U.m === m && U.t < .75 ? null : noszone(m); rys(m === na ? 'gn_d3' : 'gn_m1', x, y, m === na ? 62 : 50); if (z) { wKole('t_' + z.k, x, y - 1, m === na ? 19 : 16); tx(RZ[z.lv], x + 17, y + 17, 16, '#ffd66b'); } if (P.dn && hypot(P.x - x, P.y - y) < 30) { P.dn = 0; dzw('kulka'); U = { m, t: 9, byl: 1 }; ek = 'ubiera'; } });
 }
 
 /* ---------- półka ---------- */

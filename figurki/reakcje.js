@@ -121,7 +121,7 @@ const reR = i => { if (!PDR || wProbie()) return null; const e = PDR.egz ? egzRe
 const doUlozenia = () => { const w = PDR.roz, o = PDR.ob; return o < 2 ? [] : Object.values(REAKCJE).filter(R => [R.k, R.a, R.b].every(q => PDR.runy.includes(q))); }; // na co gracz ma już runy
 
 const RYT = { tempo: 1 };
-const WYR = { ogien_kamien_woda: 1.25, ogien_natura_natura: 1.3, piorun_woda_woda: 1.35, piorun_swiatlo_wiatr: 1.2, natura_trucizna_woda: 1.15, zimno_swiatlo_swiatlo: 1.6, woda_piorun_piorun: .85, swiatlo_zimno_zimno: .9, swiatlo_smierc_smierc: .8, smierc_natura_piorun: 1.4, smierc_kamien_kamien: 1.1, kamien_wiatr_zimno: 1.2, wiatr_trucizna_trucizna: 1 }; // wyrównanie siły comb
+const WYR = { ogien_kamien_woda: 2.05, ogien_natura_natura: 1.7, piorun_woda_woda: 2.34, piorun_swiatlo_wiatr: 1.22, natura_trucizna_woda: 2.03, zimno_swiatlo_swiatlo: 3.12, woda_piorun_piorun: 0.93, swiatlo_zimno_zimno: 1.01, swiatlo_smierc_smierc: 0.97, smierc_natura_piorun: 2.75, smierc_kamien_kamien: 1.89, kamien_wiatr_zimno: 2.34, wiatr_trucizna_trucizna: 1.66, natura_ogien_ogien: 1.45, zimno_trucizna_woda: 1.75, woda_ogien_ogien: 1.56, trucizna_ogien_wiatr: 1.05, trucizna_natura_smierc: 1.2, kamien_ogien_ogien: 1.21, wiatr_piorun_woda: 1.28 }; // wyrównanie siły comb
 function silaR(R, nr) { // siła combo: kraina, przedmioty, kapelusz, poziom różdżki i miejsc obok; ustawia też kolor i wielkość
   const p = poz('r' + nr), K = kap(); rN = nr; rK = W[R.k].kol; rS = 1 + .16 * p; RYT.tempo = W[R.k].co / tempoR(R.k);
   return (WYR[R.id] || 1) * (1 + .4 * KR()) * mocE(nr, R.k, R) * (1 + rz('reak') / 100) * (1 + .25 * p) * (1 + .2 * sasiedzi(nr).reduce((a, n) => a + poz('m' + n), 0)) * (1 + (rz('sila') + warunki()) / 100) * (K.sila || 1) * (1 + ((K.kryt || 0) + rz('kryt') / 100) * 2) * (1 + rz('drugi') / 100) * (1 + .12 * rz('skok'));
@@ -133,7 +133,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, w = celStrzalu(m.x, m.y, 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100), { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=186" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=187" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
