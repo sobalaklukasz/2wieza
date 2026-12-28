@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-28, na stronie jest **v199**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-28, na stronie jest **v200**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -20,12 +20,9 @@ Stan na 2026-12-28, na stronie jest **v199**. Dokument jest dla kolejnej sesji n
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
 
-4. **Co zmienić w Egzaminie po ocenie krytyka (2026-12-28).** Oceny 1–10: decyzje 5, różne zestawy 7, tempo 4, nowe rzeczy 3, trudność 5, koniec i nagroda 4, powód do powrotu 4. Do około 10. biomu gra jest dobra, potem walki się dłużą (1. biom 61 s, 10. 124 s, 15. 279 s, 17. 502 s), a od 9. biomu nic nowego nie przychodzi. Trzy propozycje:
-   1. Dalekie biomy groźniejsze, a nie dłuższe: bossowie od razu w drugiej fazie, życie wrogów rośnie wolniej.
-   2. Nowe wybory od 6. biomu z tego, co już jest: dwie cechy biomu naraz, kupiec daje stały bonus w zamian za klątwę.
-   3. Ranking osobno dla każdego poziomu, miejsce pokazane po śmierci i napis „Egzamin zdany!” po 5. biomie, a bieg trwa dalej.
-5. **Dziesięć run: zostawić wszystkie** (dwa niezależne sprawdzenia, 2026-12-28). Bez światła i kamienia odpadłoby 8 z 20 comb i różdżki startowe 8 z 14 magów. Zamiast cięcia: w Egzaminie zaczynać z 6 runami i dokładać po jednej w 2. i 4. biomie (najwyżej 8). Słabe jako kość: światło, kamień, woda, a wiatr nic nie daje na bossów.
-6. Drobne, bez zmian: opłata za minigrę przepada po odświeżeniu na oknie z zasadami; zasięg nie powiększa pola comb; w Złotym wrogu suma monet z areny jest ta sama, więcej wypada tylko z niego; `fig_egz_z` (zdany poziom) zapisuje się, ale nigdzie go nie widać; nowym Egzaminem można losować klątwy od nowa.
+4. **Egzamin przed komisją (v200)**: autor jeszcze w niego nie grał. Moje wybory do potwierdzenia: jedna wspólna szóstka ścianek na kościach potworów, skala ocen, monety jako drugie kryterium rankingu, jedna poprawka na bieg, sklep bez limitu gier, wyzwanie dnia na starych zasadach.
+5. **Dziesięć run: zostawić wszystkie** (dwa niezależne sprawdzenia, 2026-12-28). Bez światła i kamienia odpadłoby 8 z 20 comb i różdżki startowe 8 z 14 magów. Zamiast cięcia: w Egzaminie zaczynać z 6 runami i dokładać z czasem po jednej (najwyżej 8). Słabe jako kość: światło, kamień, woda, a wiatr nic nie daje na bossów.
+6. Drobne, bez zmian: opłata za minigrę przepada po odświeżeniu na oknie z zasadami; zasięg nie powiększa pola comb; w Złotym wrogu suma monet z areny jest ta sama, więcej wypada tylko z niego.
 
 **Na ocenę autora po zagraniu**
 
@@ -71,13 +68,18 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
   - Sztormir: w walce rosną mu rude włosy (10 s, trzy etapy), a potem zeskakują z głowy i 9 s biją wrogów jako potworek (`kudlacz`, chodzi jak duszek różdżki natury); cios kasuje włosy, gdy potworek walczy, włosy nie rosną;
   - Neonidas: co 12 s walki 3 s disco: wrogowie tańczą i nie atakują, on też nie czaruje; gra wtedy jego własna muzyka (`muz/disco.m4a`, cztery części po kolei), a zwykła milknie;
   - Rąbisław: co dziesiąty czar ścina drzewo, które pada na wrogów; może przygnieść i jego (przy stole nie rani);
-- poziomy 0–8; kolejne poziomy dokładają kości klątwy: 3× d12, 2× d8, 2× d6, 1× d4 (`KLATWY`, `KOSCI_KL`);
-- **zapis (v198)**: odświeżenie strony wraca do początku walki z tym życiem, które mag miał (każdy cios się zapisuje), i bez monet z tej walki; śmierć i wygrane wyzwanie od razu są w rankingu; przy stole farby i rzuty są z ziarna biegu (`egz.zs`), więc odświeżenie daje ten sam stół; Łza feniksa działa raz na biom;
-- **bez końca**: biomy w losowej kolejności, każdy z cechą (`CECHY`): stół, kupiec od drugiego biomu, areny, boss; bieg kończy dopiero śmierć, ranking pokazuje biom i punkty;
-- co się zmienia z biomami (`mapa` w `egzamin.js`): od 4. biomu przychodzą też potwory z innej krainy, od 6. ze wszystkich; po każdych pięciu biomach („runda”) o jednego bossa więcej (najwyżej 6, naraz najwyżej trzech, każdy z innej krainy), o jedną arenę (najwyżej 6), o jedną falę (najwyżej 2 więcej) i o jednego wroga w fali;
-- życie wrogów po 5. biomie rośnie o jedną czwartą na biom, tempo już tylko trochę (od 15. biomu wcale), pancerz do 7. biomu;
-- 50 wyzwań dnia po 3 biomy (`WYZWANIA`), każde z 2–4 stałymi klątwami i z osobnym zapisem;
-- dawny cel autora na poziomie 8 (gdy Egzamin miał 5 biomów): świadomy gracz może wygrać, losowy nigdy. Boty: 6 z 96 i 1 z 96. Po zmianie na nieskończony (v197, po 2 biegi na postać, 4 postacie): poziom 0 kończy się w 9.–18. biomie, poziom 4 w 3.–14., poziom 8 w 1.–4.;
+- **komisja rzuca kośćmi** (`komisja.js`, ekran `rzut` w `egzamin.js`): kraina, potwory, boss, rodzaj walki. Gracz raz na egzamin, za darmo, przerzuca dowolne z nich. Potem stół z runami, dwie areny na czas (po 40 s), kupiec i boss;
+- **bieg to najwyżej 10 egzaminów**. Na każdym następnym dochodzi jedna rzecz (`NOWOSCI`): 2. kość potworów, 3. łatwa klątwa (d12), 4. druga kość bossów, 5. dwie złote ścianki na kościach potworów, 6. kość potworów, 7. łatwa klątwa, 8. druga kość walki, 9. i 10. po jednej najgorszej klątwie (d4). Nową klątwę też można przerzucić, starsze zostają;
+- **kość potworów** ma sześć ścianek: po jednym potworze z każdej krainy i jeden dodatkowy, na każdym egzaminie inne. Wszystkie kości mają te same ścianki, dlatego układy naprawdę wypadają (przy 5 kościach coś wypada w 9 rzutach na 10). Każda kość to jeden wróg w każdej fali. Para: dwa złote, trójka: jeden wielki, czwórka: dwa wielkie, od piątki: złota armia. Lepszy układ jest trudniejszy, ale daje więcej monet;
+- **kraina** ma zaletę i wadę (`KRAJE`): las leczy po arenie, ale skraca zasięg; bagno spowalnia wrogów i maga; jaskinia daje 40% więcej monet, ale wrogowie mają więcej życia; cmentarz wzmacnia czary, ale nie wraca tam życie; świątynia przyspiesza czary i pociski wrogów;
+- **rodzaj walki** (`RODZAJE`) działa tylko na arenach, nie na bossa: horda, olbrzymy, pośpiech, nieumarli, pancerze, pojedynek;
+- **arena na czas** (`Kom.krokA`): nowi wrogowie wchodzą, gdy zostanie najwyżej jedna trzecia fali (na dwóch pierwszych egzaminach, gdy padną wszyscy). Po czasie reszta znika i nie płaci. Klepsydra stoi w miejscu paska drogi;
+- **sklep** stoi osobno między arenami a bossem; gier jest tyle, na ile starczy monet;
+- **oceny** (`OCENY`): 1 za zero zdanych, potem 2, 2+, 3, 3+, 4, 4+, 5, 5+, 6 i 6+ za wszystkie 10. Ranking (`fig_rank2`) układa się według oceny, a przy tej samej według zarobionych monet;
+- **poprawka**: raz na bieg, po reklamie. Na razie to sekunda z szopem w teatrzyku (`reklama`). Przywraca stan sprzed oblanego egzaminu (`egz.kop`), ale z nowym rzutem i nowym stołem;
+- **zapis**: odświeżenie strony wraca do początku walki z tym życiem, które mag miał (każdy cios się zapisuje), i bez monet z tej walki. Rzut komisji, przerzut i stół są z ziarna biegu, więc odświeżenie niczego nie zmienia. Oblany egzamin czeka na ekranie z poprawką;
+- boty (72 biegi, `robocze/boty/egz.js`): pierwszy egzamin zdaje 9 biegów na 10, połowa kończy się przed czwartym, do dziesiątego dochodzi kilka na sto;
+- 50 wyzwań dnia (`WYZWANIA`) ma nadal dawne zasady: 3 biomy z cechą (`CECHY`), w każdym stół, trzy areny i boss, liczą się punkty; każde ma 2–4 stałe klątwy i osobny zapis;
 
 Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biomów i wyzwań, ceny u kupców, żetony, kolejność lekcji przy stołach.
 
@@ -95,12 +97,14 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Farb przy malowaniu jest tyle, ile zdobytych run, minus 2, i nigdy więcej niż 6, także z rzeczami od kupców; w Egzaminie 5 (2026-12-28, `ILE_F` w `stol.js`). Klątwy i wyzwania odejmują albo dodają farby od tej liczby. „Zapas farb” nie jest proponowany, gdy słoików jest już 6.
 - W księdze reakcji zaznaczone są wszystkie comba, które da się teraz ułożyć z kości i różdżek na stole: złoty pergamin na górze listy, reszta w cieniu (2026-12-28, `mozliwe` w `stol.js`). Przy malowaniu liczą się wszystkie ścianki kości, przy rzutach kości, które leżą, a przy układaniu także żywioły pod stołem.
 - Gracz nie musi robić pierwszego możliwego comba (2026-12-28): stół z drugą kością tylko je podpowiada, a rzuty i układanie można zawsze pominąć.
-- Combo na ulepszonym miejscu różdżki zyskuje tyle samo co zwykła różdżka jego żywiołu (2026-12-28, tabela `ZYSK` w `reakcje.js`, zmierzona w walce z grupą i z jednym wrogiem). Średnio 1,5 raza na 1. poziomie i 2,2 raza na 2.; wcześniej comba miały 1,3 i 1,55. Po zmianie dodatków zwykłej różdżki (`moc` w `gra.js`) trzeba zmierzyć `ZYSK` od nowa. Trudności Egzaminu po tej zmianie jeszcze nie sprawdzano botami.
+- Combo na ulepszonym miejscu różdżki zyskuje tyle samo co zwykła różdżka jego żywiołu (2026-12-28, tabela `ZYSK` w `reakcje.js`, zmierzona w walce z grupą i z jednym wrogiem). Średnio 1,5 raza na 1. poziomie i 2,2 raza na 2.; wcześniej comba miały 1,3 i 1,55. Po zmianie dodatków zwykłej różdżki (`moc` w `gra.js`) trzeba zmierzyć `ZYSK` od nowa. 
 - Przy pierwszym złotym potworze szop mówi, że jest silniejszy, ale da więcej złota (2026-12-28). Raz na Podróż (`PDR.zlo`); w Egzaminie tylko temu, kto złotego jeszcze nie widział (`fig_zloty`).
 - Broda Żarosława daje najwyżej +100%; gdy mag nie atakuje, siwieje i osłabia czary po -5%, najwyżej do -20% (2026-12-28). Broda siwieje od dołu, co -5% wyżej, góra i wąsy zostają rude (autor wybrał makietę A z sześciu, 2026-12-28). Odrzucone: cała siwa, cienkie włoski, osobne kosmyki. Mój wybór: stopień co 2 s i jedna skala dla żaru i siwizny.
 - Neonidas ma w czasie umiejętności specjalną muzykę (2026-12-28).
-- Egzamin nie ma limitu biomów: ma być nieskończony i na tym polega sens rankingu; z czasem mieszają się potwory różnych krain, bossów jest kilku, a etapy są dłuższe (2026-12-28). Wyzwania dnia zostały przy trzech biomach (mój wybór).
-- Do zaczętego Egzaminu wraca się z menu głównego („Wróć do egzaminu”), nie z ekranu Egzaminu (2026-12-28). Domek na karcie biomu też prowadzi do menu. Nowy Egzamin pyta „Na pewno?”, bo kasuje zaczęty.
+- **Egzamin to egzamin przed komisją** (2026-12-28, zastąpił Egzamin bez końca i poziomy trudności 0–8). Słowa autora: komisja losuje kośćmi krainę, 5 potworów na start (ze wszystkich krain), bossa i rodzaj aren; jeden darmowy przerzut dowolnej liczby kości; runy losuje się na początku, potem 2 areny na czas (im więcej zarobisz, tym więcej masz w sklepie), sklep i boss; następne egzaminy dokładają kości potworów, drugą kość bossów, trudniejsze ścianki albo łatwą klątwę; 10 egzaminów, na końcu 2 najtrudniejsze klątwy; każda kraina ma cechę trochę dobrą i trochę złą; układy jak w pokerze; oceny liczą się do rankingu; poprawka za reklamę.
+- Odrzucone przy tym przez autora: stała zapłata za arenę, kara za przerzut, wybór jednego z dwóch utrudnień.
+- Mag ślizga się po ścianach, a w korytarzach między arenami sam skręca do przejścia, gdy gałka wskazuje je mniej więcej (autor, 2026-12-28; `krokMaga` i `doPrzejscia` w `gra.js`). W trakcie walki, gdy przejścia są zamknięte, pomoc w korytarzach nie działa. Gdyby mag chodził za bardzo „jak po szynach”, zmniejszyć 300 na końcu `doPrzejscia`.
+- Do zaczętego Egzaminu wraca się z menu głównego („Wróć do egzaminu”), nie z ekranu Egzaminu (2026-12-28). Domek na ekranie rzutu też prowadzi do menu. Nowy Egzamin pyta „Na pewno?”, bo kasuje zaczęty.
 - Gdy widać ekran Egzaminu (`#egz`), gra pod spodem stoi (`petla`). Wcześniej toczyła się tam niewidoczna walka pokazowa ze starego menu i było ją słychać (2026-12-28).
 - Usunięte na stałe: przebudzenie pierwszej różdżki i ołtarz, licytacja u sroki, rzut kością o rzadkość rzeczy, kulki, latarnia i stalowe kości, linie łączące miejsca z rzeczami na magu, hrabia przy stołach (jest tylko bossem cmentarza).
 - Bez zmian, nie proponować ponownie: pasek życia wrogów, obrys wroga za magiem, brak podpowiedzi o combach (poza księgą, patrz wyżej), koszt śmierci.
@@ -147,6 +151,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `stol.js` | stół z kośćmi i młot szopa (`szopM`, `stoiM`, `SZ_M`) |
 | `egzamin.js` | cały tryb Egzamin i wyzwania dnia |
 | `magowie.js` | czterej nowi magowie: `Moce` (umiejętności i ich rysowanie), `USTA` (gdzie mają usta), `KAPEL` (o ile przesunąć rzeczy na kapeluszu) |
+| `komisja.js` | Egzamin przed komisją: kości, układy, areny na czas, oceny, poprawka |
 | `kupcy.js` | kupcy i minigry |
 | `rzeczy.js`, `sklep.js` | lista rzeczy i efektów; zakładanie i rysowanie na magu |
 | `opcje.js` | opcje, sterowanie, ekran pauzy |
@@ -155,14 +160,14 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `muzyka.js`, `muz_lista.js`, `muzyka.html` | muzyka i strona do jej słuchania |
 | `logo.js`, `kafle.js`, `wejscie.js` | logo, kafle, przycisk „Figurki (test)” nad starą grą |
 
-Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `fig_egz` (Egzamin), `fig_egzd` (wyzwanie dnia), `fig_rank` i `fig_rankd` (rankingi), `fig_egz_z` (najwyższy ukończony poziom Egzaminu), `fig_test` (osobny zapis Podróży z menu testów).
+Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `fig_egz2` (Egzamin), `fig_egzd` (wyzwanie dnia), `fig_rank2` i `fig_rankd` (rankingi), dawne i nieużywane: `fig_egz` (kasowany), `fig_rank`, `fig_egz_z`, `fig_test` (osobny zapis Podróży z menu testów).
 
 **Pułapki**
 
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=199` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=200` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -171,7 +176,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 199 200 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 200 201 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
@@ -222,7 +227,8 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 | `dr_1`–`dr_3`, `dr_topor`, `ek_kula` | drzewo Rąbisława (stoi, krzyczy, leży), jego topór, kula disco Neonidasa |
 | `ma_*`, `mn_*`, `kn_*` | mag Podróży, czyli Kichot: ciało i zęby, różdżki, nakrycia głowy |
 | `ek_glowy` | głowy czternastu postaci |
-| `ek_12/8/6/4` | puste kości klątwy, wybór poziomu |
+| `ek_12/8/6/4` | puste kości klątwy (nieużywane od v200) |
+| `eg_*` | Egzamin przed komisją: komisja, kości krain, walk i puste (kość, złoto, fiolet, obsydian), oceny czerwonym atramentem (1–6 i plus), świadectwo, teatrzyk z reklamą, klaps, przerzut, klepsydra; skrypty `robocze/grafiki/egzamin200_*.py` |
 | `ek_k12/k8/k6/k4` | kości z ikonkami, komórki 150×150 w kolejności z `KLATWY` |
 | `szop_mlot` | trzy pozy szopa: czeka, zamach, uderzenie |
 | `zy_*` | żywioły leżące na planszy |

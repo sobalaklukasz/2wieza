@@ -9,7 +9,7 @@ const Muzyka = (() => {
   }
   const poziom = () => D.s && Moce.disco() ? 0 : GLOS * (tryb === 'pauza' || tryb === 'koniec' ? .45 : tryb === 'gra' || tryb === 'kram' ? 1 : .7);
   async function wczytaj(n) {
-    if (bufory.has(n)) return bufory.get(n); const d = await (await fetch(`muz/${n}.m4a?v=199`)).arrayBuffer(), b = await new Promise((r, x) => AC.decodeAudioData(d, r, x));
+    if (bufory.has(n)) return bufory.get(n); const d = await (await fetch(`muz/${n}.m4a?v=200`)).arrayBuffer(), b = await new Promise((r, x) => AC.decodeAudioData(d, r, x));
     for (const k of [...bufory.keys()]) if (bufory.size > 1 && k !== teraz?.n) bufory.delete(k); bufory.set(n, b); return b; // w pamięci najwyżej dwa utwory
   }
   function ucisz(t) { const c = AC.currentTime; miejsce[t.n] = (t.od + c - t.t0) % UTWORY[t.n - 1].dl; t.g.gain.cancelScheduledValues(c); t.g.gain.setTargetAtTime(0, c, .28); t.s.stop(c + 1.6); }
@@ -21,7 +21,7 @@ const Muzyka = (() => {
   function urwij() { if (!D.s) return; const c = AC.currentTime; D.g.gain.cancelScheduledValues(c); D.g.gain.setTargetAtTime(0, c, .06); D.s.stop(c + .4); D.s = null; }
   function krokD() {
     if (!(S && PDR && PDR.egz && PDR.egz.p === 'neonidas')) { urwij(); D.b = D.dla = null; return; }
-    if (!D.b && !D.czeka) { D.czeka = 1; fetch('muz/disco.m4a?v=199').then(q => q.arrayBuffer()).then(d => new Promise((r, x) => AC.decodeAudioData(d, r, x))).then(b => { D.b = b; D.czeka = 0; }, () => { setTimeout(() => { D.czeka = 0; }, 5000); }); }
+    if (!D.b && !D.czeka) { D.czeka = 1; fetch('muz/disco.m4a?v=200').then(q => q.arrayBuffer()).then(d => new Promise((r, x) => AC.decodeAudioData(d, r, x))).then(b => { D.b = b; D.czeka = 0; }, () => { setTimeout(() => { D.czeka = 0; }, 5000); }); }
     const d = S.disco, wolno = gra_dzw && tryb === 'gra' && !pauza && !S.koniec && !S.mag.pada; if (D.s && (!wolno || !d && AC.currentTime - D.t0 < 2.6 || d && d !== D.dla)) urwij(); if (!wolno || !d || D.s || !D.b || d.t > 2.8) return;
     if (D.dla !== d) { D.dla = d; D.cz = (D.cz + 1) % D_CZ; } const s = AC.createBufferSource(), g = AC.createGain(), c = AC.currentTime; s.buffer = D.b; g.gain.setValueAtTime(d.t > .1 ? 0 : D_GLOS, c); g.gain.setTargetAtTime(D_GLOS, c, .03); s.connect(g).connect(GL); s.start(c, .1 + 4 * D.cz + d.t, 3.95 - d.t); s.onended = () => { if (D.s === s) D.s = null; }; D.s = s; D.g = g; D.t0 = c - d.t;
   }

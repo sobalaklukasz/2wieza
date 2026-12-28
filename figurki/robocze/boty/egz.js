@@ -1,10 +1,10 @@
 'use strict';
-/* Cały egzamin rozegrany przez bota. JOB: { egz: 1, n, p, l, pol: 'sw'|'los', ile, niesm, w } */
+/* Cały bieg rozegrany przez bota: egzamin przed komisją (w: null) albo wyzwanie dnia. JOB: { egz: 1, n, p, pol: 'sw'|'los', ile, niesm, w, l } */
 async function calyEgz(o) { // o: {p,l,pol,z,niesm}
-  const E0 = Egz.nowy({ p: o.p, l: o.l, w: o.w ?? null, z: o.z }), log = []; let s = E0; if (o.kl) { s.egz.kl = o.kl; }
+  const E0 = Egz.nowy({ p: o.p, l: o.l, w: o.w ?? null, z: o.z }), log = []; let s = E0; if (o.kl) { s.egz.kl = o.kl; } const kom = Kom.jest(s);
   const czek = async () => { for (let i = 0; i < 400 && wczytuje; i++) await new Promise(r => setTimeout(r, 25)); };
   for (let bio = 0; bio < Egz.ileBiomow(s); bio++) {
-    await podroz(s); await czek(); pauza = true; Egz.przelicz(); const rb = { kr: s.kr, a: [] }; log.push(rb); let zab = 0;
+    await podroz(s); await czek(); pauza = true; Egz.przelicz(); const rb = { kr: s.kr, a: [], rz: kom ? [s.egz.rz.ro.join(), s.egz.rz.bo.join(), Kom.grupy(s.egz).map(q => q.k + q.n).join(' '), s.egz.kl.map(q => q.join('.')).join(' ')] : 0 }; log.push(rb); let zab = 0;
     for (let i = 0; i < 400; i++) krok(DT);
     for (let nr = 0; nr < S.mapa.length; nr++) {
       const p = S.mapa[nr], m = S.mag; if (S.nr !== nr) return { log, blad: 'nr ' + S.nr + ' zamiast ' + nr };
@@ -13,9 +13,10 @@ async function calyEgz(o) { // o: {p,l,pol,z,niesm}
         rb.st = stolBot(o.pol); const v = Stolik.v; v.faza = 'uklad'; v.tz = 1; for (let j = 0; j < PDR.ob; j++) v.ko[j].stan = 'lezy'; Stolik._.teksty(); $('sk_dalej').click(); if (tryb !== 'gra') return { log, blad: 'po stole ' + tryb + Stolik.v?.faza };
         if (p.kupiec) rb.kup = kupBot(o.pol, p); rb.c = [0, 1, 2].map(i => reR(i) ? reR(i).nazwa : PDR.r[i]).join(', '); rb.mie = JSON.stringify(PDR.mie); rb.prz = przedmioty.map(k => k + lvR(k)).join(' '); rb.hp = m.max; continue;
       }
+      if (p.kupiec) { m.x = p.sr.x + 60; m.y = p.sr.y + 30; for (let i = 0; i < 400 && p.stan !== 'gotowe'; i++) krok(DT); if (p.stan !== 'gotowe') return { log, blad: 'kupiec ' + p.stan }; rb.ile = S.ile; rb.kup = kupBot(o.pol, p); rb.prz = przedmioty.map(k => k + lvR(k)).join(' '); continue; }
       let n = 0; m.x = p.we.x + p.kr.x * 24; m.y = p.we.y + p.kr.y * 24; for (; n < 900 && p.stan !== 'walka'; n++) { if (!wPolanie(p, m)) { m.x = p.we.x + p.kr.x * 40; m.y = p.we.y + p.kr.y * 40; } krok(DT); } if (p.stan !== 'walka') return { log, blad: 'start ' + p.stan };
       const h0 = m.hp, H0 = HITY; let k = 0; const N = 60 * (o.cap || 240); for (; k < N && p.stan === 'walka' && !S.koniec; k++) { if (k % (o.bot === 'czlek' ? 22 : 8) === 0) { ruch('zyje', zasB()); if (o.bot === 'czlek' && random() < .22) { const a = random() * 2 * PI; ster.x = cos(a); ster.y = sin(a); } } if (o.pol === 'sw' && gromStop()) ster.x = ster.y = 0; krok(DT); if (o.niesm) m.hp = m.max; if (k % 600 === 599) await oddech_(); }
-      rb.a.push([+(k / 60).toFixed(1), HITY - H0, m.hp, p.boss ? 1 : 0]); for (const q of S.monety) { S.ile += q.ile * (1 + rz('mon') / 100); } S.monety = []; S.ile = Math.round(S.ile); ster.x = ster.y = 0;
+      rb.a.push([+(k / 60).toFixed(1), HITY - H0, m.hp, p.boss ? 1 : 0, PDR.egz.zab]); for (const q of S.monety) { S.ile += q.ile * (1 + rz('mon') / 100); } S.monety = []; S.ile = Math.round(S.ile); ster.x = ster.y = 0;
       if (m.pada) { zab = 1; break; } if (k >= N) { zab = 2; break; }
       if (!p.boss) S.koniec = 0; 
     }
@@ -50,7 +51,7 @@ function stolBot(pol) {
 }
 const WART = { sila: 1, reak: .8, tempo: 1.1, zasieg: .5, krok: .5, zycie: 9, unik: 1.1, kule: .4, kryt: 2, reakZ: .3, boss: .4, pelny: .5, ranny: .4, bieg: .7, stoj: .3, pierw: .2, skok: 10, drugi: .9, powal: 14, ratuje: 9, blok: 13, stop: 6, niet: 9, farby: 16, krople: 22, rzuty: 16, mlot: 16, zywioly: 9, totem: 25, slad: 14, wyb: 12, trut: 2, zar: 2, mroz: .1, pchn: .6, kolce: .1 }, ODW = { proca: 20, bomba: 60, piorun: 45, meteor: 100, szCzar: 30, krew: 120, kocyk: 30 };
 function kupBot(pol, p) {
-  const ko = [], sw = pol === 'sw', c0 = max(5, Math.round((26 + 4 * PDR.egz.f) * (1 + egz('cena') / 100))); PDR.kup ||= Kupcy.losuj(); let gry = max(1, 3 + egz('gier')), dar = rz('darmo'); while (gry-- > 0) { const c = dar-- > 0 ? 0 : c0; if (S.ile < c) break; S.ile -= c; PDR.zet += sw ? 6 + floor(random() * 5) : 3 + floor(random() * 5); }
+  const ko = [], sw = pol === 'sw', c0 = max(5, Math.round((26 + 4 * PDR.egz.f) * (1 + egz('cena') / 100))); PDR.kup ||= Kupcy.losuj(); let gry = Kom.jest(PDR) ? 99 : max(1, 3 + egz('gier')), dar = rz('darmo'); while (gry-- > 0) { const c = dar-- > 0 ? 0 : c0; if (S.ile < c) break; S.ile -= c; PDR.zet += sw ? 6 + floor(random() * 5) : 3 + floor(random() * 5); }
   Kupcy.otworz(p); const st = PDR.skl[kluczM(p)]; Kupcy.schowaj(); tryb = 'gra'; const CE = [0, 3, 4, 6, 8, 10, 12], ocen = k => { const e = RZECZY[k][3], lv = lvR(k); let w = 0; for (const [n, t] of Object.entries(e)) { const a = t[lv], b = lv ? t[lv - 1] : 0; w += ODW[n] ? ODW[n] / a - (b ? ODW[n] / b : 0) : (WART[n] || 0) * (a - b); } const o = wMiejscu(GDZIE[k]); if (o && o !== k) { const l2 = lvR(o); for (const [n, t] of Object.entries(RZECZY[o][3])) w -= ODW[n] ? ODW[n] / t[l2 - 1] : (WART[n] || 0) * t[l2 - 1]; } return w; };
   for (let i = 0; i < 6; i++) { const l = st.pol.filter(k => k && CE[RZAD[k]] <= PDR.zet && (!sw || ocen(k) > 0)); if (!l.length) break; const k = sw ? l.sort((a, b) => ocen(b) / CE[RZAD[b]] - ocen(a) / CE[RZAD[a]])[0] : l[floor(random() * l.length)], lv = lvR(k); PDR.zet -= CE[RZAD[k]]; if (lv) zmienZycie(() => { PDR.prp[k] = lv + 1; }); else zaloz(k); st.pol[st.pol.indexOf(k)] = null; ko.push(k + (lv + 1)); } return ko.join(' ');
 }
