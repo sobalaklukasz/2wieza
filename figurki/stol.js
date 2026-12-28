@@ -7,7 +7,7 @@
    Kość ulepsza się po jednym uderzeniu, a na drugi poziom po dwóch następnych; różdżka za każdym razem potrzebuje o jedno więcej (KOSZT). Uderzenia zostają na zawsze przy miejscu, w K.ud.
    Pierścienie (atak i ratunek) są tu wyłączone, PDR.guz = 0: za dużo naraz. Wrócą później, w innym miejscu niż stół.
    Zaznaczenie nigdy nie jest obrysem: to, co wybrane, podnosi się ze stołu i pada na nie światło świecy. */
-const SK_IM = ['sk_blat', 'sk_stol0', 'sk_stol1', 'sk_farby', 'sk_kosci', 'sk_bryly', 't_mlotek', 'sk_kubek', 'sk_kubek_p', 'sk_rynna', 'sk_plyn', 'sk_znak'];
+const SK_IM = ['sk_blat', 'sk_stol0', 'sk_stol1', 'sk_farby', 'sk_kosci', 'sk_bryly', 'szop_mlot', 'sk_kubek', 'sk_kubek_p', 'sk_rynna', 'sk_plyn', 'sk_znak'];
 const LEG = { ogien: ['wybucha przy trafieniu', 'robi duży wybuch', 'robi ogromny wybuch'], piorun: ['skacze po 3 wrogach', 'skacze po 4 wrogach', 'skacze po 5 wrogach'], natura: ['strzela, woła duszka', 'strzela, woła dużego duszka', 'strzela, woła dwa duszki'], zimno: ['strzela dwoma soplami', 'strzela trzema soplami', 'strzela czterema soplami'], woda: ['zamyka wroga w bańce', 'zamyka wroga w dużej bańce', 'puszcza dwie bańki na wrogów'], trucizna: ['trująca chmura goni wroga', 'duża trująca chmura goni wroga', 'ogromna trująca chmura goni wroga'], swiatlo: ['bije ten sam cel coraz mocniej', 'szeroko, coraz mocniej bije cel', 'bardzo szeroko, coraz mocniej bije'], smierc: ['rani z bliska bez przerwy', 'mocno rani z bliska bez przerwy', 'rani z bliska dwóch naraz'], kamien: ['przesuwa wrogów głazem', 'toczy głaz, z którego leci kamyk', 'toczy głaz i sypie kamykami'], wiatr: ['wciąga wrogów w wir', 'wciąga wrogów w duży wir', 'wciąga wrogów w ogromny wir'] }; // co robi strzał różdżki: zwykły, z pierwszym i z drugim poziomem ulepszenia
 const trzy = o => { for (const k in o) if (o[k].length < 3) o[k].push('bardzo ' + o[k][1]); return o; }; // trzeci opis to drugi poziom ulepszenia
 const SKROT = trzy({ ogien: ['podpala', 'mocno podpala'], piorun: ['zwiększa obrażenia', 'mocno zwiększa obrażenia'], natura: ['oplątuje', 'mocno oplątuje'], zimno: ['spowalnia', 'mocno spowalnia'], woda: ['pryska na innych', 'mocno pryska na innych', 'bardzo mocno pryska'], trucizna: ['zatruwa', 'mocno zatruwa'], swiatlo: ['czasem bije podwójnie', 'często bije podwójnie'], smierc: ['leczy maga', 'mocno leczy maga'], kamien: ['odpycha', 'mocno odpycha'], wiatr: ['dobija słabych', 'częściej dobija słabych', 'dużo częściej dobija słabych'] }); // co kość dodaje różdżce
@@ -48,7 +48,7 @@ const Stolik = (() => {
     v.cb = !od && !PDR.okno && ile() > 1 && (lek === 4 || !PDR.ksiega.length) ? 1 : 0; /* pierwsze combo trzeba ułożyć: 1 jeszcze nie ma, 2 kości już pasują */
     v.musi = !od && (lek === 2 || lek === 3 && !!brak); /* pierwszego malowania nie można pominąć */
     for (const j of kostki()) { const [x, y] = mj(j); v.ko[j] = { stan: od ? 'lezy' : 'siatka', x, y, t: 0 }; } if (od) zgraj(); else { zgraj(); PDR.m = [null, null, null]; } for (let i = 0; i < 6; i++) v.zl[i] = poziom(i);
-    $('stolik').hidden = false; T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=189`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
+    $('stolik').hidden = false; T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=190`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
   }
   function zejdz() { // różdżki błyskają, świeca gaśnie, a mag idzie dalej
     zgraj(); K.n++; for (const j of kostki()) delete da(j).nowa; const b = v.byl.split(','); v = null; $('stolik').hidden = true; tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null; const pu = S.puste, st0 = S; S.puste = 0; S.psik = null; /* żywioły wracają ze stołu do różdżek */
@@ -108,7 +108,7 @@ const Stolik = (() => {
   function doMlota() { // darmowe uderzenie jest zawsze, także wtedy, gdy zostały rzuty
     v.pew = 0; v.op = null; if (!v.ukl || !jestMlot() || !uderzen() || !doBicia().length) return doRozdzek(); v.faza = 'mlot'; v.ml = { n: uderzen(), st: 'biega', t: 0, i: doBicia()[0], kr: 0 }; zgraj(); dzw('szop'); teksty();
   }
-  const TAKT = () => v.lek === 6 ? .5 : .34, stoiM = i => { const x = PZ[i][0], s = x > SR[0] + 20 ? -1 : 1; return [x + s * 62, PZ[i][1] + 44, s]; }; // co ile światło przeskakuje; gdzie staje szop, żeby młot trafił w środek
+  const TAKT = () => v.lek === 6 ? .5 : .34, stoiM = i => { const x = PZ[i][0], s = x > SR[0] + 20 ? -1 : 1; return [x + s * 74, PZ[i][1] + 42, s]; }; // co ile światło przeskakuje; gdzie staje szop, żeby młot trafił w środek
   function uderz() { const m = v && v.ml; if (!m || v.faza !== 'mlot' || m.st !== 'biega' || m.t < .3 && !m.kr) return; m.st = 'bije'; m.t = 0; m.traf = 0; m.byl = poziom(m.i); dzw('kulka'); teksty(); }
   function mlotRuch(dt) {
     const m = v.ml; if (!m || v.faza !== 'mlot') return; m.t += dt;
@@ -122,12 +122,12 @@ const Stolik = (() => {
     const pe = laz('klejnot'), pu = laz('klejnot0'); if (!pe || !pu) return; const m = v.ml; for (let i = 0; i < 6; i++) { if (!otw(i)) continue; const swiezo = m.i === i && m.st !== 'biega' && m.traf && m.up, q = swiezo ? [1, 1] : brakuje(i); if (!q) continue; const n = swiezo ? KOSZT(i)[m.byl] : q[1], ma_ = swiezo ? n : q[0], [x, y] = PZ[i];
       for (let e = 0; e < n; e++) { const X = x + (e - (n - 1) / 2) * 21, Y = y + (i < 3 ? 45 : 44) + (n > 2 && e !== 1 ? -3 : 0), nowy_ = m.i === i && m.traf && m.st !== 'biega' && e === ma_ - 1, s = nowy_ ? 1 + .7 * max(0, 1 - (m.t - .82) / .3) : 1, h = 27 * s; k.save(); k.shadowColor = '#000c'; k.shadowBlur = 5; k.drawImage(e < ma_ ? pe : pu, X - h * .287, Y - h / 2, h * .573, h); k.restore(); } }
   }
-  function szopM() { // szop z młotem: czeka na środku stołu, przeskakuje do wybranego miejsca, bierze zamach i uderza
-    const m = v.ml, i = I.szop, h = laz('t_mlotek'); if (!m || !i || !h) return; const A = [SR[0], SR[1] + 34, 1]; let [x, y, s] = A, z = 0, kat = .5 + .05 * sin(T * 2.4), gn = 1 + .012 * sin(T * 2.4), wych = 0;
+  const SZ_M = { w: 396, h: 409, x: 225.7, y: 406, k: .4 }; // szop_mlot: trzy pozy obok siebie (czeka, zamach, uderzenie); x, y: środek dołu podstawki
+  function szopM() { // szop z młotem w łapach: czeka na środku stołu, przeskakuje do wybranego miejsca, bierze zamach i uderza
+    const m = v.ml, i = laz('szop_mlot'); if (!m || !i) return; const A = [SR[0], SR[1] + 52, 1]; let [x, y, s] = A, z = 0, poza = 0, gn = 1 + .01 * sin(T * 2.4), wych = 0;
     if (m.st === 'bije') { const B = stoiM(m.i), t = m.t, u = t < .1 ? 0 : t < .42 ? (t - .1) / .32 : t < 1.35 ? 1 : max(0, 1 - (t - 1.35) / .34), e = wsp(o1(u)); x = A[0] + (B[0] - A[0]) * e; y = A[1] + (B[1] - A[1]) * e; z = u > 0 && u < 1 ? 40 * sin(PI * u) : 0; s = u > .4 ? B[2] : 1;
-      if (t > .42 && t < .7) { const q = wsp((t - .42) / .28); kat = .5 + 1.05 * q; wych = -.12 * q; } else if (t >= .7 && t < .82) { const q = ((t - .7) / .12) ** 2; kat = 1.55 - 2.2 * q; wych = -.12 + .34 * q; } else if (t >= .82 && t < 1.35) { const q = o1((t - 1.02) / .3); kat = -.65 + 1.15 * wsp(q); wych = .22 * (1 - wsp(q)); } }
-    const W_ = 100, H_ = W_ * i.height / i.width; cienK && k.drawImage(cienK, x - 48 + z * .16, y - 16 + z * .06, 100, 40); k.save(); k.translate(x, y - z); k.scale(s, 1); k.rotate(-wych * .5); k.scale(1, gn); k.drawImage(i, -W_ * .48, -H_ * .84, W_, H_);
-    k.translate(-W_ * .12, -H_ * .34); k.rotate(kat); const w = 92, q = w * h.height / h.width; k.drawImage(h, -w * .8, -q * .86, w, q); k.restore();
+      if (t > .44 && t < .78) { const q = wsp(o1((t - .44) / .26)); poza = 1; gn = .95 + .07 * q; wych = .07 * q; } else if (t >= .78 && t < 1.3) { poza = 2; gn = 1 - .07 * exp(-9 * (t - .78)) * cos(26 * (t - .78)); } }
+    const M = SZ_M; cienK && k.drawImage(cienK, x - 50 + z * .16, y - 31 + z * .06, 100, 40); k.save(); k.translate(x, y - z); k.scale(s * M.k, M.k * gn); k.rotate(wych); k.drawImage(i, poza * M.w, 0, M.w, M.h, -M.x, -M.y, M.w, M.h); k.restore();
   }
   function doRozdzek() { if (!v.ukl) return zejdz(); v.pew = 0; v.faza = 'uklad'; v.op = null; zgraj(); v.sel = PDR.guz && !v.bylP && nowe_g && nowe_g[0] === 'p' ? nowe_g : 'r0'; nowe_g = null; dzw('karta'); teksty(); }
   function maluj(n, j, i) { // farba leci na ściankę; druga farba na tej samej ściance zdejmuje poprzednią
@@ -185,7 +185,7 @@ const Stolik = (() => {
 
   function opisM() { // co teraz robi miejsce, w które uderzył szop
     const i = v.ml.i, zl = poziom(i), w = i < 3, r = w ? PDR.r[i] : PDR.m[i - 3]; if (!r) return ''; $('sk_karty').classList.add('opis'); const [ma_, n_] = v.ml.up ? [KOSZT(i)[v.ml.byl], KOSZT(i)[v.ml.byl]] : brakuje(i) || [0, 0]; // te same kamienie co pod miejscem: ile uderzeń już jest i ile trzeba
-    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${Array.from({ length: n_ }, (_, e) => `<img src="g/klejnot${e < ma_ ? '' : '0'}.webp?v=189" alt="">`).join('')}</u>`;
+    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${Array.from({ length: n_ }, (_, e) => `<img src="g/klejnot${e < ma_ ? '' : '0'}.webp?v=190" alt="">`).join('')}</u>`;
   }
   function opisK(j) { // co daje dotknięta kość: nic się przez to nie rzuca
     const w = v.kub.w.includes(j), g = da(j).g, l = q => `<s style="--n:${RR.indexOf(q)}"></s>`; const d = da(j), r = d.f[g];

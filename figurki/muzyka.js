@@ -9,7 +9,7 @@ const Muzyka = (() => {
   }
   const poziom = () => GLOS * (tryb === 'pauza' || tryb === 'koniec' ? .45 : tryb === 'gra' || tryb === 'kram' ? 1 : .7);
   async function wczytaj(n) {
-    if (bufory.has(n)) return bufory.get(n); const d = await (await fetch(`muz/${n}.m4a?v=189`)).arrayBuffer(), b = await new Promise((r, x) => AC.decodeAudioData(d, r, x));
+    if (bufory.has(n)) return bufory.get(n); const d = await (await fetch(`muz/${n}.m4a?v=190`)).arrayBuffer(), b = await new Promise((r, x) => AC.decodeAudioData(d, r, x));
     for (const k of [...bufory.keys()]) if (bufory.size > 1 && k !== teraz?.n) bufory.delete(k); bufory.set(n, b); return b; // w pamięci najwyżej dwa utwory
   }
   function ucisz(t) { const c = AC.currentTime; miejsce[t.n] = (t.od + c - t.t0) % UTWORY[t.n - 1].dl; t.g.gain.cancelScheduledValues(c); t.g.gain.setTargetAtTime(0, c, .28); t.s.stop(c + 1.6); }
