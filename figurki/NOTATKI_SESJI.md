@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v205**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v206**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -76,7 +76,7 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 - **kraina** ma zaletę i wadę (`KRAJE`): las leczy po arenie, ale skraca zasięg; bagno spowalnia wrogów i maga; jaskinia daje 40% więcej monet, ale wrogowie mają więcej życia; cmentarz wzmacnia czary, ale nie wraca tam życie; świątynia przyspiesza czary i pociski wrogów;
 - **rodzaj walki** (`RODZAJE`) działa tylko na arenach, nie na bossa: horda, olbrzymy, pośpiech, nieumarli, pancerze, pojedynek;
 - **arena na czas** (`Kom.krokA`): nowi wrogowie wchodzą, gdy zostanie najwyżej jedna trzecia fali (na dwóch pierwszych egzaminach, gdy padną wszyscy). Po czasie reszta znika i nie płaci. Klepsydra stoi w miejscu paska drogi;
-- **sklep** stoi osobno między arenami a bossem; gier jest tyle, na ile starczy monet;
+- **sklep** stoi osobno między arenami a bossem; gier jest tyle, na ile starczy monet, a każda kosztuje 100 (`CENA_EGZ` w `kupcy.js`, autor 2026-12-29: „gry około 100, a z dwóch aren łatwo mam 300”; wcześniej było 26 i 4 więcej z każdym egzaminem). Wyzwanie dnia ma stare ceny;
 - **oceny** (`OCENY`): 1 za zero zdanych, potem 2, 2+, 3, 3+, 4, 4+, 5, 5+, 6 i 6+ za wszystkie 10. Ranking (`fig_rank2`) układa się według oceny, a przy tej samej według zarobionych monet;
 - **poprawka**: raz na bieg, po reklamie. Na razie to sekunda z szopem w teatrzyku (`reklama`). Przywraca stan sprzed oblanego egzaminu (`egz.kop`), ale z nowym rzutem i nowym stołem;
 - **zapis**: odświeżenie strony wraca do początku walki z tym życiem, które mag miał (każdy cios się zapisuje), i bez monet z tej walki. Rzut komisji, przerzut i stół są z ziarna biegu, więc odświeżenie niczego nie zmienia. Oblany egzamin czeka na ekranie z poprawką;
@@ -127,6 +127,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Okna mają stałą wysokość, nic się nie przesuwa przy dwóch liniach tekstu.
 - Opisy krótkie, pełne zdania mówiące, co się dzieje, najwyżej dwie linie.
 - Rogi ekranu to zawsze gałęzie drzew pasujące do krainy. Wyjątek od v202: stół do gry i sala egzaminacyjna, bo na wybranych makietach gałęzi nie było.
+- Śmierć sięga na 270 (`ZAS_NICI` w `gra.js`; autor kazał zwiększyć 2026-12-29, było 205). Liczba to mój wybór: dalej niż dotąd, ale wciąż bliżej niż inne różdżki (330).
 - W Egzaminie już przy pierwszym stole leżą trzy żywioły do wyboru (2026-12-29; autor zobaczył trzy puste dołki i nie wiedział, czemu nic tam nie ma). W wyzwaniu dnia pierwszy stół nadal jest bez nich, bo tak mówią opisy wyzwań („Od drugiego biomu…”), ale puste dołki się nie rysują.
 - W pauzie Egzaminu (i wyzwania dnia) jest przycisk „Klątwy” (autor, 2026-12-29): lista tego, co utrudnia grę. Mój wybór: obok klątw są na niej też cecha krainy i rodzaj walki, bo na dwóch pierwszych egzaminach klątw jeszcze nie ma (`Egz.klatwy`, `listaKl` w `opcje.js`). W Podróży przycisku nie ma.
 - **Kości komisji to prawdziwe, animowane kości** (autor, 2026-12-28), moduł `bryly.js`: mistrz grzechocze kubkiem, bryły wypadają, odbijają się, przetaczają i lądują na wylosowanej ściance. Sześciany, a klątwa jest dwunastościanem albo czworościanem. Przy przerzucie wybrane kości wracają do kubka, a reszta przesuwa się na nowe miejsca. Napisu „Komisja czeka z kośćmi” ma nie być: bez oceny miejsce pod opisem postaci jest puste.
@@ -177,7 +178,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=205` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=206` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -186,7 +187,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 205 206 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 206 207 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash

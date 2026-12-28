@@ -25,7 +25,7 @@ async function calyEgz(o) { // o: {p,l,pol,z,niesm}
   } return { log, wyg: 1, pkt: Egz.punkty(s.egz) };
 }
 const gromStop = () => { for (let i = 0; i < PDR.roz; i++) { const R = reR(i); if (R && R.nazwa === 'Grom' && (S.kom?.[i]?.l || 0) > 2) return 1; } return 0; }; // rozumny gracz staje, gdy Grom jest naładowany
-const zasB = () => { let z = 330; for (let i = 0; i < PDR.roz; i++) { const k = PDR.r[i]; if (k && !reR(i)) z = min(z, W[k].wiazka ? 205 : W[k].promien || 330); } return z * (1 + rz('zasieg') / 100); };
+const zasB = () => { let z = 330; for (let i = 0; i < PDR.roz; i++) { const k = PDR.r[i]; if (k && !reR(i)) z = min(z, W[k].wiazka ? ZAS_NICI : W[k].promien || 330); } return z * (1 + rz('zasieg') / 100); };
 const KOMBI = Object.values(REAKCJE), WAGA = o => o.waga || 1;
 function wynikK(f, pula) { // najlepsze przypisanie różdżek do par kości: [wartość, [r0,r1,r2], ile comb]
   const pary = [[f[0], f[1]], [f[0], f[2]], [f[1], f[2]]], n = PDR.roz; let naj = [-1]; const u = [...new Set(pula.filter(Boolean))], bez = egz('bezcomb');
@@ -51,7 +51,7 @@ function stolBot(pol) {
 }
 const WART = { sila: 1, reak: .8, tempo: 1.1, zasieg: .5, krok: .5, zycie: 9, unik: 1.1, kule: .4, kryt: 2, reakZ: .3, boss: .4, pelny: .5, ranny: .4, bieg: .7, stoj: .3, pierw: .2, skok: 10, drugi: .9, powal: 14, ratuje: 9, blok: 13, stop: 6, niet: 9, farby: 16, krople: 22, rzuty: 16, mlot: 16, zywioly: 9, totem: 25, slad: 14, wyb: 12, trut: 2, zar: 2, mroz: .1, pchn: .6, kolce: .1 }, ODW = { proca: 20, bomba: 60, piorun: 45, meteor: 100, szCzar: 30, krew: 120, kocyk: 30 };
 function kupBot(pol, p) {
-  const ko = [], sw = pol === 'sw', c0 = max(5, Math.round((26 + 4 * PDR.egz.f) * (1 + egz('cena') / 100))); PDR.kup ||= Kupcy.losuj(); let gry = Kom.jest(PDR) ? 99 : max(1, 3 + egz('gier')), dar = rz('darmo'); while (gry-- > 0) { const c = dar-- > 0 ? 0 : c0; if (S.ile < c) break; S.ile -= c; PDR.zet += sw ? 6 + floor(random() * 5) : 3 + floor(random() * 5); }
+  const ko = [], sw = pol === 'sw', c0 = max(5, Math.round((Kom.jest(PDR) ? 100 : 26 + 4 * PDR.egz.f) * (1 + egz('cena') / 100))); PDR.kup ||= Kupcy.losuj(); let gry = Kom.jest(PDR) ? 99 : max(1, 3 + egz('gier')), dar = rz('darmo'); while (gry-- > 0) { const c = dar-- > 0 ? 0 : c0; if (S.ile < c) break; S.ile -= c; PDR.zet += sw ? 6 + floor(random() * 5) : 3 + floor(random() * 5); }
   Kupcy.otworz(p); const st = PDR.skl[kluczM(p)]; Kupcy.schowaj(); tryb = 'gra'; const CE = [0, 3, 4, 6, 8, 10, 12], ocen = k => { const e = RZECZY[k][3], lv = lvR(k); let w = 0; for (const [n, t] of Object.entries(e)) { const a = t[lv], b = lv ? t[lv - 1] : 0; w += ODW[n] ? ODW[n] / a - (b ? ODW[n] / b : 0) : (WART[n] || 0) * (a - b); } const o = wMiejscu(GDZIE[k]); if (o && o !== k) { const l2 = lvR(o); for (const [n, t] of Object.entries(RZECZY[o][3])) w -= ODW[n] ? ODW[n] / t[l2 - 1] : (WART[n] || 0) * t[l2 - 1]; } return w; };
   for (let i = 0; i < 6; i++) { const l = st.pol.filter(k => k && CE[RZAD[k]] <= PDR.zet && (!sw || ocen(k) > 0)); if (!l.length) break; const k = sw ? l.sort((a, b) => ocen(b) / CE[RZAD[b]] - ocen(a) / CE[RZAD[a]])[0] : l[floor(random() * l.length)], lv = lvR(k); PDR.zet -= CE[RZAD[k]]; if (lv) zmienZycie(() => { PDR.prp[k] = lv + 1; }); else zaloz(k); st.pol[st.pol.indexOf(k)] = null; ko.push(k + (lv + 1)); } return ko.join(' ');
 }

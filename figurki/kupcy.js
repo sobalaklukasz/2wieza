@@ -2,7 +2,7 @@
 /* Kupcy w Podróży: siedem postaci w losowej kolejności, każda z inną mini grą. Za złoto się gra, w grze zbiera się żetony, a za żetony bierze się rzeczy z półki, których opisy widać przed grą.
    Druga i trzecia sztuka tej samej rzeczy podnosi ją na poziom II i III. W jednym miejscu mieści się jedna rzecz: nowa zdejmuje starą, a kupiec oddaje za nią połowę żetonów.
    Wszystko rysuje jedno płótno w #kupcy, scena ma 440 na 764. Obrazki kupców i ich gier: g/ps_*.webp. Same rzeczy są w rzeczy.js, a to, co mag ma na sobie, w sklep.js. Ładuje się po sklep.js, a przed podroz.js. */
-const SKLEPY = [[8], [4], [0, 8], [4], [0, 4]], CENAGRY = [20, 35, 45, 55, 65]; // przy których stołach stoi kupiec w każdej krainie (razem siedmiu) i ile kosztuje u niego jedna gra
+const SKLEPY = [[8], [4], [0, 8], [4], [0, 4]], CENAGRY = [20, 35, 45, 55, 65], CENA_EGZ = 100; // przy których stołach stoi kupiec w każdej krainie (razem siedmiu) i ile kosztuje u niego jedna gra
 const Kupcy = (() => {
 const wsp = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); }, im = n => I[n] || laz(n), f_ = (t, n) => tl(t).replace('{}', n); // napis z liczbą
 const W = 440, H = 764, P = { x: 220, y: 400, d: 0, dn: 0 }, RZ = ['', 'I', 'II', 'III'], CENA = [0, 3, 4, 6, 8, 10, 12], MAX = 12, GIER = 3, MJ = ['kap', 'szyja', 'pas', 'plecy', 'buty', 'szop', 'stol'], RUP = ['but', 'osc', 'garnek', 'podkowa', 'kubas', 'ogryzek'];
@@ -158,7 +158,7 @@ const KUPCY = [
 /* ---------- co mag ma na sobie i ile czego jest ---------- */
 const dop = n => n === 1 ? 'żeton' : n % 10 > 1 && n % 10 < 5 && (n < 10 || n > 20) ? 'żetony' : 'żetonów', noszone = m => { const k = wMiejscu(m); return k ? { k, lv: lvR(k) } : null; }, zaIle = o => max(1, floor(CENA[RZAD[o.k]] * o.lv / 2)), cel = () => st.pol[wyb];
 const zwrot = k => { const o = k && !lvR(k) && noszone(GDZIE[k]); return o ? zaIle(o) : 0; }; // ile kupiec odda za to, co ta rzecz zdejmie
-const zetony = () => max(0, PDR.zet - loty.filter(l => l.sk).length - (U && U.zw && !U.byl ? U.zw : 0)), koszt = () => (st.dar || 0) < rz('darmo') ? 0 : PDR.egz ? max(5, Math.round((26 + 4 * PDR.egz.f) * (1 + egz('cena') / 100))) : CENAGRY[PDR.kr], BEZ = 99, gier = () => Kom.jest(PDR) ? BEZ /* w Egzaminie monet jest tyle, ile się zarobiło, więc gra się, na ile starczy */ : max(1, GIER + (PDR.egz ? egz('gier') : 0)); // żetony w drodze do trzosu jeszcze się nie liczą
+const zetony = () => max(0, PDR.zet - loty.filter(l => l.sk).length - (U && U.zw && !U.byl ? U.zw : 0)), koszt = () => (st.dar || 0) < rz('darmo') ? 0 : PDR.egz ? max(5, Math.round((Kom.jest(PDR) ? CENA_EGZ : 26 + 4 * PDR.egz.f) * (1 + egz('cena') / 100))) : CENAGRY[PDR.kr], BEZ = 99, gier = () => Kom.jest(PDR) ? BEZ /* w Egzaminie monet jest tyle, ile się zarobiło, więc gra się, na ile starczy */ : max(1, GIER + (PDR.egz ? egz('gier') : 0)); // żetony w drodze do trzosu jeszcze się nie liczą
 const PO_NIC = ['miska', 'sakiewka', 'worek', 'kostka']; // u ostatniego kupca monety i darmowe gry już nic nie dadzą
 function polka(p_) { // cztery rzeczy, od pospolitej do rzadkiej; najwyżej dwie z nich to te, które mag już ma, żeby dało się je ulepszyć; najrzadsze (6) dopiero od jaskini, bo jedna taka w lesie wygrywała całą Podróż
   const ost = PDR.egz ? PDR.egz.f >= Egz.ileBiomow(PDR) - 1 : PDR.kr > 3 && p_ && p_.nr > 0, ostK = ost && Kom.jest(PDR) /* po ostatnim kupcu nie ma już stołu */, dobra = k => uzyteczna(k) && !(ost && PO_NIC.includes(k)) && !(ostK && GDZIE[k] === 'stol'), wcz = PDR.egz ? PDR.egz.f < 2 : PDR.kr < 2 && !PDR.okno;
