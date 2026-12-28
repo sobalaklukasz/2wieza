@@ -15,7 +15,7 @@ Stan na 2026-12-28, na stronie jest **v190** (commit `0d99594`). Dokument jest d
    2. Figurki na planszy: ziemia z sześciokątnych kafelków, potwory na podstawkach, trzy kości.
    3. Mag siedzi na kości: mag i szop na wielkich kamiennych kościach, małe kostki przy ognisku, klepsydra (polecane).
 
-   Pokazane ponownie 2026-12-28, bez odpowiedzi. Obrazy tła nie są w repo (patrz punkt 8).
+   Pokazane ponownie 2026-12-28, bez odpowiedzi. Tła są w `robocze/menu/`.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 **Na ocenę autora po zagraniu (v189–190)**
@@ -134,7 +134,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Wzór skryptu (Git Bash, z głównego katalogu repo). Użycie: `bash pub.sh 190 191 "krótki opis"`.
+Gotowy skrypt: `bash figurki/robocze/pub.sh 190 191 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
@@ -152,7 +152,7 @@ done
 
 - Przed zmianami zrobić `git pull`, bo praca będzie szła z dwóch komputerów.
 - Podgląd lokalny: `python -m http.server 8151 --bind 127.0.0.1` w głównym katalogu, potem `http://127.0.0.1:8151/figurki/index.html?test`.
-- Na bardzo długich liniach w plikach JS najbezpieczniej podmieniać tekst małym skryptem, który sprawdza, że szukany fragment występuje dokładnie raz.
+- Na bardzo długich liniach w plikach JS najbezpieczniej podmieniać tekst małym skryptem, który sprawdza, że szukany fragment występuje dokładnie raz (`robocze/lat.py`).
 
 **Szybkie dojście do młota w konsoli przeglądarki** (z `?test`):
 
@@ -192,14 +192,10 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 | `ps_*` | kupcy i ich minigry |
 | `lad0`–`lad4`, `menu`, `final` | ekrany ładowania krain, menu, zakończenie |
 
-## 8. Czego nie ma w repo
+## 8. Pliki robocze
 
-Zostało tylko na pierwszym komputerze, w folderze tymczasowym, który może zostać wyczyszczony:
+W `robocze/` (opis w `robocze/README.md`) są: tła trzech wersji menu, skrypty do malowania i wycinania grafik, boty do mierzenia balansu oraz nuty i instrumenty, z których powstała muzyka. Gra z tego folderu nie korzysta.
 
-- tła trzech wersji menu (`menu13`, po około 2 MB), potrzebne po wyborze wersji;
-- oryginalne obrazy z malowania (około 450) i polecenia do nich;
-- skrypty do wycinania grafik, składania postaci i głów;
-- boty do mierzenia balansu;
-- nuty i instrumenty (Python), z których powstała muzyka.
+Nie ma w repo, zostało tylko na pierwszym komputerze w folderze tymczasowym: oryginalne obrazy z malowania (około 450) i polecenia do nich oraz jednorazowe skrypty poprawek, które są już wprowadzone w kodzie. Przeróbka starej grafiki bez oryginału oznacza pracę na gotowym pliku z `g/` albo malowanie od nowa.
 
-Bez nich gra działa normalnie, ale przeróbka tych grafik wymaga malowania od nowa. Raporty i makiety w formie stron są na koncie autora w claude.ai, w artefaktach.
+Raporty i makiety w formie stron są na koncie autora w claude.ai, w artefaktach.

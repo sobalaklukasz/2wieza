@@ -1,0 +1,16 @@
+# wyniki pracy skryptów, nie do repo
+__pycache__/
+*.log
+*.wav
+*.npy
+grafiki/*.png
+grafiki/*.jpg
+grafiki/art/
+grafiki/stare/
+grafiki/menu1*/
+grafiki/mag*/
+grafiki/w*.txt
+boty/*.json
+boty/brak.txt
+boty/err.txt
+muzyka/wav/
