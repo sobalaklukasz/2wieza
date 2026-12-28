@@ -126,7 +126,7 @@ const mnoznik = w => naWroga(w) * (w.nael > 0 ? w.naM || 1.35 : 1) * (w.klat > S
 function oslona(w, ile) { // ile obrażeń naprawdę dochodzi
   if (w.skor > 0) return ile * .25; if (w.kam > 0) return ile * .12; if (w.straz || w.skorupa > 0) { if (!(w.taCd > S.t)) { w.taCd = S.t + .45; dzw('tarcza'); } if (w.straz) return ile * .06; w.skorupa -= ile; if (w.skorupa <= 0) { w.skorupa = 0; dzw('rozpad'); wstrzas(5); iskierki(w, ['#bfe9ff', '#6fb7e8', '#ffffff'], 24); } return 0; }
   if (w.tar > 0 && ile > 0) { w.tar -= min(1, ile / 5); w.blysk = .08; dzw('tarcza'); if (w.tar <= 0) { w.tar = 0; w.st = max(w.st || 0, 1); dzw('rozpad'); for (let i = 0; i < 12; i++) S.okruchy.push({ x: w.x + los(-18, 18), y: w.y + 4, z: los(18, 46), vx: los(-90, 90), vy: los(-20, 40), vz: los(40, 160), o: los(0, 6), vo: los(-9, 9), r: los(3, 6), kol: '#e0b85a', t: 0 }); } return 0; }
-  if (egz('panc') && !w.m.boss) { const p = 12 * (1 + .22 * PDR.egz.f); return max(ile * .3, ile - p); } return ile; // biom Pancerze: słabe trafienia prawie nie ranią
+  if (egz('panc') && !w.m.boss) { const p = 12 * (1 + .22 * min(6, PDR.egz.f)); return max(ile * .3, ile - p); } return ile; // biom Pancerze: słabe trafienia prawie nie ranią
 }
 function magChroniony(zKulki) { // true = cios nie dochodzi
   const m = S.mag; if (S.oslona && S.oslona.t > 0 || zKulki && S.lodL > S.t) { dzw('tarcza'); return true; }

@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-28, na stronie jest **v196**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-28, na stronie jest **v197**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -63,9 +63,11 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
   - Neonidas: co 12 s walki 3 s disco: wrogowie tańczą i nie atakują, on też nie czaruje; gra wtedy jego własna muzyka (`muz/disco.m4a`, cztery części po kolei), a zwykła milknie;
   - Rąbisław: co dziesiąty czar ścina drzewo, które pada na wrogów; może przygnieść i jego (przy stole nie rani);
 - poziomy 0–8; kolejne poziomy dokładają kości klątwy: 3× d12, 2× d8, 2× d6, 1× d4 (`KLATWY`, `KOSCI_KL`);
-- 5 biomów w losowej kolejności, każdy z cechą (`CECHY`): stół, kupiec od drugiego biomu, trzy areny, boss;
+- **bez końca**: biomy w losowej kolejności, każdy z cechą (`CECHY`): stół, kupiec od drugiego biomu, areny, boss; bieg kończy dopiero śmierć, ranking pokazuje biom i punkty;
+- co się zmienia z biomami (`mapa` w `egzamin.js`): od 4. biomu przychodzą też potwory z innej krainy, od 6. ze wszystkich; po każdych pięciu biomach („runda”) o jednego bossa więcej (najwyżej 6, naraz najwyżej trzech, każdy z innej krainy), o jedną arenę (najwyżej 6), o jedną falę (najwyżej 2 więcej) i o jednego wroga w fali;
+- życie wrogów po 5. biomie rośnie o jedną czwartą na biom, tempo już tylko trochę (od 15. biomu wcale), pancerz do 7. biomu;
 - 50 wyzwań dnia po 3 biomy (`WYZWANIA`), każde z 2–4 stałymi klątwami i z osobnym zapisem;
-- cel autora na poziomie 8: świadomy gracz może wygrać, losowy nigdy. Boty: 6 z 96 i 1 z 96.
+- dawny cel autora na poziomie 8 (gdy Egzamin miał 5 biomów): świadomy gracz może wygrać, losowy nigdy. Boty: 6 z 96 i 1 z 96. Po zmianie na nieskończony (v197, po 2 biegi na postać, 4 postacie): poziom 0 kończy się w 9.–18. biomie, poziom 4 w 3.–14., poziom 8 w 1.–4.;
 
 Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biomów i wyzwań, ceny u kupców, żetony, kolejność lekcji przy stołach.
 
@@ -87,6 +89,9 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Przy pierwszym złotym potworze szop mówi, że jest silniejszy, ale da więcej złota (2026-12-28). Raz na Podróż (`PDR.zlo`); w Egzaminie tylko temu, kto złotego jeszcze nie widział (`fig_zloty`).
 - Broda Żarosława daje najwyżej +100%; gdy mag nie atakuje, siwieje i osłabia czary po -5%, najwyżej do -20% (2026-12-28). Broda siwieje od dołu, co -5% wyżej, góra i wąsy zostają rude (autor wybrał makietę A z sześciu, 2026-12-28). Odrzucone: cała siwa, cienkie włoski, osobne kosmyki. Mój wybór: stopień co 2 s i jedna skala dla żaru i siwizny.
 - Neonidas ma w czasie umiejętności specjalną muzykę (2026-12-28).
+- Egzamin nie ma limitu biomów: ma być nieskończony i na tym polega sens rankingu; z czasem mieszają się potwory różnych krain, bossów jest kilku, a etapy są dłuższe (2026-12-28). Wyzwania dnia zostały przy trzech biomach (mój wybór).
+- Do zaczętego Egzaminu wraca się z menu głównego („Wróć do egzaminu”), nie z ekranu Egzaminu (2026-12-28). Domek na karcie biomu też prowadzi do menu. Nowy Egzamin pyta „Na pewno?”, bo kasuje zaczęty.
+- Gdy widać ekran Egzaminu (`#egz`), gra pod spodem stoi (`petla`). Wcześniej toczyła się tam niewidoczna walka pokazowa ze starego menu i było ją słychać (2026-12-28).
 - Usunięte na stałe: przebudzenie pierwszej różdżki i ołtarz, licytacja u sroki, rzut kością o rzadkość rzeczy, kulki, latarnia i stalowe kości, linie łączące miejsca z rzeczami na magu, hrabia przy stołach (jest tylko bossem cmentarza).
 - Bez zmian, nie proponować ponownie: pasek życia wrogów, obrys wroga za magiem, brak podpowiedzi o combach (poza księgą, patrz wyżej), koszt śmierci.
 - „Pomiń rzuty” jest małe i pyta „Na pewno?”; duży przycisk to zawsze „Rzuć”. Pierwszego malowania nie da się pominąć.
@@ -146,7 +151,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=196` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=197` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -155,7 +160,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 196 197 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 197 198 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
