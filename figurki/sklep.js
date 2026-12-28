@@ -19,20 +19,19 @@ function na4(s) { // zapisy sprzed sklepu: zostaje jedna rzecz na miejsce, reszt
 /* ---------- rzeczy na figurce: domalowane na tym samym magu, więc pasek, sznurek i klamry leżą na szacie ---------- */
 const NOS = { // lewy górny róg obrazka no_* na magu 609 × 487; szop ma własny
   buty_t: [225, 390], buty: [227, 372], pioro: [205, 89], ksiezyc: [250, 276], bursztyn: [256, 276], czosnek: [257, 276], ksiega: [278, 276], lustro: [278, 273],
-  kapcie: [229, 393], kalosze: [229, 393], trampki: [229, 393], ciezkie: [229, 393], cienia: [220, 384], ogniste: [222, 386], lyzwy: [227, 393], raki: [228, 393], wiatrowe: [227, 372], lisc: [207, 118], guzik: [266, 148], dzwonek: [336, 154], szpilka: [244, 108], swieczka: [203, 109], gwiazdka: [275, 118], oko: [268, 122], korona: [236, 109], rogi: [224, 89], koralik: [244, 276], muszelka: [258, 276], kiel: [241, 276], kropla: [256, 276], medalion: [252, 276], slonce: [236, 276], feniks: [258, 276], tarcza: [278, 276], kocyk: [278, 276], wachlarz: [278, 276], kolczan: [278, 270], jajo: [278, 274], peleryna: [170, 226]
+  kapcie: [229, 393], kalosze: [229, 393], trampki: [229, 393], ciezkie: [229, 393], cienia: [220, 384], ogniste: [222, 386], lyzwy: [227, 393], raki: [228, 393], wiatrowe: [227, 372], lisc: [207, 118], guzik: [266, 148], dzwonek: [336, 154], szpilka: [244, 108], swieczka: [203, 109], gwiazdka: [275, 118], oko: [268, 122], korona: [236, 109], rogi: [224, 89], koralik: [244, 276], muszelka: [258, 276], kiel: [241, 276], kropla: [256, 276], medalion: [252, 276], slonce: [236, 276], feniks: [258, 276], tarcza: [278, 276], kocyk: [278, 276], wachlarz: [278, 276], kolczan: [278, 270], jajo: [278, 274], armata: [278, 270], totem: [278, 272], peleryna: [170, 226]
 }; // buty_t = nogi i podstawka pod nowymi butami, bez nich spod butów wystawałyby stare trzewiki
-const PODEST = 'sakiewka marchewka kostka papryczka klepsydra kula mlotek fiolka zegar butelka armata totem helm'.split(' '), MIEJSCE_P = [[367, 437, 1], [306, 445, .84], [218, 434, .8]]; // te rzeczy leżą na podeście: pierwsza przy prawym bucie, następne między butami i po lewej; środek, dół, wielkość
-const naPodescie = () => ['plecy', 'pas', 'szop'].map(wMiejscu).filter(k => PODEST.includes(k));
+const PODEST = 'sakiewka marchewka kostka papryczka klepsydra kula mlotek fiolka zegar butelka'.split(' '), MIEJSCE_P = [367, 437]; // rzecz z pasa leży na podeście przy prawym bucie: środek i dół
 const naSobie = () => Object.keys(NOS).filter(q => q === 'buty_t' ? ma('buty') || ma('wiatrowe') : ma(q));
 function dolozRzeczy(k, za = false) { /* za: peleryna wisi za plecami, więc rysuje się przed ciałem */ // rysuje na płótnie maga wszystko, co ma na sobie; najwyższy poziom lekko świeci
   for (const q of naSobie()) if ((q === 'peleryna') === za) { const i = I['no_' + q]; if (!i) continue; k.save(); if (lvR(q) === NAJR) { k.shadowColor = '#ffc94a'; k.shadowBlur = 11; } k.drawImage(i, ...NOS[q]); k.restore(); }
-  if (!za) naPodescie().map((q, n) => [q, ...MIEJSCE_P[n]]).sort((a, b) => a[2] - b[2]).forEach(([q, x, y, s]) => { const i = I['no_' + q]; if (!i) return; k.save(); if (lvR(q) === NAJR) { k.shadowColor = '#ffc94a'; k.shadowBlur = 11; } k.drawImage(i, x - i.width * s / 2, y - (i.height - 8) * s, i.width * s, i.height * s); k.restore(); });
+  const q = !za && wMiejscu('pas'), i = q && I['no_' + q]; if (i) { k.save(); if (lvR(q) === NAJR) { k.shadowColor = '#ffc94a'; k.shadowBlur = 11; } k.drawImage(i, MIEJSCE_P[0] - i.width / 2, MIEJSCE_P[1] - i.height + 8); k.restore(); }
 }
-const rzeczyGotowe = () => [...naSobie(), ...naPodescie()].map(q => laz('no_' + q)).every(Boolean); // bez tego figurka zapamiętałaby się bez rzeczy
+const rzeczyGotowe = () => [...naSobie(), ...przedmioty.filter(q => PODEST.includes(q))].map(q => laz('no_' + q)).every(Boolean); // bez tego figurka zapamiętałaby się bez rzeczy
 const znakRzeczy = () => przedmioty.filter(q => NOS[q] || PODEST.includes(q)).map(q => q + lvR(q)).join();
 const SZN = { trabka: [34, 104, 70], rozga: [36, 92, 64] };
-function szopObraz() { // szop trzyma swoją rzecz w łapkach; hełm leży na podeście maga
-  const r = wMiejscu('szop'), i = r && !PODEST.includes(r) && laz('t_' + r); if (!i) return V.szop; const zl = lvR(r) === NAJR, id = 'szop_' + r + zl; if (V[id]) return V[id]; const b = I.szop, c = document.createElement('canvas'), k = c.getContext('2d'), [sx, sy, w] = SZN[r] || [40, 101, 58]; c.width = b.width; c.height = b.height; k.drawImage(b, 0, 0);
+function szopObraz() { // szop trzyma swoją rzecz w łapkach
+  const r = wMiejscu('szop'), i = r && laz('t_' + r); if (!i) return V.szop; const zl = lvR(r) === NAJR, id = 'szop_' + r + zl; if (V[id]) return V[id]; const b = I.szop, c = document.createElement('canvas'), k = c.getContext('2d'), [sx, sy, w] = SZN[r] || [40, 101, 58]; c.width = b.width; c.height = b.height; k.drawImage(b, 0, 0);
   k.shadowColor = zl ? '#ffc94a' : '#12091ccc'; k.shadowBlur = zl ? 12 : 6; k.shadowOffsetY = zl ? 0 : 3; k.drawImage(i, sx, sy, w, w * i.height / i.width); return V[id] = { n: c, b: filtr(c, '#fff', .5) };
 }
 

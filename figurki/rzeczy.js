@@ -25,18 +25,18 @@ const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
   swieczka: ['Świeczka', 'kap', 4, { zar: [5, 7.5, 10] }], gwiazdka: ['Gwiazda', 'kap', 4, { pelny: [30, 42, 55] }],
   ksiezyc: ['Kamień księżyca', 'szyja', 4, { reak: [40, 60, 80] }], kropla: ['Czerwona kropla', 'szyja', 4, { krew: [10, 8, 6] }],
   kula: ['Mętna kula', 'pas', 4, { sila: [35, 50, 65], zycie: [-1, -1, -1] }], mlotek: ['Młotek', 'pas', 4, { boss: [35, 50, 65] }],
-  armata: ['Szklana armata', 'plecy', 4, { wyb: [1, 1.5, 2] }], kolczan: ['Kołczan', 'plecy', 4, { drugi: [25, 35, 45] }],
+  armata: ['Fajerwerki', 'plecy', 4, { wyb: [1, 1.5, 2] }], kolczan: ['Kołczan', 'plecy', 4, { drugi: [25, 35, 45] }],
   lyzwy: ['Łyżwy', 'buty', 4, { mroz: [115, 145, 180] }], trabka: ['Trąbka', 'szop', 4, { stop: [2.5, 3.2, 4] }],
 
   rogi: ['Rogi', 'kap', 5, { ranny: [40, 55, 70] }], oko: ['Trzecie oko', 'kap', 5, { kryt: [15, 20, 25] }],
   medalion: ['Medalion', 'szyja', 5, { blok: [1, 2, 3] }], slonce: ['Słońce', 'szyja', 5, { powal: [1, 2, 3] }],
   fiolka: ['Fiolka', 'pas', 5, { trut: [6, 9, 12] }], peleryna: ['Peleryna', 'plecy', 5, { unik: [35, 42, 50] }],
   ciezkie: ['Ciężkie buty', 'buty', 5, { stoj: [45, 60, 75] }], wiatrowe: ['Buty wiatru', 'buty', 5, { krok: [35, 45, 55] }],
-  bomba: ['Bomba', 'szop', 5, { bomba: [5, 4, 3] }], helm: ['Hełm', 'szop', 5, { zycie: [5, 6, 8] }],
+  bomba: ['Bomba', 'szop', 5, { bomba: [5, 4, 3] }], helm: ['Miód', 'szop', 5, { zycie: [5, 6, 8] }],
 
   korona: ['Korona', 'kap', 6, { sila: [50, 65, 80] }], feniks: ['Łza feniksa', 'szyja', 6, { ratuje: [3, 5, 8] }],
   zegar: ['Zegar', 'pas', 6, { tempo: [40, 45, 50] }], butelka: ['Burza w butelce', 'pas', 6, { piorun: [3, 2.5, 2] }],
-  jajo: ['Smocze jajo', 'plecy', 6, { meteor: [6, 5, 4] }], totem: ['Totem', 'plecy', 6, { totem: [1, 1.5, 2] }],
+  jajo: ['Smocze jajo', 'plecy', 6, { meteor: [6, 5, 4] }], totem: ['Latarnia duszka', 'plecy', 6, { totem: [1, 1.5, 2] }],
   ogniste: ['Ogniste buty', 'buty', 6, { slad: [1, 1.5, 2] }], cienia: ['Buty cienia', 'buty', 6, { niet: [2.5, 3.2, 4] }],
   zkaczka: ['Złota kaczka', 'szop', 6, { skok: [3, 4, 5], sila: [15, 20, 25] }], rozga: ['Różdżka szopa', 'szop', 6, { szCzar: [1.4, 1.1, .8] }]
 };
