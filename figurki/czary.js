@@ -22,7 +22,7 @@ function lancuch(b, nr, cel) { // piorun: gałązki prądu biegną od różdżki
 }
 function promienS(b, nr, cel) { // światło: jeden promień przez całą linię
   const m = S.mag, x0 = m.x + CZUB[nr][0], y0 = m.y, k = atan2(cel.y - y0, cel.x - x0), L = b.promien; let dl = L; for (let d = 60; d <= L; d += 20) if (!stoi(x0 + cos(k) * d, y0 + sin(k) * d)) { dl = d; break; }
-  S.smugi.push({ typ: 'swiatlo', x0, y0, z0: CZUB[nr][1], x: x0 + cos(k) * dl, y: y0 + sin(k) * dl, z: 20, t: 0, d: .26, szer: b.szer, dod: b.dod }); if (cel.ciern) return spal(cel), true;
+  S.smugi.push({ typ: 'swiatlo', x0, y0, z0: CZUB[nr][1], x: x0 + cos(k) * dl, y: y0 + sin(k) * dl, z: 20, t: 0, d: max(.16, dl / 950), szer: b.szer, dod: b.dod }); if (cel.ciern) return spal(cel), true;
   for (const w of S.wrogowie) if (zywy(w)) { const q = (w.x - x0) * cos(k) + (w.y - y0) * sin(k), o = abs((w.x - x0) * sin(k) - (w.y - y0) * cos(k)); if (q > -10 && q < dl + w.r && o < b.szer + w.r * .8) trafMagia(w, b, sign(cos(k)) || 1); } return true;
 }
 function wiazka(b, nr, cel) { // śmierć: nić między różdżką a wrogiem
@@ -348,9 +348,8 @@ function rysSmuge(s) {
   if (s.typ === 'smierc') { const o = s.od && !s.od.pada ? s.od : null; x0 = o ? o.x : m.x + CZUB[s.nr][0]; y0 = o ? o.y - 22 : m.y - m.z - CZUB[s.nr][1]; x = s.cel.x; y = s.cel.y - s.cel.z - 20; }
   if (s.typ === 'grom') { const i = laz('e_grom'); if (i) { const h = 330, w = h * i.width / i.height; g.globalAlpha = 1 - max(0, f - .4) / .6; g.drawImage(i, x - w / 2 + (f < .3 ? 5 * sin(s.t * 160) : 0), s.y - h + 8, w, h); g.globalAlpha = 1; } return; }
   const L = hypot(x - x0, y - y0), k = atan2(y - y0, x - x0); g.save(); g.translate(x0, y0); g.rotate(k);
-  if (s.typ === 'swiatlo') { // włócznia ze światła: wystrzeliwuje do przodu, a potem jej ogon dogania grot
-    const i = laz('sw' + (floor(s.t * 18 + (s.nk ??= floor(random() * 3))) % 3 + 1)); if (i) { const w = min(1, f / .22), o = max(0, (f - .4) / .6) ** 1.6 * .82, x0 = o * L, x1 = L * (1 - (1 - w) ** 2) + s.szer * 1.5, h = max(26, s.szer * 5.6) * (1 - .45 * max(0, (f - .4) / .6)); g.globalAlpha = min(1, (1 - f) * 3.2); if (x1 - x0 > 6) g.drawImage(i, x0, -h / 2, x1 - x0, h);
-      for (const [q, r, a] of [[0, s.szer * 2.2, 1 - min(1, f / .45)], [x1 - (x1 - x0) * .2, s.szer * 3.2, (1 - f) * .75]]) { const c = g.createRadialGradient(q, 0, 0, q, 0, r); c.addColorStop(0, '#fff6cc'); c.addColorStop(.35, '#ffd65a99'); c.addColorStop(1, '#ffb52e00'); g.globalAlpha = a; g.fillStyle = c; g.fillRect(q - r, -r, r * 2, r * 2); } } }
+  if (s.typ === 'swiatlo') { // mała złota gwiazda przelatuje przez całą linię
+    const i = laz('sw_gw'); if (i) { const w = min(82, 52 + s.szer * 1.3), h = w * i.height / i.width; g.globalAlpha = min(1, f / .08, (1 - f) / .2); g.drawImage(i, L * f - w * (.35 + .4 * f), -h / 2, w, h); } }
   else if (s.typ === 'smierc') { // koścista ręka na splocie cienia trzyma wroga, a dusze płyną splotem do różdżki
     const i = laz('sm' + (floor(S.t * 7 + (s.faza || 0)) % 3 + 1)); if (i && L > 8) { const CI = .815, h = (40 + 9 * (s.gr || 0)) * (.94 + .06 * sin(S.t * 11 + (s.faza || 0))), dl = i.width * (1 - CI) * h / i.height * 1.15, x1 = max(4, L - dl * .55), wst = s.wst = min(1, (s.wst || 0) + .16), k1 = x1 * wst; g.globalAlpha = min(1, (1 - f) * 2.4);
       g.drawImage(i, 0, 0, i.width * CI, i.height, 0, -h / 2, k1 + .6, h); g.drawImage(i, i.width * CI, 0, i.width * (1 - CI), i.height, k1, -h * .575, dl, h * 1.15); } }
