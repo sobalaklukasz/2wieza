@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v204**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v205**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -127,6 +127,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Okna mają stałą wysokość, nic się nie przesuwa przy dwóch liniach tekstu.
 - Opisy krótkie, pełne zdania mówiące, co się dzieje, najwyżej dwie linie.
 - Rogi ekranu to zawsze gałęzie drzew pasujące do krainy. Wyjątek od v202: stół do gry i sala egzaminacyjna, bo na wybranych makietach gałęzi nie było.
+- W Egzaminie już przy pierwszym stole leżą trzy żywioły do wyboru (2026-12-29; autor zobaczył trzy puste dołki i nie wiedział, czemu nic tam nie ma). W wyzwaniu dnia pierwszy stół nadal jest bez nich, bo tak mówią opisy wyzwań („Od drugiego biomu…”), ale puste dołki się nie rysują.
 - W pauzie Egzaminu (i wyzwania dnia) jest przycisk „Klątwy” (autor, 2026-12-29): lista tego, co utrudnia grę. Mój wybór: obok klątw są na niej też cecha krainy i rodzaj walki, bo na dwóch pierwszych egzaminach klątw jeszcze nie ma (`Egz.klatwy`, `listaKl` w `opcje.js`). W Podróży przycisku nie ma.
 - **Kości komisji to prawdziwe, animowane kości** (autor, 2026-12-28), moduł `bryly.js`: mistrz grzechocze kubkiem, bryły wypadają, odbijają się, przetaczają i lądują na wylosowanej ściance. Sześciany, a klątwa jest dwunastościanem albo czworościanem. Przy przerzucie wybrane kości wracają do kubka, a reszta przesuwa się na nowe miejsca. Napisu „Komisja czeka z kośćmi” ma nie być: bez oceny miejsce pod opisem postaci jest puste.
 - **Dziesięć wyglądów aren** (autor, 2026-12-28: „Wszystkie 10” z makiet), moduł `areny.js`. Gdzie który stoi, to mój wybór: las 3 pień drwala, 6 obóz hordy, boss las w burzy; bagno 3, 6 i boss wyspa na bagnie; jaskinia 3, 6 i boss smok pod lodem; cmentarz 3, 6 i boss cmentarz przy pełni; świątynia 3 i 7 arena nad przepaścią, 5 i boss mapa gwiazd. Egzamin: pierwsza arena jak wylosowana kraina (w lesie na zmianę pień i burza, w świątyni gwiazdy i przepaść), druga to obóz przy Hordzie, a poza tym co drugi egzamin stół do gry; boss zawsze w sali egzaminacyjnej. Wyzwanie dnia: druga arena jak kraina, boss w sali. Zmienia się tylko wygląd: kształt areny, przejścia i zasady walki są te same.
@@ -176,7 +177,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=204` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=205` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -185,7 +186,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 204 205 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 205 206 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
