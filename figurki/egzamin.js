@@ -55,7 +55,7 @@ const WYZWANIA = [
   [['Mrowisko', 'Anthill'], 'kichot', 5, 1, { ile: 100, hp: -50 }, ['2 razy więcej wrogów, ale mają połowę życia', 'Twice as many enemies with half the health'], [[12, 8], [12, 4]]],
   [['Szklany mag', 'Glass mage'], 'pechoslaw', 6, 1, { sila: 100, pol: 1 }, ['Czary 2 razy mocniejsze, życia o połowę mniej', 'Spells hit twice as hard, half the lives'], [[12, 0], [12, 10]]],
   [['Drzemka pod gradem', 'Nap in the hail'], 'drzemislawa', 5, 0, { kulV: 60, zycie: 3 }, ['Pociski wrogów lecą dużo szybciej, 3 życia więcej', 'Enemy shots fly much faster, 3 more lives'], [[12, 1], [12, 6]]],
-  [['Kasyno', 'Casino'], 'blefomir', 10, 2, { rzuty: 3, farby: -3 }, ['Bez farb, za to 3 rzuty więcej', 'No paints, but 3 more rolls'], [[12, 5], [12, 11], [8, 2]]],
+  [['Kasyno', 'Casino'], 'blefomir', 10, 2, { rzuty: 3, farby: -5 }, ['Bez farb, za to 3 rzuty więcej', 'No paints, but 3 more rolls'], [[12, 5], [12, 11], [8, 2]]],
   [['Pogrzeb za pogrzebem', 'Funeral after funeral'], 'mogilka', 4, 1, { cecha: 3 }, ['W każdym biomie wrogowie wracają po śmierci', 'In every biome enemies come back from death'], [[12, 4], [12, 9]]],
   [['Zamieć', 'Blizzard'], 'zmarzlina', 4, 2, { wtempo: 40, mroz: 60 }, ['Wrogowie są szybsi, ale mróz sięga dalej', 'Enemies are faster, but the frost reaches farther'], [[12, 3], [12, 8], [8, 0]]],
   [['Lawina', 'Avalanche'], 'glazimir', 4, 2, { ile: 50, pchn: 22 }, ['Więcej wrogów, a czary ich odpychają', 'More enemies, and spells push them away'], [[12, 6], [12, 1], [8, 7]]],
@@ -178,7 +178,7 @@ const Egz = (() => {
 
   /* ---------- ekrany ---------- */
   let ek = '', wyb = { p: 'kichot', l: 0 }, zakl = 'e', petlaK = 0, wyn = null, pewny_ = 0; try { const q = JSON.parse(store.get('fig_egz_w') || 'null'); if (q && POST_[q.p]) wyb = { p: q.p, l: max(0, min(8, q.l | 0)) }; } catch (e) {}
-  const img = (n, k = '') => `<img src="g/${n}.webp?v=193" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
+  const img = (n, k = '') => `<img src="g/${n}.webp?v=194" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
   const cyfry = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), czas_ = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`;
   function rysPostac(c, p, r) { // ta sama figurka co w grze: ciało postaci i jej trzy różdżki
     const k = c.getContext('2d'), l = r || [null, null, null], n = q => l[q] ? l[q] : 'pusta', cialo = p === 'kichot' ? I.ma_cialo : laz('mb_' + p), zeby = p === 'kichot' ? I.ma_zeby : laz('mz_' + p), w = [laz('mn_p_' + n(2)), laz('mn_l_' + n(1)), laz('mn_u_' + n(0))]; c.width = 609; c.height = 487; if (!cialo || !zeby) return false;
@@ -199,7 +199,7 @@ const Egz = (() => {
       ${s ? `<div class="rzad"><button class="maly" data-a="start">${pewny_ ? 'Na pewno?' : 'Nowy'}</button><button class="glowny" data-a="wroc">Wróć do egzaminu</button></div>` : '<button class="glowny" data-a="start">Zacznij egzamin</button>'}<div class="dol"><button class="maly" data-a="wyzwanie">Wyzwanie dnia</button><button class="maly" data-a="ranking">Ranking</button></div>`;
     },
     klatwy() { const l = PDR.egz.kl; return `${gora('Kości klątwy', 'cofnij')}<ol class="klat" style="--w:${min(74, 580 / l.length)}">${l.map(([k, n]) => `<li><i class="tor">${kostkaK(k, n)}</i><span>${KLATWY[k][n][0][0]}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Dalej</button>`; },
-    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=193" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
+    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=194" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
     spis() { const E = PDR.egz, w = wyzw(PDR), l = [...(w ? [[0, w[5][0]]] : []), ...E.kl.map(([k, n]) => [k, KLATWY[k][n][0][0], n])]; return `<h1>Twoje klątwy</h1><ol class="klat stoi" style="--w:${min(74, 580 / l.length)}">${l.map(([k, t, n]) => `<li>${k ? kostkaK(k, n) : glowa(E.p)}<span>${t}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Wróć</button>`; },
     wyzwanie() {
       const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(), s = nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz }), l = czytajL('fig_rankd').filter(q => q.dz === dz); return gora('Wyzwanie dnia', 'wybor') + `<canvas class="post"></canvas><div class="opis wyz"><p><b>${w[0][0]}</b><span>${w[5][0]}</span></p></div>
@@ -234,7 +234,7 @@ const Egz = (() => {
   function zmien(o) { const i = POSTACIE.findIndex(p => p.id === wyb.p); wybierz_(POSTACIE[(i + o + POSTACIE.length) % POSTACIE.length].id); }
   function wybierz_(p) { wyb.p = p; pewny_ = 0; zapamietaj(); dzw('kulka'); pokaz('wybor'); }
   const zapamietaj = () => store.set('fig_egz_w', JSON.stringify(wyb));
-  function otworz() { for (const k in KLATWY) new Image().src = `g/ek_k${k}.webp?v=193`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
+  function otworz() { for (const k in KLATWY) new Image().src = `g/ek_k${k}.webp?v=194`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
   function koniec() { // po bossie następny biom, po śmierci albo po ostatnim bossie wynik
     const E = PDR.egz, s = PDR; $('koniec').hidden = true; if (S.wygrana) { s.ile = S.ile; s.prz = przedmioty; nastepny(s); if (E.f < ileBiomow(s)) { zapiszE(); return pokaz('biom'); } }
     if (S.wygrana && E.w === null) store.set('fig_egz_z', String(max(+(store.get('fig_egz_z') || -1), E.l))); E.kon = 1; store.usun(E.w === null ? 'fig_egz' : 'fig_egzd'); const { m } = doRankingu(E, S.wygrana); wyn = { E, wyg: !!S.wygrana, zab: S.zab, m, r: s.r }; pokaz('koniec'); dzw(S.wygrana ? 'dar' : 'rozpad');
