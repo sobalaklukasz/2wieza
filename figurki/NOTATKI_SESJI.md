@@ -8,6 +8,7 @@ Stan na 2026-12-28, na stronie jest **v201**. Dokument jest dla kolejnej sesji n
 
 ## 1. Co czeka
 
+- **Wygląd aren (makiety z 2026-12-28, czekają na wybór autora, nic nie jest w grze):** 1 pień drwala (las), 2 cmentarz przy pełni, 3 smok pod lodem (jaskinia), 4 mapa gwiazd (świątynia), 5 wyspa na bagnie, 6 arena nad przepaścią, 7 las w burzy, 8 stół do gry, 9 sala egzaminacyjna, 10 obóz hordy. Moja propozycja: 1–5 jako drugi wygląd areny w każdej krainie, 9 na bossa w Egzaminie. Obrazy tylko na drugim komputerze: `robocze/grafiki/k_811`–`k_820.png` i `areny_*.jpg` (poza gitem), polecenia do malowania w `robocze/grafiki/areny_maluj.py`.
 **Na decyzję autora**
 
 1. **Menu główne i ekran ładowania**, trzy makiety „menu13” (ta sama scena co dziś, z drobnymi akcentami planszówki):
