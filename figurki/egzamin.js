@@ -45,61 +45,61 @@ const CECHY = [ // cecha biomu: nazwa, zdanie, efekty (ta sama kolejność co KR
 const PULA_E = [{ slime: 5, ropucha: 2, grzyb: 2, sowa: 2, golem: 1 }, { komar: 4, slimak: 2, utopiec: 3, ropucha: 1 }, { troll: 3, golem: 2, pajak: 3, nietoperz: 2 }, { szkielet: 4, widmo: 3, nagrobek: 2 }, { zbroja: 3, astrolab: 3, gargulec: 2 }]; // kto wychodzi w którym biomie i jak często
 const BOSS_E = ['krolowa', 'krolzab', 'kroltroli', 'wampir', 'kolos'];
 
-/* Wyzwania dnia: [nazwa, postać, ile żywiołów, poziom, efekty, opis]. Co dzień następne z potasowanej listy, dla wszystkich takie samo. Wyzwanie ma trzy biomy, żeby zmieściło się w kilka minut. */
+/* Wyzwania dnia: [nazwa, postać, ile żywiołów, poziom, efekty, opis, stałe klątwy: [kość, numer w KLATWY]]. Co dzień następne z potasowanej listy, dla wszystkich takie samo. Wyzwanie ma trzy biomy, żeby zmieściło się w kilka minut. */
 const WYZWANIA = [
-  [['Mrowisko', 'Anthill'], 'kichot', 5, 1, { ile: 100, hp: -50 }, ['2 razy więcej wrogów, ale mają połowę życia', 'Twice as many enemies with half the health']],
-  [['Szklany mag', 'Glass mage'], 'pechoslaw', 6, 1, { sila: 100, pol: 1 }, ['Czary 2 razy mocniejsze, życia o połowę mniej', 'Spells hit twice as hard, half the lives']],
-  [['Drzemka pod gradem', 'Nap in the hail'], 'drzemislawa', 5, 0, { kulV: 60, zycie: 3 }, ['Pociski wrogów lecą dużo szybciej, 3 życia więcej', 'Enemy shots fly much faster, 3 more lives']],
-  [['Kasyno', 'Casino'], 'blefomir', 10, 2, { rzuty: 3, farby: -3 }, ['Bez farb, za to 3 rzuty więcej', 'No paints, but 3 more rolls']],
-  [['Pogrzeb za pogrzebem', 'Funeral after funeral'], 'mogilka', 4, 1, { cecha: 3 }, ['W każdym biomie wrogowie wracają po śmierci', 'In every biome enemies come back from death']],
-  [['Zamieć', 'Blizzard'], 'zmarzlina', 4, 2, { wtempo: 40, mroz: 60 }, ['Wrogowie są szybsi, ale mróz sięga dalej', 'Enemies are faster, but the frost reaches farther']],
-  [['Lawina', 'Avalanche'], 'glazimir', 4, 2, { ile: 50, pchn: 22 }, ['Więcej wrogów, a czary ich odpychają', 'More enemies, and spells push them away']],
-  [['Snajperka', 'Sharpshooter'], 'lunetta', 5, 2, { zasieg: 25, wtempo: 25 }, ['Jeszcze większy zasięg i szybsi wrogowie', 'Even longer range and faster enemies']],
-  [['Kipi!', 'Boiling over!'], 'bulgot', 6, 2, { reak: 60, hp: 40 }, ['Comba mocniejsze o 60%, wrogowie twardsi', 'Combos 60% stronger, tougher enemies']],
-  [['Skarbonka', 'Piggy bank'], 'dukata', 6, 2, { mon: 100, cena: 60 }, ['2 razy więcej monet, ale droższe gry', 'Twice the coins, but games cost more']],
-  [['Tylko dwa', 'Just two'], 'kichot', 2, 1, { mlot: 1 }, ['Dwa żywioły i 1 uderzenie młota więcej', 'Two elements and 1 more hammer hit']],
-  [['Burza nad stołem', 'Storm over the table'], 'pechoslaw', 4, 2, { piorun: 3 }, ['Co 3 sekundy piorun bije wroga', 'Lightning strikes an enemy every 3 seconds']],
-  [['Morze czasu', 'All the time in the world'], 'drzemislawa', 5, 2, { wtempo: -30, hp: 70 }, ['Wrogowie są powolni, ale bardzo twardzi', 'Enemies are slow but very tough']],
-  [['Jedna karta', 'One card'], 'blefomir', 6, 1, { roz: -1, sila: 60 }, ['1 różdżka mniej, czary mocniejsze o 60%', '1 wand less, spells 60% stronger']],
-  [['Krwawa zapłata', 'Blood price'], 'mogilka', 5, 2, { powal: 2, hp: 40 }, ['Po walce wracają 2 życia więcej, wrogowie twardsi', '2 more lives after each fight, tougher enemies']],
-  [['Lodowisko', 'Ice rink'], 'zmarzlina', 5, 1, { krok: 45, wtempo: 45 }, ['Wszyscy biegają o 45% szybciej', 'Everyone runs 45% faster']],
-  [['Zamurowany', 'Walled in'], 'glazimir', 5, 3, { zycie: 4, cios: 1 }, ['4 życia więcej, ale ciosy bolą mocniej', '4 more lives, but hits hurt more']],
-  [['Latarnia morska', 'Lighthouse'], 'lunetta', 4, 1, { ile: 60, hp: -30 }, ['Dużo wrogów z mniejszym życiem', 'Many enemies with less health']],
-  [['Zupa dnia', 'Soup of the day'], 'bulgot', 10, 3, { trut: 9 }, ['Każdy czar truje', 'Every spell poisons']],
-  [['Złoty interes', 'Golden deal'], 'dukata', 5, 1, { zloty: 1, mon: 60 }, ['W każdej fali złoty wróg i więcej monet', 'A golden enemy in every wave and more coins']],
-  [['Bez zakupów', 'No shopping'], 'kichot', 10, 2, { bezkupca: 1, mlot: 2 }, ['Kupcy nie przyjdą, za to 2 uderzenia młota więcej', 'No merchants, but 2 more hammer hits']],
-  [['Fajerwerki', 'Fireworks'], 'pechoslaw', 6, 3, { wyb: 1.5, ile: 50 }, ['Pokonani wybuchają, a wrogów jest więcej', 'The defeated explode, and there are more enemies']],
-  [['Kocyk', 'Blanket'], 'drzemislawa', 4, 3, { blok: 3 }, ['3 pierwsze ciosy w każdej walce nie bolą', 'The first 3 hits in every fight do not hurt']],
-  [['Podwójny blef', 'Double bluff'], 'blefomir', 10, 3, { zywioly: 3 }, ['Na stole leży 6 żywiołów do wyboru', '6 elements to choose from on the table']],
-  [['Trzy trumny', 'Three coffins'], 'mogilka', 6, 0, { bossy: 2 }, ['Bossowie przychodzą po trzech', 'Bosses come in threes']],
-  [['Igloo', 'Igloo'], 'zmarzlina', 3, 0, { hp: 20 }, ['Tylko trzy żywioły i trochę twardsi wrogowie', 'Only three elements and slightly tougher enemies']],
-  [['Kamieniołom', 'Quarry'], 'glazimir', 6, 2, { cecha: 2 }, ['W każdym biomie czekają olbrzymy', 'Giants wait in every biome']],
-  [['Prześwietlenie', 'X-ray'], 'lunetta', 6, 3, { kryt: 20, sila: -20 }, ['Co piąty czar bije potrójnie, reszta słabiej', 'Every fifth spell hits triple, the rest are weaker']],
-  [['Bagno po uszy', 'Neck-deep'], 'bulgot', 4, 1, { cecha: 1 }, ['W każdym biomie wrogowie się spieszą', 'Enemies hurry in every biome']],
-  [['Pusta kasa', 'Empty till'], 'dukata', 10, 2, { mon: -60, darmo: 2 }, ['Mało monet, ale 2 gry u kupca za darmo', 'Few coins, but 2 free games at each merchant']],
-  [['Wyścig', 'Race'], 'kichot', 6, 3, { szal: 30, krok: 20 }, ['Po 30 sekundach walki wrogowie wpadają w szał', 'After 30 seconds of a fight enemies go berserk']],
-  [['Kot dziewięciu burz', 'Cat of nine storms'], 'pechoslaw', 5, 2, { zycie: 4, bezlecz: 1 }, ['4 życia więcej, ale po walce nic nie wraca', '4 more lives, but no healing after fights']],
-  [['Zimny prysznic', 'Cold shower'], 'drzemislawa', 3, 1, { reak: 40 }, ['Trzy żywioły i comba mocniejsze o 40%', 'Three elements and combos 40% stronger']],
-  [['Wszystko na jedną kość', 'All on one die'], 'blefomir', 5, 1, { krople: 2, farby: -1 }, ['Mniej farb, ale każda maluje 3 ścianki', 'Fewer paints, but each covers 3 sides']],
-  [['Zaduszki', 'All souls'], 'mogilka', 10, 3, { totem: 1.5 }, ['W walce pomaga wielki duszek', 'A big spirit helps in fights']],
-  [['Pełnia zimy', 'Deep winter'], 'zmarzlina', 6, 3, { stop: 3 }, ['Na starcie wrogowie stoją 3 sekundy', 'Enemies stand still for the first 3 seconds']],
-  [['Żywa skała', 'Living rock'], 'glazimir', 5, 1, { bezcomb: 1, sila: 90 }, ['Bez comb, za to czary mocniejsze o 90%', 'No combos, but spells 90% stronger']],
-  [['Zbroje i świece', 'Armour and candles'], 'lunetta', 5, 2, { cecha: 4 }, ['W każdym biomie wrogowie noszą pancerze', 'Enemies wear armour in every biome']],
-  [['Eksperyment', 'Experiment'], 'bulgot', 5, 2, { rzuty: 1, farby: 2 }, ['1 rzut i 2 farby więcej', '1 more roll and 2 more paints']],
-  [['Podatek', 'Tax'], 'dukata', 6, 3, { cena: 100, gier: 2 }, ['Gry 2 razy droższe, ale u kupca jest ich 5', 'Games cost double, but there are 5 at each merchant']],
-  [['Deszcz meteorów', 'Meteor shower'], 'kichot', 6, 3, { meteor: 5, ile: 40 }, ['Co 5 sekund spada meteor, a wrogów jest więcej', 'A meteor falls every 5 seconds, more enemies too']],
-  [['Czarny kot', 'Black cat'], 'pechoslaw', 10, 0, { cios: 1, sila: 40 }, ['Ciosy bolą mocniej, czary też', 'Hits hurt more, and so do spells']],
-  [['Rozgrzewka', 'Warm-up'], 'drzemislawa', 6, 2, { slad: 1.5 }, ['Za magiem zostaje ogień', 'The mage leaves fire behind']],
-  [['Krótka pamięć', 'Short memory'], 'blefomir', 4, 2, { kosci: -1, krople: 1 }, ['1 kość mniej, a każda farba maluje 2 ścianki', '1 die less, each paint covers 2 sides']],
-  [['Ostatni oddech', 'Last breath'], 'mogilka', 5, 1, { ranny: 80 }, ['Czary +80%, gdy mało życia', 'Spells +80% when health is low']],
-  [['Lód i ogień', 'Ice and fire'], 'zmarzlina', 5, 2, { zar: 8 }, ['Wrogowie obok maga płoną', 'Enemies near the mage burn']],
-  [['Buty z ołowiu', 'Lead boots'], 'glazimir', 10, 3, { stoj: 60 }, ['Czary +60%, gdy mag stoi', 'Spells +60% while standing']],
-  [['Nocna zmiana', 'Night shift'], 'lunetta', 10, 1, { cecha: 0 }, ['W każdym biomie czekają roje', 'Swarms wait in every biome']],
-  [['Przepis babci', 'Grandma’s recipe'], 'bulgot', 3, 0, { drugi: 30 }, ['Trzy żywioły, a co trzeci czar leci podwójnie', 'Three elements, every third spell flies twice']],
-  [['Wielka wyprzedaż', 'Big sale'], 'dukata', 10, 4, { cena: -50, hp: 30 }, ['Gry za pół ceny, ale twardsi wrogowie', 'Half-price games, but tougher enemies']]
+  [['Mrowisko', 'Anthill'], 'kichot', 5, 1, { ile: 100, hp: -50 }, ['2 razy więcej wrogów, ale mają połowę życia', 'Twice as many enemies with half the health'], [[12, 8], [12, 4]]],
+  [['Szklany mag', 'Glass mage'], 'pechoslaw', 6, 1, { sila: 100, pol: 1 }, ['Czary 2 razy mocniejsze, życia o połowę mniej', 'Spells hit twice as hard, half the lives'], [[12, 0], [12, 10]]],
+  [['Drzemka pod gradem', 'Nap in the hail'], 'drzemislawa', 5, 0, { kulV: 60, zycie: 3 }, ['Pociski wrogów lecą dużo szybciej, 3 życia więcej', 'Enemy shots fly much faster, 3 more lives'], [[12, 1], [12, 6]]],
+  [['Kasyno', 'Casino'], 'blefomir', 10, 2, { rzuty: 3, farby: -3 }, ['Bez farb, za to 3 rzuty więcej', 'No paints, but 3 more rolls'], [[12, 5], [12, 11], [8, 2]]],
+  [['Pogrzeb za pogrzebem', 'Funeral after funeral'], 'mogilka', 4, 1, { cecha: 3 }, ['W każdym biomie wrogowie wracają po śmierci', 'In every biome enemies come back from death'], [[12, 4], [12, 9]]],
+  [['Zamieć', 'Blizzard'], 'zmarzlina', 4, 2, { wtempo: 40, mroz: 60 }, ['Wrogowie są szybsi, ale mróz sięga dalej', 'Enemies are faster, but the frost reaches farther'], [[12, 3], [12, 8], [8, 0]]],
+  [['Lawina', 'Avalanche'], 'glazimir', 4, 2, { ile: 50, pchn: 22 }, ['Więcej wrogów, a czary ich odpychają', 'More enemies, and spells push them away'], [[12, 6], [12, 1], [8, 7]]],
+  [['Snajperka', 'Sharpshooter'], 'lunetta', 5, 2, { zasieg: 25, wtempo: 25 }, ['Jeszcze większy zasięg i szybsi wrogowie', 'Even longer range and faster enemies'], [[12, 11], [12, 3], [8, 5]]],
+  [['Kipi!', 'Boiling over!'], 'bulgot', 6, 2, { reak: 60, hp: 40 }, ['Comba mocniejsze o 60%, wrogowie twardsi', 'Combos 60% stronger, tougher enemies'], [[12, 2], [12, 4], [8, 0]]],
+  [['Skarbonka', 'Piggy bank'], 'dukata', 6, 2, { mon: 100, cena: 60 }, ['2 razy więcej monet, ale droższe gry', 'Twice the coins, but games cost more'], [[12, 0], [12, 8], [8, 4]]],
+  [['Tylko dwa', 'Just two'], 'kichot', 2, 1, { mlot: 1 }, ['Dwa żywioły i 1 uderzenie młota więcej', 'Two elements and 1 more hammer hit'], [[12, 0], [12, 5]]],
+  [['Burza nad stołem', 'Storm over the table'], 'pechoslaw', 4, 2, { piorun: 3 }, ['Co 3 sekundy piorun bije wroga', 'Lightning strikes an enemy every 3 seconds'], [[12, 0], [12, 9], [8, 2]]],
+  [['Morze czasu', 'All the time in the world'], 'drzemislawa', 5, 2, { wtempo: -30, hp: 70 }, ['Wrogowie są powolni, ale bardzo twardzi', 'Enemies are slow but very tough'], [[12, 8], [12, 6], [8, 1]]],
+  [['Jedna karta', 'One card'], 'blefomir', 6, 1, { roz: -1, sila: 60 }, ['1 różdżka mniej, czary mocniejsze o 60%', '1 wand less, spells 60% stronger'], [[12, 3], [12, 7]]],
+  [['Krwawa zapłata', 'Blood price'], 'mogilka', 5, 2, { powal: 2, hp: 40 }, ['Po walce wracają 2 życia więcej, wrogowie twardsi', '2 more lives after each fight, tougher enemies'], [[12, 11], [12, 2], [8, 0]]],
+  [['Lodowisko', 'Ice rink'], 'zmarzlina', 5, 1, { krok: 45, wtempo: 45 }, ['Wszyscy biegają o 45% szybciej', 'Everyone runs 45% faster'], [[12, 8], [12, 0]]],
+  [['Zamurowany', 'Walled in'], 'glazimir', 5, 3, { zycie: 4, cios: 1 }, ['4 życia więcej, ale ciosy bolą mocniej', '4 more lives, but hits hurt more'], [[12, 1], [12, 2], [8, 3]]],
+  [['Latarnia morska', 'Lighthouse'], 'lunetta', 4, 1, { ile: 60, hp: -30 }, ['Dużo wrogów z mniejszym życiem', 'Many enemies with less health'], [[12, 7], [12, 10]]],
+  [['Zupa dnia', 'Soup of the day'], 'bulgot', 10, 3, { trut: 9 }, ['Każdy czar truje', 'Every spell poisons'], [[12, 6], [12, 0], [8, 2]]],
+  [['Złoty interes', 'Golden deal'], 'dukata', 5, 1, { zloty: 1, mon: 60 }, ['W każdej fali złoty wróg i więcej monet', 'A golden enemy in every wave and more coins'], [[12, 5], [12, 3]]],
+  [['Bez zakupów', 'No shopping'], 'kichot', 10, 2, { bezkupca: 1, mlot: 2 }, ['Kupcy nie przyjdą, za to 2 uderzenia młota więcej', 'No merchants, but 2 more hammer hits'], [[12, 2], [12, 9], [8, 0]]],
+  [['Fajerwerki', 'Fireworks'], 'pechoslaw', 6, 3, { wyb: 1.5, ile: 50 }, ['Pokonani wybuchają, a wrogów jest więcej', 'The defeated explode, and there are more enemies'], [[12, 3], [12, 8], [8, 6]]],
+  [['Kocyk', 'Blanket'], 'drzemislawa', 4, 3, { blok: 3 }, ['3 pierwsze ciosy w każdej walce nie bolą', 'The first 3 hits in every fight do not hurt'], [[12, 0], [12, 11], [8, 5]]],
+  [['Podwójny blef', 'Double bluff'], 'blefomir', 10, 3, { zywioly: 3 }, ['Na stole leży 6 żywiołów do wyboru', '6 elements to choose from on the table'], [[12, 4], [12, 7], [8, 3]]],
+  [['Trzy trumny', 'Three coffins'], 'mogilka', 6, 0, { bossy: 2 }, ['Bossowie przychodzą po trzech', 'Bosses come in threes'], [[12, 4], [12, 7]]],
+  [['Igloo', 'Igloo'], 'zmarzlina', 3, 0, { hp: 20 }, ['Tylko trzy żywioły i trochę twardsi wrogowie', 'Only three elements and slightly tougher enemies'], [[12, 9], [12, 1]]],
+  [['Kamieniołom', 'Quarry'], 'glazimir', 6, 2, { cecha: 2 }, ['W każdym biomie czekają olbrzymy', 'Giants wait in every biome'], [[12, 8], [12, 3], [8, 7]]],
+  [['Prześwietlenie', 'X-ray'], 'lunetta', 6, 3, { kryt: 20, sila: -20 }, ['Co piąty czar bije potrójnie, reszta słabiej', 'Every fifth spell hits triple, the rest are weaker'], [[12, 2], [12, 11], [8, 0]]],
+  [['Bagno po uszy', 'Neck-deep'], 'bulgot', 4, 1, { cecha: 1 }, ['W każdym biomie wrogowie się spieszą', 'Enemies hurry in every biome'], [[12, 3], [12, 5]]],
+  [['Pusta kasa', 'Empty till'], 'dukata', 10, 2, { mon: -60, darmo: 2 }, ['Mało monet, ale 2 gry u kupca za darmo', 'Few coins, but 2 free games at each merchant'], [[12, 0], [12, 7], [8, 2]]],
+  [['Wyścig', 'Race'], 'kichot', 6, 3, { szal: 30, krok: 20 }, ['Po 30 sekundach walki wrogowie wpadają w szał', 'After 30 seconds of a fight enemies go berserk'], [[12, 0], [12, 8], [8, 1]]],
+  [['Kot dziewięciu burz', 'Cat of nine storms'], 'pechoslaw', 5, 2, { zycie: 4, bezlecz: 1 }, ['4 życia więcej, ale po walce nic nie wraca', '4 more lives, but no healing after fights'], [[12, 1], [12, 4], [8, 6]]],
+  [['Zimny prysznic', 'Cold shower'], 'drzemislawa', 3, 1, { reak: 40 }, ['Trzy żywioły i comba mocniejsze o 40%', 'Three elements and combos 40% stronger'], [[12, 7], [12, 11]]],
+  [['Wszystko na jedną kość', 'All on one die'], 'blefomir', 5, 1, { krople: 2, farby: -1 }, ['Mniej farb, ale każda maluje 3 ścianki', 'Fewer paints, but each covers 3 sides'], [[12, 0], [12, 4]]],
+  [['Zaduszki', 'All souls'], 'mogilka', 10, 3, { totem: 1.5 }, ['W walce pomaga wielki duszek', 'A big spirit helps in fights'], [[12, 9], [12, 2], [8, 3]]],
+  [['Pełnia zimy', 'Deep winter'], 'zmarzlina', 6, 3, { stop: 3 }, ['Na starcie wrogowie stoją 3 sekundy', 'Enemies stand still for the first 3 seconds'], [[12, 3], [12, 11], [8, 4]]],
+  [['Żywa skała', 'Living rock'], 'glazimir', 5, 1, { bezcomb: 1, sila: 90 }, ['Bez comb, za to czary mocniejsze o 90%', 'No combos, but spells 90% stronger'], [[12, 5], [12, 8]]],
+  [['Zbroje i świece', 'Armour and candles'], 'lunetta', 5, 2, { cecha: 4 }, ['W każdym biomie wrogowie noszą pancerze', 'Enemies wear armour in every biome'], [[12, 3], [12, 4], [8, 7]]],
+  [['Eksperyment', 'Experiment'], 'bulgot', 5, 2, { rzuty: 1, farby: 2 }, ['1 rzut i 2 farby więcej', '1 more roll and 2 more paints'], [[12, 0], [12, 2], [8, 5]]],
+  [['Podatek', 'Tax'], 'dukata', 6, 3, { cena: 100, gier: 2 }, ['Gry 2 razy droższe, ale u kupca jest ich 5', 'Games cost double, but there are 5 at each merchant'], [[12, 6], [12, 1], [8, 4]]],
+  [['Deszcz meteorów', 'Meteor shower'], 'kichot', 6, 3, { meteor: 5, ile: 40 }, ['Co 5 sekund spada meteor, a wrogów jest więcej', 'A meteor falls every 5 seconds, more enemies too'], [[12, 10], [12, 3], [8, 6]]],
+  [['Czarny kot', 'Black cat'], 'pechoslaw', 10, 0, { cios: 1, sila: 40 }, ['Ciosy bolą mocniej, czary też', 'Hits hurt more, and so do spells'], [[12, 4], [12, 9]]],
+  [['Rozgrzewka', 'Warm-up'], 'drzemislawa', 6, 2, { slad: 1.5 }, ['Za magiem zostaje ogień', 'The mage leaves fire behind'], [[12, 0], [12, 7], [8, 7]]],
+  [['Krótka pamięć', 'Short memory'], 'blefomir', 4, 2, { kosci: -1, krople: 1 }, ['1 kość mniej, a każda farba maluje 2 ścianki', '1 die less, each paint covers 2 sides'], [[12, 6], [12, 5], [8, 3]]],
+  [['Ostatni oddech', 'Last breath'], 'mogilka', 5, 1, { ranny: 80 }, ['Czary +80%, gdy mało życia', 'Spells +80% when health is low'], [[12, 1], [12, 2]]],
+  [['Lód i ogień', 'Ice and fire'], 'zmarzlina', 5, 2, { zar: 8 }, ['Wrogowie obok maga płoną', 'Enemies near the mage burn'], [[12, 9], [12, 11], [8, 5]]],
+  [['Buty z ołowiu', 'Lead boots'], 'glazimir', 10, 3, { stoj: 60 }, ['Czary +60%, gdy mag stoi', 'Spells +60% while standing'], [[12, 8], [12, 0], [8, 0]]],
+  [['Nocna zmiana', 'Night shift'], 'lunetta', 10, 1, { cecha: 0 }, ['W każdym biomie czekają roje', 'Swarms wait in every biome'], [[12, 6], [12, 4]]],
+  [['Przepis babci', 'Grandma’s recipe'], 'bulgot', 3, 0, { drugi: 30 }, ['Trzy żywioły, a co trzeci czar leci podwójnie', 'Three elements, every third spell flies twice'], [[12, 5], [12, 8]]],
+  [['Wielka wyprzedaż', 'Big sale'], 'dukata', 10, 4, { cena: -50, hp: 30 }, ['Gry za pół ceny, ale twardsi wrogowie', 'Half-price games, but tougher enemies'], [[12, 3], [12, 2], [8, 6], [6, 3]]]
 ];
 (() => { const d = l => { ANG[l[0]] = l[1]; }; for (const p of POSTACIE) p.en.forEach(d); for (const k in KLATWY) for (const q of KLATWY[k]) d(q[0]); for (const c of CECHY) { d(c.n); d(c.t); } for (const w of WYZWANIA) { d(w[0]); d(w[5]); }
-  Object.assign(ANG, { 'Egzamin': 'Exam', 'Sam': 'Solo', 'Ze znajomym': 'With a friend', 'wkrótce': 'soon', 'Zacznij egzamin': 'Start the exam', 'Wróć do egzaminu': 'Back to the exam', 'Wyzwanie dnia': 'Daily challenge', 'Ranking': 'Ranking', 'łatwy': 'easy', 'średni': 'medium', 'trudny': 'hard', 'mega trudny': 'insane', 'Bez klątw': 'No curses', 'Startowe różdżki': 'Starting wands', 'losowe': 'random', 'Kości klątwy': 'Curse dice', 'Dalej': 'Next', 'Do stołu': 'To the table', 'Twoje klątwy': 'Your curses', 'Zagraj': 'Play', 'Zagraj jeszcze raz': 'Play again', 'Dzisiejsze wyniki': 'Today’s scores', 'Jeszcze nikt nie próbował': 'Nobody has tried yet', 'Tu pojawią się twoje wyniki': 'Your scores will appear here', 'Wyniki z tego telefonu': 'Scores from this phone', 'Egzamin zdany!': 'Exam passed!', 'Egzamin oblany': 'Exam failed', 'Wyzwanie wygrane!': 'Challenge won!', 'Wyzwanie przegrane': 'Challenge lost', 'Nowy rekord!': 'New record!', 'Do menu': 'To menu', 'Areny': 'Arenas', 'Bossowie': 'Bosses', 'Szybkość': 'Speed', 'Życie': 'Health', 'Razem': 'Total', 'Boss': 'Boss', 'Wróć': 'Back', 'Podglądnij klątwy': 'See curses', 'To skasuje zaczęty egzamin': 'This will erase the exam in progress', 'Nowy': 'New', 'zdany': 'passed', 'Poprzednia postać': 'Previous character', 'Następna postać': 'Next character', 'Poziom trudności': 'Difficulty' });
+  Object.assign(ANG, { 'Egzamin': 'Exam', 'Sam': 'Solo', 'Ze znajomym': 'With a friend', 'wkrótce': 'soon', 'Zacznij egzamin': 'Start the exam', 'Wróć do egzaminu': 'Back to the exam', 'Wyzwanie dnia': 'Daily challenge', 'Wróć do wyzwania': 'Back to the challenge', 'Ranking': 'Ranking', 'łatwy': 'easy', 'średni': 'medium', 'trudny': 'hard', 'mega trudny': 'insane', 'Bez klątw': 'No curses', 'Startowe różdżki': 'Starting wands', 'losowe': 'random', 'Kości klątwy': 'Curse dice', 'Dalej': 'Next', 'Do stołu': 'To the table', 'Twoje klątwy': 'Your curses', 'Zagraj': 'Play', 'Zagraj jeszcze raz': 'Play again', 'Dzisiejsze wyniki': 'Today’s scores', 'Jeszcze nikt nie próbował': 'Nobody has tried yet', 'Tu pojawią się twoje wyniki': 'Your scores will appear here', 'Wyniki z tego telefonu': 'Scores from this phone', 'Egzamin zdany!': 'Exam passed!', 'Egzamin oblany': 'Exam failed', 'Wyzwanie wygrane!': 'Challenge won!', 'Wyzwanie przegrane': 'Challenge lost', 'Nowy rekord!': 'New record!', 'Do menu': 'To menu', 'Areny': 'Arenas', 'Bossowie': 'Bosses', 'Szybkość': 'Speed', 'Życie': 'Health', 'Razem': 'Total', 'Boss': 'Boss', 'Wróć': 'Back', 'Podglądnij klątwy': 'See curses', 'To skasuje zaczęty egzamin': 'This will erase the exam in progress', 'Nowy': 'New', 'zdany': 'passed', 'Poprzednia postać': 'Previous character', 'Następna postać': 'Next character', 'Poziom trudności': 'Difficulty' });
   WZORY.push([/^Poziom (\d)$/, 'Level $1'], [/^Biom (\d) z (\d)$/, 'Biome $1 of $2'], [/^Poziom (\d), (.+)$/, 'Level $1, $2'], [/^Żywiołów: (\d+)$/, 'Elements: $1'], [/^Pokonane areny: (\d+) z (\d+)$/, 'Arenas cleared: $1 of $2'], [/^Mnożnik poziomu ×([\d,.]+)$/, 'Level multiplier ×$1']);
 })();
 
@@ -132,7 +132,7 @@ const Egz = (() => {
     if (z > 9) return [...RUNY]; let naj = null, ile_ = -1; for (let n = 0; n < 260; n++) { const s = P.r ? tas(P.r, R).slice(0, z) : [], l = [...s, ...tas(RUNY.filter(r => !s.includes(r)), R)].slice(0, z), c = Object.values(REAKCJE).filter(q => l.includes(q.k) && l.includes(q.a) && l.includes(q.b)).length + R() * .5; if (c > ile_) { ile_ = c; naj = l; } } return naj;
   }
   function nowy(o) { // o: { p: postać, l: poziom, w: numer wyzwania albo null, z: ziarno }
-    const R = ziarno(o.z), P = POST_[o.p], w = o.w === null || o.w === undefined ? null : WYZWANIA[o.w], s = nowaPdr(); s.egz = { p: o.p, l: o.l, w: w ? o.w : null, z: String(o.z), dz: o.dz || null, kl: losKlatwy(o.l, R), ko: tas([0, 1, 2, 3, 4], R), f: 0, pkt: { a: 0, b: 0, c: 0 }, ar: 0, czas: 0, zab: 0, hp: null };
+    const R = ziarno(o.z), P = POST_[o.p], w = o.w === null || o.w === undefined ? null : WYZWANIA[o.w], s = nowaPdr(); s.egz = { p: o.p, l: o.l, w: w ? o.w : null, z: String(o.z), dz: o.dz || null, kl: w ? w[6].map(q => [...q]) : losKlatwy(o.l, R), ko: tas([0, 1, 2, 3, 4], R), f: 0, pkt: { a: 0, b: 0, c: 0 }, ar: 0, czas: 0, zab: 0, hp: null };
     s.kr = s.egz.ko[0]; przelicz(s); s.runy = w ? zestaw_(P, w[2], R) : [...RUNY]; const r = P.r && P.r.every(q => s.runy.includes(q)) ? [...P.r] : [...tas(s.runy, R), ...tas(s.runy, R)]; while (r.length < 3) r.push(...s.runy); s.roz = max(1, 3 + (efE.roz || 0)); s.ob = max(1, 3 + (efE.kosci || 0)); s.r = [0, 1, 2].map(i => i < s.roz ? r[i] : null); s.kup = tas(s.kup, R); s.ksiega = Object.keys(REAKCJE); s.egz.st = [...s.r]; return s;
   }
   function mapa(s) { // stół, trzy areny i boss; dla tego samego ziarna zawsze takie same
@@ -163,8 +163,8 @@ const Egz = (() => {
 
   /* ---------- zapis, ranking i wyzwanie dnia ---------- */
   const czytajL = n => { try { const l = JSON.parse(store.get(n) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
-  function wczytaj() { try { const s = JSON.parse(store.get('fig_egz') || 'null'); if (!s || !s.egz || !POST_[s.egz.p] || !s.kosci) return null; const q = { ...nowaPdr(), ...s }; nastepny(q); return q.egz.f < ileBiomow(q) ? q : null; } catch (e) { return null; } }
-  function zapiszE() { if (!PDR.egz.kon) store.set('fig_egz', JSON.stringify(PDR)); }
+  function wczytaj(d) { try { if (!d) { const p = JSON.parse(store.get('fig_egz') || 'null'); if (p && p.egz && p.egz.w !== null) { store.set('fig_egzd', store.get('fig_egz')); store.usun('fig_egz'); } } /* wyzwanie ma własny zapis i nie kasuje egzaminu */ const s = JSON.parse(store.get(d ? 'fig_egzd' : 'fig_egz') || 'null'); if (!s || !s.egz || !POST_[s.egz.p] || !s.kosci) return null; const q = { ...nowaPdr(), ...s }; nastepny(q); return q.egz.f < ileBiomow(q) && (!d || q.egz.dz === dzis()) ? q : null; } catch (e) { return null; } }
+  function zapiszE() { if (!PDR.egz.kon) store.set(PDR.egz.w === null ? 'fig_egz' : 'fig_egzd', JSON.stringify(PDR)); }
   const mnoz = l => 1 + .25 * l, punkty = E => Math.round((E.pkt.a + E.pkt.b + E.pkt.c) * mnoz(E.l));
   const dzis = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
   function wyzwanie(dz = dzis()) { const [r, m, d] = dz.split('-').map(Number), nr = Math.floor(Date.UTC(r, m - 1, d) / 864e5); return tas(WYZWANIA.map((_, i) => i), ziarno('kolejnosc' + Math.floor(nr / WYZWANIA.length)))[nr % WYZWANIA.length]; }
@@ -173,7 +173,7 @@ const Egz = (() => {
 
   /* ---------- ekrany ---------- */
   let ek = '', wyb = { p: 'kichot', l: 0 }, zakl = 'e', petlaK = 0, wyn = null, pewny_ = 0; try { const q = JSON.parse(store.get('fig_egz_w') || 'null'); if (q && POST_[q.p]) wyb = { p: q.p, l: max(0, min(8, q.l | 0)) }; } catch (e) {}
-  const img = (n, k = '') => `<img src="g/${n}.webp?v=188" alt="" ${k}>`, kostkaK = (k, kl = '', t = '') => `<i class="ko_kl k${k} ${kl}">${t}</i>`, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
+  const img = (n, k = '') => `<img src="g/${n}.webp?v=189" alt="" ${k}>`, kostkaK = (k, kl = '', t = '') => `<i class="ko_kl k${k} ${kl}">${t}</i>`, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
   const cyfry = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), czas_ = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`;
   function rysPostac(c, p, r) { // ta sama figurka co w grze: ciało postaci i jej trzy różdżki
     const k = c.getContext('2d'), l = r || [null, null, null], n = q => l[q] ? l[q] : 'pusta', cialo = p === 'kichot' ? I.ma_cialo : laz('mb_' + p), zeby = p === 'kichot' ? I.ma_zeby : laz('mz_' + p), w = [laz('mn_p_' + n(2)), laz('mn_l_' + n(1)), laz('mn_u_' + n(0))]; c.width = 609; c.height = 487; if (!cialo || !zeby) return false;
@@ -193,13 +193,13 @@ const Egz = (() => {
       <div class="poz"><p><b>Poziom ${wyb.l}</b><span>${TRUDN(wyb.l)}</span></p><div role="group" aria-label="Poziom trudności"><button data-l="0" aria-label="Poziom 0" class="zero ${wyb.l ? '' : 'jest'}">0</button>${KOSCI_KL.map((k, i) => `<button data-l="${i + 1}" aria-label="Poziom ${i + 1}" class="${i < wyb.l ? 'jest' : ''}">${kostkaK(k)}</button>`).join('')}</div></div>
       ${s ? `<div class="rzad"><button class="maly" data-a="start">${pewny_ ? 'Na pewno?' : 'Nowy'}</button><button class="glowny" data-a="wroc">Wróć do egzaminu</button></div>` : '<button class="glowny" data-a="start">Zacznij egzamin</button>'}<div class="dol"><button class="maly" data-a="wyzwanie">Wyzwanie dnia</button><button class="maly" data-a="ranking">Ranking</button></div>`;
     },
-    klatwy() { const l = PDR.egz.kl; return `<h1>Kości klątwy</h1><ol class="klat" style="--w:${min(74, 580 / l.length)}">${l.map(([k, n]) => `<li><i class="tor">${kostkaK(k, '', n + 1)}</i><span>${KLATWY[k][n][0][0]}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Dalej</button>`; },
-    biom() { const E = PDR.egz, c = CECHY[E.cecha], w = wyzw(PDR); return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=188" alt=""><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${w || E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
+    klatwy() { const l = PDR.egz.kl; return `${gora('Kości klątwy', 'cofnij')}<ol class="klat" style="--w:${min(74, 580 / l.length)}">${l.map(([k, n]) => `<li><i class="tor">${kostkaK(k, '', n + 1)}</i><span>${KLATWY[k][n][0][0]}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Dalej</button>`; },
+    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=189" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
     spis() { const E = PDR.egz, w = wyzw(PDR), l = [...(w ? [[0, w[5][0]]] : []), ...E.kl.map(([k, n]) => [k, KLATWY[k][n][0][0], n + 1])]; return `<h1>Twoje klątwy</h1><ol class="klat stoi" style="--w:${min(74, 580 / l.length)}">${l.map(([k, t, n]) => `<li>${k ? kostkaK(k, '', n) : glowa(E.p)}<span>${t}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Wróć</button>`; },
     wyzwanie() {
       const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(), s = nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz }), l = czytajL('fig_rankd').filter(q => q.dz === dz); return gora('Wyzwanie dnia', 'wybor') + `<canvas class="post"></canvas><div class="opis wyz"><p><b>${w[0][0]}</b><span>${w[5][0]}</span></p></div>
-      <div class="opis"><p><b>${POST_[w[1]].n}</b><span class="plus">${POST_[w[1]].plus}</span><span class="minus">${POST_[w[1]].minus}</span></p></div><div class="zyw">${s.runy.map(r => img('zy_' + r)).join('')}</div>${w[3] ? `<div class="zyw">${KOSCI_KL.slice(0, w[3]).map(k => kostkaK(k)).join('')}</div>` : ''}
-      <ol class="rank">${l.length ? l.slice(0, 3).map(wiersz).join('') : '<li class="nic">Jeszcze nikt nie próbował</li>'}</ol><p class="uwaga">Wyniki z tego telefonu</p><button class="glowny" data-a="dzien">Zagraj</button>`;
+      <div class="opis"><p><b>${POST_[w[1]].n}</b><span class="plus">${POST_[w[1]].plus}</span><span class="minus">${POST_[w[1]].minus}</span></p></div><div class="zyw">${s.runy.map(r => img('zy_' + r)).join('')}</div><ul class="kl_w">${w[6].map(([k, n]) => `<li>${kostkaK(k, '', n + 1)}<span>${KLATWY[k][n][0][0]}</span></li>`).join('')}</ul>
+      <ol class="rank">${l.length ? wiersz(l[0], 0) : '<li class="nic">Jeszcze nikt nie próbował</li>'}</ol>${wczytaj(1) ? `<div class="rzad"><button class="maly" data-a="dzien">${pewny_ ? 'Na pewno?' : 'Od nowa'}</button><button class="glowny" data-a="wrocD">Wróć do wyzwania</button></div>` : '<button class="glowny" data-a="dzien">Zagraj</button>'}`;
     },
     ranking() { const l = zakl === 'e' ? czytajL('fig_rank') : czytajL('fig_rankd').filter(q => q.dz === dzis()); return gora('Ranking', 'wybor') + `<div class="zakl"><button data-z="e" aria-pressed="${zakl === 'e'}">Egzamin</button><button data-z="d" aria-pressed="${zakl === 'd'}">Wyzwanie dnia</button></div><ol class="rank dlugi">${l.length ? l.slice(0, 10).map(wiersz).join('') : '<li class="nic">Tu pojawią się twoje wyniki</li>'}</ol><p class="uwaga">Wyniki z tego telefonu</p>`; },
     koniec() {
@@ -215,14 +215,15 @@ const Egz = (() => {
       const kl = t => { if (nr !== petlaK || ek !== 'klatwy') return; const T = (t - t0) / 1000 - .25; let gotowe_ = 1; l.forEach((e, i) => { const u = max(0, min(1, (T - i * CO) / D)), k = e.querySelector('.ko_kl'), q = 1 - (1 - u) ** 3; k.style.opacity = u > 0 ? 1 : 0; k.style.transform = `translate(${(1 - q) * 380}px,${-Math.abs(Math.sin(u * 3 * Math.PI)) * 46 * (1 - u)}px) rotate(${(1 - q) * 900}deg)`; k.firstChild.nodeValue = u < 1 ? 1 + floor(T * 19 + i * 5) % PDR.egz.kl[i][0] : PDR.egz.kl[i][1] + 1; for (const [p, d] of [[.33, .9], [.66, .7], [1, 1.2]]) if (u >= p && bylo[i] < p) { bylo[i] = p; dzw('stuk', d); if (p === 1) { e.classList.add('jest'); dzw('klatwa'); } } if (u < 1) gotowe_ = 0; }); if (gotowe_) g_.disabled = false; else requestAnimationFrame(kl); }; requestAnimationFrame(kl);
     }
   };
-  function zacznij(s) { PDR = s; przelicz(); $('start').hidden = true; zapiszE(); pokaz(s.egz.kl.length ? 'klatwy' : 'biom'); dzw('karta'); }
+  function zacznij(s) { PDR = s; przelicz(); $('start').hidden = true; zapiszE(); pokaz(s.egz.kl.length && s.egz.w === null ? 'klatwy' : 'biom'); dzw('karta'); }
   function zamknij() { ek = ''; petlaK++; $('egz').hidden = true; $('egz').innerHTML = ''; }
   const AKCJE = {
-    wyjdz() { zamknij(); const byl = !$('start').hidden; if (!byl) { wybor(); if ($('start').hidden) pokazStart(); } else pokazStart(); }, wybor() { pokaz('wybor'); }, ranking() { pokaz('ranking'); }, wyzwanie() { pokaz('wyzwanie'); }, spis() { pokaz('spis'); }, biom() { pokaz('biom'); },
+    wyjdz() { zamknij(); const byl = !$('start').hidden; if (!byl) { wybor(); if ($('start').hidden) pokazStart(); } else pokazStart(); }, wybor() { pewny_ = 0; pokaz('wybor'); }, ranking() { pokaz('ranking'); }, wyzwanie() { pewny_ = 0; pokaz('wyzwanie'); }, cofnij() { pewny_ = 0; pokaz(PDR.egz.w === null ? 'wybor' : 'wyzwanie'); }, spis() { pokaz('spis'); }, biom() { pokaz('biom'); },
     'p-'() { zmien(-1); }, 'p+'() { zmien(1); },
     start() { if (wczytaj() && !pewny_ && ek === 'wybor') { pewny_ = 1; pokaz('wybor'); return; } pewny_ = 0; zacznij(nowy({ p: wyb.p, l: wyb.l, w: null, z: Math.random().toString(36).slice(2) })); },
-    dzien() { const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(); zacznij(nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz })); },
-    wroc() { const s = wczytaj(); if (!s) return pokaz('wybor'); PDR = s; przelicz(); $('start').hidden = true; if (!s.nr) pokaz('biom'); else AKCJE.graj(); },
+    dzien() { if (wczytaj(1) && !pewny_ && ek === 'wyzwanie') { pewny_ = 1; pokaz('wyzwanie'); return; } pewny_ = 0; const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(); zacznij(nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz })); },
+    wrocD() { AKCJE.wroc(1); },
+    wroc(d) { const s = wczytaj(d); if (!s) return pokaz(d ? 'wyzwanie' : 'wybor'); PDR = s; przelicz(); $('start').hidden = true; if (!s.nr) pokaz('biom'); else AKCJE.graj(); },
     graj() { const s = PDR; zamknij(); podroz(s); }
   };
   function zmien(o) { const i = POSTACIE.findIndex(p => p.id === wyb.p); wybierz_(POSTACIE[(i + o + POSTACIE.length) % POSTACIE.length].id); }
@@ -231,7 +232,7 @@ const Egz = (() => {
   function otworz() { pewny_ = 0; dzw('karta'); pokaz('wybor'); }
   function koniec() { // po bossie następny biom, po śmierci albo po ostatnim bossie wynik
     const E = PDR.egz, s = PDR; $('koniec').hidden = true; if (S.wygrana) { s.ile = S.ile; s.prz = przedmioty; nastepny(s); if (E.f < ileBiomow(s)) { zapiszE(); return pokaz('biom'); } }
-    if (S.wygrana && E.w === null) store.set('fig_egz_z', String(max(+(store.get('fig_egz_z') || -1), E.l))); E.kon = 1; store.usun('fig_egz'); const { m } = doRankingu(E, S.wygrana); wyn = { E, wyg: !!S.wygrana, zab: S.zab, m, r: s.r }; pokaz('koniec'); dzw(S.wygrana ? 'dar' : 'rozpad');
+    if (S.wygrana && E.w === null) store.set('fig_egz_z', String(max(+(store.get('fig_egz_z') || -1), E.l))); E.kon = 1; store.usun(E.w === null ? 'fig_egz' : 'fig_egzd'); const { m } = doRankingu(E, S.wygrana); wyn = { E, wyg: !!S.wygrana, zab: S.zab, m, r: s.r }; pokaz('koniec'); dzw(S.wygrana ? 'dar' : 'rozpad');
   }
   function podepnij() { $('egz').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if (d.p) wybierz_(d.p); else if (d.l) { const l = +d.l; wyb.l = l && l === wyb.l ? l - 1 : l; pewny_ = 0; zapamietaj(); dzw('stuk', .8); pokaz('wybor'); } else if (d.z) { zakl = d.z; dzw('kulka'); pokaz('ranking'); } else if (d.a) { if (!/^p/.test(d.a)) dzw('kulka'); AKCJE[d.a](); } }); let x0 = null; $('egz').addEventListener('pointerdown', e => { x0 = e.target.closest('.post') ? e.clientX : null; }); $('egz').addEventListener('pointerup', e => { if (x0 !== null && ek === 'wybor' && abs(e.clientX - x0) > 30) zmien(e.clientX < x0 ? 1 : -1); x0 = null; }); }
   return { otworz, otwarty, podepnij, przelicz, mapa, grafiki, cios, zabity, fala: fala_, krok, arena, biomZa, koniec, zapisz: zapiszE, pelnia: pelnia_, nowy, nastepny, wczytaj, wyzwanie, punkty, zamknij, pokaz, rysPostac, ileBiomow, _: { ziarno, get ef() { return efE; } } };
