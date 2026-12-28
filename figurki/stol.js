@@ -54,7 +54,7 @@ const Stolik = (() => {
     v.cb = !od && !PDR.okno && ile() > 1 && (lek === 4 || !PDR.ksiega.length) ? 1 : 0; /* pierwsze combo stół tylko podpowiada, gracz nie musi go robić: 1 jeszcze nie ma, 2 kości już pasują, 0 bez podpowiedzi */
     v.musi = !od && (lek === 2 || lek === 3 && !!brak); /* pierwszego malowania nie można pominąć */
     for (const j of kostki()) { const [x, y] = mj(j); v.ko[j] = { stan: od ? 'lezy' : 'siatka', x, y, t: 0 }; } if (od) zgraj(); else { zgraj(); PDR.m = [null, null, null]; } for (let i = 0; i < 6; i++) v.zl[i] = poziom(i);
-    $('stolik').hidden = false; T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=203`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
+    $('stolik').hidden = false; T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=204`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
   }
   function zejdz() { // różdżki błyskają, świeca gaśnie, a mag idzie dalej
     for (const j of kostki()) v.ko[j].stan = 'lezy'; /* kość, która jeszcze leci na miejsce, też się liczy */ zgraj(); K.n++; for (const j of kostki()) delete da(j).nowa; const b = v.byl.split(','); v = null; $('stolik').hidden = true; tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null; const pu = S.puste, st0 = S; S.puste = 0; S.psik = null; /* żywioły wracają ze stołu do różdżek */
@@ -191,7 +191,7 @@ const Stolik = (() => {
 
   function opisM() { // co teraz robi miejsce, w które uderzył szop
     const i = v.ml.i, zl = poziom(i), w = i < 3, r = w ? PDR.r[i] : PDR.m[i - 3]; if (!r) return ''; $('sk_karty').classList.add('opis'); const [ma_, n_] = v.ml.up ? [KOSZT(i)[v.ml.byl], KOSZT(i)[v.ml.byl]] : brakuje(i) || [0, 0]; // te same kamienie co pod miejscem: ile uderzeń już jest i ile trzeba
-    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${Array.from({ length: n_ }, (_, e) => `<img src="g/klejnot${e < ma_ ? '' : '0'}.webp?v=203" alt="">`).join('')}</u>`;
+    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${Array.from({ length: n_ }, (_, e) => `<img src="g/klejnot${e < ma_ ? '' : '0'}.webp?v=204" alt="">`).join('')}</u>`;
   }
   function opisK(j) { // co daje dotknięta kość: nic się przez to nie rzuca
     const w = v.kub.w.includes(j), g = da(j).g, l = q => `<s style="--n:${RR.indexOf(q)}"></s>`; const d = da(j), r = d.f[g];

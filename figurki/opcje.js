@@ -7,7 +7,7 @@ let sterTyp = STERY[store.get('fig_ster')] ? store.get('fig_ster') : 'palec', pr
 let pewny = 0; // kasowanie postępu czeka na drugie dotknięcie
 function rysOpcje() {
   document.querySelectorAll('#o_ster button').forEach(b => b.setAttribute('aria-checked', b.dataset.s === sterTyp)); document.querySelectorAll('#o_jezyk button').forEach(b => b.setAttribute('aria-checked', b.dataset.j === jezyk));
-  $('o_opis').textContent = STERY[sterTyp]; const v = gra_dzw ? Math.round(glosnosc * 100) : 0, s = $('o_glos'); s.value = v; s.style.setProperty('--v', v + '%'); $('o_cisza').firstElementChild.src = `g/${v ? 'ik_glos' : 'ik_cisza'}.webp?v=203`; $('o_cisza').setAttribute('aria-pressed', !v);
+  $('o_opis').textContent = STERY[sterTyp]; const v = gra_dzw ? Math.round(glosnosc * 100) : 0, s = $('o_glos'); s.value = v; s.style.setProperty('--v', v + '%'); $('o_cisza').firstElementChild.src = `g/${v ? 'ik_glos' : 'ik_cisza'}.webp?v=204`; $('o_cisza').setAttribute('aria-pressed', !v);
   $('o_menu').textContent = $('start').hidden ? 'Do menu' : 'Do głównej gry'; const r = $('o_reset'); r.hidden = !store.get('fig_podroz') && !PDR; r.className = pewny ? 'pewny' : ''; r.textContent = pewny ? 'Na pewno? Dotknij jeszcze raz' : 'Skasuj postęp Podróży'; $('o_testy').hidden = !!pewny; $('o_testy').textContent = pokazTesty() ? 'Testy: tak' : 'Testy: nie';
 }
 function otworzOpcje() {
@@ -31,24 +31,25 @@ $('o_jezyk').onclick = e => { const b = e.target.closest('button'); if (!b) retu
 const PA_M = { stol: [14, 44], kap: [14, 118], szyja: [6, 194], plecy: [14, 270], pas: [358, 118], buty: [366, 194], szop: [358, 270] }; // gdzie wokół maga leżą jego rzeczy
 let paW = null; // miejsce, którego opis widać
 function rogEkranu() { if (PDR && tryb === 'gra') otworzPauze(); else otworzOpcje(); }
-function otworzPauze() { if (!$('pauza').hidden || S && S.koniec) return; tryb = 'pauza'; puscSter(); paW = Object.keys(PA_M).find(wMiejscu) || null; rysPauze(); $('pauza').hidden = false; miesciR(); dzw('karta'); $('pa_graj').focus({ preventScroll: true }); }
-function zamknijPauze() { if ($('pauza').hidden) return; $('pauza').hidden = true; tryb = 'gra'; dzw('stuk', .5); rysGalke(); }
+function otworzPauze() { if (!$('pauza').hidden || S && S.koniec) return; tryb = 'pauza'; puscSter(); paW = Object.keys(PA_M).find(wMiejscu) || null; listaKl(0); rysPauze(); $('pauza').hidden = false; miesciR(); dzw('karta'); $('pa_graj').focus({ preventScroll: true }); }
+function listaKl(j) { $('pauza').classList.toggle('lista', !!j); $('pauza').querySelector('h1 span').textContent = j ? 'Klątwy' : 'Pauza'; if (j) $('pa_li').innerHTML = Egz.klatwy(); } // w Egzaminie: lista klątw w miejscu maga i różdżek
+function zamknijPauze() { if ($('pauza').hidden) return; if ($('pauza').classList.contains('lista')) { listaKl(0); return dzw('stuk', .5); } $('pauza').hidden = true; tryb = 'gra'; dzw('stuk', .5); rysGalke(); }
 function rysRz() {
-  $('pa_rz').innerHTML = Object.entries(PA_M).map(([m, [x, y]]) => { const k = wMiejscu(m); return `<button data-m="${m}" ${k ? '' : 'disabled'} aria-pressed="${m === paW}" aria-label="${k ? T[k].nazwa : NA[m]}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u))">${k ? `<img src="g/t_${k}.webp?v=203" alt="">` : ''}</button>`; }).join('');
+  $('pa_rz').innerHTML = Object.entries(PA_M).map(([m, [x, y]]) => { const k = wMiejscu(m); return `<button data-m="${m}" ${k ? '' : 'disabled'} aria-pressed="${m === paW}" aria-label="${k ? T[k].nazwa : NA[m]}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u))">${k ? `<img src="g/t_${k}.webp?v=204" alt="">` : ''}</button>`; }).join('');
   const k = paW && wMiejscu(paW); $('pa_op').innerHTML = k ? `<span><b>${T[k].nazwa}</b>${lvR(k) > 1 ? ` <b>${RZYM[lvR(k)]}</b>` : ''} <span>${POZR[k][lvR(k) - 1]}</span></span>` : '<span>Rzeczy zdobędziesz u kupców</span>';
 }
 function rysSz() { // szop siedzi obok maga i trzyma swoją rzecz
   const r = wMiejscu('szop'), i = szopObraz().n, c = $('pa_szop'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); if (r && !I['t_' + r] && tryb === 'pauza') setTimeout(rysSz, 150); // obrazek rzeczy jeszcze się wczytuje
 }
 function rysPauze() {
-  const c = $('pa_mag'), q = c.getContext('2d'); c.width = 609; c.height = 487; q.drawImage(magObraz().n, 0, 0); rysSz(); rysRz();
+  const c = $('pa_mag'), q = c.getContext('2d'); c.width = 609; c.height = 487; q.drawImage(magObraz().n, 0, 0); rysSz(); rysRz(); $('pa_kl').hidden = !PDR.egz;
   $('pa_ro').innerHTML = rozdzki().map((k, i) => { if (!k) return ''; const R = reR(i), p = poz('r' + i), l = R ? [p ? R.opisU : R.opis] : [LEG[k][p]], ob = [[0, 1], [0, 2], [1, 2]][i].filter(n => n < PDR.ob && PDR.m[n]);
     if (!R) for (const e of new Set(ob.map(n => PDR.m[n]))) l.push(SKROT[e][max(...ob.map(n => PDR.m[n] === e ? poz('m' + n) : 0))]);
-    return `<div><i class="gl" style="background-image:url(g/gn_d${p + 1}.webp?v=203)"><img src="g/gl_${k}.webp?v=203" alt=""></i><i class="ks">${ob.map(n => `<s role="img" aria-label="${W[PDR.m[n]].nazwa}" style="background-position:${SCIANKA.indexOf(PDR.m[n]) * 10}% 0"></s>`).join('')}</i><p><b>${R ? R.nazwa : W[k].nazwa}</b><span>${l.join(', ')}</span></p></div>`; }).join('');
+    return `<div><i class="gl" style="background-image:url(g/gn_d${p + 1}.webp?v=204)"><img src="g/gl_${k}.webp?v=204" alt=""></i><i class="ks">${ob.map(n => `<s role="img" aria-label="${W[PDR.m[n]].nazwa}" style="background-position:${SCIANKA.indexOf(PDR.m[n]) * 10}% 0"></s>`).join('')}</i><p><b>${R ? R.nazwa : W[k].nazwa}</b><span>${l.join(', ')}</span></p></div>`; }).join('');
 }
 function miesciR() { for (const p of document.querySelectorAll('#pa_ro p')) { p.className = ''; if (p.offsetHeight > p.parentNode.offsetHeight * .86) p.className = 'dl'; } } // dłuższy opis dostaje odrobinę mniejsze litery
 $('pa_rz').onclick = e => { const b = e.target.closest('button'); if (!b) return; paW = b.dataset.m; dzw('kulka'); rysRz(); };
-$('pa_graj').onclick = zamknijPauze; $('pa_opcje').onclick = otworzOpcje; $('pa_menu').onclick = () => $('o_menu').onclick();
+$('pa_graj').onclick = $('pa_wr').onclick = zamknijPauze; $('pa_kl').onclick = () => { dzw('karta'); listaKl(1); }; $('pa_opcje').onclick = otworzOpcje; $('pa_menu').onclick = () => $('o_menu').onclick();
 
 /* ---------- sterowanie: ster.x i ster.y od -1 do 1 ---------- */
 let bylaGalka = '';
