@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-28, na stronie jest **v195**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-28, na stronie jest **v196**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -83,6 +83,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Farb przy malowaniu jest tyle, ile zdobytych run, minus 2, i nigdy więcej niż 6, także z rzeczami od kupców; w Egzaminie 5 (2026-12-28, `ILE_F` w `stol.js`). Klątwy i wyzwania odejmują albo dodają farby od tej liczby. „Zapas farb” nie jest proponowany, gdy słoików jest już 6.
 - W księdze reakcji zaznaczone są wszystkie comba, które da się teraz ułożyć z kości i różdżek na stole: złoty pergamin na górze listy, reszta w cieniu (2026-12-28, `mozliwe` w `stol.js`). Przy malowaniu liczą się wszystkie ścianki kości, przy rzutach kości, które leżą, a przy układaniu także żywioły pod stołem.
 - Gracz nie musi robić pierwszego możliwego comba (2026-12-28): stół z drugą kością tylko je podpowiada, a rzuty i układanie można zawsze pominąć.
+- Combo na ulepszonym miejscu różdżki zyskuje tyle samo co zwykła różdżka jego żywiołu (2026-12-28, tabela `ZYSK` w `reakcje.js`, zmierzona w walce z grupą i z jednym wrogiem). Średnio 1,5 raza na 1. poziomie i 2,2 raza na 2.; wcześniej comba miały 1,3 i 1,55. Po zmianie dodatków zwykłej różdżki (`moc` w `gra.js`) trzeba zmierzyć `ZYSK` od nowa. Trudności Egzaminu po tej zmianie jeszcze nie sprawdzano botami.
 - Przy pierwszym złotym potworze szop mówi, że jest silniejszy, ale da więcej złota (2026-12-28). Raz na Podróż (`PDR.zlo`); w Egzaminie tylko temu, kto złotego jeszcze nie widział (`fig_zloty`).
 - Broda Żarosława daje najwyżej +100%; gdy mag nie atakuje, siwieje i osłabia czary po -5%, najwyżej do -20% (2026-12-28). Broda siwieje od dołu, co -5% wyżej, góra i wąsy zostają rude (autor wybrał makietę A z sześciu, 2026-12-28). Odrzucone: cała siwa, cienkie włoski, osobne kosmyki. Mój wybór: stopień co 2 s i jedna skala dla żaru i siwizny.
 - Neonidas ma w czasie umiejętności specjalną muzykę (2026-12-28).
@@ -145,7 +146,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=195` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=196` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -154,7 +155,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 195 196 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 196 197 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
