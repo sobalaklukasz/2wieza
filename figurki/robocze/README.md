@@ -26,6 +26,7 @@ Namalowane obrazy na zapas, z podglądem w każdym folderze: [`obrazy/README.md`
 - `maluj.sh`: malowanie obrazów przez Codex CLI
 - `tnij.py`: wycinanie z tła, kości klątwy i szop z młotem
 - `mA*.py`: mag Podróży (ciało, zęby, różdżki); `mB2.py`, `mB3.py`: postacie Egzaminu; `glowy.py`: głowy postaci
+- `spod.py`: mierzy podstawki figurek do cieni (tabela `SPOD` w `gra.js`)
 - `las5.py`: arena lasu; `ubiera.js`: ubieranie maga; `menu10.py`, `menu13.py`, `mag6.py`: makiety
 
 Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako `N_nazwa.webp`: skopiować tu i zapisać jako `k_N.png`. Pozostałych w repo nie ma. `mB3.py` szuka też starych różdżek w `stare/figurki/g/`. Można je wyjąć z historii (z głównego katalogu repo):
