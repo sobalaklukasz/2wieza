@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-28, na stronie jest **v197**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-28, na stronie jest **v198**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -20,6 +20,13 @@ Stan na 2026-12-28, na stronie jest **v197**. Dokument jest dla kolejnej sesji n
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
 
+4. **Co zmienić w Egzaminie po ocenie krytyka (2026-12-28).** Oceny 1–10: decyzje 5, różne zestawy 7, tempo 4, nowe rzeczy 3, trudność 5, koniec i nagroda 4, powód do powrotu 4. Do około 10. biomu gra jest dobra, potem walki się dłużą (1. biom 61 s, 10. 124 s, 15. 279 s, 17. 502 s), a od 9. biomu nic nowego nie przychodzi. Trzy propozycje:
+   1. Dalekie biomy groźniejsze, a nie dłuższe: bossowie od razu w drugiej fazie, życie wrogów rośnie wolniej.
+   2. Nowe wybory od 6. biomu z tego, co już jest: dwie cechy biomu naraz, kupiec daje stały bonus w zamian za klątwę.
+   3. Ranking osobno dla każdego poziomu, miejsce pokazane po śmierci i napis „Egzamin zdany!” po 5. biomie, a bieg trwa dalej.
+5. **Dziesięć run: zostawić wszystkie** (dwa niezależne sprawdzenia, 2026-12-28). Bez światła i kamienia odpadłoby 8 z 20 comb i różdżki startowe 8 z 14 magów. Zamiast cięcia: w Egzaminie zaczynać z 6 runami i dokładać po jednej w 2. i 4. biomie (najwyżej 8). Słabe jako kość: światło, kamień, woda, a wiatr nic nie daje na bossów.
+6. Drobne, bez zmian: opłata za minigrę przepada po odświeżeniu na oknie z zasadami; zasięg nie powiększa pola comb; w Złotym wrogu suma monet z areny jest ta sama, więcej wypada tylko z niego; `fig_egz_z` (zdany poziom) zapisuje się, ale nigdzie go nie widać; nowym Egzaminem można losować klątwy od nowa.
+
 **Na ocenę autora po zagraniu**
 
 - czterej nowi magowie (Żarosław, Sztormir, Neonidas, Rąbisław): umiejętności, spadające drzewo, disco;
@@ -34,6 +41,8 @@ Stan na 2026-12-28, na stronie jest **v197**. Dokument jest dla kolejnej sesji n
 - dalsze balansowanie różdżek (autor: „później”).
 
 Nic z ostatnich wersji nie było sprawdzone na iPhonie.
+
+**Uwaga do pomiarów sprzed v198**: spowalnianie wrogów (pierścień Zmarzliny, Nagrobki, Wrzątek, Zatruty sopel, Łyżwy) prawie nie działało (`wolny` zaczynało od NaN), szybsze czary nie przyspieszały 9 comb, a sześć wyzwań dnia nie miało efektu bez kupionej rzeczy. Stare liczby pokazują je za słabo, a Lunettę za mocno (nie miała wady). Bot `robocze/boty/egz.js` liczy też darmowy pierwszy rzut i za wcześnie widzi żywioły pod stołem.
 
 ## 2. Jak pracować z autorem
 
@@ -63,6 +72,7 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
   - Neonidas: co 12 s walki 3 s disco: wrogowie tańczą i nie atakują, on też nie czaruje; gra wtedy jego własna muzyka (`muz/disco.m4a`, cztery części po kolei), a zwykła milknie;
   - Rąbisław: co dziesiąty czar ścina drzewo, które pada na wrogów; może przygnieść i jego (przy stole nie rani);
 - poziomy 0–8; kolejne poziomy dokładają kości klątwy: 3× d12, 2× d8, 2× d6, 1× d4 (`KLATWY`, `KOSCI_KL`);
+- **zapis (v198)**: odświeżenie strony wraca do początku walki z tym życiem, które mag miał (każdy cios się zapisuje), i bez monet z tej walki; śmierć i wygrane wyzwanie od razu są w rankingu; przy stole farby i rzuty są z ziarna biegu (`egz.zs`), więc odświeżenie daje ten sam stół; Łza feniksa działa raz na biom;
 - **bez końca**: biomy w losowej kolejności, każdy z cechą (`CECHY`): stół, kupiec od drugiego biomu, areny, boss; bieg kończy dopiero śmierć, ranking pokazuje biom i punkty;
 - co się zmienia z biomami (`mapa` w `egzamin.js`): od 4. biomu przychodzą też potwory z innej krainy, od 6. ze wszystkich; po każdych pięciu biomach („runda”) o jednego bossa więcej (najwyżej 6, naraz najwyżej trzech, każdy z innej krainy), o jedną arenę (najwyżej 6), o jedną falę (najwyżej 2 więcej) i o jednego wroga w fali;
 - życie wrogów po 5. biomie rośnie o jedną czwartą na biom, tempo już tylko trochę (od 15. biomu wcale), pancerz do 7. biomu;
@@ -151,7 +161,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=197` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=198` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -160,7 +170,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 197 198 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 198 199 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash

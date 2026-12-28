@@ -56,7 +56,7 @@ function dodatkiNowe(w, b, k, n) { const u = b.dodU?.[k] ?? 1; /* poziom miejsca
   if (k === 'swiatlo' && random() < .16 * n * u) { traf(w, b.sila * 1.2, 1); if (!w.pada) w.porazenie = max(w.porazenie, n > 1 ? .5 : .12); S.kregi.push({ x: w.x, y: w.y, r: 26, t: 0, typ: 'blysk', d: .3 }); }
   if (k === 'smierc') lecz(.05 * n * u * (b.rytm || 1));
   if (k === 'kamien') { pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 17 * n * u); if (n > 1 && !w.m.boss) w.porazenie = max(w.porazenie, .25); }
-  if (k === 'wiatr' && !w.m.boss && w.hp < w.max * (.16 * u + .08 * (n - 1))) { S.kregi.push({ x: w.x, y: w.y, r: 34, t: 0, typ: 'wiatr' }); traf(w, w.hp + 1, 1); }
+  if (k === 'wiatr' && !w.m.boss && w.hp < w.max * (.16 * u + .08 * (n - 1))) { S.kregi.push({ x: w.x, y: w.y, r: 34, t: 0, typ: 'wiatr' }); traf(w, (w.hp + 1) * (egz('panc') ? 3.4 : 1), 1); /* pancerz przepuszcza najmniej 30% */ }
 }
 const czysta = () => PDR && PDR.czysta && PDR.roz > 2 && PDR.r[0] && PDR.r[0] === PDR.r[1] && PDR.r[1] === PDR.r[2] ? PDR.r[0] : null; // trzy takie same różdżki, po podniesieniu czystej magii w Świątyni
 function czystaMagia(w, b) { // co kilka trafień żywioł wybucha dookoła celu
@@ -122,7 +122,7 @@ function czar(n) { // n: 0 = atak, 1 = ratunek
 function grom(x, y) { S.smugi.push({ typ: 'grom', x, y, x0: x, y0: y, t: 0, d: .42 }); S.kregi.push({ x, y, r: 60, t: 0, typ: 'blysk', d: .35 }); trzes = max(trzes, 7); dzw('piorun'); dzw('bum'); }
 
 /* ---------- co chroni potwora i maga ---------- */
-const mnoznik = w => naWroga(w) * (w.nael > 0 ? w.naM || 1.35 : 1) * (w.klat > S.t ? 2 : 1);
+const mnoznik = w => naWroga(w) * (w.nael > 0 ? w.naM || 1.35 : 1) * (w.klat > S.t ? 2 : 1) * (PDR && PDR.egz && PDR.egz.p === 'lunetta' && odl(w, S.mag) < 120 ? 1 / 3 : 1); // Lunetta z bliska bije 3 razy słabiej
 function oslona(w, ile) { // ile obrażeń naprawdę dochodzi
   if (w.skor > 0) return ile * .25; if (w.kam > 0) return ile * .12; if (w.straz || w.skorupa > 0) { if (!(w.taCd > S.t)) { w.taCd = S.t + .45; dzw('tarcza'); } if (w.straz) return ile * .06; w.skorupa -= ile; if (w.skorupa <= 0) { w.skorupa = 0; dzw('rozpad'); wstrzas(5); iskierki(w, ['#bfe9ff', '#6fb7e8', '#ffffff'], 24); } return 0; }
   if (w.tar > 0 && ile > 0) { w.tar -= min(1, ile / 5); w.blysk = .08; dzw('tarcza'); if (w.tar <= 0) { w.tar = 0; w.st = max(w.st || 0, 1); dzw('rozpad'); for (let i = 0; i < 12; i++) S.okruchy.push({ x: w.x + los(-18, 18), y: w.y + 4, z: los(18, 46), vx: los(-90, 90), vy: los(-20, 40), vz: los(40, 160), o: los(0, 6), vo: los(-9, 9), r: los(3, 6), kol: '#e0b85a', t: 0 }); } return 0; }
@@ -147,8 +147,8 @@ function poSmierci(w, kier) {
 /* ---------- stany potwora wspólne dla wszystkich; true = potwór nie może teraz nic zrobić ---------- */
 function stany(w, dt) {
   if (w.px || w.py) { const v = min(1, dt * 9), x = w.px * v, y = w.py * v; if (!w.skacze) { if ((!w.m.stoi || hypot(w.x + x - w.x0, w.y + y - w.y0) < (w.kukla ? 44 : 78)) && (w.kukla || wolno(w.x + x, w.y + y))) { w.x += x; w.y += y; } else w.px = w.py = 0; } w.px -= x; w.py -= y; if (abs(w.px) + abs(w.py) < 1) w.px = w.py = 0; }
+  if (w.trut > 0) { if ((w.trutT -= dt) <= 0) w.trut = 0; w.trT = (w.trT || 0) + dt; if (w.trT > .6) { w.trT = 0; rani(w, w.trut * .6); if (w.pada) return true; } } // trucizna działa też wtedy, gdy wroga trzyma jakieś combo
   if (stanR(w, dt)) return true;
-  if (w.trut > 0) { if ((w.trutT -= dt) <= 0) w.trut = 0; w.trT = (w.trT || 0) + dt; if (w.trT > .6) { w.trT = 0; rani(w, w.trut * .6); if (w.pada) return true; } }
   if (w.banka > 0) { w.banka -= dt; w.z += (16 + 3 * sin(S.t * 5) - w.z) * min(1, dt * 8); if (w.banka <= 0) pekaBanka(w); return true; }
   if (Moce.tancza(w)) return true; if (S.stopDo > S.t + (w.m.boss ? S.stopV / 2 : 0) && !w.kukla && !w.skacze) return true; const mr = max(kap().mroz || 0, rz('mroz')); if (mr && odl(w, S.mag) < mr) w.wolny = max(w.wolny, .3);
   for (const c of S.chmury) if (c.typ === 'dym' && c.t > 0 && odl(w, c) < c.r) { w.wDymie = S.t + .3; } if (w.wDymie > S.t && !w.skacze) { w.a = 5 * sin(S.t * 7 + w.waga * 40); return true; }

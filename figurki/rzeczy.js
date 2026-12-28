@@ -48,12 +48,12 @@ const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
 };
 const lp = v => String(v).replace('.', ',');
 const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
-  sila: v => `czary +${v}%`, tempo: v => `czary ${v}% szybsze`, zasieg: v => `zasięg +${v}%`, krok: v => `mag biega ${v}% szybciej`, zycie: v => v > 0 ? `życie +${v}` : '', mon: v => `monety +${v}%`, magnes: v => 'przyciąga monety', darmo: v => ['jedna gra u kupca za darmo', 'dwie gry u kupca za darmo', 'trzy gry u kupca za darmo'][v - 1],
+  sila: v => `czary +${v}%`, tempo: v => `czary ${v}% szybsze`, zasieg: v => `zasięg +${v}%`, krok: v => `mag biega ${v}% szybciej`, zycie: v => v > 0 ? `życie +${v}` : `życie −${-v}`, mon: v => `monety +${v}%`, magnes: v => 'przyciąga monety', darmo: v => ['jedna gra u kupca za darmo', 'dwie gry u kupca za darmo', 'trzy gry u kupca za darmo'][v - 1],
   unik: v => `${v}% ciosów nie boli`, kule: v => `zatrzymuje ${v}% kul`, kryt: v => `${v}% czarów bije potrójnie`, reak: v => `comba +${v}%`, reakZ: v => `zasięg comb +${v}%`, guz: v => `przyciski wracają ${v}% szybciej`,
   boss: v => `czary +${v}% na bossa`, pelny: v => `czary +${v}% przy pełnym życiu`, ranny: v => `czary +${v}%, gdy mało życia`, bieg: v => `czary +${v}% w biegu`, stoj: v => `czary +${v}%, gdy mag stoi`, pierw: v => `pierwszy cios we wroga +${v}%`,
   skok: v => `czar skacze na ${v} ${v < 2 ? 'wroga' : 'wrogów'}`, drugi: v => `${v}% czarów leci podwójnie`, krew: v => `co ${v}. zabity wróg leczy`, powal: v => `po walce wraca ${v} ${v < 2 ? 'życie' : 'życia'}`, kocyk: v => `co ${v} walki wraca 1 życie`,
   blok: v => v < 2 ? 'pierwszy cios w walce nie boli' : `${v} pierwsze ciosy w walce nie bolą`, stop: v => `na starcie wrogowie stoją ${lp(v)} s`, niet: v => `po ciosie nic nie boli przez ${lp(v)} s`, szMon: v => `szop znajduje ${v} ${v < 5 ? 'monety' : 'monet'} po walce`,
-  farby: v => v < 2 ? '1 farba więcej' : `${v} farby więcej`, krople: v => `każda farba na ${v + 1} ścianki`, rzuty: v => v < 2 ? '1 rzut więcej' : `${v} rzuty więcej`, mlot: v => v < 2 ? '1 uderzenie młota więcej' : `${v} uderzenia młota więcej`, zywioly: v => v < 2 ? '1 żywioł więcej' : `${v} żywioły więcej do wyboru`,
+  farby: v => v < 2 ? '1 farba więcej' : `${v} farby więcej`, krople: v => `każda farba na ${v + 1} ścianki`, rzuty: v => v < 2 ? '1 rzut więcej' : `${v} rzuty więcej`, mlot: v => v < 2 ? '1 uderzenie młota więcej' : `${v} uderzenia młota więcej`, zywioly: v => v < 2 ? '1 żywioł więcej' : `${v} żywioły więcej`,
   proca: v => `szop strzela co ${lp(v)} s`, bomba: v => `szop rzuca bombę co ${v} s`, piorun: v => `co ${lp(v)} s piorun bije wroga`, meteor: v => `co ${v} s spada meteor`,
   wyb: ['pokonani wybuchają', 'wybuch o 50% mocniejszy', 'wybuch 2 razy mocniejszy'], kolce: ['kto dotknie maga, obrywa', 'obrywa o połowę mocniej', 'obrywa 2 razy mocniej'], zar: ['wrogowie obok maga płoną', 'płoną o połowę mocniej', 'płoną 2 razy mocniej'],
   mroz: ['wrogowie obok maga zwalniają', 'zwalniają z daleka', 'zwalniają z bardzo daleka'], pchn: ['czary odpychają wrogów', 'odpychają mocniej', 'odpychają bardzo mocno'], trut: ['czary trują', 'trują o połowę mocniej', 'trują 2 razy mocniej'],
@@ -62,9 +62,10 @@ const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
 };
 const GDZIE = {}, POZR = {}, RZAD = {}; // miejsce, opisy trzech poziomów i rzadkość każdej rzeczy
 for (const [k, [, m, r, ef]] of Object.entries(RZECZY)) { GDZIE[k] = m; RZAD[k] = r; POZR[k] = [0, 1, 2].map(n => Object.entries(ef).map(([e, v]) => v[n] ? typeof EF[e] === 'function' ? EF[e](v[n]) : EF[e][n] : '').filter(Boolean).join(', ')); }
+for (const k of ['zapasfarb', 'skrzyniafarb']) { const f = RZECZY[k][3]; POZR[k] = Object.defineProperties([], Object.fromEntries([0, 1, 2].map(n => [n, { get: () => { const v = PDR && PDR.egz ? min(f.farby[n], 1 - egz('farby')) : f.farby[n]; return [v > 0 && EF.farby(v), f.krople && EF.krople(f.krople[n])].filter(Boolean).join(', '); } }]))); } // w Egzaminie słoików jest najwyżej 6
 const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: { tempo: 20 }, buty: { krok: 15 }, klepsydra: { guz: 30 }, bursztyn: { zycie: 2 } }; // te same rzeczy w szybkiej walce, bez poziomów
 const rz = e => { let s = 0; for (const k of przedmioty) s += PDR ? RZECZY[k]?.[3][e]?.[lvR(k) - 1] || 0 : SZYBKA[k]?.[e] || 0; if (PDR && PDR.egz && efE[e]) s = ODSTEP.includes(e) && s ? min(s, efE[e]) : s + efE[e]; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie
-const uzyteczna = k => { const e = RZECZY[k][3]; return !(GDZIE[k] === 'kap' && PDR.egz && LYSI.includes(PDR.egz.p) || e.guz && !PDR.guz || (e.reak || e.reakZ) && PDR.ob < 2 || GDZIE[k] === 'stol' && (!PDR.kosci || PDR.ob < 2) || e.farby && !e.krople && Stolik.farb() > 5 || e.mlot && !(PDR.kr > 1 || PDR.egz && !egz('bezmlota') || PDR.okno)); }; // nie proponujemy tego, co jeszcze nic nie da
+const uzyteczna = k => { const e = RZECZY[k][3]; return !(PDR.egz && Object.keys(e).every(q => ODSTEP.includes(q) && efE[q] && efE[q] <= e[q][min(2, lvR(k))]) /* wyzwanie robi to samo i częściej */ || GDZIE[k] === 'kap' && PDR.egz && LYSI.includes(PDR.egz.p) || e.guz && !PDR.guz || (e.reak || e.reakZ) && (PDR.ob < 2 || egz('bezcomb')) || e.bieg && PDR.egz && PDR.egz.p === 'drzemislawa' || e.unik && rz('unik') >= 65 || GDZIE[k] === 'stol' && (!PDR.kosci || PDR.ob < 2) || e.zywioly && !e.rzuty && Stolik.zyw() >= min(7, PDR.runy.filter(r => !PDR.r.includes(r)).length) || e.mlot && !e.rzuty && !Stolik.kuc() || e.farby && !e.krople && Stolik.farb() > 5 || e.mlot && !(PDR.kr > 1 || PDR.egz && !egz('bezmlota') || PDR.okno)); }; // nie proponujemy tego, co jeszcze nic nie da
 function losRzeczy(ile, bez = []) { // skrzynia: im dalsza kraina, tym rzadsze rzeczy
   const l = []; for (let i = 0; i < 40 && l.length < ile; i++) { const r = min(6, 1 + floor(random() * 3) + floor(KR() / 2)), k = losZ(Object.keys(RZECZY).filter(q => RZAD[q] === r && wolnaRzecz(q) && !T[q].minus && !l.includes(q) && !bez.includes(q))); if (k) l.push(k); } return l;
 }
@@ -78,7 +79,7 @@ function trafRzeczy(w) { // przy każdym bezpośrednim trafieniu
 }
 function kolceRz(w) { const v = rz('kolce'); if (!v || !w || !zywy(w) || odl(w, S.mag) > 130) return; traf(w, v * mocRz(), sign(w.x - S.mag.x) || 1); pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 40); }
 function ratujeRz() { // raz po każdym starcie mag nie umiera
-  const v = rz('ratuje'), m = S.mag; if (!v || S.wskrz) return false; S.wskrz = 1; m.hp = min(m.max, v > 7 ? m.max : v); m.nietyk = 3; S.kulki = []; krag(m, 'rea', 150, { a: '#ff9a3c', b: '#fff0b0', d: .7 }); iskierki(m, ['#ffb84a', '#ff7a2c', '#fff0b0'], 22); dzw('dar'); dzw('wybuch'); return true;
+  const v = rz('ratuje'), m = S.mag; const E = PDR.egz; if (!v || S.wskrz || E && E.wskrz === E.f + 1) return false; S.wskrz = 1; if (E) E.wskrz = E.f + 1; /* raz na biom, także po odświeżeniu strony */ m.hp = min(m.max, v > 7 ? m.max : v); m.nietyk = 3; S.kulki = []; krag(m, 'rea', 150, { a: '#ff9a3c', b: '#fff0b0', d: .7 }); iskierki(m, ['#ffb84a', '#ff7a2c', '#fff0b0'], 22); dzw('dar'); dzw('wybuch'); return true;
 }
 function rzPoWalce() {
   for (let i = rz('powal'); i > 0; i--) lecz(1); const k = rz('kocyk'); if (k && (PDR.kocN = (PDR.kocN || 0) + 1) % k === 0) lecz(1);
@@ -87,7 +88,7 @@ function rzPoWalce() {
 function rzutSzopa(b, cel) { const s = S.szop; bujnij(s, 9); S.zetony.push({ b: { k: 'szop', dl: 17, dod: [], zas: 1, nr: 9, ...b }, x: s.x, y: s.y - 2, z: 30, cel, v: b.v || 320, kat: atan2(cel.y - s.y, cel.x - s.x), byl: [], skoki: b.skoki || 0, przebija: b.przebija || 1, sila: b.sila, t: 0 }); }
 const SZC = { ogien: { wybuch: 50, pali: 2, zar: 5 }, piorun: { skoki: 2 }, zimno: { mroz: 1.1, prog: 2 }, kamien: { przebija: 3 } };
 function krokEfektow(dt, p) {
-  if (!przedmioty.length) return; const m = S.mag, T_ = S.rzT ??= {}, bitwa = S.wrogowie.some(w => zywy(w) && !w.kukla), W_ = bitwa && !m.pada;
+  if (!przedmioty.length && !(PDR && PDR.egz)) return; const m = S.mag, T_ = S.rzT ??= {}, bitwa = S.wrogowie.some(w => zywy(w) && !w.kukla), W_ = bitwa && !m.pada;
   if (p.fale.length && p.stan === 'walka' && !czekaNaRune(p) && S.rzP !== p) { S.rzP = p; S.rzB = 0; const v = rz('stop'); S.stopV = v; S.stopDo = v ? S.t + 1.2 + v : 0; }
   const co = (e, f) => { const v = rz(e); if (!v || !W_) return; if ((T_[e] = min(T_[e] ?? v * .4, v) - dt) <= 0) T_[e] = f(v) === false ? .15 : v; };
   const blisko = (z, r) => S.wrogowie.filter(w => zywy(w) && !w.kukla && odl(w, z) < r).sort((a, b) => odl(a, z) - odl(b, z))[0];
