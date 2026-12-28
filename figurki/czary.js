@@ -3,7 +3,7 @@
    Ładuje się przed gra.js, a z jej funkcji korzysta dopiero w trakcie gry. */
 
 /* ---------- wspólne ---------- */
-function znak(w, k) { if (k === 'piorun') for (const q of S.kaluze) if (!(q.prad > 0) && odl(w, q) < q.r + w.r * .4) { q.prad = .45; for (const o of wZasiegu(q, q.r)) if (o !== w) { o.porazenie = max(o.porazenie, o.m.boss ? .1 : .35); traf(o, 12 * TRUD[PDR.kr], sign(o.x - w.x) || 1); } } } // prąd idzie po całej kałuży
+function znak(w, k) { if (k === 'piorun') for (const q of S.kaluze) if (!(q.prad > 0) && odl(w, q) < q.r + w.r * .4) { q.prad = .45; for (const o of wZasiegu(q, q.r)) if (o !== w) { o.porazenie = max(o.porazenie, o.m.boss ? .1 : .35); traf(o, 12 * TRUD[KR()], sign(o.x - w.x) || 1); } } } // prąd idzie po całej kałuży
 function lecz(q) { const m = S.mag; if (m.pada || m.hp >= m.max) return; m.lek = (m.lek || 0) + q; if (m.lek < 1) return; m.lek -= 1; m.hp++; iskierki(m, ['#ffb84a', '#ffdf95']); }
 function iskierki(f, kol, ile = 6) { for (let i = 0; i < ile; i++) S.okruchy.push({ x: f.x + los(-20, 20), y: f.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: kol[i % kol.length], t: 0 }); }
 function pchnij(w, kat, ile) { const s = w.m.boss ? .15 : 1 / w.waga ** .4; w.px = (w.px || 0) + cos(kat) * ile * s; w.py = (w.py || 0) + sin(kat) * ile * s * .8; }
@@ -51,8 +51,8 @@ function dajChmure(c) { // chmury tego samego rodzaju łączą się w jedną, za
 }
 const licz = (l, k) => l.reduce((a, q) => a + (q === k), 0);
 function dodatkiNowe(w, b, k, n) { const u = b.dodU?.[k] ?? 1; /* poziom miejsca, w którym leży */ // efekty nowych run obok różdżki; n = 1 albo 2, gdy ta sama runa leży po obu stronach
-  if (k === 'woda' && !(w.plCd > S.t)) { w.plCd = S.t + .5; S.kregi.push({ x: w.x, y: w.y, r: 40 + 14 * n, t: 0, typ: 'woda' }); for (const o of wZasiegu(w, 52 + 18 * n)) if (o !== w) { rani(o, 4 * u * n * (b.rytm || 1) * (1 + .5 * PDR.kr)); if (n > 1) o.wolny = 1.2; } }
-  if (k === 'trucizna') zatruj(w, 4.5 * u * n * (1 + .5 * PDR.kr));
+  if (k === 'woda' && !(w.plCd > S.t)) { w.plCd = S.t + .5; S.kregi.push({ x: w.x, y: w.y, r: 40 + 14 * n, t: 0, typ: 'woda' }); for (const o of wZasiegu(w, 52 + 18 * n)) if (o !== w) { rani(o, 4 * u * n * (b.rytm || 1) * (1 + .5 * KR())); if (n > 1) o.wolny = 1.2; } }
+  if (k === 'trucizna') zatruj(w, 4.5 * u * n * (1 + .5 * KR()));
   if (k === 'swiatlo' && random() < .16 * n * u) { traf(w, b.sila * 1.2, 1); if (!w.pada) w.porazenie = max(w.porazenie, n > 1 ? .5 : .12); S.kregi.push({ x: w.x, y: w.y, r: 26, t: 0, typ: 'blysk', d: .3 }); }
   if (k === 'smierc') lecz(.05 * n * u * (b.rytm || 1));
   if (k === 'kamien') { pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 17 * n * u); if (n > 1 && !w.m.boss) w.porazenie = max(w.porazenie, .25); }
@@ -61,7 +61,7 @@ function dodatkiNowe(w, b, k, n) { const u = b.dodU?.[k] ?? 1; /* poziom miejsca
 const czysta = () => PDR && PDR.czysta && PDR.roz > 2 && PDR.r[0] && PDR.r[0] === PDR.r[1] && PDR.r[1] === PDR.r[2] ? PDR.r[0] : null; // trzy takie same różdżki, po podniesieniu czystej magii w Świątyni
 function czystaMagia(w, b) { // co kilka trafień żywioł wybucha dookoła celu
   if (!czysta() || S.czM === undefined) { S.czM = 0; if (!czysta()) return; } S.czM += b.wiazka ? .2 : 1; if (S.czM < 5) return; S.czM = 0; const k = czysta();
-  S.kregi.push({ x: w.x, y: w.y, r: 100, t: 0, typ: 'rea', a: W[k].kol, b: '#fff6d8', d: .55 }); dzw('wybuch'); for (const o of wZasiegu(w, 100)) { if (k === 'zimno') zamroz(o, 1); if (k === 'ogien') podpal(o, 3, 4 * (1 + .3 * PDR.kr)); traf(o, 30 * (1 + .25 * PDR.kr), sign(o.x - w.x) || 1); if (o !== w) dodatki(o, b); }
+  S.kregi.push({ x: w.x, y: w.y, r: 100, t: 0, typ: 'rea', a: W[k].kol, b: '#fff6d8', d: .55 }); dzw('wybuch'); for (const o of wZasiegu(w, 100)) { if (k === 'zimno') zamroz(o, 1); if (k === 'ogien') podpal(o, 3, 4 * (1 + .3 * KR())); traf(o, 30 * (1 + .25 * KR()), sign(o.x - w.x) || 1); if (o !== w) dodatki(o, b); }
 }
 
 /* ---------- kapelusze: każdy ma plus i minus ---------- */
@@ -85,7 +85,7 @@ const OPISP = { // [atak, ratunek]
   ogien: ['spada meteor', 'ogień odrzuca wrogów'], piorun: ['grom w najsilniejszego', 'prąd broni maga'], natura: ['przychodzi wielki duch', 'wyrasta leczący kwiat'], zimno: ['lodowe kolce', 'zamraża wszystkich obok'], woda: ['fala zmiata wrogów', 'bańka chroni przez chwilę'],
   trucizna: ['trujący deszcz', 'dym myli wrogów'], swiatlo: ['wędrujący słup światła', 'błysk oślepia wrogów'], smierc: ['klątwa podwaja ciosy', 'wysysa życie z wrogów'], kamien: ['trzęsienie ziemi', 'kamienna skóra'], wiatr: ['wielka trąba powietrzna', 'skok z wiatrem']
 };
-const mocP = k => (1 + .55 * PDR.kr) * (1 + .25 * pozP(k)) * (1 + rz('sila') / 100) * (kap().sila || 1);
+const mocP = k => (1 + .55 * KR()) * (1 + .25 * pozP(k)) * (1 + rz('sila') / 100) * (kap().sila || 1);
 function grupa() { // środek największej grupy potworów
   let n = null, q = -1; for (const w of S.wrogowie) if (zywy(w) && odl(w, S.mag) < 420) { const o = S.wrogowie.reduce((a, e) => a + (zywy(e) && odl(e, w) < 110 ? 1 : 0), 0) + (w.m.boss ? 1.5 : 0) - odl(w, S.mag) / 900; if (o > q) { q = o; n = w; } } return n;
 }
@@ -126,7 +126,7 @@ const mnoznik = w => naWroga(w) * (w.nael > 0 ? w.naM || 1.35 : 1) * (w.klat > S
 function oslona(w, ile) { // ile obrażeń naprawdę dochodzi
   if (w.skor > 0) return ile * .25; if (w.kam > 0) return ile * .12; if (w.straz || w.skorupa > 0) { if (!(w.taCd > S.t)) { w.taCd = S.t + .45; dzw('tarcza'); } if (w.straz) return ile * .06; w.skorupa -= ile; if (w.skorupa <= 0) { w.skorupa = 0; dzw('rozpad'); wstrzas(5); iskierki(w, ['#bfe9ff', '#6fb7e8', '#ffffff'], 24); } return 0; }
   if (w.tar > 0 && ile > 0) { w.tar -= min(1, ile / 5); w.blysk = .08; dzw('tarcza'); if (w.tar <= 0) { w.tar = 0; w.st = max(w.st || 0, 1); dzw('rozpad'); for (let i = 0; i < 12; i++) S.okruchy.push({ x: w.x + los(-18, 18), y: w.y + 4, z: los(18, 46), vx: los(-90, 90), vy: los(-20, 40), vz: los(40, 160), o: los(0, 6), vo: los(-9, 9), r: los(3, 6), kol: '#e0b85a', t: 0 }); } return 0; }
-  return ile;
+  if (egz('panc') && !w.m.boss) { const p = 12 * (1 + .3 * PDR.egz.f); return max(ile * .3, ile - p); } return ile; // biom Pancerze: słabe trafienia prawie nie ranią
 }
 function magChroniony(zKulki) { // true = cios nie dochodzi
   const m = S.mag; if (S.oslona && S.oslona.t > 0 || zKulki && S.lodL > S.t) { dzw('tarcza'); return true; }
@@ -136,12 +136,12 @@ function magChroniony(zKulki) { // true = cios nie dochodzi
   if (random() * 100 < min(65, rz('unik'))) { m.nietyk = .8; iskierki(m, ['#efe6c8']); return true; } return false;
 }
 function poSmierci(w, kier) {
-  wskrzes(w);
+  wskrzes(w); if (PDR.egz) Egz.zabity(w);
   if (w.k === 'szkielet' && !w.wst) { wrog('szkielet', w.x, w.y, 2.6); const g = S.wrogowie[S.wrogowie.length - 1]; g.wst = 1; g.hp = g.max *= .55; g.zGruzu = kier > 0 ? 1 : -1; g.zKosci = 1; }
   if (kap().krew && !w.m.boss) lecz(kap().krew);
   if (w.klat > S.t) { const n = najsil(); if (n) n.klat = max(n.klat || 0, w.klat); }
   const wy = rz('wyb'), kr = rz('krew'); if (kr && (S.krewN = (S.krewN || 0) + 1) % kr === 0) lecz(1); if (wy) { krag(w, 'ogien', 69 * naCel(w), { re: 1 }); dzw('wybuch'); for (const o of wZasiegu(w, 129).filter(o => o !== w)) rani(o, max(20, w.m.boss ? 0 : w.m.hp * trud(S.od + S.nr) * .2) * wy); }
-  if (w.m.boss) { for (const o of S.wrogowie) if (o !== w && !o.pada) { o.straz = 0; o.ukr = 0; o.wst = 1; traf(o, 1e5, 1); } S.kulki = []; S.rzuty = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga' && k.typ !== 'pas'); }
+  if (w.m.boss && !S.wrogowie.some(o => o !== w && o.m.boss && !o.pada)) { for (const o of S.wrogowie) if (o !== w && !o.pada) { o.straz = 0; o.ukr = 0; o.wst = 1; traf(o, 1e5, 1); } S.kulki = []; S.rzuty = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga' && k.typ !== 'pas'); }
 }
 
 /* ---------- stany potwora wspólne dla wszystkich; true = potwór nie może teraz nic zrobić ---------- */

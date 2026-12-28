@@ -56,18 +56,18 @@ const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
 const GDZIE = {}, POZR = {}, RZAD = {}; // miejsce, opisy trzech poziomów i rzadkość każdej rzeczy
 for (const [k, [, m, r, ef]] of Object.entries(RZECZY)) { GDZIE[k] = m; RZAD[k] = r; POZR[k] = [0, 1, 2].map(n => Object.entries(ef).map(([e, v]) => v[n] ? typeof EF[e] === 'function' ? EF[e](v[n]) : EF[e][n] : '').filter(Boolean).join(', ')); }
 const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: { tempo: 20 }, buty: { krok: 15 }, klepsydra: { guz: 30 }, bursztyn: { zycie: 2 } }; // te same rzeczy w szybkiej walce, bez poziomów
-const rz = e => { let s = 0; for (const k of przedmioty) s += PDR ? RZECZY[k]?.[3][e]?.[lvR(k) - 1] || 0 : SZYBKA[k]?.[e] || 0; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie
+const rz = e => { let s = 0; for (const k of przedmioty) s += PDR ? RZECZY[k]?.[3][e]?.[lvR(k) - 1] || 0 : SZYBKA[k]?.[e] || 0; if (PDR && PDR.egz && efE[e]) s = ODSTEP.includes(e) && s ? min(s, efE[e]) : s + efE[e]; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie
 const uzyteczna = k => { const e = RZECZY[k][3]; return !(e.guz && !PDR.guz || (e.reak || e.reakZ) && PDR.ob < 2); }; // nie proponujemy tego, co jeszcze nic nie da
 function losRzeczy(ile, bez = []) { // skrzynia: im dalsza kraina, tym rzadsze rzeczy
-  const l = []; for (let i = 0; i < 40 && l.length < ile; i++) { const r = min(6, 1 + floor(random() * 3) + floor(PDR.kr / 2)), k = losZ(Object.keys(RZECZY).filter(q => RZAD[q] === r && wolnaRzecz(q) && !T[q].minus && !l.includes(q) && !bez.includes(q))); if (k) l.push(k); } return l;
+  const l = []; for (let i = 0; i < 40 && l.length < ile; i++) { const r = min(6, 1 + floor(random() * 3) + floor(KR() / 2)), k = losZ(Object.keys(RZECZY).filter(q => RZAD[q] === r && wolnaRzecz(q) && !T[q].minus && !l.includes(q) && !bez.includes(q))); if (k) l.push(k); } return l;
 }
 
 /* ---------- co rzeczy robią w walce ---------- */
-const mocRz = () => (1 + .55 * PDR.kr) * (1 + rz('sila') / 100);
+const mocRz = () => (1 + .55 * KR()) * (1 + rz('sila') / 100);
 const warunki = () => { const m = S.mag; return (m.hp >= m.max ? rz('pelny') : 0) + (m.hp <= m.max / 2 ? rz('ranny') : 0) + (m.idzie ? rz('bieg') : rz('stoj')); }; // dodatek do siły czaru zależny od tego, co robi mag
 const naWroga = w => 1 + ((w.m.boss ? rz('boss') : 0) + (w.tkn ? 0 : rz('pierw'))) / 100;
 function trafRzeczy(w) { // przy każdym bezpośrednim trafieniu
-  const t = rz('trut'), p = rz('pchn'); if (t) zatruj(w, t * (1 + .3 * PDR.kr)); if (p && !(w.pchCd > S.t)) { w.pchCd = S.t + .4; pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), p); }
+  const t = rz('trut'), p = rz('pchn'); if (t) zatruj(w, t * (1 + .3 * KR())); if (p && !(w.pchCd > S.t)) { w.pchCd = S.t + .4; pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), p); }
 }
 function kolceRz(w) { const v = rz('kolce'); if (!v || !w || !zywy(w) || odl(w, S.mag) > 130) return; traf(w, v * mocRz(), sign(w.x - S.mag.x) || 1); pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 40); }
 function ratujeRz() { // raz po każdym starcie mag nie umiera
@@ -85,11 +85,11 @@ function krokEfektow(dt, p) {
   const co = (e, f) => { const v = rz(e); if (!v || !W_) return; if ((T_[e] = min(T_[e] ?? v * .4, v) - dt) <= 0) T_[e] = f(v) === false ? .15 : v; };
   const blisko = (z, r) => S.wrogowie.filter(w => zywy(w) && !w.kukla && odl(w, z) < r).sort((a, b) => odl(a, z) - odl(b, z))[0];
   co('proca', () => { const c = blisko(S.szop, 330); if (!c) return false; rzutSzopa({ img: 'po_skala', sila: 32 * mocRz(), v: 360 }, c); dzw('zryw'); });
-  co('bomba', () => { const c = blisko(S.szop, 330); if (!c) return false; rzutSzopa({ img: 't_bomba', dl: 26, sila: 62 * mocRz(), v: 250, wybuch: 66, pali: 2, zar: 3 * (1 + .3 * PDR.kr) }, c); dzw('zryw'); });
+  co('bomba', () => { const c = blisko(S.szop, 330); if (!c) return false; rzutSzopa({ img: 't_bomba', dl: 26, sila: 62 * mocRz(), v: 250, wybuch: 66, pali: 2, zar: 3 * (1 + .3 * KR()) }, c); dzw('zryw'); });
   co('szCzar', () => { const c = blisko(S.szop, 330), l = runyMaga(), k = l[(S.szN = (S.szN || 0) + 1) % l.length], o = W[k]; if (!c || !o) return false; rzutSzopa({ img: o.img, kl: o.kl, gl: o.gl, dl: o.dl * .7, toczy: o.toczy, sila: 34 * mocRz(), v: 360, ...SZC[k] }, c); dzw(k); }); // szop powtarza po kolei żywioły maga, w prostszej wersji
   co('piorun', () => { const c = blisko(m, 330); if (!c) return false; rN = 8; rK = '#ffd84a'; const q = miejsceRe(c, 58); zjawa('re_piorun_swiatlo_wiatr', q.x, q.y, 58, .6, { spada: .1 }); traf(c, 90 * mocRz(), 1); if (!c.pada && raz(c, 'r')) c.porazenie = max(c.porazenie, c.m.boss ? .2 : .6); dzw('piorun'); });
-  co('meteor', () => { const c = grupa(); if (!c) return false; rN = 7; rK = '#ff9a3c'; const q = miejsceRe(c, 64), s = 70 * mocRz(); zjawa('re_kamien_ogien_ogien', q.x, q.y, 64, .8, { spada: .34, skos: 1, kon1() { krag(this, 'ogien', 34, { re: 1 }); wkolo(c, 95, s, { pali: 3, zar: 4 * (1 + .3 * PDR.kr) }); dzw('bum'); } }); });
-  const z = rz('zar'); if (z && W_ && (T_.zar = (T_.zar || 0) - dt) <= 0) { T_.zar = .5; for (const w of wZasiegu(m, 105)) if (!w.kukla) podpal(w, 1.1, z * (1 + .3 * PDR.kr)); }
+  co('meteor', () => { const c = grupa(); if (!c) return false; rN = 7; rK = '#ff9a3c'; const q = miejsceRe(c, 64), s = 70 * mocRz(); zjawa('re_kamien_ogien_ogien', q.x, q.y, 64, .8, { spada: .34, skos: 1, kon1() { krag(this, 'ogien', 34, { re: 1 }); wkolo(c, 95, s, { pali: 3, zar: 4 * (1 + .3 * KR()) }); dzw('bum'); } }); });
+  const z = rz('zar'); if (z && W_ && (T_.zar = (T_.zar || 0) - dt) <= 0) { T_.zar = .5; for (const w of wZasiegu(m, 105)) if (!w.kukla) podpal(w, 1.1, z * (1 + .3 * KR())); }
   const s = rz('slad'); if (s && W_ && m.idzie && (T_.slad = (T_.slad || 0) - dt) <= 0) { T_.slad = .26; dajChmure({ typ: 'zar', x: m.x, y: m.y + 3, r: 30, t: 0, d: 2.2, ogn: 1, sila: 3.4 * s * mocRz() }); }
   const t = rz('totem'); if (t && W_ && !S.duszki.some(d => d.totem) && (T_.totem = (T_.totem || 0) - dt) <= 0) { T_.totem = 3; const x = m.x - 44; S.duszki.push(fig(nowyDuszek(), wolno(x, m.y, 14) ? x : m.x, m.y, { b: { k: 'natura', sila: 16 * t * mocRz(), zyje: 30, dod: [] }, totem: 1, zyje: 30, czeka: .1, t: .05, waga: 1.5, sk: 1.45 })); dzw('natura'); }
 }
