@@ -32,8 +32,9 @@ function wkolo(c, r, sila, o = {}) { // cios w koło: stany działają także na
 }
 const iskra = (a, b, z = 24) => S.smugi.push({ typ: 'iskra', re: 1, x0: a.x, y0: a.y, z0: z, x: b.x, y: b.y, z: 14, t: 0, d: .24 });
 const promyk = (a, b, z0 = 24, szer = 5) => S.smugi.push({ typ: 'swiatlo', re: 1, x0: a.x, y0: a.y, z0, x: b.x, y: b.y, z: 18, t: 0, d: .28, szer: szer * rS });
-const najblizsi = (c, r, n, bez) => wZasiegu(c, zR(r)).filter(o => o !== bez).sort((a, b) => odl(a, c) - odl(b, c)).slice(0, n);
-const bliski = (c, r = 430, bez) => { let n = null, d = r; for (const o of S.wrogowie) if (zywy(o) && o !== bez) { const q = odl(o, c); if (q < d) { d = q; n = o; } } return n; };
+const najblizsi = (c, r, n, bez) => wZasiegu(c, zR(r)).filter(o => o !== bez).sort((a, b) => odl(a, c) + zaTarcza(a) - odl(b, c) - zaTarcza(b)).slice(0, n);
+const zaTarcza = w => w.straz ? 1000 : 0; // boss za tarczą czeka na koniec kolejki: najpierw pomocnicy, którzy ją trzymają
+const bliski = (c, r = 430, bez) => { let n = null, d = 1e9; for (const o of S.wrogowie) if (zywy(o) && o !== bez) { const q = odl(o, c), k = q + zaTarcza(o); if (q < r && k < d) { d = k; n = o; } } return n; };
 const dz = (...l) => { if (S.dzR > S.t) return; S.dzR = S.t + .4; for (const n of l) dzw(n); }; // trzy różdżki naraz nie robią hałasu
 const idzDo = (o, c, v, dt, luz = 6) => { const k = doW(o, c), l = hypot(c.x - o.x, c.y - o.y), s = min(max(0, l - luz), v * dt); o.x += cos(k) * s; o.y += sin(k) * s; return l; };
 const obokMaga = (c, r) => { const m = S.mag, k = doW(m, c); return { x: m.x + cos(k) * r, y: m.y + sin(k) * r * .75 }; };
@@ -60,7 +61,7 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
       q.tk = .4; q.o = S.wabik = zjawa(n, s.x, s.y, 68, 7, { gora: 1, kiwa: 1, r: 18, z: 0, kon(o) { krag(o, 'blysk', 60, { d: .4 }); kurz(o.x, o.y, 1); wkolo(o, 98, 34 * c, { trut: 3.5 * c }); dz('galareta'); } }); kurz(s.x, s.y, 1); dz('natura'); return; }
     wygasKule(q.o, 40); if ((q.tk -= dt) > 0) return; q.tk = .5; for (const w of wZasiegu(q.o, zR(76))) { zatruj(w, 2.5 * c); cios(w, 11 * c); } } }],
   ['natura', 'ogien', 'ogien', 'Wściekłe pieńki', 'biegną do wroga i wybuchają|biegną do wroga i mocno wybuchają', { strzal(q, w, c) {
-    const s = obokMaga(w, 36); zjawa('re_pien', s.x, s.y, 52, 5, { gora: 1, hop: 1, e: w, krok(o, dt) { if (!o.e || !zywy(o.e)) o.e = bliski(o, 520); if (!o.e) return zgas(o); if (idzDo(o, o.e, 215, dt, 0) < o.e.r + 16) o.d = o.t; }, kon(o) { if (!o.e) return; krag(o, 'ogien', 69, { re: 1 }); wkolo(o, 150, 42 * c, { pali: 3, zar: 3.5 * c }); dz('wybuch'); } }); dz('natura'); return 2.1; } }],
+    const s = obokMaga(w, 36); zjawa('re_pien', s.x, s.y, 52, 5, { gora: 1, hop: 1, e: w, krok(o, dt) { if (!o.e || !zywy(o.e) || o.e.straz) o.e = bliski(o, 520); if (!o.e) return zgas(o); if (idzDo(o, o.e, 215, dt, 0) < o.e.r + 16) o.d = o.t; }, kon(o) { if (!o.e) return; krag(o, 'ogien', 69, { re: 1 }); wkolo(o, 150, 42 * c, { pali: 3, zar: 3.5 * c }); dz('wybuch'); } }); dz('natura'); return 2.1; } }],
   ['zimno', 'trucizna', 'woda', 'Zatruty sopel', 'wbija się, a co trzeci wybucha i truje|co trzeci mocno wybucha i truje', { strzal(q, w, c, n) {
     const e = q.e && zywy(q.e) && odl(q.e, S.mag) < 420 ? q.e : w; if (q.e !== e) { q.l?.forEach(o => zgas(o)); q.e = e; q.l = []; } const i = q.l.length;
     q.l.push(zjawa(n, e.x, e.y, 30, 1e9, { za: e, dx: [-.55, .55, 0][i] * e.r, dy: [2, 3, 5][i], kat: [.5, -.5, 0][i], spada: .16, gora: 1, wbity: 1 })); cios(e, 8 * c); dz('zimno'); if (i < 2) return .8;
@@ -70,7 +71,7 @@ const REAKCJE = {}; for (const [k, a, b, nazwa, opis, f] of [
     wygasKule(o, 46, k => { if (k.kto && zywy(k.kto)) { promyk(o, k.kto, 24, 6); cios(k.kto, 34 * c); } dz('tarcza'); }); for (const w of wZasiegu(o, zR(26))) if (!(w.luCd > S.t)) { w.luCd = S.t + .9; mrozR(w, .9); cios(w, 26 * c); dz('zimno'); }
     if ((q.co -= dt * q.tempo) > 0) return; const e = bliski(m, 320); if (!e) return; q.co = 1.6; promyk(o, e, 24); cios(e, 26 * c); } }],
   ['woda', 'ogien', 'ogien', 'Wrzątek', 'goni wroga i parzy coraz mocniej|goni wroga i bardzo mocno parzy', { krok(q, dt, c, n) { // trzyma się jednego wroga; po nim przechodzi na następnego i trochę stygnie
-    if (!q.e || !zywy(q.e)) { const e = bliski(q.o || S.mag, 460); if (!e) return; q.e = e; q.p = (q.p || 0) * .5; if (!q.o) { q.o = zjawa(n, S.mag.x, S.mag.y, 48, 1e9); q.co = 0; } dz('woda'); }
+    if (q.e && q.e.straz) { const e = bliski(q.o || S.mag, 460); if (e && !e.straz) q.e = e; } if (!q.e || !zywy(q.e)) { const e = bliski(q.o || S.mag, 460); if (!e) return; q.e = e; q.p = (q.p || 0) * .5; if (!q.o) { q.o = zjawa(n, S.mag.x, S.mag.y, 48, 1e9); q.co = 0; } dz('woda'); }
     const o = q.o; if (idzDo(o, { x: q.e.x, y: q.e.y + 12 }, 330, dt, 0) > 30) return; o.w += ((46 + 6 * q.p) * rS - o.w) * min(1, dt * 4); if ((q.co -= dt) > 0) return; q.co = .4; q.p = min(6, q.p + .5); q.e.wolny = max(q.e.wolny, .5); cios(q.e, (4.5 + 2 * q.p) * c); } }],
   ['woda', 'piorun', 'piorun', 'Bańka pod prądem', 'skacze po wrogach i razi prądem|skacze po wrogach i mocno razi', { krok(q, dt, c, n) {
     if (!q.o) { const e = bliski(S.mag, 380); if (!e) return; q.o = zjawa(n, S.mag.x, S.mag.y, 44, 1e9, { gora: 1, z: 14, cien: 1 }); q.e = e; q.byl = null; q.odb = null; } const o = q.o;
@@ -132,7 +133,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, w = celStrzalu(m.x, m.y, 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100), { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=182" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=183" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
