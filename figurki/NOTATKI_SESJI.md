@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-30, na stronie jest **v237**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-30, na stronie jest **v238**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -98,6 +98,11 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - `robocze/logi.py KOD` pokazuje też, ile czasu gracz walczył, a ile chodził, stał przy stole i u kupca.
 
 - v235: przyciemnienie z v232 jest o połowę słabsze, w Lodowej jaskini jeszcze słabsze (autor: „jest lepiej niż było, ale za mocno to poszło, szczególnie w zimowej krainie”): `ZIEMIA`, `SCIANY`, `CIEN` w `wyglad.js`. Oko cyklonu kręci się, leżąc na ziemi.
+- v238 (autor, 2026-12-30): „potwór nagrobek jest albo zbugowany, bo prawie się nie rusza, albo taki słaby”. Do 7 sekund stał i udawał zwykły kamień (pomiar: pierwszy krok po 8,3 s). Teraz idzie od razu po wylądowaniu, a co 3–4 s spod nóg maga wyrastają kolejno trzy nagrobki, każdy z czerwonym kołem 0,8 s wcześniej (`zachowaj.nagrobek` i rzut `grob` w `czary.js`; pomysł na atak jest mój). Życie i skok bez zmian.
+- **Czeka na wybór autora:** luźniejszy teren za krawędzią w lesie, na bagnie i w jaskini (autor: „to wyczyszczenie trochę terenu, co zrobiłeś na cmentarzu i gwiezdnej krainie, zrób makiety też na pozostałe krainy”): `robocze/makiety/teren_las.jpg` (L1–L3), `teren_bagno.jpg` (B1–B3), `teren_zima.jpg` (Z1–Z3). Robi się to wpisem w `OTO` (`areny.js`) i listą `rz` krainy (`krainy.js`); w lesie listy to `DRZ`, `NIZ`, `KRZ` w `gra.js`. B3 (woda) to wygląd `bagno` na wszystkich kaflach krainy, jak `przepasc` w świątyni, i ciemny `RANT` zamiast fioletu. Ustawienia makiet:
+  - L1 `odst .82, cien .4`; L2 `odst 1.05, cien .5`, drzewa d1 d2 d6 d7 większe; L3 `odst 1, cien .62`, drzewa d3 d5 d8 d10, ziemia `[0,.45,.75,.88,.94]`;
+  - B1 `odst .86, cien .42`; B2 `odst 1.05, cien .5`, d1 d3 d6 d5, niskie k2 k1 s1; B3 `odst .9, cien .35`, d1 d2 d5, niskie k3 k2 s1;
+  - Z1 `odst .86, cien .4`; Z2 `odst 1.05, cien .45`, d8 d7 d2, niskie k2 s3; Z3 `odst 1.1, cien .6`, d1 d3 d6, niskie s1 s5, ziemia `[0,.5,.8,.92,.96]`.
 - v237 (autor, 2026-12-30): „nie lubię, jak szczególnie duże grafiki, typu oko cyklonu, pojawiają się jako jedna grafika, nawet bez animacji wejścia, i potem znikają”. **Każdy duży efekt ma wejście, ruch i zejście**: tabela `RUCHY` w `klatki.js` (skąd się bierze, co robi, dopóki trwa, i jak odchodzi). Klatki powstają z malowanego obrazka: poziome pasy ruszają się osobno (ogień, para, woda, chmury), a lód i skała pękają na krzywe odłamki. Skończona reakcja trafia do `S.gasna`: tylko się dorysowuje, nic już nie robi, więc walka się nie zmieniła. Nowy duży obrazek bez wpisu w `RUCHY` dostaje zwykłe wejście i zejście, ale lepiej mu coś dobrać. Do obejrzenia klatka po klatce: `zjawa(...)`, potem `krokReakcji(dt)` i `rysuj()` przy `pauza=true`.
 - v236 (autor, 2026-12-30): w Podróży przed stołem bierze się **dwie kości, a od jaskini trzy** (`Kosci.ile`; boss: złota i reszta zwykłych, złotej nie da się przegapić), w Egzaminie dalej jedną. **Możliwe żywioły kości znowu widać** (sześć ścianek pod kością: `ROZPISKA`), także na stole, gdy decyduje się o przerzucie. Głowice różdżek w zębach i w prawej dłoni patrzą **na zewnątrz**, nie do maga (`robocze/grafiki/glowice_kierunek.py`).
 
