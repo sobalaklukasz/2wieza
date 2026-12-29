@@ -2,9 +2,9 @@
 /* Czterej nowi magowie (Egzamin): ich umiejętności i wszystko, co przy nich widać. Same postacie są w POSTACIE (egzamin.js).
    Żarosław: siwa broda rozpala się od czarów głównej różdżki, a bez ataku stygnie. Sztormir: rude włosy rosną i zeskakują jako potworek. Neonidas: disco co 12 sekund. Rąbisław: co dziesiąty czar przewraca drzewo.
    Ładuje się przed egzamin.js i gra.js, więc przy wczytywaniu nie może z nich niczego użyć. */
-const USTA = { zaroslaw: [0, -16], sztormir: [4, -22], neonidas: [2, -17], rabislaw: [0, -10] }; // o ile dalej niż u pozostałych postaci leżą zęby i różdżka w ustach
+const USTA = { zaroslaw: [0, -16], sztormir: [4, -22], neonidas: [-2, -2], rabislaw: [0, -10] }; // o ile dalej niż u pozostałych postaci leżą zęby i różdżka w ustach
 const ustaP = p => USTA[p] || [0, 0];
-const KAPEL = { zaroslaw: [-13], neonidas: [-29], rabislaw: [-30, { dzwonek: -36, lisc: 24, pioro: 24, swieczka: 24 }] }; // o ile wyżej (i w bok) siedzą rzeczy na ich kapeluszach
+const KAPEL = { zaroslaw: [-13], neonidas: [-23], rabislaw: [-30, { dzwonek: -36, lisc: 24, pioro: 24, swieczka: 24 }] }; // o ile wyżej (i w bok) siedzą rzeczy na ich kapeluszach
 const nosP = q => { const [x, y] = NOS[q], k = GDZIE[q] === 'kap' && PDR && PDR.egz && KAPEL[PDR.egz.p]; return k ? [x + (k[1] && k[1][q] || 0), y + k[0]] : [x, y]; };
 const LYSI = ['sztormir']; // nie noszą kapeluszy, więc nie dostają rzeczy na kapelusz
 

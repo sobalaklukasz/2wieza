@@ -35,8 +35,12 @@ def figurka(a,n,ob=None): # jak cialo() w nowi4, tylko z gotowej tablicy
     ty=TY+dy; Y1=N.Y1; y1=(Y1-ty)/SY; f=(465.5-Y1)/((bd-y1)*SY); Y=np.where(yy<=Y1,(yy-ty)/SY,y1+(yy-Y1)/(SY*f))
     t=np.clip((yy-392)/34,0,1); t=t*t*(3-2*t); kx=1+t*(min(1,517/bw)-1); X=298+(xx-298)/kx; X=(X-TX)/A; ob=ob or (0,0); return prob(a,X-.5-ob[1],Y-.5-ob[0]).reshape(H,s,W,s,-1).mean((1,3))
 def miejsce(n,x,y): return x*A+TX,y*SY+TY+N.D[n][1] # punkt z obrazka 1254 na figurce 609 x 487
+def neonidasB(): # autor wybrał B (2026-12-29): lewa połowa neBC.webp. Tułów dopasowany do starej figurki, a od szyi w górę równa skala, żeby głowa nie wyszła spłaszczona; różdżki zostają w dłoniach
+    a=Image.open('twarze/neBC.webp').convert('RGB').crop((0,0,887,887)).resize((1254,1254),Image.LANCZOS); a.save('_t.png'); a=pm(klucz('_t.png')); y=np.arange(-200,1254,dtype='float64')
+    gl=lambda c,p,g,d:(lambda t:g+(d-g)*t*t*(3-2*t))(np.clip((y-(c-p))/(2*p),0,1)); Y=np.cumsum(gl(640,60,.97,1.093)); Y=(Y-Y[1180]+980+12.8)[200:].astype('float32'); kx=gl(930,60,.97,1.036)[200:].astype('float32')
+    xx=np.arange(1254,dtype='float32')[None]; return np.concatenate([prob(a,(xx-620)*kx[i:i+209,None]+620+10.5,np.repeat(Y[i:i+209,None],1254,1)) for i in range(0,1254,209)])
 # numer obrazka, środek ust na figurce (x, linia między rzędami zębów), połowa szerokości i wysokości zębów
-NOWE={'sztormir':('k_904.png',304,247.5,26,11),'neonidas':('k_905.png',301.5,253,28,15),'rabislaw':('k_907.png',300,259.5,23,9)}
+NOWE={'sztormir':('k_904.png',304,247.5,26,11),'neonidas':(None,298.5,268,30,13),'rabislaw':('k_907.png',300,259.5,23,9)}
 def zeby(b,x,y,hw,hh): # jak w nowi4: zęby bez środkowego paska, w którym leży patyk
     yy,xx=np.mgrid[0:H,0:W].astype('float32'); el=np.clip((1-np.sqrt(((xx-x)/(hw+1.5))**2+((yy-y)/hh)**2))*7+.5,0,1); pas=np.clip(3.4-np.abs(yy-y-.012*(xx-x)),0,1); return b*(el*(1-pas))[...,None]
 F=lambda m,f:np.array(Image.fromarray((m*255).clip(0,255).astype('uint8')).filter(f)).astype('float32')/255
@@ -77,6 +81,6 @@ def wlosy(): # rude włosy Sztormira: tylko to, co na obrazku z włosami różni
         zap(figurka(w*m[...,None],'sztormir',r0),'mb_sztormir_%d'%i,88)
 if __name__=='__main__':
     wlosy(); tab={}; x,y,z=broda(); wsz={'zaroslaw':(x,y,z)}
-    for n,(plik,x,y,hw,hh) in NOWE.items(): a,_=wczytaj(n,plik); b=figurka(a,n); zap(b,'mb_'+n,88); wsz[n]=(x,y,zeby(b,x,y,hw,hh))
+    for n,(plik,x,y,hw,hh) in NOWE.items(): a=wczytaj(n,plik)[0] if plik else neonidasB(); b=figurka(a,n); zap(b,'mb_'+n,88); wsz[n]=(x,y,zeby(b,x,y,hw,hh))
     for n,(x,y,z) in wsz.items(): dx,dy=round(x-300),round(y-270); tab[n]=[dx,dy]; upm(z).crop((270+dx,250+dy,332+dx,290+dy)).save('../../g/mz_%s.webp'%n,quality=90,alpha_quality=100,method=6)
     print('usta',tab)

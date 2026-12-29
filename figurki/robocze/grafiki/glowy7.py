@@ -1,7 +1,7 @@
 # główki czterech magów (komórki 11-14 w ek_glowy) z nowych figurek; Żarosław z siwą brodą, bo z taką zaczyna
 from PIL import Image, ImageDraw, ImageChops
 G='../../g/'; W=Image.open(G+'ek_glowy.webp').convert('RGBA')
-KADR={'zaroslaw':(10,199,103,206),'sztormir':(11,199,113,206),'neonidas':(12,191,84,220),'rabislaw':(13,196,86,212)}
+KADR={'zaroslaw':(10,199,103,206),'sztormir':(11,199,113,206),'neonidas':(12,189,88,220),'rabislaw':(13,196,86,212)}
 for p,(i,x,y,s) in KADR.items():
     b=Image.open(G+'mb_%s.webp'%p).convert('RGBA')
     if p=='zaroslaw': b.alpha_composite(Image.open(G+'mb_zaroslaw_s0.webp').convert('RGBA'))
