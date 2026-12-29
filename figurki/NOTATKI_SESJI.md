@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v215**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v216**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -105,7 +105,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - **Ekran rzutu ma być prosty** (autor, 2026-12-29: „Wylosuj po prostu przeciwników z każdego biomu. Musimy uprościć ten ekran. Usuń też te pary itp”). Od v214 nie ma par, trójek ani nagród za nie, wiersza „Na każdej kości” ani osobnego guzika „Przerzuć”: jeden złoty guzik prowadzi do stołu, a gdy jakaś kość jest zaznaczona, przerzuca. Bossa nie podpisujemy. Opisy krain i walk mają się mieścić w jednej linii. Starsze klątwy leżą małe obok kości bossa.
 - Odrzucone przy tym przez autora: układy jak w pokerze (były w v200–v213), stała zapłata za arenę, kara za przerzut, wybór jednego z dwóch utrudnień.
 - Mag ślizga się po ścianach, a w korytarzach między arenami sam skręca do przejścia, gdy gałka wskazuje je mniej więcej (autor, 2026-12-28; `krokMaga` i `doPrzejscia` w `gra.js`). W trakcie walki, gdy przejścia są zamknięte, pomoc w korytarzach nie działa. Gdyby mag chodził za bardzo „jak po szynach”, zmniejszyć 300 na końcu `doPrzejscia`.
-- Zmiana postaci na ekranie Egzaminu ma animację, a postacie nie mogą się wczytywać na oczach gracza (autor, 2026-12-29). Stara figurka odjeżdża w bok, nowa wskakuje i stuka podstawką (`wskok` w `egzamin.js`). Obrazki wszystkich postaci pobierają się już w menu, przed potworami (`Egz.grzej`, `fetchPriority`), a postać rysuje się dopiero, gdy ma wszystkie części.
+- Postacie na ekranie Egzaminu **przesuwa się palcem** (autor, 2026-12-29: „Te animacje przejścia między postaci do wyboru egzaminu są okropne, zrób żeby się swipeowały”), a nie mogą się wczytywać na oczach gracza. Od v216 figurka i opis jadą za palcem i same dojeżdżają, tak samo po strzałce i po stuknięciu głowy; przesuwać można na całym ekranie (`ustaw`, `dojedz`, `sluchajPalca` w `egzamin.js`). Odrzucone: podskok, obrót i stuk podstawką (v211–v215). Obrazki wszystkich postaci pobierają się już w menu, przed potworami (`Egz.grzej`, `fetchPriority`), a postać rysuje się dopiero, gdy ma wszystkie części.
 - Do zaczętego Egzaminu wraca się z menu głównego („Wróć do egzaminu”), nie z ekranu Egzaminu (2026-12-28). Domek na ekranie rzutu też prowadzi do menu. Nowy Egzamin pyta „Na pewno?”, bo kasuje zaczęty.
 - Gdy widać ekran Egzaminu (`#egz`), gra pod spodem stoi (`petla`). Wcześniej toczyła się tam niewidoczna walka pokazowa ze starego menu i było ją słychać (2026-12-28).
 - Usunięte na stałe: przebudzenie pierwszej różdżki i ołtarz, licytacja u sroki, rzut kością o rzadkość rzeczy, kulki, latarnia i stalowe kości, linie łączące miejsca z rzeczami na magu, hrabia przy stołach (jest tylko bossem cmentarza).
@@ -181,7 +181,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=215` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=216` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -190,7 +190,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 215 216 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 216 217 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash

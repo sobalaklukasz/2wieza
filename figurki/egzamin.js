@@ -182,7 +182,7 @@ const Egz = (() => {
 
   /* ---------- ekrany ---------- */
   let ek = '', wyb = { p: 'kichot' }, zakl = 'e', petlaK = 0, wyn = null, pewny_ = 0, wziete = new Set(), leca = null; // wziete: kości zaznaczone do przerzutu; leca: które kości mają teraz wpaść (null: wszystkie leżą)
-  const img = (n, k = '') => `<img src="g/${n}.webp?v=215" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
+  const img = (n, k = '') => `<img src="g/${n}.webp?v=216" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
   const kto = k => IMG[k] || k, cyfra = (n, k = '') => `<i class="cyfra ${k}" style="--n:${n}"></i>`, ocena = (n, k = '') => { const o = OCENY[n]; return `<span class="ocena ${k}" role="img" aria-label="Ocena ${o}">${cyfra(+o[0] - 1)}${o[1] ? cyfra(6, 'plusik') : ''}</span>`; }; // ocena czerwonym atramentem
   const kosc = (k, n) => `<button class="kosc" data-k="${k}" aria-pressed="false" aria-label="${n}"></button>` /* samo miejsce kości: bryłę rysuje bryly.js */, lada = (a, b = '', l = '', p = '') => `<div class="kom">${img('eg_komisja')}<div class="lada"><div class="bok">${l}</div><p><b>${a}</b>${b ? `<span>${b}</span>` : ''}</p><div class="bok">${p}</div></div></div>`;
   const cyfry = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), czas_ = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`;
@@ -196,28 +196,38 @@ const Egz = (() => {
   let grzane = null; function grzej() { // głowy do wyboru, opisy, a potem postacie od wybranej na boki
     return grzane ||= (async () => { obrazek('ek_glowy', '', 1).catch(() => {}); const n = POSTACIE.length, i = POSTACIE.findIndex(p => p.id === wyb.p), l = POSTACIE.map((p, q) => [min((q - i + n) % n, (i - q + n) % n), p]).sort((a, b) => a[0] - b[0]).map(q => q[1]); await Promise.all(l.map(p => wezP(p.id, p.r))); if (POSTACIE.some(p => czesci(p.id, p.r).some(k => !I[k]))) grzane = null; })(); // zgubiony obrazek pobierze się przy następnym razie
   }
-  async function figura(sel, p, r, potem) { // rysuje postać dopiero wtedy, gdy ma wszystkie części, więc nic nie dochodzi po kawałku
-    const c = $('egz').querySelector(sel), nr = ++petlaK; if (!c) return; for (let q = 0; q < 6 && czesci(p, r).some(n => !I[n]); q++) { c.classList.add('czeka'); if (q) await new Promise(ok => setTimeout(ok, 400 * q)); await wezP(p, r); if (nr !== petlaK || !c.isConnected) return; } c.classList.remove('czeka'); if (potem) potem(c); rysPostac(c, p, r);
+  async function naPlotno(c, p, r) { // rysuje postać dopiero wtedy, gdy ma wszystkie części, więc nic nie dochodzi po kawałku
+    const kl = p + r; if (c.kl === kl) return; c.kl = kl; for (let q = 0; q < 6 && czesci(p, r).some(n => !I[n]); q++) { c.width = 1; if (q) await new Promise(ok => setTimeout(ok, 400 * q)); await wezP(p, r); if (c.kl !== kl || !c.isConnected) return; } rysPostac(c, p, r);
   }
-  /* Zmiana postaci: stara odjeżdża w bok, a nowa wskakuje i stuka podstawką o ziemię. k: 1 następna, -1 poprzednia, 0 pierwsze wejście na ekran */
-  let duch = null; const spokojnie = () => matchMedia('(prefers-reduced-motion:reduce)').matches, ruszaj = (e, kl, o) => e && e.animate && e.animate(spokojnie() ? [{ opacity: 0 }, { opacity: 1 }] : kl, { fill: 'backwards', ...o });
-  function wskok(c, k) {
-    c.getAnimations?.().forEach(a => a.cancel()); if (k) { duch?.remove(); duch ||= Object.assign(document.createElement('canvas'), { className: 'post duch' }); duch.width = c.width; duch.height = c.height; duch.getContext('2d').drawImage(c, 0, 0); duch.style.left = c.offsetLeft + 'px'; duch.style.top = c.offsetTop + 'px'; c.before(duch); const d = duch, a = ruszaj(d, [{ transform: 'none', opacity: 1 }, { transform: `translate(${-k * 46}%,2%) rotate(${-k * 9}deg) scale(.78)`, opacity: 0 }], { duration: 230, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'both' }); if (a) a.onfinish = () => { d.remove(); d.width = 0; }; else d.remove(); }
-    ruszaj(c, [{ transform: k ? `translate(${k * 50}%,-5%) rotate(${k * 11}deg) scale(.8)` : 'translateY(-16%) scale(.96)', opacity: 0, easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: `translate(${-k * 1.5}%,-7%) rotate(${-k * 3}deg)`, opacity: 1, offset: .5, easing: 'cubic-bezier(.6,0,1,.8)' }, { transform: 'scale(1.045,.945)', offset: .74, easing: 'ease-out' }, { transform: 'scale(.99,1.015)', offset: .88 }, { transform: 'none' }], { duration: 430 }); const nr = petlaK; setTimeout(() => { if (nr === petlaK && ek === 'wybor') dzw('stuk', .8); }, 315);
+  const figura = (sel, p, r) => { const c = $('egz').querySelector(sel); if (c) naPlotno(c, p, r); };
+  /* Wybór postaci przesuwa się jak zdjęcia w telefonie: figurka i opis jadą za palcem, a puszczone same dojeżdżają (także po strzałce i po stuknięciu głowy).
+     Miejsca mają numery bez końca. poz: co jest teraz na środku, z ułamkiem; cel: dokąd jedzie; baza: postać i stoi w miejscu n, a reszta po kolei obok niej; stoi: kto był widać przed skokiem do dalekiej głowy. */
+  let poz = 0, cel = 0, ped = 0, baza = { n: 0, i: 0 }, stoi = new Map(), jedzie = 0, palec = null, szer = 390, poKlik = 0; const SPR = 15, nrP = p => POSTACIE.findIndex(q => q.id === p), ktoN = n => { const l = POSTACIE.length, i = stoi.has(n) ? stoi.get(n) : baza.i + n - baza.n; return (i % l + l) % l; };
+  function ustaw() { // trzy płótna na zmianę; to, którego nie widać, dostaje następnego sąsiada dopiero w spoczynku
+    const e = $('egz'), pl = e.querySelectorAll('.tor canvas'), sr = Math.round(poz), w = {}; if (pl.length < 3) return;
+    for (let n = sr - 1; n <= sr + 1; n++) { const c = pl[(n % 3 + 3) % 3], d = n - poz, P = POSTACIE[ktoN(n)], widac = abs(d) < 1; c.style.visibility = widac ? 'visible' : 'hidden'; if (widac || !jedzie && !palec) naPlotno(c, P.id, P.r); if (!widac) continue; w[P.id] = d; c.style.transform = `translateX(${d * szer}px)`; c.style.opacity = szer < innerWidth - 1 ? min(1, 2 - 2 * abs(d)) : 1; } // na szerokim ekranie sąsiad gaśnie, zanim dojedzie do brzegu
+    for (const k of e.querySelectorAll('.kar')) { const d = w[k.dataset.o]; k.style.visibility = d === undefined ? 'hidden' : 'visible'; if (d !== undefined) k.style.transform = `translateX(${d * 108}%)`; }
   }
+  const miara = () => { const k = $('egz').querySelector('.ek'); if (k) szer = min(innerWidth, k.clientWidth * 1.27); }, stop = () => { cancelAnimationFrame(jedzie); jedzie = 0; };
+  function dojedz() { // sprężyna bez odbicia; rusza z prędkością palca
+    const m = SPR * abs(cel - poz); ped = max(-m, min(m, ped)); if (jedzie) return; let t0 = performance.now();
+    const krok_ = t => { if (ek !== 'wybor') { jedzie = 0; return; } const dt = min(.05, max(0, (t - t0) / 1000)), d = poz - cel, q = (ped + SPR * d) * dt, z = Math.exp(-SPR * dt); t0 = t; poz = cel + (d + q) * z; ped = (ped - SPR * q) * z; if (abs(poz - cel) < .002 && abs(ped) < .05) { baza = { n: cel, i: ktoN(cel) }; stoi.clear(); poz = cel; ped = jedzie = 0; } else jedzie = requestAnimationFrame(krok_); ustaw(); }; jedzie = requestAnimationFrame(krok_);
+  }
+  function odNowa() { stop(); palec = null; stoi.clear(); poz = cel = ped = 0; baza = { n: 0, i: nrP(wyb.p) }; miara(); ustaw(); }
   function pokaz(n) { const inny = ek !== n; ek = n; const e = $('egz'); e.hidden = false; e.className = 'e_' + n; e.innerHTML = `<div class="ek${inny ? ' wchodzi' : ''}">${EKR[n]()}</div>`; if (PO[n]) PO[n](); }
   const gora = (t, w = 'wyjdz') => `<button class="wstecz" data-a="${w}" aria-label="Wróć">${img('ik_dom')}</button><h1>${t}</h1>`;
   const rozdz = r => r ? r.map(k => `<i>${img('gl_' + k)}</i>`).join('') : '<em>losowe</em>';
   const wierszE = (r, i) => `<li class="we">${glowa(r.p)}<b>${i + 1}</b><span>Zdane: ${r.oc} z ${ILE_EGZ}</span><u>${img('moneta3')}${cyfry(r.zar)}</u>${ocena(r.oc)}</li>`;
   const wiersz = (r, i) => `<li>${glowa(r.p)}<b>${i + 1}</b><span>Poziom ${r.l}</span><em>${r.wyg ? 'zdany' : ''}</em><u>${czas_(r.t)}</u><strong>${cyfry(r.pkt)}</strong></li>`;
+  const guzS = () => `<button class="glowny" data-a="start">${pewny_ ? '<span>Na pewno?</span><small>To skasuje zaczęty egzamin</small>' : 'Zacznij egzamin'}</button>`;
   const EKR = {
     wybor() {
-      const P = POST_[wyb.p], naj = czytajL('fig_rank2')[0]; return gora('Egzamin') + `<div class="zakl"><button aria-pressed="true">Sam</button><button disabled aria-pressed="false"><span>Ze znajomym</span> <small>wkrótce</small></button></div>
-      <canvas class="post"></canvas><button class="str lewo" data-a="p-" aria-label="Poprzednia postać"></button><button class="str prawo" data-a="p+" aria-label="Następna postać"></button>
+      const naj = czytajL('fig_rank2')[0]; return gora('Egzamin') + `<div class="zakl"><button aria-pressed="true">Sam</button><button disabled aria-pressed="false"><span>Ze znajomym</span> <small>wkrótce</small></button></div>
+      <div class="post tor"><canvas></canvas><canvas></canvas><canvas></canvas></div><button class="str lewo" data-a="p-" aria-label="Poprzednia postać"></button><button class="str prawo" data-a="p+" aria-label="Następna postać"></button>
       <div class="glowy">${POSTACIE.map(p => `<button data-p="${p.id}" aria-label="${p.n}" aria-pressed="${p.id === wyb.p}">${glowa(p.id)}</button>`).join('')}</div>
-      <div class="opis"><p><b>${P.n}</b><span class="plus">${P.plus}</span><span class="minus">${P.minus}</span></p><div aria-label="Startowe różdżki">${rozdz(P.r)}</div></div>
+      <div class="opis"><section class="kary">${POSTACIE.map(P => `<article class="kar" data-o="${P.id}"><p><b>${P.n}</b><span class="plus">${P.plus}</span><span class="minus">${P.minus}</span></p><div aria-label="Startowe różdżki">${rozdz(P.r)}</div></article>`).join('')}</section></div>
       <p class="naj"${naj ? '' : ' style="visibility:hidden"'}>${naj ? `<span>Najlepsza ocena</span>${ocena(naj.oc)}` : ''}</p>
-      <button class="glowny" data-a="start">${pewny_ ? '<span>Na pewno?</span><small>To skasuje zaczęty egzamin</small>' : 'Zacznij egzamin'}</button><div class="dol"><button class="maly" data-a="wyzwanie">Wyzwanie dnia</button><button class="maly" data-a="ranking">Ranking</button></div>`;
+      ${guzS()}<div class="dol"><button class="maly" data-a="wyzwanie">Wyzwanie dnia</button><button class="maly" data-a="ranking">Ranking</button></div>`;
     },
     rzut() { // co wyrzuciła komisja: kraina, rodzaj walki, bossowie, klątwa i potwory
       const E = PDR.egz, z = E.rz, K = KRAJE[z.kr], co = NOWOSCI[E.f], kl = z.kl ? E.kl.length - 1 : -1, W_ = min(66, (416 - 8 * (z.wr.length - 1)) / z.wr.length), stare = E.kl.length - (z.kl ? 1 : 0), rz = 1 + z.ro.length + (z.kl ? 1 : 0);
@@ -232,7 +242,7 @@ const Egz = (() => {
     },
     oblany() { const E = PDR.egz; return lada('Egzamin oblany', '') + `<p class="slowo">${DOBIL[E.kto] || 'Różdżki leżą. Mag też.'}</p><div class="kartka"><span>Ocena na teraz</span>${ocena(Kom.zdane(E))}</div><button class="glowny z_ik" data-a="reklama">${img('eg_klaps')}<span>Poprawka</span><small>za krótką reklamę</small></button><button class="maly" data-a="koncze">Kończę</button>`; },
     reklama() { return `<div class="teatr">${img('eg_reklama')}<p>Tu będzie reklama</p></div><div class="pasek_r"><i></i></div>`; },
-    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=215" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
+    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=216" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
     spis() { const E = PDR.egz, w = wyzw(PDR), l = [...(w ? [[0, w[5][0]]] : []), ...E.kl.map(([k, n]) => [k, (w ? KLATWY[k][n] : Kom.klatwa(k, n))[0][0], n])]; return `<h1>Twoje klątwy</h1><ol class="klat stoi" style="--w:${min(74, 580 / l.length)}">${l.map(([k, t, n]) => `<li>${k ? kostkaK(k, n) : glowa(E.p)}<span>${t}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Wróć</button>`; },
     wyzwanie() {
       const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(), s = nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz }), l = czytajL('fig_rankd').filter(q => q.dz === dz); return gora('Wyzwanie dnia', 'wybor') + `<canvas class="post"></canvas><div class="opis wyz"><p><b>${w[0][0]}</b><span>${w[5][0]}</span></p></div>
@@ -252,7 +262,7 @@ const Egz = (() => {
     if (PDR.egz.prz || leca) return; wziete.has(k) ? wziete.delete(k) : wziete.add(k); const j = wziete.has(k); b.setAttribute('aria-pressed', j); Bryly.wez(k, j); dzw('stuk', j ? 1.1 : .8); $('egz').querySelector('.glowny').outerHTML = guzR(); $('egz').querySelector('.podp').innerHTML = podp_();
   }
   const PO = {
-    wybor() { figura('.post', wyb.p, POST_[wyb.p].r, c => wskok(c, 0)); }, wyzwanie() { const w = WYZWANIA[wyzwanie()]; figura('.post', w[1], POST_[w[1]].r); }, koniec() { if (wyn.E.w !== null) figura('.post', wyn.E.p, wyn.r); },
+    wybor: odNowa, wyzwanie() { const w = WYZWANIA[wyzwanie()]; figura('.post', w[1], POST_[w[1]].r); }, koniec() { if (wyn.E.w !== null) figura('.post', wyn.E.p, wyn.r); },
     reklama() { const nr = ++petlaK; setTimeout(() => { if (nr !== petlaK || ek !== 'reklama') return; PDR = Kom.poprawka(PDR); przelicz(); zapiszE(); PDR.egz.wid = 0; naRzut(); }, 1000); }, // na razie sekunda zamiast prawdziwej reklamy
     rzut() { // mistrz rzuca prawdziwymi kośćmi (bryly.js) i dopiero gdy któraś legnie, widać, co znaczy
       const e = $('egz').querySelector('.ek'), E = PDR.egz, z = E.rz, guz = e.querySelector('.glowny'), el = b => b.closest('li') || b, leci = b => !!leca && (leca.has('*') || leca.has(b.dataset.k)), kto_ = k => e.querySelector(`[data-k=${k}]`), ile_ = new Map(), byly = leca && !leca.has('*') ? Bryly.stan() : null; petlaK++;
@@ -263,7 +273,7 @@ const Egz = (() => {
     }
   };
   function klatwy() { // do pauzy: wszystko, co komisja (albo wyzwanie dnia) narzuciła na tę walkę
-    const E = PDR.egz, w = wyzw(PDR), r = (ik, n, ...t) => `<li>${ik}<p>${n ? `<b>${n}</b>` : ''}${t.join('')}</p></li>`, sc = (n, i, z) => `<i class="ko_sc" style="background-image:url(g/${n}.webp?v=215);background-size:${z}00% 100%;background-position:${i * 100 / (z - 1)}% 0"></i>`, sp = (t, k = '') => `<span class="${k}">${t}</span>`, kr = sc('eg_krainy', PDR.kr, 5), c = CECHY[E.cecha], K = KRAJE[PDR.kr];
+    const E = PDR.egz, w = wyzw(PDR), r = (ik, n, ...t) => `<li>${ik}<p>${n ? `<b>${n}</b>` : ''}${t.join('')}</p></li>`, sc = (n, i, z) => `<i class="ko_sc" style="background-image:url(g/${n}.webp?v=216);background-size:${z}00% 100%;background-position:${i * 100 / (z - 1)}% 0"></i>`, sp = (t, k = '') => `<span class="${k}">${t}</span>`, kr = sc('eg_krainy', PDR.kr, 5), c = CECHY[E.cecha], K = KRAJE[PDR.kr];
     const l = w ? [r(glowa(E.p), '', sp(w[5][0])), ...(c ? [r(kr, c.n[0], sp(c.t[0]))] : [])] : [r(kr, KRAINY[PDR.kr].nazwa, sp(K.plus[0], 'plus'), sp(K.minus[0], 'minus')), ...E.rz.ro.map(q => r(sc('eg_rodzaje', q, 6), RODZAJE[q].n[0], sp(RODZAJE[q].t[0])))];
     return [...l, ...E.kl.map(([k, n]) => r(kostkaK(k, n), '', sp((w ? KLATWY[k][n] : Kom.klatwa(k, n))[0][0])))].join('');
   }
@@ -282,18 +292,29 @@ const Egz = (() => {
     wroc(d) { const s = wczytaj(d); if (!s) { if (d) pokaz('wyzwanie'); else pokazStart(); return; } PDR = s; przelicz(); $('start').hidden = true; if (s.egz.obl) pokaz('oblany'); else if (!s.nr) naBiom(); else AKCJE.graj(); },
     graj() { const s = PDR; zamknij(); podroz(s); }
   };
-  function zmien(o) { const i = POSTACIE.findIndex(p => p.id === wyb.p); wybierz_(POSTACIE[(i + o + POSTACIE.length) % POSTACIE.length].id, o); }
-  function wybierz_(p, k) { // podmienia tylko to, co zależy od postaci: reszta ekranu stoi, a figurka się zmienia
-    const st = POSTACIE.findIndex(q => q.id === wyb.p), no = POSTACIE.findIndex(q => q.id === p), e = $('egz'); if (st === no && ek === 'wybor') return; k ||= sign(no - st) || 1; wyb.p = p; pewny_ = 0; zapamietaj(); dzw('kulka'); if (ek !== 'wybor' || !e.querySelector('.post')) return pokaz('wybor');
-    const t = document.createElement('div'); t.innerHTML = EKR.wybor(); for (const q of ['.opis', '.glowny']) e.querySelector(q).replaceWith(t.querySelector(q)); for (const b of e.querySelectorAll('.glowy button')) b.setAttribute('aria-pressed', b.dataset.p === p);
-    ruszaj(e.querySelector('.opis p'), [{ opacity: 0, transform: `translateX(${k * 16}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' }); e.querySelectorAll('.opis div>*').forEach((q, i) => ruszaj(q, [{ opacity: 0, transform: 'translateY(-10px) scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 230, delay: 110 + i * 60 })); figura('.post', p, POST_[p].r, c => wskok(c, k));
+  function zmien(o) { cel += o; wybrana(); dojedz(); } // o: ilu sąsiadów dalej
+  function naGlowe(p) { // sąsiad to zwykły krok, a daleka postać wchodzi od razu na miejsce sąsiada, więc nic nie miga po drodze
+    const i = nrP(p), st = ktoN(cel), k = sign(i - st); if (!k) return; for (const o of [k, -k]) if (ktoN(cel + o) === i) return zmien(o);
+    const a = floor(poz), b = Math.ceil(poz); stoi = new Map([[a, ktoN(a)], [b, ktoN(b)]]); cel = k > 0 ? b + 1 : a - 1; baza = { n: cel, i }; wybrana(); dojedz();
+  }
+  function wybrana() { // podmienia tylko to, co zależy od postaci: reszta ekranu stoi
+    const e = $('egz'); wyb.p = POSTACIE[ktoN(cel)].id; zapamietaj(); dzw('kulka'); for (const b of e.querySelectorAll('.glowy button')) b.setAttribute('aria-pressed', b.dataset.p === wyb.p); if (pewny_) { pewny_ = 0; e.querySelector('.glowny').outerHTML = guzS(); }
+  }
+  function sluchajPalca(e) { // przesuwać można po całym ekranie, także zaczynając na guziku
+    e.addEventListener('pointerdown', q => { if (ek === 'wybor' && q.isPrimary) palec = { id: q.pointerId, x0: q.clientX, y0: q.clientY, sl: [[q.timeStamp, q.clientX]], ruch: 0 }; });
+    e.addEventListener('pointermove', q => { const f = palec; if (!f || q.pointerId !== f.id) return; if (!q.buttons && q.pointerType === 'mouse') return pusc(q); const x = q.clientX;
+      if (!f.ruch) { const dx = abs(x - f.x0), dy = abs(q.clientY - f.y0); if (max(dx, dy) < 8) return; if (dy > dx) { palec = null; return; } stop(); miara(); Object.assign(f, { ruch: 1, x, p0: poz }); e.classList.add('ciagnie'); try { e.setPointerCapture(f.id); } catch (z) {} }
+      f.sl.push([q.timeStamp, x]); while (f.sl.length > 1 && q.timeStamp - f.sl[0][0] > 90) f.sl.shift(); poz = f.p0 - (x - f.x) / szer; ustaw(); });
+    const pusc = q => { const f = palec; if (!f || q.pointerId !== f.id) return; palec = null; if (!f.ruch) return; e.classList.remove('ciagnie'); poKlik = performance.now(); const [t1, x1] = f.sl[0], [t2, x2] = f.sl[f.sl.length - 1], v = q.type === 'pointercancel' || q.timeStamp - t2 > 80 ? 0 : (x1 - x2) / max(8, t2 - t1), d = poz - cel; ped = v * 1000 / szer; // v: piksele na milisekundę, na plus do następnej
+      const o = abs(v) > .25 ? (sign(v) === sign(f.x0 - x2) ? sign(v) : 0) : abs(d) > .18 ? sign(d) * max(1, Math.round(abs(d))) : 0; o ? zmien(o) : dojedz(); };
+    e.addEventListener('pointerup', pusc); e.addEventListener('pointercancel', pusc); addEventListener('resize', () => { if (ek === 'wybor') { miara(); ustaw(); } });
   }
   const zapamietaj = () => store.set('fig_egz_w', JSON.stringify(wyb));
-  function otworz() { grzej(); for (const n of ['ek_k12', 'ek_k4', 'eg_komisja', 'eg_krainy', 'eg_rodzaje', 'eg_puste', 'eg_oceny', ...BOSS_E, ...new Set(PULA_E.flatMap(l => Object.keys(l)).map(kto))]) new Image().src = `g/${n}.webp?v=215`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
+  function otworz() { grzej(); for (const n of ['ek_k12', 'ek_k4', 'eg_komisja', 'eg_krainy', 'eg_rodzaje', 'eg_puste', 'eg_oceny', ...BOSS_E, ...new Set(PULA_E.flatMap(l => Object.keys(l)).map(kto))]) new Image().src = `g/${n}.webp?v=216`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
   function koniec() { // po bossie następny egzamin albo biom; oblany egzamin można raz poprawić, a potem jest świadectwo
     const E = PDR.egz, s = PDR; $('koniec').hidden = true; if (S.wygrana) { s.ile = S.ile; s.prz = przedmioty; nastepny(s); if (E.f < ileBiomow(s)) { zapiszE(); return naBiom(); } } else if (E.obl) { pokaz('oblany'); return dzw('rozpad'); }
     const m = wpisz(S.wygrana); wyn = { E, wyg: !!S.wygrana, zab: S.zab, m, r: s.r }; pokaz('koniec'); dzw(S.wygrana ? 'dar' : 'rozpad');
   }
-  function podepnij() { try { const q = JSON.parse(store.get('fig_egz_w') || 'null'); if (q && POST_[q.p]) wyb = { p: q.p }; } catch (e) {} /* dopiero tutaj, bo wcześniej nie ma jeszcze store */ $('egz').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if (d.p) wybierz_(d.p); else if (d.k) wezK(b, d.k); else if (d.z) { zakl = d.z; dzw('kulka'); pokaz('ranking'); } else if (d.a) { if (!/^p/.test(d.a)) dzw('kulka'); AKCJE[d.a](); } }); let x0 = null; $('egz').addEventListener('pointerdown', e => { x0 = e.target.closest('.post') ? e.clientX : null; }); $('egz').addEventListener('pointerup', e => { if (x0 !== null && ek === 'wybor' && abs(e.clientX - x0) > 30) zmien(e.clientX < x0 ? 1 : -1); x0 = null; }); }
+  function podepnij() { try { const q = JSON.parse(store.get('fig_egz_w') || 'null'); if (q && POST_[q.p]) wyb = { p: q.p }; } catch (e) {} /* dopiero tutaj, bo wcześniej nie ma jeszcze store */ $('egz').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled || performance.now() - poKlik < 60) return; const d = b.dataset; if (d.p) naGlowe(d.p); else if (d.k) wezK(b, d.k); else if (d.z) { zakl = d.z; dzw('kulka'); pokaz('ranking'); } else if (d.a) { if (!/^p/.test(d.a)) dzw('kulka'); AKCJE[d.a](); } }); sluchajPalca($('egz')); }
   return { otworz, otwarty, grzej, klatwy, poPodrozy, trwa, wroc: () => { dzw('karta'); AKCJE.wroc(); }, podepnij, przelicz, mapa, grafiki, cios, zabity, fala: fala_, krok, arena, biomZa, smierc, koniec, zapisz: zapiszE, pelnia: pelnia_, nowy, nastepny, wczytaj, wyzwanie, punkty, zamknij, pokaz, rysPostac, ileBiomow, _: { ziarno, get ef() { return efE; } } };
 })();
