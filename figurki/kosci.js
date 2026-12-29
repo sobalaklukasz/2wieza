@@ -28,6 +28,14 @@ const Kosci = (() => {
   function cofnij(od) { const K = PDR.kosci; K.kub = K.kub.filter(d => d.n === undefined || d.n < od); } // powrót do wcześniejszego miejsca oddaje kości zdobyte dalej, bo te areny gra się jeszcze raz
   const rzuty = () => max(0, 1 + rz('rzuty')), laczyRozne = () => max(0, rz('kow')); // ile razy przy stole można przerzucać i ile razy wolno połączyć dwa różne żywioły tej samej siły
 
+  /* ---------- dwie rzeczy na stół ---------- */
+  function sciankaPo(d, bylo, R) { // na którą ściankę spada kość; bylo: żywioł sprzed przerzutu, który przy Znaczonej kostce nie może wypaść drugi raz, chyba że kość ma go na każdej ściance
+    const l = [0, 1, 2, 3, 4, 5].filter(i => d.f[i] !== bylo); return l.length ? l[floor(R() * l.length)] : floor(R() * 6);
+  }
+  function dorzuc(r) { // Złote kowadło: połączenie dwóch takich samych daje jeszcze jeden żywioł bohatera, pierwszej siły i zawsze inny niż łączony
+    const K = PDR.kosci, l = PDR.runy.filter(q => q !== r); if (!l.length) return null; K.dn = (K.dn || 0) + 1; return [l[floor(los('dorzut' + K.dn)() * l.length)], 0]; // K.dn: ile ich już było, żeby każdy następny losował się od nowa
+  }
+
   /* ---------- miejsca i półka ---------- */
   const MIEJSCA_ = ['r0', 'r1', 'r2', 'm0', 'm1', 'm2'], otw = g => +g[1] < (g[0] === 'r' ? PDR.roz : PDR.ob), otwarteM = () => MIEJSCA_.filter(otw);
   const co = g => { const k = PDR[g[0]][+g[1]]; return k ? [k, PDR.mie[g] || 0] : null; };
@@ -72,5 +80,5 @@ const Kosci = (() => {
     const K = s.kosci = nowe(), stare = PDR; PDR = s; try { for (let i = 0; i < ile + zl; i++) K.pol.push([s.runy[Math.floor(Math.random() * s.runy.length)], i < ile ? 0 : 1]); for (const g of otwarteM()) { const x = co(g); if (x) { K.pol.push(x); wstaw(g, null); } }
       for (let zm = 1; zm;) { zm = 0; for (let i = 0; i < K.pol.length && !zm; i++) for (let j = i + 1; j < K.pol.length; j++) if (laczySie(K.pol[i], K.pol[j]) && K.pol.length > otwarteM().length) { K.pol[i] = [K.pol[i][0], K.pol[i][1] + 1]; K.pol.splice(j, 1); zm = 1; break; } } najmocniej(); } finally { PDR = stare; }
   }
-  return { NAJ_S, nowe, kosc, wybor, zlota, wez, cofnij, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, stary, dobierz, los, tas };
+  return { NAJ_S, nowe, kosc, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, stary, dobierz, los, tas };
 })();

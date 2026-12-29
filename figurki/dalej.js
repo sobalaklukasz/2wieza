@@ -33,7 +33,7 @@ const Dalej = (() => {
   /* ---------- bieg ---------- */
   const rekord = () => +store.get('fig_dalej') || 0, skonczona = () => { const s = zapisany('fig_podroz'); return s && s.koniec ? s : null; };
   function graj(s = skonczona()) { // s: skończona Podróż; bez niej bierze tę z zapisu
-    if (!s) return; if (s.dal) s = Kosci.stary(JSON.parse(s.dal.kop)); const kop = JSON.stringify({ ...s, koniec: 1 }); if (!s.test) store.set('fig_egzamin', '1'); /* Egzamin zostaje otwarty, choć Podróż w zapisie znowu trwa */ PDR = s; przedmioty = [...s.prz];
+    if (!s) return; if (s.dal) s = Kosci.stary(na4(JSON.parse(s.dal.kop))); const kop = JSON.stringify({ ...s, koniec: 1 }); if (!s.test) store.set('fig_egzamin', '1'); /* Egzamin zostaje otwarty, choć Podróż w zapisie znowu trwa */ PDR = s; przedmioty = [...s.prz];
     Object.assign(s, { kr: KRAINY.length - 1, nr: 0, por: 0, koniec: 0, roz: 3, ob: 3 }); s.kosci.z = Math.random().toString(36).slice(2); /* każde granie dalej ma inne kości */ if (!s.kosci.kub.length) Kosci.wez(Kosci.zlota({ nr: 9 }), { nr: 9 }); // kto pokonał kolosa, zanim były złote kości, też ją dostaje
     s.dal = { n: KRAINY.length + 1, z: Math.random().toString(36).slice(2), rek0: rekord(), kop }; return podroz(s);
   }
@@ -48,7 +48,7 @@ const Dalej = (() => {
   const nazwa = n => 'Kraina ' + n, znak = () => PDR && PDR.dal ? `<li class="ktora">${nazwa(PDR.dal.n)}</li>` : ''; // mała plakietka pod paskiem drogi
   function koniec() { // po bossie następna kraina, po śmierci wynik i rekord
     const d = PDR.dal, w = S.wygrana, kr = krW(), n = d.n, e = $('cdn'); if (w && !S.nast) { nast(PDR); S.nast = 1; } zapisz(); $('wynik').hidden = $('zebrane').hidden = true; e.hidden = false; $('inna').textContent = 'Do menu';
-    if (w) { $('pokonany').src = `g/${BOSS_E[kr]}_z.webp?v=220`; $('koniec').querySelector('h2').textContent = kr === KRAINY.length - 1 ? 'Świątynia za tobą' : KRAINY[kr].koniec; e.textContent = `${nazwa(d.n)}: ${KRAINY[krW()].nazwa}`; $('jeszcze').textContent = 'Dalej'; return; }
+    if (w) { $('pokonany').src = `g/${BOSS_E[kr]}_z.webp?v=221`; $('koniec').querySelector('h2').textContent = kr === KRAINY.length - 1 ? 'Świątynia za tobą' : KRAINY[kr].koniec; e.textContent = `${nazwa(d.n)}: ${KRAINY[krW()].nazwa}`; $('jeszcze').textContent = 'Dalej'; return; }
     $('koniec').classList.add('bez_k'); $('koniec').querySelector('h2').textContent = 'Mag leży'; e.innerHTML = `<b>${nazwa(n)}</b><span>${n > d.rek0 ? 'Nowy rekord!' : 'Rekord: ' + d.rek0}</span>`; $('jeszcze').textContent = 'Jeszcze raz';
   }
   Object.assign(ANG, { 'Gram dalej': 'Play on', 'Świątynia za tobą': 'The temple is behind you', 'Rekord': 'Record' }); WZORY.push([/^Kraina (\d+)$/, 'Land $1']);

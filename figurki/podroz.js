@@ -7,10 +7,10 @@ let KRAINA = KRAINY[0].m; // miejsca krainy, w której teraz jest mag
 
 /* ---------- postęp ---------- */
 let PDR = null; // null = zwykły tryb testowy
-const nowaPdr = () => ({ kr: 0, nr: 0, runy: zywiolyP(), r: [null, null, null], m: [null, null, null], p: [null, null], roz: 1, ob: 0, guz: 0, mie: {}, ulO: [], prp: {}, skl: {}, kup: Kupcy.losuj(), zet: 0, kap: '', czysta: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], por: 0, koniec: 0, wer: 4, kosci: Kosci.nowe() }); // mie: poziomy miejsc na tabliczce, ulO: ogniska, przy których już coś ulepszono
+const nowaPdr = () => ({ kr: 0, nr: 0, runy: zywiolyP(), r: [null, null, null], m: [null, null, null], p: [null, null], roz: 1, ob: 0, guz: 0, mie: {}, ulO: [], skl: {}, kup: Kupcy.losuj(), zet: 0, kap: '', czysta: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], por: 0, koniec: 0, wer: 5, kosci: Kosci.nowe() }); // mie: poziomy miejsc na tabliczce, ulO: ogniska, przy których już coś ulepszono
 const monetZa = p => p.fale.flat().reduce((a, n) => a + (/[+!*]/.test(n[0]) ? 3 * M[goly(n)].mon : M[n].mon + (n === 'golem' ? 2 * M.golemik.mon : 0)), 0);
 function stanNa(kr, nr) { // test: wszystko, co gracz miałby w tym miejscu; kości zdobyte po ostatnim stole czekają w kubku
-  const s = PDR = nowaPdr(), kub = [], rzecz = () => { const k = losZ(Object.keys(RZECZY).filter(k => !T[k].minus && RZAD[k] < 4 + s.kr && uzyteczna(k) && !s.prz.some(q => GDZIE[q] === GDZIE[k]))); if (k) { s.prz.push(k); s.prp[k] = 1; } }; s.kr = kr; s.nr = nr; s.test = 1; s.zet = 999; let ile = 0, zl = 0, st = 0; s.r[0] = 'ogien'; // ile zwykłych i złotych kości gracz już rzucił i przy ilu stołach
+  const s = PDR = nowaPdr(), kub = [], rzecz = () => { const k = losZ(Object.keys(RZECZY).filter(k => uzyteczna(k) && !s.prz.some(q => GDZIE[q] === GDZIE[k]))); if (k) s.prz.push(k); }; s.kr = kr; s.nr = nr; s.test = 1; s.zet = 999; let ile = 0, zl = 0, st = 0; s.r[0] = 'ogien'; // ile zwykłych i złotych kości gracz już rzucił i przy ilu stołach
   for (let a = 0; a <= kr; a++) KRAINY[a].m.forEach((p, i) => {
     if (a === kr && i >= nr) return; if (p.fale.length) kub.push({ ...Kosci.kosc(losZ(s.runy), random, p.boss ? 1 : 0, s.runy), n: a * 100 + i }); s.ob = max(s.ob, p.ob || 0); if (p.boss && !a) s.roz = 2; if (p.dar === 'r2') s.roz = 3; if (p.ognisko) s.guz = max(s.guz, guzKr(a));
     if (p.ognisko) { s.ulO.push(a * 100 + i); st++; for (const d of kub.splice(0)) if (d.z) zl++; else ile++; } if (p.oferta) { s.dary.push(a * 100 + i); } if (p.skrytka && a < kr) { s.skrz.push(a * 100 + i); rzecz(); } s.ile += monetZa(p);
@@ -114,8 +114,8 @@ function wezRune(o) { // ogień, który po kichnięciu został przy magu: od nie
   const k = o.runa, m = S.mag; dzw('dar'); o.wlot = { t: 0, d: .5, n: 0, x: o.x, y: o.y, z: 9 }; PDR.r[0] = k; m.wsuwa = { n: 0, t: .5 }; PDR.nr = 1; dalej(S.mapa[S.nr]); S.wst = null; zapisz();
 }
 function otworzSkrzynie(o) {
-  o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(kluczM(o.p)); const k = znalezione(); if (!k) { S.ile += 30; zapisz(); return; }
-  S.rzeczy.push({ rzecz: k, x: o.x, y: o.y + 1, z: 34, t: .34, d: 4.6 }); napis({ x: o.x, y: o.y, z: 104 }, [tl(T[k].nazwa) + (lvR(k) > 1 ? ' ' + RZYM[lvR(k)] : ''), POZR[k][lvR(k) - 1]], 4.6); zapisz();
+  o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(kluczM(o.p)); const k = znalezione(); if (!k) { for (let i = 0; i < 10; i++) S.monety.push({ ile: 3, x: o.x, y: o.y + 6, vx: los(-90, 90), vy: los(-20, 80), z: 30, vz: los(120, 220), t: 0 }); zapisz(); return; } // mag ma już wszystkie miejsca zajęte: w skrzyni są monety
+  S.rzeczy.push({ rzecz: k, x: o.x, y: o.y + 1, z: 34, t: .34, d: 4.6 }); napis({ x: o.x, y: o.y, z: 104 }, [tl(T[k].nazwa), OPR[k]], 4.6); zapisz();
 }
 
 /* ---------- ciernie i duszki ---------- */
@@ -149,7 +149,7 @@ function ruszDuszki(dt) {
     d.zyje -= dt; if (d.zyje <= 0 && !d.skacze) { const n = /^duszek(\d)/.exec(d.k); if (!n) { d.nie = 1; kurz(d.x, d.y, 1.4); if (d.wlos) Moce.rozsyp(d); continue; } d.znika = 0; d.sk0 = d.sk; d.r0 = d.r; d.a = 0; S.liscie.push({ n: n[1] - 1, x: d.x, y: d.y, t: -.14, k: random() < .5 ? -1 : 1, w: 34 + 9 * min(1.8, d.sk) }); if (S.liscie.length > 40) S.liscie.shift(); continue; }
     const h = d.skacze;
     if (h) { h.t += dt; const f = min(1, h.t / h.d), e = f * f * (3 - 2 * f); d.x = h.x0 + (h.x - h.x0) * e; d.y = h.y0 + (h.y - h.y0) * e; d.z = h.h * sin(f * PI) ** .75 + (h.z0 || 0) * (1 - f); d.a = 11 * sign(h.x - h.x0 || 1) * sin(f * PI);
-      if (f >= 1) { d.skacze = null; d.z = d.a = 0; d.czeka = .16; const w = h.w; if (w) { d.czeka = .34; bujnij(d, 9); if (w.ciern) spal(w); else if (zywy(w) && odl(w, d) < w.r + 48) { traf(w, d.b.sila, sign(w.x - d.x) || 1); if (!d.wlos) znak(w, 'natura'); dodatki(w, d.b); czystaMagia(w, d.b); dzw('stuk', .7); } } } continue; }
+      if (f >= 1) { d.skacze = null; d.z = d.a = 0; d.czeka = .16; const w = h.w; if (w) { d.czeka = .34; bujnij(d, 9); if (w.ciern) spal(w); else if (zywy(w) && odl(w, d) < w.r + 48) { if (d.b.srod) Srodek.traf(w, d.b.sila, d.b, sign(w.x - d.x) || 1); else traf(w, d.b.sila, sign(w.x - d.x) || 1); if (!d.wlos) znak(w, 'natura'); if (!d.b.srod) dodatki(w, d.b); czystaMagia(w, d.b); dzw('stuk', .7); } } } continue; }
     if ((d.czeka -= dt) > 0) continue; const c = celStrzalu(d.x, d.y, 420, d.b), m = S.mag;
     if (!c && odl(d, m) < 95) { d.czeka = .3; continue; } const g = c || m, k = atan2(g.y - d.y, g.x - d.x), o = hypot(g.x - d.x, g.y - d.y), bl = c && odl(d, c) < c.r + 66, l = bl ? max(0, o - (c.r + 13)) : min(o, 102);
     let x = d.x + cos(k) * l, y = d.y + sin(k) * l; if (!bl) for (const q of [0, .6, -.6, 1.2, -1.2]) { const X = d.x + cos(k + q) * l, Y = d.y + sin(k + q) * l; if (wolno(X, Y, 10)) { x = X; y = Y; break; } }
@@ -231,7 +231,7 @@ function pokazStart() { setTimeout(nowaWersja, 0); $('opowiesc').hidden = true; 
 const BOSSY = ['krolowa', 'krolzab', 'kroltroli', 'wampir', 'kolos'];
 const UKL = { r0: [220, 92], r1: [76, 232], r2: [364, 232], m0: [99, 114], m1: [341, 114], m2: [220, 312] }; // te same miejsca co na stole, na kartce 392 × 324
 function ukladHtml() { // koniec krainy: różdżki i runy, z którymi mag skończył, w takim samym kręgu i takich samych oprawach jak na stole, tylko trochę większych, żeby były czytelne w małym obrazku
-  const K = 1.16, im_ = (n, x, y, w, h = w) => `<img src="g/${n}.webp?v=220" alt="" decoding="sync" style="position:absolute;left:${(x - 24 - w * K / 2) / 3.92}%;top:${(y - 40 - h * K / 2) / 3.24}%;width:${w * K / 3.92}%;height:${h * K / 3.24}%;object-fit:contain">`;
+  const K = 1.16, im_ = (n, x, y, w, h = w) => `<img src="g/${n}.webp?v=221" alt="" decoding="sync" style="position:absolute;left:${(x - 24 - w * K / 2) / 3.92}%;top:${(y - 40 - h * K / 2) / 3.24}%;width:${w * K / 3.92}%;height:${h * K / 3.24}%;object-fit:contain">`;
   return `<span style="grid-column:1/-1;justify-self:center;position:relative;display:block;width:clamp(100px,48dvh - 140px,196px);margin:5px 0;aspect-ratio:392/324"><i style="position:absolute;inset:16% 13.3%;border:4px solid #464f69;border-radius:36%/42%"></i>` + Object.entries(UKL).map(([g, [x, y]]) => {
     const r = g[0] === 'r', D = r ? 104 : 100, q = Kosci.co(g), l = q ? q[1] : 0; if (!Kosci.otw(g)) return im_(r ? 'wieko' : 'wieko_m', x, y, D).replace('style="', 'style="filter:brightness(.6);');
     return im_(`gn_${r ? 'd' : 'm'}${l + 1}`, x, y, D) + (!q ? '' : r ? im_('gl_' + q[0], x, y - 8, l ? 80 : 66, l ? 110 : 90) + (l > 1 ? im_('zw_' + q[0] + 3, x, y - 28, 74) : '') : im_(l === 1 ? 'zy_' + q[0] : `zw_${q[0]}${l + 1}`, x, y - (l > 1 ? 3 : 0), [46, 60, 84][l]));
@@ -239,14 +239,14 @@ function ukladHtml() { // koniec krainy: różdżki i runy, z którymi mag skoń
 }
 function koniecPodrozy() {
   if (PDR.egz) return Egz.koniec(); if (PDR.dal) return Dalej.koniec(); if (S.wygrana && PDR.kr === 4 && !S.nast && !PDR.test) store.set('fig_egzamin', '1'); // skończona Podróż otwiera Egzamin
-  const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_o').src = 'g/final.webp?v=220'; } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = `g/${BOSSY[KRAINY.indexOf(K)]}_z.webp?v=220`;
+  const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_o').src = 'g/final.webp?v=221'; } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = `g/${BOSSY[KRAINY.indexOf(K)]}_z.webp?v=221`;
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Gram dalej' : KRAINA[PDR.nr].ognisko ? 'Do stołu' : 'Jeszcze raz'; $('inna').textContent = 'Do menu'; $('wynik').hidden = true;
   z.hidden = !w || fin; z.innerHTML = w && !fin ? ukladHtml() : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Żywioły wróciły. Ktoś musi je odkurzyć.';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   $('podroz').onclick = () => podroz(); $('egzamin').onclick = () => Egz.otworz(); $('do_egz').onclick = () => Egz.wroc(); $('bez_konca').onclick = () => Dalej.graj(); Egz.podepnij(); grzejMale(); /* po podepnij, bo wtedy wiadomo, kto jest wybrany */
   $('t_pasek').onclick = $('t_tab').onclick = e => { const b = e.target.closest('button'); if (b) testPrzycisk(b.dataset.t); };
-  $('miejsca').innerHTML = '<button id="t_stol">Stół z kośćmi</button><button id="t_muz">Muzyka</button><button id="t_odnowa">Podróż od nowa</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=220" alt="" decoding="sync"></button>`).join('') + Kupcy.KUPCY.map(k => `<button data-s="${k.id}" aria-label="Test kupca: ${k.n}"><img src="g/ps_${k.id}.webp?v=220" alt="" decoding="sync"></button>`).join('');
+  $('miejsca').innerHTML = '<button id="t_stol">Stół z kośćmi</button><button id="t_muz">Muzyka</button><button id="t_odnowa">Podróż od nowa</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=221" alt="" decoding="sync"></button>`).join('') + Kupcy.KUPCY.map(k => `<button data-s="${k.id}" aria-label="Test kupca: ${k.n}"><img src="g/ps_${k.id}.webp?v=221" alt="" decoding="sync"></button>`).join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) k.dataset.s ? Kupcy.sam(k.dataset.s) : k.id === 't_stol' ? Stolik.sam() : k.id === 't_muz' ? location.href = 'muzyka.html' : k.id === 't_odnowa' ? k.textContent !== tl('Na pewno?') ? (k.textContent = 'Na pewno?', dzw('stuk')) : podroz(nowaPdr()) : podroz(stanNa(+k.dataset.k, +k.dataset.e)); };
   $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_) return; if (of_.co === 'ksiega') return ulozZKsiegi(k.dataset.u); const q = k.dataset.k; of_.wyb = of_.co !== 'kapelusz' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
   podepnijTablice(); Kupcy.podepnij(); Stolik.podepnij();

@@ -1,77 +1,44 @@
 'use strict';
-/* Rzeczy z Podróży i Egzaminu: sześćdziesiąt do noszenia (sześć rzadkości, po dziesięć w każdej i po dziesięć na każde miejsce na postaci) i osiem na stół z kośćmi.
-   Rzecz to tylko lista efektów z liczbami na poziomy I, II i III. Opis składa się sam z EF, a grę zmieniają miejsca, które pytają rz('efekt').
-   Ładuje się przed sklep.js. Obrazek rzeczy: g/t_<id>.webp. */
-const KOLR = ['', '#cfc8b8', '#7fc957', '#57aef0', '#b57bf0', '#ff9a3c', '#ffd84a']; // kolor rzadkości
-const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
-  lisc: ['Liść dębu', 'kap', 1, { zasieg: [8, 16, 24] }], guzik: ['Stary guzik', 'kap', 1, { sila: [6, 12, 18] }],
-  koralik: ['Korale', 'szyja', 1, { zycie: [1, 2, 3] }], muszelka: ['Muszelka', 'szyja', 1, { unik: [8, 16, 24] }],
-  sakiewka: ['Sakiewka', 'pas', 1, { mon: [15, 25, 35] }], marchewka: ['Marchewka', 'pas', 1, { tempo: [6, 12, 18] }],
-  tarcza: ['Pokrywka', 'plecy', 1, { kule: [25, 34, 50] }], kocyk: ['Kocyk', 'plecy', 1, { kocyk: [4, 3, 2] }],
-  kapcie: ['Kapcie', 'buty', 1, { krok: [8, 16, 24] }], worek: ['Worek', 'szop', 1, { magnes: [1, 1, 1], mon: [0, 15, 30] }],
-
-  dzwonek: ['Dzwonek', 'kap', 2, { stop: [1, 1.5, 2] }], szpilka: ['Szpilka', 'kap', 2, { kryt: [6, 9, 12] }],
-  bursztyn: ['Bursztyn', 'szyja', 2, { zycie: [2, 3, 4] }], kiel: ['Wilczy kieł', 'szyja', 2, { pierw: [50, 75, 100] }],
-  kostka: ['Kostka do gry', 'pas', 2, { darmo: [1, 2, 3] }], wachlarz: ['Wachlarz', 'plecy', 2, { pchn: [12, 19, 26] }],
-  buty: ['Stare buty', 'buty', 2, { krok: [15, 22, 30] }], kalosze: ['Kalosze', 'buty', 2, { unik: [12, 17, 22] }],
-  miska: ['Miska', 'szop', 2, { szMon: [4, 6, 8] }], gwizdek: ['Gwizdek', 'szop', 2, { guz: [20, 27, 35] }],
-
-  pioro: ['Pióro sowy', 'kap', 3, { zasieg: [20, 30, 40] }], czosnek: ['Czosnek', 'szyja', 3, { unik: [20, 30, 40] }],
-  papryczka: ['Papryczka', 'pas', 3, { tempo: [20, 25, 30] }], klepsydra: ['Klepsydra', 'pas', 3, { guz: [30, 40, 50] }],
-  ksiega: ['Mądra księga', 'plecy', 3, { reakZ: [30, 45, 60] }], lustro: ['Pęknięte lustro', 'plecy', 3, { kule: [50, 67, 75] }],
-  raki: ['Kolczaste buty', 'buty', 3, { kolce: [30, 45, 60] }], trampki: ['Trampki', 'buty', 3, { bieg: [20, 28, 36] }],
-  kaczka: ['Kaczka', 'szop', 3, { skok: [1, 2, 3] }], proca: ['Proca', 'szop', 3, { proca: [3, 2, 1.5] }],
-
-  swieczka: ['Świeczka', 'kap', 4, { zar: [5, 7.5, 10] }], gwiazdka: ['Gwiazda', 'kap', 4, { pelny: [30, 42, 55] }],
-  ksiezyc: ['Kamień księżyca', 'szyja', 4, { reak: [40, 60, 80] }], kropla: ['Czerwona kropla', 'szyja', 4, { krew: [10, 8, 6] }],
-  kula: ['Mętna kula', 'pas', 4, { sila: [35, 50, 65], zycie: [-1, -1, -1] }], mlotek: ['Młotek', 'pas', 4, { boss: [35, 50, 65] }],
-  armata: ['Fajerwerki', 'plecy', 4, { wyb: [1, 1.5, 2] }], kolczan: ['Kołczan', 'plecy', 4, { drugi: [25, 35, 45] }],
-  lyzwy: ['Łyżwy', 'buty', 4, { mroz: [115, 145, 180] }], trabka: ['Trąbka', 'szop', 4, { stop: [2.5, 3.2, 4] }],
-
-  rogi: ['Rogi', 'kap', 5, { ranny: [40, 55, 70] }], oko: ['Trzecie oko', 'kap', 5, { kryt: [15, 20, 25] }],
-  medalion: ['Medalion', 'szyja', 5, { blok: [1, 2, 3] }], slonce: ['Słońce', 'szyja', 5, { powal: [1, 2, 3] }],
-  fiolka: ['Fiolka', 'pas', 5, { trut: [6, 9, 12] }], peleryna: ['Peleryna', 'plecy', 5, { unik: [35, 42, 50] }],
-  ciezkie: ['Ciężkie buty', 'buty', 5, { stoj: [45, 60, 75] }], wiatrowe: ['Buty wiatru', 'buty', 5, { krok: [35, 45, 55] }],
-  bomba: ['Bomba', 'szop', 5, { bomba: [5, 4, 3] }], helm: ['Miód', 'szop', 5, { zycie: [5, 6, 8] }],
-
-  korona: ['Korona', 'kap', 6, { sila: [50, 65, 80] }], feniks: ['Łza feniksa', 'szyja', 6, { ratuje: [3, 5, 8] }],
-  zegar: ['Zegar', 'pas', 6, { tempo: [40, 45, 50] }], butelka: ['Burza w butelce', 'pas', 6, { piorun: [3, 2.5, 2] }],
-  jajo: ['Smocze jajo', 'plecy', 6, { meteor: [6, 5, 4] }], totem: ['Latarnia duszka', 'plecy', 6, { totem: [1, 1.5, 2] }],
-  ogniste: ['Ogniste buty', 'buty', 6, { slad: [1, 1.5, 2] }], cienia: ['Buty cienia', 'buty', 6, { niet: [2.5, 3.2, 4] }],
-  zkaczka: ['Złota kaczka', 'szop', 6, { skok: [3, 4, 5], sila: [15, 20, 25] }], rozga: ['Różdżka szopa', 'szop', 6, { szCzar: [1.4, 1.1, .8] }],
-
-  // rzeczy na stół: nie nosi ich nikt, leżą przy kościach i zmniejszają udział losu; kubki dają przerzuty, szkatułka większy wybór kości, farby takie same ścianki, a kowadła łączą różne żywioły; każda działa trochę inaczej
-  kubas: ['Obity kubek', 'stol', 2, { rzuty: [1, 2, 3] }], zapasfarb: ['Zapas farb', 'stol', 3, { scianki: [1, 2, 3] }], kowadelko: ['Kowadełko', 'stol', 3, { kow: [1, 2, 3] }],
-  gestafarba: ['Gęsta farba', 'stol', 4, { scianki: [1, 2, 2], rzuty: [1, 1, 2] }], szkatulka: ['Szkatułka', 'stol', 4, { wybor: [1, 2, 2], rzuty: [0, 0, 1] }],
-  szuler: ['Kubek szulera', 'stol', 5, { rzuty: [2, 3, 4], wybor: [1, 1, 2] }], zkowadlo: ['Złote kowadło', 'stol', 5, { kow: [2, 3, 4], rzuty: [1, 1, 2] }],
-  skrzyniafarb: ['Skrzynia farb', 'stol', 6, { scianki: [2, 3, 3], wybor: [1, 1, 2] }]
+/* Rzeczy z Podróży i Egzaminu: dwadzieścia cztery do noszenia i trzy na stół z kośćmi.
+   Zasady autora (2026-12-29): są cztery statystyki: obrażenia, szybkość ataku, szybkość chodzenia i życie. Każda rzecz do noszenia podnosi jedną z nich i ma do tego swoją moc, którą widać w walce.
+   W każdym z sześciu miejsc jest po jednej rzeczy z każdej statystyki, więc da się ubrać maga pod jedną. Jedna rzecz to jeden klejnot. Rzeczy się nie łączą i nie mają poziomów: nowa zastępuje starą.
+   Grę zmieniają miejsca, które pytają rz('efekt'). Ładuje się przed sklep.js. Obrazek rzeczy: g/t_<id>.webp. Obrazki rzeczy, których już nie ma w grze, zostały w g/. */
+const STATY = { // o: ile daje jeden klejnot (procent, a przy życiu punkty), ik: obrazek, kol: poświata na półce kupca
+  zycie: { n: 'Życie', o: 2, ik: 'w_serce0', kol: '#ff8a2c' }, sila: { n: 'Obrażenia', o: 20, ik: 'sy_sila', kol: '#f0563c' },
+  tempo: { n: 'Szybkość ataku', o: 10, ik: 't_zegar', kol: '#ffd84a' }, krok: { n: 'Szybkość chodzenia', o: 10, ik: 'sy_krok', kol: '#5cc8ff' }
 };
-const lp = v => String(v).replace('.', ',');
-const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
-  sila: v => `czary +${v}%`, tempo: v => `czary ${v}% szybsze`, zasieg: v => `zasięg +${v}%`, krok: v => `mag biega ${v}% szybciej`, zycie: v => v > 0 ? `życie +${v}` : `życie −${-v}`, mon: v => `monety +${v}%`, magnes: v => 'przyciąga monety', darmo: v => ['jedna gra u kupca za darmo', 'dwie gry u kupca za darmo', 'trzy gry u kupca za darmo'][v - 1],
-  unik: v => `${v}% ciosów nie boli`, kule: v => `zatrzymuje ${v}% kul`, kryt: v => `${v}% czarów bije potrójnie`, reak: v => `comba +${v}%`, reakZ: v => `zasięg comb +${v}%`, guz: v => `przyciski wracają ${v}% szybciej`,
-  boss: v => `czary +${v}% na bossa`, pelny: v => `czary +${v}% przy pełnym życiu`, ranny: v => `czary +${v}%, gdy mało życia`, bieg: v => `czary +${v}% w biegu`, stoj: v => `czary +${v}%, gdy mag stoi`, pierw: v => `pierwszy cios we wroga +${v}%`,
-  skok: v => `czar skacze na ${v} ${v < 2 ? 'wroga' : 'wrogów'}`, drugi: v => `${v}% czarów leci podwójnie`, krew: v => `co ${v}. zabity wróg leczy`, powal: v => `po walce wraca ${v} ${v < 2 ? 'życie' : 'życia'}`, kocyk: v => `co ${v} walki wraca 1 życie`,
-  blok: v => v < 2 ? 'pierwszy cios w walce nie boli' : `${v} pierwsze ciosy w walce nie bolą`, stop: v => `na starcie wrogowie stoją ${lp(v)} s`, niet: v => `po ciosie nic nie boli przez ${lp(v)} s`, szMon: v => `szop znajduje ${v} ${v < 5 ? 'monety' : 'monet'} po walce`,
-  /* rzeczy na stół mówią, ile jest razem; r: zdanie krótsze, bo rzecz robi dwie rzeczy naraz albo kupiec mówi o następnej sztuce */
-  rzuty: (v, r) => r ? `${v} ${v < 2 ? 'przerzut' : v < 5 ? 'przerzuty' : 'przerzutów'}` : `przy stole przerzucasz kości ${v} ${v < 2 ? 'raz' : 'razy'}`, wybor: (v, r) => r ? `${v} kości do wyboru` : `po arenie wybierasz z ${v} kości`,
-  scianki: (v, r) => (r ? '' : 'nowe kości mają ') + (v < 5 ? `${v} takie same ścianki` : `${v} takich samych ścianek`), kow: (v, r) => (r ? '' : 'przy stole ') + `${v} ${v < 2 ? 'raz' : 'razy'} łączysz różne żywioły`,
-  proca: v => `szop strzela co ${lp(v)} s`, bomba: v => `szop rzuca bombę co ${v} s`, piorun: v => `co ${lp(v)} s piorun bije wroga`, meteor: v => `co ${v} s spada meteor`,
-  wyb: ['pokonani wybuchają', 'wybuch o 50% mocniejszy', 'wybuch 2 razy mocniejszy'], kolce: ['kto dotknie maga, obrywa', 'obrywa o połowę mocniej', 'obrywa 2 razy mocniej'], zar: ['wrogowie obok maga płoną', 'płoną o połowę mocniej', 'płoną 2 razy mocniej'],
-  mroz: ['wrogowie obok maga zwalniają', 'zwalniają z daleka', 'zwalniają z bardzo daleka'], pchn: ['czary odpychają wrogów', 'odpychają mocniej', 'odpychają bardzo mocno'], trut: ['czary trują', 'trują o połowę mocniej', 'trują 2 razy mocniej'],
-  ratuje: ['raz ratuje przed śmiercią', 'wraca wtedy więcej życia', 'wraca wtedy całe życie'], totem: ['w walce pomaga wielki duszek', 'duszek bije o połowę mocniej', 'duszek bije 2 razy mocniej'],
-  slad: ['za magiem zostaje ogień', 'ogień parzy o połowę mocniej', 'ogień parzy 2 razy mocniej'], szCzar: ['szop też rzuca czary', 'szop czaruje częściej', 'szop czaruje bez przerwy']
+const KLEJ = 6; // tyle klejnotów mieści statystyka, bo tyle jest miejsc na rzeczy
+const RZECZY = { // id: [nazwa, miejsce, statystyka, moc, opis mocy]
+  korona: ['Korona', 'kap', 'zycie', { reak: 40, reakZ: 30 }, 'comba są większe i mocniejsze'], swieczka: ['Świeczka', 'kap', 'sila', { zar: 5 }, 'wrogowie obok maga płoną'],
+  oko: ['Trzecie oko', 'kap', 'tempo', { kryt: 15 }, 'niektóre czary biją potrójnie'], pioro: ['Pióro sowy', 'kap', 'krok', { zasieg: 20 }, 'czary lecą dalej'],
+
+  medalion: ['Medalion', 'szyja', 'zycie', { blok: 1 }, 'pierwszy cios w walce nie boli'], kropla: ['Czerwona kropla', 'szyja', 'sila', { krew: 10 }, 'co 10. zabity wróg leczy'],
+  slonce: ['Słońce', 'szyja', 'tempo', { powal: 1 }, 'po walce wraca życie'], feniks: ['Łza feniksa', 'szyja', 'krok', { ratuje: 3 }, 'raz ratuje przed śmiercią'],
+
+  fiolka: ['Fiolka', 'pas', 'zycie', { trut: 6 }, 'czary trują'], mlotek: ['Młotek', 'pas', 'sila', { pchn: 19 }, 'czary odpychają wrogów'],
+  klepsydra: ['Klepsydra', 'pas', 'tempo', { stop: 2 }, 'na starcie walki wrogowie stoją'], butelka: ['Burza w butelce', 'pas', 'krok', { piorun: 3 }, 'co 3 sekundy piorun bije wroga'],
+
+  totem: ['Latarnia duszka', 'plecy', 'zycie', { totem: 1 }, 'w walce pomaga duszek'], jajo: ['Smocze jajo', 'plecy', 'sila', { meteor: 6 }, 'co 6 sekund spada meteor'],
+  kolczan: ['Kołczan', 'plecy', 'tempo', { drugi: 25 }, 'niektóre czary lecą podwójnie'], armata: ['Fajerwerki', 'plecy', 'krok', { wyb: 1 }, 'pokonani wrogowie wybuchają'],
+
+  raki: ['Kolczaste buty', 'buty', 'zycie', { kolce: 30 }, 'kto dotknie maga, obrywa'], ogniste: ['Ogniste buty', 'buty', 'sila', { slad: 1 }, 'za magiem zostaje ogień'],
+  cienia: ['Buty cienia', 'buty', 'tempo', { niet: 2.5 }, 'po ciosie przez chwilę nic nie boli'], lyzwy: ['Łyżwy', 'buty', 'krok', { mroz: 115 }, 'wrogowie obok maga zwalniają'],
+
+  kaczka: ['Kaczka', 'szop', 'zycie', { skok: 1 }, 'czar skacze na drugiego wroga'], bomba: ['Bomba', 'szop', 'sila', { bomba: 5 }, 'szop rzuca bomby'],
+  rozga: ['Różdżka szopa', 'szop', 'tempo', { szCzar: 1.4 }, 'szop też rzuca czary'], worek: ['Worek', 'szop', 'krok', { magnes: 1 }, 'monety same lecą do maga'],
+
+  // rzeczy na stół: nie nosi ich nikt, leżą przy kościach i zmieniają tylko kości (kosci.js i stol.js)
+  szkatulka: ['Szkatułka', 'stol', '', { wybor: 2 }, 'po arenie masz więcej kości do wyboru'], zkowadlo: ['Złote kowadło', 'stol', '', { dorzut: 1 }, 'po połączeniu dostajesz też inny żywioł'],
+  kostka: ['Znaczona kostka', 'stol', '', { inny: 1 }, 'po przerzucie zawsze wypada inny żywioł']
 };
-const GDZIE = {}, POZR = {}, RZAD = {}; // miejsce, opisy trzech poziomów i rzadkość każdej rzeczy
-const STOL = { rzuty: [1, 99], wybor: [3, 5], scianki: [3, 6], kow: [0, 99] }, naStole = (e, v) => max(0, min(STOL[e][1], STOL[e][0] + v + egz(e))); // ile tego jest bez żadnej rzeczy i ile może być najwięcej (to samo liczy kosci.js); razem z klątwą, postacią i wyzwaniem
-const opisSt = (k, n, krotko) => { const f = RZECZY[k][3], l = Object.keys(f).filter(e => f[e][n]); return l.map(e => EF[e](naStole(e, f[e][n]), krotko || l.length > 1)).join(', '); }, opisKr = (k, n) => GDZIE[k] === 'stol' ? opisSt(k, n, 1) : POZR[k][n]; // opisKr: do dopisku „Druga sztuka: …”
-for (const [k, [, m, r, ef]] of Object.entries(RZECZY)) { GDZIE[k] = m; RZAD[k] = r; if (m === 'stol') { POZR[k] = Object.defineProperties([], Object.fromEntries([0, 1, 2].map(n => [n, { get: () => opisSt(k, n) }]))); continue; } POZR[k] = [0, 1, 2].map(n => Object.entries(ef).map(([e, v]) => v[n] ? typeof EF[e] === 'function' ? EF[e](v[n]) : EF[e][n] : '').filter(Boolean).join(', ')); }
-const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: { tempo: 20 }, buty: { krok: 15 }, klepsydra: { guz: 30 }, bursztyn: { zycie: 2 } }; // te same rzeczy w szybkiej walce, bez poziomów
-const rz = e => { let s = 0; for (const k of przedmioty) s += PDR ? RZECZY[k]?.[3][e]?.[lvR(k) - 1] || 0 : SZYBKA[k]?.[e] || 0; if (PDR && PDR.egz && efE[e]) s = ODSTEP.includes(e) && s ? min(s, efE[e]) : s + efE[e]; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie
-const uzyteczna = k => { const e = RZECZY[k][3]; return !(PDR.egz && Object.keys(e).every(q => ODSTEP.includes(q) && efE[q] && efE[q] <= e[q][min(2, lvR(k))]) /* wyzwanie robi to samo i częściej */ || GDZIE[k] === 'kap' && PDR.egz && LYSI.includes(PDR.egz.p) || e.guz && !PDR.guz || (e.reak || e.reakZ) && (PDR.ob < 2 || egz('bezcomb')) || e.bieg && PDR.egz && PDR.egz.p === 'drzemislawa' || e.unik && rz('unik') >= 65 || GDZIE[k] === 'stol' && (!PDR.kosci || !Object.keys(e).some(q => { const n = lvR(k); return naStole(q, e[q][min(2, n)]) > naStole(q, n ? e[q][n - 1] : 0); })) /* gdy klątwa albo wyzwanie doszło już do granicy, następny poziom nic nie zmieni */); }; // nie proponujemy tego, co jeszcze nic nie da
-function losRzeczy(ile, bez = []) { // skrzynia: im dalsza kraina, tym rzadsze rzeczy
-  const l = []; for (let i = 0; i < 40 && l.length < ile; i++) { const r = min(6, 1 + floor(random() * 3) + floor(KR() / 2)), k = losZ(Object.keys(RZECZY).filter(q => RZAD[q] === r && wolnaRzecz(q) && !T[q].minus && !l.includes(q) && !bez.includes(q))); if (k) l.push(k); } return l;
-}
+const GDZIE = { kula: 'pas', papryczka: 'pas', buty: 'buty', bursztyn: 'szyja' }, STAT = {}, OPR = {}; // miejsce, statystyka i opis każdej rzeczy; na początku rzeczy, które są tylko w szybkiej walce
+for (const k in RZECZY) [, GDZIE[k], STAT[k], , OPR[k]] = RZECZY[k];
+const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: { tempo: 20 }, buty: { krok: 15 }, klepsydra: { guz: 30 }, bursztyn: { zycie: 2 } }; // rzeczy w szybkiej walce
+const rz = e => { let s = 0; for (const k of przedmioty) { const r = PDR && RZECZY[k]; s += PDR ? r ? (r[3][e] || 0) + (r[2] === e ? STATY[e].o : 0) : 0 : SZYBKA[k]?.[e] || 0; } if (PDR && PDR.egz && efE[e]) s = ODSTEP.includes(e) && s ? min(s, efE[e]) : s + efE[e]; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie, a w Egzaminie też klątwy, postać i kraina
+const klej = e => max(-KLEJ, min(KLEJ, (e === 'zycie' ? pelnia() - (PDR.egz ? 6 : 8) : rz(e)) / STATY[e].o)); // ile klejnotów ma teraz statystyka; klątwa albo wada bohatera może zejść poniżej zera
+const klejPo = (e, k) => { const a = przedmioty; przedmioty = [...a.filter(q => GDZIE[q] !== GDZIE[k]), k]; const v = klej(e); przedmioty = a; return v; }; // ile by miała po założeniu rzeczy k
+const ileStat = e => { const v = Math.round(rz(e)); return e === 'zycie' ? String(pelnia()) : (v < 0 ? '−' : '+') + abs(e === 'tempo' ? min(60, v) : v) + '%'; };
+const uzyteczna = k => { const e = RZECZY[k][3], m = GDZIE[k]; return !(PDR.egz && Object.keys(e).every(q => ODSTEP.includes(q) && efE[q] && efE[q] <= e[q]) /* wyzwanie robi to samo i częściej */ || m === 'kap' && PDR.egz && LYSI.includes(PDR.egz.p) || e.reak && (PDR.ob < 2 || egz('bezcomb')) || m === 'stol' && !PDR.kosci || e.wybor && egz('wybor') > 1 || e.inny && Kosci.rzuty() < 1); }; // nie proponujemy tego, co jeszcze nic nie da
 
 /* ---------- co rzeczy robią w walce ---------- */
 const mocRz = () => (1 + .55 * KR()) * (1 + rz('sila') / 100);

@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v220**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v221**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,24 +10,13 @@ Stan na 2026-12-29, na stronie jest **v220**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Środkowy slot między runami i różdżkami jako umiejętność aktywna** (autor, 2026-12-29: „jakby po środku run i różdżek był specjalny slot, do którego doprowadzone są żywioły z każdej runy i on byłby umiejętnością aktywną”). Tylko analiza i makiety, nic nie jest wdrożone: `robocze/makiety/srodek_krok_po_kroku.jpg`, `srodek_inne.jpg`, pomiar `robocze/sim_srodek.mjs`. Polecane: trzy runy wlewają swój żywioł do środka, a jeden guzik wypuszcza wszystkie naraz; takie same łączą się w jeden większy czar; ładuje się sam mniej więcej co 12 s. Dawne przyciski ataku miały wrócić „w innym miejscu niż stół”, więc autor musi to potwierdzić.
-   - **Autor wybrał wersję C** („środek to C”, 2026-12-29): środek pokazuje gotowy czar, a guzik w walce ma ten sam obrazek. Zapytał, ile trzeba kombinacji i co przy trzech różnych, dwóch takich samych i trzech takich samych. Zasada, która czeka na jego zgodę (nic nie jest wdrożone): **prowadzi żywioł, którego jest najwięcej; ile jego run, tyle razy leci jego czar; inna runa dolewa swój efekt** (ten sam, który daje różdżce obok, `OBOK`). Trzy takie same = 3 czary, dwie i jedna = 2 czary z dolewką, trzy różne = 1 czar z dwiema dolewkami. Przy trzech różnych prowadzi najmocniejsza runa, a stuknięcie w środek zmienia, która prowadzi. Zasada działa też przy jednej i dwóch runach, więc pasuje do początku Podróży.
-   - Rachunek: 220 układów trzech run (120 trzy różne, 90 dwie takie same, 10 trzy takie same; dla jednego bohatera 84), a do zrobienia tylko 10 czarów (dawne `ATAK`) i 10 dolewek, które już są w grze (`dodatki`). Przy losowych kościach i najmocniejszym układzie na stole trzy różne wypadają w 36-65% przypadków, dwie takie same w 35-57%, trzy takie same w 0-7%. Dlatego jeden wspólny czar „Mieszanka” dla trzech różnych byłby widziany w kółko.
-   - Sprawdzone w próbnej kopii gry (zdjęcia prawdziwych efektów): czar 1, 2 i 3 razy oraz dolewki. Do zrobienia przy wdrażaniu: gromy, klątwy i duszki muszą wybierać różnych wrogów i różne miejsca (dziś trafiają w to samo), klątwa i trzęsienie ziemi są słabo widoczne, a dawne ataki mają bardzo różną siłę. Makiety: `robocze/makiety/srodek_C_przypadki.jpg`, `srodek_C_lista.jpg` (wszystkie 10 czarów), `srodek_C_rozne.jpg` (trzy sposoby na trzy różne).
-   **Ekran ze statystykami maga** (autor, tego samego dnia): makiety i propozycja statystyk w `robocze/makiety/statystyki_*.jpg`, też bez wdrożenia.
-   **Nowy system przedmiotów** (autor, 2026-12-29: „Przemyśl jakie statystyki mają sens, zmniejszymy ilość przedmiotów i przemyśl pod statystyki jakie przedmioty mają sens i ile, przemyśl cały system przedmiotów”). Propozycja, bez wdrożenia, czeka na zgodę. Makiety `robocze/makiety/przedmioty_ekrany.jpg` (pauza, kupiec, łączenie), `przedmioty_lista.jpg` (27 rzeczy), `przedmioty_znikaja.jpg` (41 rzeczy i powód), próba `robocze/sim_przedmioty.mjs`:
-   - miejsce na magu = statystyka: kapelusz Siła, szyja Życie, pas Szybkość, ramię Ochrona, buty Bieg, szop Monety, stół Przerzuty; rzecz w tym miejscu podnosi zawsze tę statystykę, a sama wnosi jedną moc, którą widać w walce;
-   - start to 2 klejnoty z 5, każda sztuka w danym miejscu dodaje jeden; zalety, wady bohaterów i klątwy też w klejnotach;
-   - druga rzecz na to samo miejsce łączy się z pierwszą, poziom rośnie, a gracz wybiera, której moc zostaje; nic się nie traci. Rzadkości znikają, cena zależy od poziomu (6, 8, 10 żetonów to liczby na próbę);
-   - 68 rzeczy zmienia się w 27 (6 × 4 i 3 na stół). Zasięg, Potrójny cios, Combo i Leczenie to moce rzeczy, nie statystyki;
-   - osobny ekran statystyk nie jest wtedy potrzebny, wystarczą klejnoty pod rzeczami w pauzie. Do decyzji: Sztormir nie nosi kapeluszy, więc jego kapelusz może nosić szop.
-2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
+1. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
-3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
+2. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
 
-4. **Egzamin przed komisją (v200)**: autor jeszcze w niego nie grał. Moje wybory do potwierdzenia: skala ocen, monety jako drugie kryterium rankingu, jedna poprawka na bieg, sklep bez limitu gier, wyzwanie dnia na starych zasadach.
-5. **Dziesięć run: zostawić wszystkie** (dwa niezależne sprawdzenia, 2026-12-28). Bez światła i kamienia odpadłoby 8 z 20 comb i różdżki startowe 8 z 14 magów. Zamiast cięcia: w Egzaminie zaczynać z 6 runami i dokładać z czasem po jednej (najwyżej 8). Słabe jako kość: światło, kamień, woda, a wiatr nic nie daje na bossów.
-6. Drobne, bez zmian: opłata za minigrę przepada po odświeżeniu na oknie z zasadami; zasięg nie powiększa pola comb; w Złotym wrogu suma monet z areny jest ta sama, więcej wypada tylko z niego.
+3. **Egzamin przed komisją (v200)**: autor jeszcze w niego nie grał. Moje wybory do potwierdzenia: skala ocen, monety jako drugie kryterium rankingu, jedna poprawka na bieg, sklep bez limitu gier, wyzwanie dnia na starych zasadach.
+4. **Dziesięć run: zostawić wszystkie** (dwa niezależne sprawdzenia, 2026-12-28). Bez światła i kamienia odpadłoby 8 z 20 comb i różdżki startowe 8 z 14 magów. Zamiast cięcia: w Egzaminie zaczynać z 6 runami i dokładać z czasem po jednej (najwyżej 8). Słabe jako kość: światło, kamień, woda, a wiatr nic nie daje na bossów.
+5. Drobne, bez zmian: opłata za minigrę przepada po odświeżeniu na oknie z zasadami; zasięg nie powiększa pola comb; w Złotym wrogu suma monet z areny jest ta sama, więcej wypada tylko z niego.
 
 **Na ocenę autora po zagraniu**
 
@@ -41,7 +30,7 @@ Stan na 2026-12-29, na stronie jest **v220**. Dokument jest dla kolejnej sesji n
 **Odłożone**
 
 - „Ze znajomym” w Egzaminie (przycisk jest, z napisem „wkrótce”);
-- przyciski ataku i ratunku: usunięte ze stołu, mają wrócić w innym miejscu;
+- dawne przyciski ataku i ratunku nie wracają: zastąpił je czar ze środka stołu (rozdział 1b);
 - dalsze balansowanie różdżek (autor: „później”).
 
 Nic z ostatnich wersji nie było sprawdzone na iPhonie.
@@ -60,11 +49,32 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - Połączenie dotyczy też tego, co już leży w gnieździe: mocniejszy żywioł zawsze wraca do gniazda, więc nigdzie nie zostaje pusta różdżka. Ruch palca krótszy niż 26 punktów to stuknięcie, a nie łączenie.
 - Rzuty w Podróży idą z ziarna biegu (`PDR.kosci.z`), tak jak w Egzaminie, więc odświeżenie strony nie daje nowego rzutu.
 - **Granie bez końca:** po ostatnim bossie Podróży główny guzik to „Gram dalej” (`dalej.js`, `PDR.dal`). Krainy idą w kółko od szóstej, każda ma 7 miejsc: stół, trzy areny, kupiec, stół, boss; co trzecia (8, 11, 14…) ma dwóch bossów. Śmierć kończy bieg, zostaje rekord, a skończona Podróż leży dalej w zapisie. **Egzamin** po dziesiątym daje świadectwo z „Gram dalej”: ocena 6+ jest już w rankingu, a bieg trwa (`egz.bk`), i poprawia swój wpis zamiast dodawać drugi.
-- **Rzeczy na stół** znaczą teraz co innego: kubki dają przerzuty, farby więcej takich samych ścianek na nowych kościach, szkatułka większy wybór kości, a kowadło pozwala połączyć dwa różne żywioły. Zmieniły się też cztery klątwy i siedem wyzwań dnia. To wybory przy wdrażaniu, autor ich jeszcze nie widział.
+- Rzeczy na stół: od v221 są trzy, zobacz rozdział 1b.
 - **v219, po krytyku:** gdy na ziemi leżą kości, wygrana arena i boss są już w zapisie (`PDR.zd`), więc odświeżenie strony nie każe walczyć drugi raz; stuknięcie w kubek też rzuca; małe kostki przy guziku to zostające przerzuty, a cyfra przy kowadle to łączenia różnych; najsłabszy ogień to mały płomień (wcześniej mylił się z kamieniem); dymek szopa jest nad liśćmi i nie zasłania maga, gdy da się tego uniknąć.
 - **Guzika „Najmocniejsze” nie ma i nie ma go być** (autor, 2026-12-29: „Usuń guzik najmocniejsze, nie implementuj go”). Gracz sam układa żywioły, na stole został tylko guzik „Comba”.
-- **Od krytyka, do decyzji autora:** słoiki farby (Zapas farb, Gęsta farba, Skrzynia farb) dają teraz takie same ścianki kości i mogłyby dostać nowe nazwy i obrazki; środek polany w Mrocznym lesie jest jaśniejszy niż ziemia w innych krainach.
+- **Od krytyka, do decyzji autora:** środek polany w Mrocznym lesie jest jaśniejszy niż ziemia w innych krainach.
 - **Boty, które grają całą grę bez okna** (`robocze/boty/`): `cala_podroz.mjs`, `caly_egzamin.mjs`, `bez_konca.mjs`. Po większej zmianie puścić wszystkie trzy.
+
+## 1b. Cztery statystyki, 27 rzeczy i czar na środku stołu (v221, 2026-12-29)
+
+Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, „każdy przedmiot ma osobno statystykę, jak obrażenia, szybkość chodzenia, szybkość ataku i życie, żeby można było zrobić build tylko pod jedno”, „przerzuty: znaczona kostka powoduje, że nie wylosuje się żywioł, który rolujemy, chyba że to jedyny, kowadło przy łączeniu run daje 1 losową runę z innego typu”, „pokażemy statystyki jak w makiecie S4, ale nie pokazuj paska siły różdżki”, „zaimplementuj wszystko w podróży i egzaminie”.
+
+- **Statystyki są cztery**: życie, obrażenia, szybkość ataku, szybkość chodzenia (`STATY` w `rzeczy.js`). Jedna rzecz to jeden klejnot, a klejnotów jest sześć, bo tyle jest miejsc na magu i szopie. Klejnot daje 2 życia, 20% obrażeń, 10% szybkości ataku albo 10% szybkości chodzenia (to moje liczby na początek, autor ich nie podał).
+- **24 rzeczy do noszenia**: w każdym z sześciu miejsc po jednej z każdej statystyki, więc da się ubrać maga pod jedną. Każda ma do tego jedną moc, którą widać w walce. Bez rzadkości i poziomów. Dawne 41 rzeczy wypadło z kodu, ich obrazki `t_*` i `no_*` zostały w `g/` (sześć z nich ma jeszcze szybka walka, `SZYBKA`).
+- **3 rzeczy na stół**, bez statystyki: Szkatułka (5 kości do wyboru po arenie), Złote kowadło (`dorzut`), Znaczona kostka (`inny`).
+- **Kupiec**: na półce po jednej rzeczy z każdej statystyki i jedna na stół (w lesie jeszcze bez niej), każda za 10 żetonów. Nowa zastępuje starą, a za starą kupiec oddaje 5. Pergamin pokazuje klejnotami, co urośnie (zielone) i co spadnie (czerwone).
+- **Skrzynia** daje rzecz na wolne miejsce, a gdy wszystkie są zajęte, wysypuje 30 monet.
+- **Pauza**: pas z czterema statystykami pod magiem (makieta S4 bez pasków siły różdżek). Stuknięcie w rzecz albo statystykę pokazuje dymek, drugie stuknięcie go chowa. Gdy klątwa albo wada bohatera zejdzie poniżej zera, klejnoty są czerwone. Na gnieździe rzeczy jest mały znak jej statystyki.
+- Stare zapisy: `na4` w `sklep.js` (wersja 5) zostawia rzeczy, które są w nowej liście, a za resztę daje po 5 żetonów.
+
+**Czar na środku stołu** (`srodek.js`, wersja C z makiet; zasada: prowadzi żywioł, którego jest najwięcej):
+
+- Do środka płynie rynna z każdej z trzech run. Czar prowadzącego żywiołu leci tyle razy, ile leży jego run, a każda inna runa dolewa swój efekt. Trzy takie same = 3 czary, dwie i jedna = 2 z dolewką, trzy różne = 1 z dwiema dolewkami. Działa też przy jednej i dwóch runach.
+- Przy remisie prowadzi najmocniejsza runa, a stuknięcie w środek zmienia prowadzącą (`PDR.sr`). Bez remisu stuknięcie pokazuje opis.
+- W walce jeden guzik w lewym dolnym rogu z tym samym obrazkiem. Ładuje się sam 12 s, tylko w walce, i zostaje naładowany na następną arenę (`PDR.lad`). Szybkość ataku skraca ładowanie, obrażenia wzmacniają czar. Na komputerze spacja.
+- Każdy z kilku czarów wybiera innego wroga albo inne miejsce; gdy wróg jest jeden, lecą jeden po drugim. Siła żywiołów wyrównana pomiarem (`MOC`, próba `robocze/boty/czary_srodka.mjs`). Klątwa na bossie bije mało celowo, bo podwaja wszystkie inne obrażenia.
+- Opis na stole stoi teraz w pasku między kręgiem a półką, a „Comba” to księga w lewym dolnym rogu.
+- Czego nie sprawdzono: na iPhonie (dotyk, płynność, dźwięk) i o ile łatwiejsza jest z czarem cała gra.
 
 ## 2. Jak pracować z autorem
 
@@ -81,8 +91,8 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - **Trzy różdżki i trzy kości run między nimi.** Różdżka daje tylko rodzaj pocisku, efekty (podpalanie, mróz, leczenie, odpychanie) daje wyłącznie runa obok.
 - **Combo** = żywioł w różdżce i dwie konkretne runy obok. Każda różdżka ma 2 comba (razem 20), każde z własną mechaniką, około 1,5 raza mocniejsze od zwykłej różdżki.
 - **Stół z kośćmi**: rzut wszystkimi kośćmi z kubka, jeden darmowy przerzut, kości się otwierają, żywioły wskakują na półkę, dwa takie same łączy się palcem, a potem wkłada do różdżek i run (rozdział 1a). Do v217 malowało się ścianki i biło młotem; tego już nie ma.
-- **Siedmiu kupców** w losowej kolejności, każdy ze swoją minigrą. Złoto płaci za grę, w grze zbiera się żetony, za żetony bierze się rzeczy z półki. Druga i trzecia sztuka podnosi poziom rzeczy.
-- **Rzeczy**: 60 do noszenia (6 rzadkości) i 8 na stół z kośćmi.
+- **Siedmiu kupców** w losowej kolejności, każdy ze swoją minigrą. Złoto płaci za grę, w grze zbiera się żetony, za żetony bierze się rzeczy z półki. Rzeczy się nie łączą: nowa zastępuje starą (rozdział 1b).
+- **Rzeczy**: 24 do noszenia i 3 na stół z kośćmi, cztery statystyki (rozdział 1b).
 - **Bossowie** od połowy życia wchodzą w drugą fazę: chodzą o 30% szybciej i mają dodatkowy atak.
 
 **Egzamin** (szybka gra, otwiera się po Podróży albo przy włączonych testach):
