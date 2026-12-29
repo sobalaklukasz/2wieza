@@ -35,7 +35,7 @@ const Kosci = (() => {
   const wszystkie = () => [...otwarteM().map(co).filter(Boolean), ...PDR.kosci.pol];
   const laczySie = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[1] < NAJ_S;
 
-  /* ---------- siła układu: do guzika „Najmocniejsze” i do testów ---------- */
+  /* ---------- siła układu: gdzie położyć combo z księgi, a poza tym tylko do testów ---------- */
   function moc(u) { // u: { r: [[żywioł, siła] albo null, …], m: […] }
     const e = l => l.map(x => x && x[0]), R_ = suroweU({ r: e(u.r), m: e(u.m) }), bezC = PDR.egz && egz('bezcomb'); let s = 0;
     u.r.forEach((x, i) => { if (!x) return; const R = !bezC && R_[i], ob = sasiedzi(i).map(n => u.m[n]).filter(Boolean); s += (R ? (typeof SILA_C !== 'undefined' && SILA_C[R.id] || 1.7) : BAZA[x[0]] * (1 + .12 * ob.length)) * ZYSK[x[0]][x[1]] * (1 + .2 * ob.reduce((a, y) => a + y[1], 0)); }); return s;
