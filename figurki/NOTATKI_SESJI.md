@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v224**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v225**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -271,7 +271,7 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 
 | Pliki w `g/` | Co to |
 |---|---|
-| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s0` cała siwa broda, `s1`–`s3` jej coraz niższy siwy dół; `mz_zaroslaw` to sama maska wąsów, które leżą na patyku i biorą kolor z brody (`Moce.wargi`). Czterej ostatni magowie od v213: `robocze/grafiki/twarze7.py` (ciała, zęby, broda, włosy; źródła w `robocze/grafiki/twarze/`), `podglad7.py` (wszystkie stany na jednym arkuszu), `glowy7.py` (główki) |
+| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s0` cała siwa broda, `s1`–`s3` jej coraz niższy siwy dół; `mz_zaroslaw` to sama maska wąsów, które leżą na patyku i biorą kolor z brody (`Moce.wargi`). Czterej ostatni magowie od v213: `robocze/grafiki/twarze7.py` (ciała, zęby, broda, włosy; `twarze7.py sztormir` robi jedną postać; usta pod prostą różdżkę muszą być proste i wyższe od patyka, więc wygięty uśmiech Sztormira prostuje `prosteUsta`, v225; źródła w `robocze/grafiki/twarze/`), `podglad7.py` (wszystkie stany na jednym arkuszu), `glowy7.py` (główki) |
 | `dr_1`–`dr_3`, `dr_topor`, `ek_kula` | drzewo Rąbisława (stoi, krzyczy, leży), jego topór, kula disco Neonidasa |
 | `ma_*`, `mn_*`, `kn_*` | mag Podróży, czyli Kichot: ciało i zęby, różdżki, nakrycia głowy |
 | `ek_glowy` | głowy czternastu postaci |

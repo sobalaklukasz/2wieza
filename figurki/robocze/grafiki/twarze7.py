@@ -39,10 +39,25 @@ def neonidasB(): # autor wybrał B (2026-12-29): lewa połowa neBC.webp. Tułów
     a=Image.open('twarze/neBC.webp').convert('RGB').crop((0,0,887,887)).resize((1254,1254),Image.LANCZOS); a.save('_t.png'); a=pm(klucz('_t.png')); y=np.arange(-200,1254,dtype='float64')
     gl=lambda c,p,g,d:(lambda t:g+(d-g)*t*t*(3-2*t))(np.clip((y-(c-p))/(2*p),0,1)); Y=np.cumsum(gl(640,60,.97,1.093)); Y=(Y-Y[1180]+980+12.8)[200:].astype('float32'); kx=gl(930,60,.97,1.036)[200:].astype('float32')
     xx=np.arange(1254,dtype='float32')[None]; return np.concatenate([prob(a,(xx-620)*kx[i:i+209,None]+620+10.5,np.repeat(Y[i:i+209,None],1254,1)) for i in range(0,1254,209)])
+def prosteUsta(a,GO=470.,DO=524.,ug=4.):
+    # uśmiech Sztormira jest wygięty, a różdżka prosta: usta prostują się i są wyższe, żeby różdżka weszła między dwa rzędy zębów
+    xc=624.5; X=np.arange(1254,dtype='float64'); d=np.minimum(np.abs(X-xc)/86,1); dal=np.clip((np.abs(X-xc)-86)/46,0,1); w=1-dal*dal*(3-2*dal)
+    g0=470.5-15*d**2; s0=490.5-9*d**2-22*np.clip(d-.75,0,1)**1.0; d0=510.5-49*d**2.6; s0=np.clip(s0,g0+(d0-g0)*.25,g0+(d0-g0)*.8)
+    h=(DO-GO)*np.sqrt(np.clip(1-d**5,0,1)); g1=GO-ug*d**2; sr=(GO+DO)/2; d1=g1+np.maximum(h,2); s1=np.clip(sr,g1+(d1-g1)*.3,g1+(d1-g1)*.7)
+    kot=lambda c1,c0,x:c0+(c1-c0)*w[x] # poza kącikami wszystko wraca na swoje miejsce
+    Y=np.empty((1254,1254),'float64'); yy=np.arange(1254.)
+    for x in range(1254):
+        if w[x]<=0: Y[:,x]=yy; continue
+        wy=np.array([0,425,440,kot(g1[x],g0[x],x),kot(s1[x],s0[x],x),kot(d1[x],d0[x],x),600,620,1254.]); we=np.array([0,425,440,g0[x],s0[x],d0[x],600,620,1254.]); k=np.concatenate([[True],np.diff(wy)>.4]); Y[:,x]=np.interp(yy,wy[k],we[k])
+    # lekkie wygładzenie w pionie, żeby na granicach odcinków nie było załamań
+    q=np.pad(Y-yy[:,None],((3,3),(0,0)),'edge'); Y=yy[:,None]+sum(q[i:i+1254] for i in range(7))/7
+    XX=np.broadcast_to(X[None],Y.shape); return prob(a,XX.astype('float32'),Y.astype('float32'))
 # numer obrazka, środek ust na figurce (x, linia między rzędami zębów), połowa szerokości i wysokości zębów
-NOWE={'sztormir':('k_904.png',304,247.5,26,11),'neonidas':(None,298.5,268,30,13),'rabislaw':('k_907.png',300,259.5,23,9)}
-def zeby(b,x,y,hw,hh): # jak w nowi4: zęby bez środkowego paska, w którym leży patyk
-    yy,xx=np.mgrid[0:H,0:W].astype('float32'); el=np.clip((1-np.sqrt(((xx-x)/(hw+1.5))**2+((yy-y)/hh)**2))*7+.5,0,1); pas=np.clip(3.4-np.abs(yy-y-.012*(xx-x)),0,1); return b*(el*(1-pas))[...,None]
+NOWE={'sztormir':('k_904.png',304,252,24,10.5),'neonidas':(None,298.5,268,30,13),'rabislaw':('k_907.png',300,259.5,23,9)}
+def zeby(b,x,y,hw,hh,r=0): # jak w nowi4: zęby bez środkowego paska, w którym leży patyk; r: zamiast elipsy prostokąt o takim zaokrągleniu rogów
+    yy,xx=np.mgrid[0:H,0:W].astype('float32'); el=np.clip((1-np.sqrt(((xx-x)/(hw+1.5))**2+((yy-y)/hh)**2))*7+.5,0,1)
+    if r: el=np.clip(r+.5-np.hypot(np.maximum(np.abs(xx-x)-(hw-r),0),np.maximum(np.abs(yy-y)-(hh-r),0)),0,1)
+    pas=np.clip(3.4-np.abs(yy-y-.012*(xx-x)),0,1); return b*(el*(1-pas))[...,None]
 F=lambda m,f:np.array(Image.fromarray((m*255).clip(0,255).astype('uint8')).filter(f)).astype('float32')/255
 def zap(a,n,q=90): upm(a).save('../../g/%s.webp'%n,quality=q,alpha_quality=100 if n.startswith('mb_zaroslaw_') else 95,method=6)
 def broda():
@@ -79,8 +94,12 @@ def wlosy(): # rude włosy Sztormira: tylko to, co na obrazku z włosami różni
         dol=np.where(dx<118,272,np.where(dx<150,350,470 if i==3 else 430)) # nad brwiami i po bokach głowy
         m=((rozm(r,1.2)>(26 if i==3 else 16))*(Y<dol))*1.; m=F(F(F(m,ImageFilter.MedianFilter(5)),ImageFilter.MaxFilter(9)),ImageFilter.MinFilter(9)); m=F(F(m,ImageFilter.MaxFilter(3)),ImageFilter.GaussianBlur(1.))
         zap(figurka(w*m[...,None],'sztormir',r0),'mb_sztormir_%d'%i,88)
-if __name__=='__main__':
-    wlosy(); tab={}; x,y,z=broda(); wsz={'zaroslaw':(x,y,z)}
-    for n,(plik,x,y,hw,hh) in NOWE.items(): a=wczytaj(n,plik)[0] if plik else neonidasB(); b=figurka(a,n); zap(b,'mb_'+n,88); wsz[n]=(x,y,zeby(b,x,y,hw,hh))
+if __name__=='__main__': # python twarze7.py [postać]: bez nazwy robi wszystkich czterech
+    ta=sys.argv[1] if len(sys.argv)>1 else ''; tab={}; wsz={}
+    if ta in ('','sztormir'): wlosy()
+    if ta in ('','zaroslaw'): wsz['zaroslaw']=broda()
+    for n,(plik,x,y,hw,hh) in NOWE.items():
+        if ta not in ('',n): continue
+        sz_=n=='sztormir'; a=wczytaj(n,plik)[0] if plik else neonidasB(); b=figurka(prosteUsta(a) if sz_ else a,n); zap(b,'mb_'+n,88); wsz[n]=(x,y,zeby(b,x-3.4 if sz_ else x,y,hw,hh,4 if sz_ else 0)) # różdżka Sztormira jest 3 piksele w prawo od środka ust, dalej od ucha
     for n,(x,y,z) in wsz.items(): dx,dy=round(x-300),round(y-270); tab[n]=[dx,dy]; upm(z).crop((270+dx,250+dy,332+dx,290+dy)).save('../../g/mz_%s.webp'%n,quality=90,alpha_quality=100,method=6)
     print('usta',tab)
