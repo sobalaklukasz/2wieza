@@ -150,7 +150,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, zas = 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100); let w = celStrzalu(m.x, m.y, zas, { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; if (zajety(q, w)) w = swoj(q, m, zas) || w; else wez(q, w); const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=223" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=224" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {

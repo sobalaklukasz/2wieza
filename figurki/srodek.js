@@ -35,7 +35,7 @@ const Srodek = (() => {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (hypot(x - w / 2, y - h / 2) < w * .355) { const q = (y * w + x) * 4; d[q + 3] = max(0, min(255, (max(d[q], d[q + 1], d[q + 2] * .55) - 30) * 12)); } k.putImageData(D, 0, 0); return ramka = e;
   }
   function wnetrze(u, px) { // środek okna: płyn w kolorach run, obrazek czaru raz, dwa albo trzy razy i małe znaki dodatków
-    const id = u.id + '/' + px, z = pam.get(id); if (z) { pam.delete(id); pam.set(id, z); return z; } const im = laz(OBR[u.k][0]), zn = u.dod.map(q => laz('zy_' + q.k)); if (!im || zn.some(q => !q)) return null;
+    const id = u.id + '/' + px, z = pam.get(id); if (z) { pam.delete(id); pam.set(id, z); return z; } const im = laz(OBR[u.k][0]), zn = u.dod.map(q => laz('ru_' + q.k)); if (!im || zn.some(q => !q)) return null;
     const c = document.createElement('canvas'), d = px, k = c.getContext('2d'), R = d * .345, M = d / 2; c.width = c.height = px; k.imageSmoothingQuality = 'high'; k.save(); k.beginPath(); k.arc(M, M, R, 0, 7); k.clip(); k.fillStyle = '#120b20'; k.fillRect(0, 0, d, d);
     for (const q of [...u.pr, ...u.dod]) { const a = KAT[q.j] * PI / 180, x = M + cos(a) * R * .95, y = M + sin(a) * R * .95, g_ = k.createRadialGradient(x, y, 0, x, y, R * 1.25); g_.addColorStop(0, W[q.k].kol); g_.addColorStop(.45, W[q.k].kol + '99'); g_.addColorStop(1, W[q.k].kol + '00'); k.globalAlpha = .62; k.fillStyle = g_; k.fillRect(0, 0, d, d); }
     k.globalAlpha = 1; const cien = k.createRadialGradient(M, M, R * .1, M, M, R); cien.addColorStop(0, '#0d071acc'); cien.addColorStop(.6, '#0d071a77'); cien.addColorStop(1, '#0d071a22'); k.fillStyle = cien; k.fillRect(0, 0, d, d); k.restore();
@@ -43,15 +43,15 @@ const Srodek = (() => {
     k.save(); k.beginPath(); k.arc(M, M, d * .37, 0, 7); k.clip(); for (const [x, y, s] of P) { const w = im.width, h = im.height, q = d * s * (u.n > 1 && u.k === 'piorun' ? 1.2 : 1) * OBR[u.k][1] / max(w, h * (u.k === 'piorun' ? .42 : u.k === 'swiatlo' ? .75 : u.k === 'natura' ? .7 : 1)); k.shadowColor = '#000c'; k.shadowBlur = d * .03; k.shadowOffsetY = d * .012; k.drawImage(im, M + d * x - w * q / 2, M + d * (y + dol) - h * q / 2, w * q, h * q); } k.restore();
     const ci = document.createElement('canvas'), k2 = ci.getContext('2d'); ci.width = ci.height = px; k2.drawImage(c, 0, 0); const D = k2.getImageData(0, 0, px, px), a = D.data; for (let i = 0; i < a.length; i += 4) { const l = (a[i] * .3 + a[i + 1] * .55 + a[i + 2] * .15) * .5; a[i] = l * .92; a[i + 1] = l * .88; a[i + 2] = l * 1.1 + 8; } k2.putImageData(D, 0, 0); const w = { c, ci }; pam.set(id, w); if (pam.size > 5) pam.delete(pam.keys().next().value); return w; // ci: ten sam obrazek przed naładowaniem
   }
-  function znaki(k, u, x, y, d, al = 1) { // znaki dodatków siedzą na dole oprawy
-    u.dod.forEach((q, i) => { const im = laz('zy_' + q.k), X = x + (u.dod.length > 1 ? i ? 1 : -1 : 1) * d * .27, Y = y + d * .33, r = d * .165; k.save(); k.fillStyle = '#140d22'; k.beginPath(); k.arc(X, Y, r, 0, 7); k.fill(); k.lineWidth = d * .022; k.strokeStyle = al < 1 ? '#8a6a3a' : '#d8a24a'; k.stroke(); if (im) { k.globalAlpha *= al; const s = d * .27; k.drawImage(im, X - s / 2, Y - s * im.height / im.width / 2, s, s * im.height / im.width); } k.restore(); });
+  function znaki(k, u, x, y, d, al = 1) { // dodatki to kamienne runy na dole oprawy, a nie modele żywiołów: mały model wygląda jak jeszcze jeden żywioł na stole
+    u.dod.forEach((q, i) => { const im = laz('ru_' + q.k), X = x + (u.dod.length > 1 ? i ? 1 : -1 : 1) * d * .27, Y = y + d * .33, s = d * .37; if (!im) return; k.save(); k.shadowColor = '#000b'; k.shadowBlur = d * .04; k.shadowOffsetY = d * .015; k.fillStyle = '#140d22'; k.beginPath(); k.arc(X, Y, s * .46, 0, 7); k.fill(); k.shadowColor = 'transparent'; k.globalAlpha *= al; k.drawImage(im, X - s / 2, Y - s * im.height / im.width / 2, s, s * im.height / im.width); k.restore(); });
   }
   function rysuj(k, u, x, y, d, lad = 1, dp = 1) { // cały środek o średnicy d; lad: ile już jest naładowane
     const i = laz('gn_duze'), pr = oprawa(); if (!i) return 0; const h = d * i.height / i.width; k.drawImage(i, x - d / 2, y - h / 2, d, h); if (!u) return 1; const w = wnetrze(u, Math.round(d * dp)); if (!w) return 0;
     if (lad < 1) k.drawImage(w.ci, x - d / 2, y - d / 2, d, d); if (lad > 0) { const g0 = y + d * .345 - d * .69 * lad; k.save(); if (lad < 1) { k.beginPath(); k.rect(x - d / 2, g0, d, d); k.clip(); } k.drawImage(w.c, x - d / 2, y - d / 2, d, d); k.restore(); if (lad < 1) { const q = (g0 - y) / (d * .345), s = d * .345 * Math.sqrt(max(0, 1 - q * q)); k.save(); k.globalAlpha *= .85; k.strokeStyle = '#ffe9b0'; k.lineWidth = max(1.2, d * .02); k.lineCap = 'round'; k.beginPath(); k.moveTo(x - s + 1, g0); k.lineTo(x + s - 1, g0); k.stroke(); k.restore(); } } // napełnia się od dołu
     if (pr) k.drawImage(pr, x - d / 2, y - h / 2, d, h); znaki(k, u, x, y, d, lad < 1 ? .55 : 1); return 1;
   }
-  const wczytaj = u => { for (const n of [OBR[u.k][0], ...EF[u.k], ...u.dod.map(q => 'zy_' + q.k), 'gn_duze']) laz(n); };
+  const wczytaj = u => { for (const n of [OBR[u.k][0], ...EF[u.k], ...u.dod.map(q => 'ru_' + q.k), 'gn_duze']) laz(n); };
 
   /* ---------- guzik w walce ---------- */
   let ost = '', byl = 1, dotkn = 0;
