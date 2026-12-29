@@ -43,6 +43,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 ## `boty/`
 
 - `serwer.py` (port 8161) i `run.py`: gra uruchamiana w Chrome bez okna, z botem `bot.js` (różdżki i bossowie) albo `egz.js` (cały Egzamin). `python run.py zadania.json LIMIT_SEKUND ILE_NARAZ`, przykłady zadań robią `plan1.py` i `plan2.py`.
+- `nowa_gra.mjs`: nowy gracz od menu przez wstęp aż za pierwszy stół, z rysowaniem w prawdziwym czasie; puszczać przed każdą publikacją
 - `duo.mjs`, `dwa_boty.mjs` (z `dwa_boty.js`): dwie połączone gry naraz, do Egzaminu we dwóch, opis w `KOOPERACJA.md`
 - `an.py`, `kom.py`, `tab.py`, `poddps.py`: zestawienia wyników. `wyr.py` przelicza `WYR` i **zapisuje je w `reakcje.js`**.
 - `gry.js`, `kamp.js`, `kk.js`, `kociol.js`: boty do minigier i kampanii, wklejane w konsolę gry z `?test`

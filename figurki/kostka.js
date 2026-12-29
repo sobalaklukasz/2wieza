@@ -29,7 +29,7 @@ const Kostka = (() => {
     for (let y = 0; y < 68; y++) for (let x = 0; x < 84; x++) { const v = 1 - (y + .5) / 68, u = (x - 41.5) / (15 + 24 * v), b = max(0, 1 - u * u); d[(y * 84 + x) * 4 + 3] = 255 * b * b * min(1, v / .22) * (1 - v) ** 1.5; } q.putImageData(D, 0, 0); return slupy[kol] = e;
   }
   /* ---------- otwieranie: kość jest szkatułką; wieko odskakuje na tylnym zawiasie, a w wyściełanym środku świeci żywioł ---------- */
-  function otworz(k, d, x, y, t, s, kol, al = 1) { // t: ile sekund już się otwiera (ujemne: jeszcze zamknięta), kol: kolor żywiołu
+  function otworz(k, d, x, y, t, s, kol = '#ffd98a', al = 1) { // t: ile sekund już się otwiera (ujemne: jeszcze zamknięta), kol: kolor żywiołu
     const im_ = laz('sk_srodek'); if (t <= 0 || !im_) return rys(k, d, Rf(d.g), x, y, 0, s, al);
     const h = s / 2, w0 = d.z ? 600 : 0, [cy, sy] = [cos(YAW), sin(YAW)], ek = ([a, b, c]) => { const X = a * cy - b * sy, Y = a * sy + b * cy; return [X, Y * CA - (c + h) * SA]; }, tr = (p, q) => p.map((e, n) => q[n] - e), E = SCI[d.g], na = q => E.map(w => w[0] * q[0] + w[1] * q[1] + w[2] * q[2]);
     const w = o1((t - .13) / .34), kat = (t < .13 ? .1 * sin(o1(t / .13) * PI) : 0) + 2.12 * (w < 1 ? 1 - (1 - w) ** 3 * cos(w * 4.6) : 1), zam = o1((t - .13) / .1), gas = o1((t - .72) / .3), sq = t < .13 ? .07 * sin(t / .13 * PI) : -.08 * exp(-9 * (t - .13)) * cos(24 * (t - .13)), blask = zam * (1 - gas) * (1 + .08 * sin(t * 40));

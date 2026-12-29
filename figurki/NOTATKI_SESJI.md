@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v229**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v230**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -55,6 +55,8 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - **v219, po krytyku:** gdy na ziemi leżą kości, wygrana arena i boss są już w zapisie (`PDR.zd`), więc odświeżenie strony nie każe walczyć drugi raz; stuknięcie w kubek też rzuca; małe kostki przy guziku to zostające przerzuty, a cyfra przy kowadle to łączenia różnych; najsłabszy ogień to mały płomień (wcześniej mylił się z kamieniem); dymek szopa jest nad liśćmi i nie zasłania maga, gdy da się tego uniknąć.
 - **Guzika „Najmocniejsze” nie ma i nie ma go być** (autor, 2026-12-29: „Usuń guzik najmocniejsze, nie implementuj go”). Gracz sam układa żywioły, na stole został tylko guzik „Comba”.
 - **Od krytyka, do decyzji autora:** środek polany w Mrocznym lesie jest jaśniejszy niż ziemia w innych krainach.
+- **Przed każdą publikacją puścić `robocze/boty/nowa_gra.mjs`** (nowy gracz od dotknięcia „Podróż”, z prawdziwym rysowaniem). Od v222 do v229 nowa Podróż stawała na kichnięciu, bo otwierana kość nie dostawała koloru żywiołu, a pozostałe boty zaczynają po wstępie. Od v230 błąd w jednej klatce nie zatrzymuje już obrazu (`rysuje` w `gra.js`).
+- **Zapisy gier w Firebase** (autor, 2026-12-29; jeszcze nie ma ich w grze): autor podał bazę `wizzzrd-307f0`, z której korzysta też Wieża Maga (ranking, zapisy w chmurze). Dlatego `robocze/firebase/reguly.json` to reguły Wieży bez zmian i osobny folder `fig` dla Figurek. Wklejać tylko cały plik, inaczej Wieża traci ranking i chmurę.
 - **Boty, które grają całą grę bez okna** (`robocze/boty/`): `cala_podroz.mjs`, `caly_egzamin.mjs`, `bez_konca.mjs`. Po większej zmianie puścić wszystkie trzy.
 
 ## 1b. Cztery statystyki, 27 rzeczy i czar na środku stołu (v221, 2026-12-29)
