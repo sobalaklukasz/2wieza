@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v227**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v228**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -127,6 +127,8 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 **Mechanika**
 
 - Kości się rzuca, nigdy nie obraca na wybraną ściankę.
+- Potwory zawsze spadają daleko od maga, a miejsce pokazuje delikatny znak: krąg z bladej kredy, 0,6 s przed spadnięciem (autor, 2026-12-29). Robią to `gdzieSpadnie` i `pilnujSladu` w `gra.js`: gdy mag podejdzie do kręgu, krąg przenosi się gdzie indziej. Nikt nie ląduje też tuż pod magiem, bo w locie zasłaniałby go sobą.
+- Potwór nie ginie zaraz po pojawieniu się (autor, 2026-12-29): przez 0,55 s po wylądowaniu (`NOWY`, pole `w.nowy`) nic go nie trafia i on nikogo nie rusza.
 - Każde combo to własna mechanika, nie suma dwóch efektów run.
 - Ulepszenie wzmacnia to, co jest (większy wybuch, więcej sopli), nie dodaje nowego efektu.
 - Bez darmowych rzeczy na początku krain i bez darmowego kapelusza na bagnie.

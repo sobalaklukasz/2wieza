@@ -137,11 +137,11 @@ function magChroniony(zKulki) { // true = cios nie dochodzi
 }
 function poSmierci(w, kier) {
   const moj = !Duo.cudzy; if (moj) wskrzes(w); if (PDR.egz) Egz.zabity(w); // moj: pokonał go mag z tego telefonu
-  if (w.k === 'szkielet' && !w.wst && !Duo.gosc) { wrog('szkielet', w.x, w.y, 2.6); const g = S.wrogowie[S.wrogowie.length - 1]; g.wst = 1; g.hp = g.max *= .55; g.zGruzu = kier > 0 ? 1 : -1; g.zKosci = 1; }
+  if (w.k === 'szkielet' && !w.wst && !Duo.gosc) { wrog('szkielet', w.x, w.y, 2.6, 1); const g = S.wrogowie[S.wrogowie.length - 1]; g.wst = 1; g.hp = g.max *= .55; g.zGruzu = kier > 0 ? 1 : -1; g.zKosci = 1; }
   if (moj && kap().krew && !w.m.boss) lecz(kap().krew);
   if (moj && w.klat > S.t) { const n = najsil(); if (n) n.klat = max(n.klat || 0, w.klat); }
   const wy = moj && rz('wyb'), kr = moj && rz('krew'); if (kr && (S.krewN = (S.krewN || 0) + 1) % kr === 0) lecz(1); if (wy) { krag(w, 'ogien', 69 * naCel(w), { re: 1 }); dzw('wybuch'); for (const o of wZasiegu(w, 129).filter(o => o !== w)) rani(o, max(20, w.m.boss ? 0 : w.m.hp * trud(S.od + S.nr) * .2) * wy); }
-  if (w.m.boss && !S.wrogowie.some(o => o !== w && o.m.boss && !o.pada)) { if (!Duo.gosc) for (const o of S.wrogowie) if (o !== w && !o.pada) { o.straz = 0; o.ukr = 0; o.wst = 1; traf(o, 1e5, 1); } S.kulki = []; S.rzuty = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga' && k.typ !== 'pas'); }
+  if (w.m.boss && !S.wrogowie.some(o => o !== w && o.m.boss && !o.pada)) { if (!Duo.gosc) for (const o of S.wrogowie) if (o !== w && !o.pada) { if (o.t < 0) { nieSpadnie(o); continue; } o.nowy = 0; o.straz = 0; o.ukr = 0; o.wst = 1; traf(o, 1e5, 1); } S.kulki = []; S.rzuty = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga' && k.typ !== 'pas'); }
 }
 
 /* ---------- stany potwora wspólne dla wszystkich; true = potwór nie może teraz nic zrobić ---------- */
