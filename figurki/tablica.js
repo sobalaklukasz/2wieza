@@ -9,10 +9,10 @@ const otwarte = g => +g[1] < PDR[{ r: 'roz', m: 'ob', p: 'guz' }[g[0]]], co_w = 
 const poz = g => PDR.mie[g] || 0, NAJ = 2, pozP = k => [0, 1].reduce((a, n) => PDR.p[n] === k ? max(a, poz('p' + n)) : a, 0), pozObok = k => sasiedziWszyscy(k).reduce((a, n) => max(a, poz('m' + n)), 0), sasiedziWszyscy = k => [0, 1, 2].filter(n => n < PDR.ob && PDR.m[n] === k);
 const doUlepszenia = () => GNIAZDA.map(q => q.g).filter(g => otwarte(g) && poz(g) < NAJ), idOgniska = () => S.ogn ? kluczM(S.ogn.p) : -1, wolnoUlepszyc = () => przyOgnisku && (PDR.okno || !PDR.ulO.includes(idOgniska())) && doUlepszenia().length > 0;
 const musiUlepszyc = () => !PDR.okno && wolnoUlepszyc(); // przy ognisku trzeba coś ulepszyć, zanim ruszy się dalej
-const czynne = () => reakcjeU(uklad()).filter(Boolean), poWlozeniu = (k, g) => { if (g[0] === 'p') return []; const u = uklad(), b = czynne().map(R => R.id); u[g[0]][+g[1]] = k; return reakcjeU(u).filter(R => R && !b.includes(R.id)); }; // jakie nowe reakcje da ta runa w tym miejscu
+const czynne = () => [...new Set(reakcjeU(uklad()).filter(Boolean))] /* każde combo raz, choćby miały je trzy różdżki */, poWlozeniu = (k, g) => { if (g[0] === 'p') return []; const u = uklad(), b = reakcjeU(u); u[g[0]][+g[1]] = k; return reakcjeU(u).filter((R, i) => R && R !== b[i]); }; // jakie nowe reakcje da ta runa w tym miejscu
 // Tabliczka otwiera się tylko przy ognisku. Nowe runy leżą właśnie przy ogniskach, a nowa różdżka sama bierze jedną ze znanych run, żeby nie była pusta.
 
-const wypelnijR = n => { PDR.r[n] ||= [...PDR.runy].reverse().find(k => !PDR.r.includes(k)) || PDR.r[0]; };
+const wypelnijR = n => Kosci.nowaRozdzka(n);
 function nowaRozdzka(n) {
   const m = S.mag; wypelnijR(n); m.wsuwa = { n, t: .5 }; napis(m, ['Nowa różdżka', PDR.kosci ? 'Żywioł zmienisz przy stole' : 'Runę zmienisz przy ognisku'], 3.4); zapisz();
 }
@@ -26,7 +26,7 @@ function zamknijTablice() {
 }
 function odkryj(cicho) { const n = czynne().filter(R => !PDR.ksiega.includes(R.id)); if (!n.length) return 0; for (const R of n) PDR.ksiega.push(R.id); if (cicho) { if (!PDR.test) store.set('fig_ksiega', JSON.stringify(razemR(PDR.ksiega))); return 1; } /* w trakcie rzutów zapisuje się sama księga, bez stanu stołu */ swieza = n[0].id; dzw('dar'); zapisz(); return 1; }
 
-const im = (n, k = '') => `<img src="g/${n}.webp?v=217" alt="" decoding="sync"${k ? ` class="${k}"` : ''}>`;
+const im = (n, k = '') => `<img src="g/${n}.webp?v=218" alt="" decoding="sync"${k ? ` class="${k}"` : ''}>`;
 function gniazdoHtml({ g: q, x, y }) {
   const o = otwarte(q), k = o ? co_w(q) : null, roz = q[0] === 'r', prz = q[0] === 'p', leci = leca[q] || trzyma && trzyma.leci && trzyma.g === q, p = poz(q), cel = o && wybrana && !kuznia && k !== wybrana, zl = cel && poWlozeniu(wybrana, q).length, re = roz && k && reR(+q[1]);
   if (prz && !o) return ''; const mozna = kuznia && o && p < NAJ;
@@ -50,13 +50,13 @@ function opisHtml() { // pod tabliczką: dotknięta runa, dotknięte miejsce alb
   }
   if (miejsce) {
     const g = miejsce, k = co_w(g), p = poz(g), t = g[0]; if (!k) return ['karta_o', `<b>${nazwaG(g)}</b><p>Wybierz runę z sakwy</p>`];
-    const R = t === 'r' && reR(+g[1]), Z = t === 'r' && !R && zajetaR(+g[1]), gesto = t === 'r' && (R ? p > 0 : 1 + !!p + new Set(obokR(+g[1])).size > 2) /* trzy i więcej: bez nazw, żeby opis zmieścił się w dwóch liniach */, l = R ? [wierszO('re_' + R.id, R.nazwa, p ? R.opisU : R.opis)] : t === 'r' ? [wierszO('gl_' + k, gesto ? '' : W[k].nazwa, W[k].opis, 'rozdz'), ...(p ? [wierszO(`u_${k}${U[k][p - 1].o}`, gesto ? '' : U[k][p - 1].nazwa, U[k][p - 1].opis)] : [])] : [wierszO('ru_' + k, W[k].nazwa, t === 'm' ? OBOK[k] : OPISP[k][+g[1]], t === 'p' ? 'guz' + g[1] : '')];
+    const R = t === 'r' && reR(+g[1]), gesto = t === 'r' && (R ? p > 0 : 1 + !!p + new Set(obokR(+g[1])).size > 2) /* trzy i więcej: bez nazw, żeby opis zmieścił się w dwóch liniach */, l = R ? [wierszO('re_' + R.id, R.nazwa, p ? R.opisU : R.opis)] : t === 'r' ? [wierszO('gl_' + k, gesto ? '' : W[k].nazwa, W[k].opis, 'rozdz'), ...(p ? [wierszO(`u_${k}${U[k][p - 1].o}`, gesto ? '' : U[k][p - 1].nazwa, U[k][p - 1].opis)] : [])] : [wierszO('ru_' + k, W[k].nazwa, t === 'm' ? OBOK[k] : OPISP[k][+g[1]], t === 'p' ? 'guz' + g[1] : '')];
     const ob = t === 'r' && !R ? obokR(+g[1]) : [], sam = R ? ' sam combo' : !p && ob.length ? ' sam' : ''; // bez reakcji widać, co różdżce dają runy obok
     for (const q of new Set(ob)) { const x2 = licz(ob, q) > 1 ? '<u> ×2</u>' : ''; l.push(wierszO('ru_' + q, gesto ? '' : W[q].nazwa + x2, gesto ? `<span>${OBOK[q]}${x2}</span>` : OBOK[q])); }
-    return ['karta_o', `${Z ? `<b class="zaj"><span>${Z.nazwa}</span> <small>już w innej różdżce</small>` : `<b>${nazwaG(g)}, <small>${'poziom ' + (p + 1)}</small>`}</b><div class="opr${sam}">${l.join('')}</div>`];
+    return ['karta_o', `<b>${nazwaG(g)}, <small>${'poziom ' + (p + 1)}</small></b><div class="opr${sam}">${l.join('')}</div>`];
   }
   const l = [1, 0, 2].map(i => reR(i)).filter(Boolean), cz = czysta(); if (cz) l.unshift({ id: null, nazwa: 'Czysta magia', k: cz });
-  if (l.length) return ['reak', l.map((R, n) => `<button data-re="${R.id || ''}" class="${R.id && R.id === swieza ? 'nowa' : ''}"><i><u class="${ruszaR(R.id)}" style="--n:${n};--ob:url(g/${R.id ? 're_' + R.id : 'gl_' + R.k}.webp?v=217)">${im(R.id ? 're_' + R.id : 'gl_' + R.k)}</u></i><span>${R.nazwa}</span></button>`).join('')];
+  if (l.length) return ['reak', l.map((R, n) => `<button data-re="${R.id || ''}" class="${R.id && R.id === swieza ? 'nowa' : ''}"><i><u class="${ruszaR(R.id)}" style="--n:${n};--ob:url(g/${R.id ? 're_' + R.id : 'gl_' + R.k}.webp?v=218)">${im(R.id ? 're_' + R.id : 'gl_' + R.k)}</u></i><span>${R.nazwa}</span></button>`).join('')];
   if (doUlozenia().length) return ['proba', ''];
   return ['proba', PDR.ob && !PDR.m.slice(0, PDR.ob).some(Boolean) ? '<p>Runa obok wzmacnia sąsiednie różdżki</p>' : '']; // podpowiedź znika, gdy obok leży już jakaś runa
 }
@@ -67,9 +67,9 @@ function rysTablice() {
   $('torba').innerHTML = RUNY.map(r => PDR.runy.includes(r) ? `<button class="wtorbie ${r === wybrana ? 'jest' : ''} ${miejsce && co_w(miejsce) !== r && poWlozeniu(r, miejsce).length ? 'do' : ''}" data-r="${r}" aria-label="${W[r].nazwa}" style="--kol:${W[r].kol}">${im('ru_' + r)}</button>` : `<i class="wtorbie">${im('wieko_m')}</i>`).join('');
   const [kl, h] = opisHtml(), o = $('opisy'); o.className = kl; if (o.stare !== h) { o.innerHTML = o.stare = h; }
   $('w_droge').disabled = !!brakR; $('w_droge').textContent = brakR ? 'Włóż runę' : 'W drogę'; $('w_droge').classList.toggle('ciemny', ul); $('do_ulepszen').hidden = !ul; $('do_ulepszen').classList.toggle('trzeba', ul && musiUlepszyc() && !brakR); $('w_droge').hidden = musiUlepszyc() && !brakR;
-  $('do_kapelusza').hidden = !przyOgnisku || !PDR.kr; $('do_kapelusza').firstChild.src = `g/ki_${PDR.kap}.webp?v=217`; $('do_ksiegi').hidden = PDR.ob < 2; $('kasa3').textContent = S.ile; if (!Object.keys(leca).length) rysMagaT(); plyn(); if (kuznia) return rysKuznie();
+  $('do_kapelusza').hidden = !przyOgnisku || !PDR.kr; $('do_kapelusza').firstChild.src = `g/ki_${PDR.kap}.webp?v=218`; $('do_ksiegi').hidden = PDR.ob < 2; $('kasa3').textContent = S.ile; if (!Object.keys(leca).length) rysMagaT(); plyn(); if (kuznia) return rysKuznie();
   // gdy ktoś się zastanawia, duch runy sam pokazuje drogę z sakwy do pustego miejsca
-  const d = $('duch'), w = brakR || puste().find(g => g[0] !== 'r'); d.hidden = true; clearTimeout(rysTablice.c); if (w && !miejsce) rysTablice.c = setTimeout(() => { if (tryb !== 'tablica' || trzyma || kuznia) return; const k = wybrana || PDR.runy[PDR.runy.length - 1], a = document.querySelector(`#torba [data-r="${k}"]`), b = gn(w); if (!a || !b) return; const A = srEl(a), B = srEl(b); d.src = `g/ru_${k}.webp?v=217`; d.style.cssText = `left:${A.x}px;top:${A.y}px;--dx:${B.x - A.x}px;--dy:${B.y - A.y}px`; d.hidden = false; }, 5200);
+  const d = $('duch'), w = brakR || puste().find(g => g[0] !== 'r'); d.hidden = true; clearTimeout(rysTablice.c); if (w && !miejsce) rysTablice.c = setTimeout(() => { if (tryb !== 'tablica' || trzyma || kuznia) return; const k = wybrana || PDR.runy[PDR.runy.length - 1], a = document.querySelector(`#torba [data-r="${k}"]`), b = gn(w); if (!a || !b) return; const A = srEl(a), B = srEl(b); d.src = `g/ru_${k}.webp?v=218`; d.style.cssText = `left:${A.x}px;top:${A.y}px;--dx:${B.x - A.x}px;--dy:${B.y - A.y}px`; d.hidden = false; }, 5200);
 }
 
 /* ---------- ruch run: lot łukiem, zamiana miejscami i rozbłysk ---------- */
@@ -82,14 +82,14 @@ function lec(src, A, B, ms, luk, potem) {
   let raz = 0; const kon = () => { if (raz++) return; i.remove(); potem && potem(); }; i.animate(k, { duration: ms, fill: 'forwards' }).onfinish = kon; setTimeout(kon, ms + 150);
 }
 function rozblysk(e, kol, sila = 1) { // błysk, krąg i iskry w kolorze żywiołu
-  const c = srEl(e), d = document.createElement('div'); d.className = 'rozblysk'; d.style.cssText = `left:${c.x}px;top:${c.y}px;--kol:${kol};--r:${c.w * 1.5 * sila}px`; d.innerHTML = '<img src="g/blysk.webp?v=217" alt="" decoding="sync"><i></i>'; document.body.append(d);
+  const c = srEl(e), d = document.createElement('div'); d.className = 'rozblysk'; d.style.cssText = `left:${c.x}px;top:${c.y}px;--kol:${kol};--r:${c.w * 1.5 * sila}px`; d.innerHTML = '<img src="g/blysk.webp?v=218" alt="" decoding="sync"><i></i>'; document.body.append(d);
   for (let n = 0; n < 12; n++) { const s = document.createElement('s'), a = n / 12 * 2 * PI + random() * .5, r = c.w * (.6 + random() * .55) * sila; d.append(s); s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${cos(a) * r}px),calc(-50% + ${sin(a) * r}px)) scale(.9)`, opacity: 1, offset: .55 }, { transform: `translate(calc(-50% + ${cos(a) * r * 1.15}px),calc(-50% + ${sin(a) * r * 1.15 + 16}px)) scale(.1)`, opacity: 0 }], { duration: 420 + random() * 260, easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards' }); }
   setTimeout(() => d.remove(), 750);
 }
 function wylot(r, A, g, ms, luk) { // runa r leci do gniazda g albo (g = null) do torby
   const k = g || 'b' + r, nr = leca[k] = ++lotNr; return () => {
     const cel = () => g ? gn(g) : [...document.querySelectorAll(`#torba [data-r="${r}"]`)].pop(), e = cel(); if (!e) { delete leca[k]; return; }
-    lec(`g/ru_${r}.webp?v=217`, A, srEl(e, g ? g[0] === 'r' ? .5 : g[0] === 'p' ? .48 : .72 : 1), ms, luk, () => {
+    lec(`g/ru_${r}.webp?v=218`, A, srEl(e, g ? g[0] === 'r' ? .5 : g[0] === 'p' ? .48 : .72 : 1), ms, luk, () => {
       if (tryb !== 'tablica' || leca[k] !== nr) return; delete leca[k]; rysTablice(); const c = cel(); if (!c) return; c.classList.add('wpada'); if (!g) { dzw('stuk', .6); return; }
       rozblysk(c, W[r].kol, g[0] === 'r' ? 1 : .85); dzw(r === 'natura' ? 'pnacza' : r); dzw('stuk', 1.1); if (g[0] === 'r') $('mag_t').animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-58%) rotate(-5deg)' }, { transform: 'translate(-50%,-50%) rotate(4deg)' }, { transform: 'translate(-50%,-50%)' }], 420);
       if (!Object.keys(leca).length && odkryj()) rysTablice(); $('deska').animate([{ transform: 'none' }, { transform: 'translateY(4px) scale(.992)' }, { transform: 'none' }], 170);
@@ -117,56 +117,38 @@ function rysKuznie() {
 }
 function ulepszMiejsce() { // żar z ogniska leci do miejsca, a jego oprawa zmienia się w mosiądz, potem w złoto
   const g = miejsce; if (!g || ulepsza || poz(g) >= NAJ || !wolnoUlepszyc()) return; ulepsza = 1; PDR.mie[g] = poz(g) + 1; if (!PDR.ulO.includes(idOgniska())) PDR.ulO.push(idOgniska()); zapisz(); $('k_kup').disabled = true; dzw('ogien');
-  lec('g/gl_ogien.webp?v=217', srEl($('k_kup'), .2), srEl(gn(g), .5), 460, 50, () => { if (tryb !== 'tablica' || !kuznia) return; rysTablice(); const q = gn(g); if (q) { q.classList.add('wpada'); rozblysk(q, '#ffc24a', 1.35); } dzw('dar'); if (g[0] === 'r') blysnijRozdzke(+g[1]); setTimeout(() => { if (tryb === 'tablica' && kuznia) { if (PDR.okno) { ulepsza = 0; rysTablice(); } else zamknijKuznie(); } }, 1100); });
+  lec('g/gl_ogien.webp?v=218', srEl($('k_kup'), .2), srEl(gn(g), .5), 460, 50, () => { if (tryb !== 'tablica' || !kuznia) return; rysTablice(); const q = gn(g); if (q) { q.classList.add('wpada'); rozblysk(q, '#ffc24a', 1.35); } dzw('dar'); if (g[0] === 'r') blysnijRozdzke(+g[1]); setTimeout(() => { if (tryb === 'tablica' && kuznia) { if (PDR.okno) { ulepsza = 0; rysTablice(); } else zamknijKuznie(); } }, 1100); });
 }
 function ulozSam() { for (const { g } of GNIAZDA) if (otwarte(g) && !co_w(g) && PDR.runy.length) { const l = PDR.runy; PDR[g[0]][+g[1]] = g[0] === 'r' ? l.find(k => !PDR.r.includes(k)) || l[0] : l[(l.length - 1 - +g[1] + l.length) % l.length]; } } // testy: wolne miejsca biorą kolejne runy
 function ulepszSam() { const g = ['r0', 'r1', 'm0', 'r2', 'm1', 'm2', 'p0', 'p1'].filter(otwarte).sort((a, b) => poz(a) - poz(b))[0]; if (g && poz(g) < NAJ) PDR.mie[g] = poz(g) + 1; }
 
-/* ---------- okna wyboru: kapelusz, nowa runa, rzeczy, księga reakcji ---------- */
-let of_ = null; const DO_CZYTANIA = /ksiega|guzik/;
+/* ---------- okna wyboru: kapelusz, pierścień, księga comb ---------- */
+let of_ = null; const DO_CZYTANIA = /ksiega|guzik/, ksP = { o: null, y: 0 }; // ksP: przy tym samym stole księga otwiera się tam, gdzie się ją zostawiło
 function otworzOferte(co, potem, k) {
   of_ = { co, potem, k, wyb: null, l: [] }; if (co === 'kapelusz') { of_.l = ['', ...RUNY.filter(r => PDR.runy.includes(r))]; of_.wyb = PDR.kap || ''; }
-  tryb = 'oferta'; palec = null; ster.x = ster.y = 0; for (const q in klaw) klaw[q] = 0; if (co === 'wybor') of_.wyb = 'strzal'; $('oferta').hidden = false; dzw('karta'); rysOferte(1); $('wybierz').scrollTop = 0;
+  tryb = 'oferta'; palec = null; ster.x = ster.y = 0; for (const q in klaw) klaw[q] = 0; $('oferta').hidden = false; dzw('karta'); rysOferte(); $('wybierz').scrollTop = co === 'ksiega' && ksP.o === S.ogn ? ksP.y : 0;
 }
-function przepisHtml(R, zna, kl = '') { const m = k => zna || PDR.runy.includes(k); return `<div class="wi ${zna ? kl : 'nie'}"><i class="rozdz">${m(R.k) ? im('gl_' + R.k) : '?'}</i>${zna ? im('ru_' + R.a) + im('ru_' + R.b) + im('re_' + R.id, 'ef') : '<q>? ?</q><q class="ef">?</q>'}<p><b>${zna ? R.nazwa : 'Nieodkryta'}</b><span>${zna ? R.opis : m(R.k) ? 'ułóż inne runy' : 'brakuje runy'}</span></p></div>`; }
-function rysOferte(nowe) {
-  const { co, wyb, l, k } = of_, e = $('wybierz'), o = $('opis2'); e.className = co; $('oferta').className = 'of_' + co; $('oferta').querySelector('h1').textContent = { kapelusz: 'Wybierz kapelusz', ksiega: 'Księga reakcji', wybor: 'Jak użyć runy?', guzik: 'Nowy pierścień' }[co]; o.innerHTML = '';
+const okR = (n, r, k = '') => `<i class="${k}">${im(`gn_${n}1`)}${im((n === 'd' ? 'gl_' : 'zy_') + r)}</i>`; // żywioł w takiej samej oprawie jak na stole: d = różdżka, m = runa
+function przepisHtml(R, moz, kl = '') { // przepis czyta się obrazkami: różdżka + runa + runa = efekt; złoty wiersz jest guzikiem, który układa combo na stole
+  const t = moz ? 'button' : 'div'; return `<${t} class="wi ${kl}"${moz ? ` data-u="${R.id}"` : ''}><span class="rec">${okR('d', R.k, 'roz')}<s>+</s>${okR('m', R.a)}<s>+</s>${okR('m', R.b)}<s>=</s>${im('re_' + R.id, 'ef')}</span>${moz ? '<em>Ułóż</em>' : ''}<b>${R.nazwa}</b><q>${R.opis}</q></${t}>`;
+}
+function ulozZKsiegi(id) { wezOferte(); Stolik.uloz(id); } // księga się zamyka, a żywioły same wskakują na miejsca
+function rysOferte() {
+  const { co, wyb, l, k } = of_, e = $('wybierz'), o = $('opis2'); e.className = co; $('oferta').className = 'of_' + co; $('oferta').querySelector('h1').textContent = { kapelusz: 'Wybierz kapelusz', ksiega: 'Księga comb', guzik: 'Nowy pierścień' }[co]; o.innerHTML = '';
   if (co === 'kapelusz') { e.innerHTML = l.map(q => `<button role="radio" data-k="${q}" aria-checked="${q === wyb}" aria-label="${KAP[q].nazwa}">${im('ki_' + q)}</button>`).join(''); const K = KAP[wyb]; o.innerHTML = `<b>${K.nazwa}</b>${K.minus ? `<span class="plus">${K.plus}</span><span class="minus">${K.minus}</span>` : `<span>${K.plus}</span>`}`; }
-  if (co === 'ksiega') { const R_ = Object.values(REAKCJE), m = R_.filter(R => [R.k, R.a, R.b].every(q => PDR.runy.includes(q))); /* niczego nie trzeba odkrywać: widać każdy przepis, do którego są już wszystkie runy */ const z = Stolik.mozliwe(), t = R => z.includes(R.id); /* złote na górze: to da się teraz ułożyć */ e.innerHTML = [...m.filter(t), ...m.filter(R => !t(R))].map(R => przepisHtml(R, 1, t(R) ? 'moz' : z.length ? 'cien' : '')).join(''); o.innerHTML = m.length ? `<b>${m.length} z ${R_.length}</b>${z.length ? '<span>Złote są teraz możliwe</span>' : ''}` : '<span>Zdobądź więcej run, a pojawią się tu przepisy</span>'; }
-  if (co === 'wybor') { e.innerHTML = [['strzal', 'Nowy strzał', k.k, W[k.k].opis], ['moc', 'Dodatek do strzału', k.st, OBOK[k.k]]].map(([q, n, r, t]) => `<button role="radio" data-k="${q}" aria-checked="${q === wyb}"><canvas></canvas><b>${n}</b><span>${t}</span></button>`).join(''); podglady(k); }
+  if (co === 'ksiega') { const z = Kosci.mozliwe(), t = R => z.includes(R.id), m = Object.values(REAKCJE).filter(R => [R.k, R.a, R.b].every(q => PDR.runy.includes(q))); /* tylko comba z siedmiu żywiołów bohatera, a na górze złote, które da się teraz ułożyć */ e.innerHTML = [...m.filter(t), ...m.filter(R => !t(R))].map(R => przepisHtml(R, t(R), t(R) ? 'moz' : z.length ? 'cien' : '')).join(''); o.innerHTML = z.length ? '<span>Złote są teraz możliwe</span>' : ''; }
   if (co === 'guzik') e.innerHTML = `<div class="nowa_r" style="--kol:#ffd76a">${im('guz' + k)}<b>${k ? 'Pierścień ratunku' : 'Pierścień ataku'}</b></div><div class="per"><p>${k ? 'Dotknij go, gdy robi się gorąco.' : 'Dotknij go, a mag rzuci wielki czar.'}</p><p>${PDR.kosci ? 'Co dokładnie zrobi, zależy od żywiołu, który w niego włożysz.' : 'Co dokładnie zrobi, zależy od runy, którą w niego włożysz.'}</p></div>`;
-  $('wez').disabled = wyb === null && !DO_CZYTANIA.test(co); $('wez').textContent = { kapelusz: 'Zakładam', ksiega: 'Wróć', wybor: 'Wybieram', guzik: PDR.kosci ? 'Do stołu' : 'Włóż runę' }[co]; $('wez').classList.toggle('ciemny', co === 'ksiega');
-}
-/* Ruchome podglądy przy wyborze: mag strzela do dwóch kukieł, po lewej nową runą, po prawej starą z nową jako dodatkiem. */
-const miejsceMocy = z => { const w = [0, 1, 2].find(n => n < PDR.ob && !z.byl.m[n] && obokMiejsca(n).includes(z.i)); return w ?? ([0, 1, 2].find(n => n < PDR.ob && obokMiejsca(n).includes(z.i)) ?? 0); }, obokMiejsca = n => [0, 1, 2].filter(i => [[0, 1], [0, 2], [1, 2]][i].includes(n));
-function podglady(z) {
-  const c = [...$('wybierz').querySelectorAll('canvas')], t0 = performance.now(), dp = min(3, devicePixelRatio || 1); for (const q of c) { q.width = q.clientWidth * dp; q.height = q.clientHeight * dp; }
-  const kl = () => { if (tryb !== 'oferta' || !c[0].isConnected) return; const t = (performance.now() - t0) / 1000; c.forEach((q, n) => rysPodglad(q, n ? z.st : z.k, n ? z.k : null, t)); requestAnimationFrame(kl); }; kl();
-}
-function rysPodglad(c, k, dod, t) {
-  const g = c.getContext('2d'), w = 172, h = w * c.height / c.width, s = c.width / w, u = t % 1.7, nr = floor(t / 1.7) % 3, A = [102, h - 16], B = [146, h - 46], M_ = [34, h - 18], cz = [M_[0] + 24, M_[1] - 44], duch = k === 'natura'; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.scale(s, s);
-  const fg = (n, i, [x, y], q, a = 0) => { const F = FIG[n], b = F[3] * q; g.fillStyle = '#03040f88'; g.beginPath(); g.ellipse(x + 3, y + 3, F[2] * b * 1.08, F[2] * b * .5, 0, 0, 7); g.fill(); g.save(); g.translate(x, y); g.rotate(a); g.drawImage(i, -F[0] * b, -F[1] * b, i.width * b, i.height * b); g.restore(); };
-  const lot = duch ? .62 : .4, skok = !dod && k === 'piorun' || duch ? .22 : 0, po = u - lot, poB = skok ? po - skok : -1, mk = dod === 'piorun' ? 2 : 1, traf_ = p => p > 0 && p < .3 ? sin(p / .3 * PI) * .16 : 0;
-  const st = b => { const n = (nr + ((b ? poB : po) > 0 ? 1 : 0)) * mk; return b && !skok ? 0 : min(2, floor(n * .7)); }, kuk = (n, P, b) => { const p = b ? poB : po, q = st(b), v = V['kukla' + n + (q ? '_p' + q : '')]; if (!v) return; fg('kukla' + n, p > 0 && p < .07 ? v.b : v.n, P, .7, traf_(p)); };
-  kuk(3, B, 1); const pn = dod === 'natura' && po > 0 ? min(1, po * 5, (1.3 - po) * 5) : 0, r = FIG.kukla1[2] * FIG.kukla1[3] * .7 * 3.6; if (pn > 0) { g.globalAlpha = pn; g.drawImage(I.pnacza, A[0] - r / 2, A[1] - r * I.pnacza.height / I.pnacza.width * .55, r, r * I.pnacza.height / I.pnacza.width); g.globalAlpha = 1; }
-  kuk(1, A, 0); if (pn > 0) { const q = r * I.pnacza_p.height / I.pnacza_p.width; g.globalAlpha = pn; g.drawImage(I.pnacza_p, A[0] - r / 2, A[1] + r * .17 - q, r, q); g.globalAlpha = 1; }
-  const stare = PDR.r; PDR.r = stare.map((q, i) => i === of_.k.i ? k : q); const mg = magObraz().n; PDR.r = stare; fg('mag', mg, M_, .66, u < .12 ? -.07 * sin(u / .12 * PI) : 0);
-  const cel = [A[0], A[1] - 24], cB = [B[0], B[1] - 24]; let P = null, Z = null, f = 0; if (u < lot) { P = cz; Z = cel; f = u / lot; } else if (skok && poB < 0) { P = cel; Z = cB; f = po / skok; }
-  if (P) { if (duch) { const i = V.duszek1.n, b = FIG.duszek1[3] * .62, q = u < lot ? f * 3 : f, x = (P === cz ? M_[0] + 26 : A[0] - 16) + (Z[0] - 18 - (P === cz ? M_[0] + 26 : A[0] - 16)) * f, y = (P === cz ? M_[1] : A[1]) + ((Z === cel ? A[1] : B[1]) - (P === cz ? M_[1] : A[1])) * f - abs(sin(q * PI)) * 16; g.drawImage(i, x - FIG.duszek1[0] * b, y - FIG.duszek1[1] * b, i.width * b, i.height * b); }
-    else { const b = W[k], i = laz(b.img); if (i) { const kt = b.kl, sw = kt ? i.width / 3 : i.width, sh = kt ? i.height / 2 : i.height, n = kt ? floor(t * 14) % kt : 0, r = b.dl * .8; g.save(); g.translate(P[0] + (Z[0] - P[0]) * f, P[1] + (Z[1] - P[1]) * f); g.rotate(atan2(Z[1] - P[1], Z[0] - P[0])); g.drawImage(i, n % 3 * sw, floor(n / 3) * sh, sw, sh, -r * (b.gl || .5), -r * sh / sw / 2, r, r * sh / sw); g.restore(); } } }
-  if (W[k].wybuch && po > 0 && po < .42) { const f = po / .42, i = I['ogw' + (f < .14 ? 1 : f < .45 ? 2 : f < .72 ? 3 : 4)], q = 74; g.globalAlpha = f > .72 ? (1 - f) / .28 : 1; g.drawImage(i, A[0] - q / 2, A[1] - q * i.height / i.width * .68, q, q * i.height / i.width); g.globalAlpha = 1; }
-  if (dod && po > 0 && po < 1.2) { const i = I['ru_' + dod], q = 22 * min(1, po * 7); g.globalAlpha = min(1, (1.2 - po) * 4); g.drawImage(i, A[0] - q / 2, A[1] - 78 - q / 2, q, q); g.globalAlpha = 1; }
+  $('wez').disabled = wyb === null && !DO_CZYTANIA.test(co); $('wez').textContent = { kapelusz: 'Zakładam', ksiega: 'Wróć', guzik: PDR.kosci ? 'Do stołu' : 'Włóż runę' }[co]; $('wez').classList.toggle('ciemny', co === 'ksiega');
 }
 function wezOferte() {
-  const { co, wyb, potem } = of_, m = S.mag; if (!DO_CZYTANIA.test(co)) { if (wyb === null) return; const b = m.max;
-    if (co === 'kapelusz') { PDR.kap = wyb; dzw('karta'); bujnij(m, 9); } if (co === 'wybor') { if (wyb === 'moc') { const z = of_.k; PDR.r = [...z.byl.r]; PDR.m = [...z.byl.m]; PDR.m[miejsceMocy(z)] = z.k; m.co = {}; } dzw('dar'); } m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b)));
+  const { co, wyb, potem } = of_, m = S.mag; if (co === 'ksiega') { ksP.o = S.ogn; ksP.y = $('wybierz').scrollTop; } if (!DO_CZYTANIA.test(co)) { if (wyb === null) return; const b = m.max;
+    if (co === 'kapelusz') { PDR.kap = wyb; dzw('karta'); bujnij(m, 9); } m.max = pelnia(); m.hp = max(1, min(m.max, m.hp + max(0, m.max - b)));
     const id = S.ogn ? kluczM(S.ogn.p) : 0; if (S.ogn?.p.oferta === co && !PDR.dary.includes(id)) PDR.dary.push(id); } $('oferta').hidden = true; if (co !== 'ksiega') { zapisz(); zycie(); } potem();
 }
-function przyOgniuPdr(nowa = null) {
-  if (S.potem) return; const p = S.ogn.p, K = MIEJSCA[p.nr], ru = S.rzeczy.find(o => o.runa && o.p === p && !o.wlot && !o.nie); if (ru) return;
+function przyOgniuPdr() {
+  if (S.potem) return; const p = S.ogn.p, K = MIEJSCA[p.nr];
   const da = S.rzeczy.find(o => o.dar && o.p === p && !o.nie); if (da) { const n = da.dar === 'ratunek' ? 1 : 0; da.nie = 1; PDR.guz = max(PDR.guz, n + 1); nowe_g = 'p' + n; zapisz(); dzw('dar'); krag({ x: da.x, y: da.y }, 'blysk', 80, { d: .5 }); S.potem = { t: .5, f: () => otworzOferte('guzik', () => przyOgniuPdr(), n) }; return; } // kamień ataku albo ratunku leży przy ogniu
-  const nw = S.zalozona; if (nw && !nw.pyt && !PDR.kosci) { nw.pyt = 1; if (PDR.runy.length < 4 && nw.st) return otworzOferte('wybor', () => przyOgniuPdr(), nw); } // przy dwóch pierwszych runach dwa ruchome podglądy, potem zwykła tabliczka
-  const tab = () => { if (K.ob > PDR.ob) { PDR.ob = K.ob; nowe_g = 'm' + (K.ob - 1); } if (PDR.kosci) { if (K.lekcja === 1 && !PDR.okno && PDR.ulO.includes(kluczM(p))) return; /* przy pierwszym stole po rzutach nie ma już co układać */ Stolik.otworz(); S.zalozona = null; return; } const gz = nowe_g && nowe_g[0] === 'p' ? nowe_g : null; otworzTablice(1, nowa); const g0 = nw && ['r', 'm'].flatMap(q => [0, 1, 2].map(i => q + i)).find(q => co_w(q) === nw.k); S.zalozona = null; if (gz && !nowa || g0) { miejsce = gz || g0; rysTablice(); } };
+  const tab = () => { if (K.ob > PDR.ob) { PDR.ob = K.ob; nowe_g = 'm' + (K.ob - 1); } Stolik.otworz(); };
   if (K.oferta && !PDR.dary.includes(kluczM(p))) otworzOferte(K.oferta, tab); else tab();
 }
 function podepnijTablice() {
@@ -178,7 +160,7 @@ function podepnijTablice() {
   const dotknij = (g, r) => { swieza = null; if (kuznia) { if (g && !ulepsza) { miejsce = g; dzw('kulka'); } return rysTablice(); } if (g && g[0] === 'r' && co_w(g)) blysnijRozdzke(+g[1]);
     if (g) { if (wybrana) return wloz(wybrana, g); miejsce = miejsce === g ? null : g; } else if (r) { if (miejsce) return co_w(miejsce) === r ? (miejsce = null, wybrana = r, rysTablice()) : wloz(r, miejsce); wybrana = wybrana === r ? null : r; } dzw('kulka'); rysTablice(); };
   t.addEventListener('pointerdown', e => { const z = e.target.closest('button.wtorbie,.gniazdo'); if (!z) { if (!e.target.closest('button') && (wybrana || miejsce) && !ulepsza) { wybrana = miejsce = null; rysTablice(); } return; } if (z.disabled || trzyma) return; $('duch').hidden = true; const g = z.dataset.g, r = g ? co_w(g) : z.dataset.r; trzyma = { id: e.pointerId, r, g, x: e.clientX, y: e.clientY, leci: 0 }; try { t.setPointerCapture(e.pointerId); } catch (x) {} });
-  t.addEventListener('pointermove', e => { if (!trzyma || e.pointerId !== trzyma.id || !trzyma.r || kuznia) return; if (!trzyma.leci && hypot(e.clientX - trzyma.x, e.clientY - trzyma.y) > 9) { trzyma.leci = 1; wybrana = trzyma.r; miejsce = null; swieza = null; rysTablice(); cien.src = `g/ru_${trzyma.r}.webp?v=217`; cien.hidden = false; } if (trzyma.leci) { cien.style.left = e.clientX + 'px'; cien.style.top = e.clientY - 26 + 'px'; const n = cel(document.elementFromPoint(e.clientX, e.clientY - 26)) || null; if (n !== trzyma.nad) { gn(trzyma.nad)?.classList.remove('nad'); trzyma.nad = n; if (n) gn(n).classList.add('nad'); } } });
+  t.addEventListener('pointermove', e => { if (!trzyma || e.pointerId !== trzyma.id || !trzyma.r || kuznia) return; if (!trzyma.leci && hypot(e.clientX - trzyma.x, e.clientY - trzyma.y) > 9) { trzyma.leci = 1; wybrana = trzyma.r; miejsce = null; swieza = null; rysTablice(); cien.src = `g/ru_${trzyma.r}.webp?v=218`; cien.hidden = false; } if (trzyma.leci) { cien.style.left = e.clientX + 'px'; cien.style.top = e.clientY - 26 + 'px'; const n = cel(document.elementFromPoint(e.clientX, e.clientY - 26)) || null; if (n !== trzyma.nad) { gn(trzyma.nad)?.classList.remove('nad'); trzyma.nad = n; if (n) gn(n).classList.add('nad'); } } });
   t.addEventListener('pointerup', e => { if (!trzyma || e.pointerId !== trzyma.id) return; const { r, g, leci } = trzyma; trzyma = null; cien.hidden = true; if (!leci) return dotknij(g, r); wybrana = null; const c = cel(document.elementFromPoint(e.clientX, e.clientY - 26)) || cel(document.elementFromPoint(e.clientX, e.clientY)); if (c && c !== g) wloz(r, c, g || null, { x: e.clientX, y: e.clientY - 26, w: 70 }); else if (g && !c && r) zdejmij(g, { x: e.clientX, y: e.clientY - 26, w: 70 }); else rysTablice(); });
   t.addEventListener('click', e => { if (e.detail) return; const q = e.target.closest('button.wtorbie,.gniazdo'); if (q) dotknij(q.dataset.g, q.dataset.g ? co_w(q.dataset.g) : q.dataset.r); }); // klawiatura
   t.addEventListener('pointercancel', () => { trzyma = null; cien.hidden = true; wybrana = null; rysTablice(); });
@@ -200,7 +182,7 @@ function plyn() {
   }; plynie = requestAnimationFrame(kl);
 }
 function blysnijRozdzke(i) { // ta sama różdżka błyska na figurce pośrodku, żeby było wiadomo, która to ręka
-  const c = $('mag_t').getBoundingClientRect(), [bx, by, , sk] = FIG.mag, k = PDR.r[i], d = document.createElement('div'); d.className = 'rozblysk'; d.style.cssText = `left:${c.left + (bx + CZUB[i][0] / sk - MT[0]) / MT[2] * c.width}px;top:${c.top + (by - CZUB[i][1] / sk - MT[1]) / MT[2] * c.height}px;--kol:${k ? W[k].kol : '#ffd36a'};--r:${c.width * .42}px`; d.innerHTML = '<img src="g/blysk.webp?v=217" alt="" decoding="sync"><i></i>'; document.body.append(d); setTimeout(() => d.remove(), 600);
+  const c = $('mag_t').getBoundingClientRect(), [bx, by, , sk] = FIG.mag, k = PDR.r[i], d = document.createElement('div'); d.className = 'rozblysk'; d.style.cssText = `left:${c.left + (bx + CZUB[i][0] / sk - MT[0]) / MT[2] * c.width}px;top:${c.top + (by - CZUB[i][1] / sk - MT[1]) / MT[2] * c.height}px;--kol:${k ? W[k].kol : '#ffd36a'};--r:${c.width * .42}px`; d.innerHTML = '<img src="g/blysk.webp?v=218" alt="" decoding="sync"><i></i>'; document.body.append(d); setTimeout(() => d.remove(), 600);
 }
 function postawKukle() { // przy ogniu staje kukła: na niej od razu widać, co dało wzmocnienie
   const p = S.ogn && S.ogn.p, m = S.mag; if (!p || S.wrogowie.some(w => w.kukla)) return; let naj = null, ile = 1e9; for (let q = 0; q < 240; q++) { const k = random() * 2 * PI, r = los(105, 215), x = p.sr.x + cos(k) * r, y = p.sr.y + sin(k) * r * .72; if (![[0, 0], [30, 0], [-30, 0], [0, 22]].every(([a, b]) => wolno(x + a, y + b, 24)) || !wPolanie(p, { x, y }) || hypot(x - m.x, y - m.y) < 105 || y > m.y + 40 || y < p.sr.y - 100 || [p.we, p.wy].some(o => hypot(o.x - x, o.y - y) < 95) || S.rzeczy.some(o => o.gosc && hypot(o.x - x, o.y - y) < 105)) continue; const c = abs(hypot(x - m.x, y - m.y) - 170); if (c < ile) { ile = c; naj = [x, y]; } } // możliwie blisko maga, ale nie pod nogami

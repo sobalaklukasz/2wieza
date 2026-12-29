@@ -28,7 +28,7 @@ const Areny = (() => {
   const nazwa = (n, i) => 'ar_' + n + '_' + i, ma = n => !!(n && I['l_' + nazwa(n, 6)]), los_ = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
   /* ---------- wczytywanie: tylko te wyglądy, które są na tej mapie ---------- */
-  const ktore = nr => [...new Set((PDR && PDR.egz ? Egz.mapa(PDR) : KRAINY[nr].m).map(p => p.wyg).filter(Boolean))];
+  const ktore = nr => [...new Set((wlasnaMapa(PDR) || KRAINY[nr].m).map(p => p.wyg).filter(Boolean))];
   const obrazy = n => [...[0, 1, 2, 3, 4, 5, 6].map(i => nazwa(n, i)), ...new Set([WYG[n].dno, WYG[n].podl, NAK[n], ...(WYG[n].pl || [])].filter(Boolean))], pliki = nr => [...new Set(ktore(nr).flatMap(obrazy))];
   function cien_(im, plywa) { // miękki cień pod rzeczą: dolny kawałek jej kształtu, zmniejszony i rozciągnięty z powrotem
     const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 45; c.height = 22; if (plywa) return c; const h = im.height * .3;

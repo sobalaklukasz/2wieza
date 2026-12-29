@@ -40,11 +40,11 @@ const RZECZY = { // id: [nazwa, miejsce, rzadkość, efekty]
   ogniste: ['Ogniste buty', 'buty', 6, { slad: [1, 1.5, 2] }], cienia: ['Buty cienia', 'buty', 6, { niet: [2.5, 3.2, 4] }],
   zkaczka: ['Złota kaczka', 'szop', 6, { skok: [3, 4, 5], sila: [15, 20, 25] }], rozga: ['Różdżka szopa', 'szop', 6, { szCzar: [1.4, 1.1, .8] }],
 
-  // rzeczy na stół: nie nosi ich nikt, leżą przy kościach i zmniejszają udział losu
-  kubas: ['Obity kubek', 'stol', 2, { rzuty: [1, 2, 3] }], zapasfarb: ['Zapas farb', 'stol', 3, { farby: [1, 2, 3] }], kowadelko: ['Kowadełko', 'stol', 3, { mlot: [1, 2, 3] }],
-  gestafarba: ['Gęsta farba', 'stol', 4, { krople: [1, 2, 3] }], szkatulka: ['Szkatułka', 'stol', 4, { zywioly: [2, 3, 4] }],
-  szuler: ['Kubek szulera', 'stol', 5, { rzuty: [2, 3, 4], zywioly: [1, 2, 3] }], zkowadlo: ['Złote kowadło', 'stol', 5, { mlot: [2, 3, 4], rzuty: [1, 1, 2] }],
-  skrzyniafarb: ['Skrzynia farb', 'stol', 6, { farby: [2, 3, 3], krople: [1, 2, 3] }]
+  // rzeczy na stół: nie nosi ich nikt, leżą przy kościach i zmniejszają udział losu; kubki dają przerzuty, szkatułka większy wybór kości, farby takie same ścianki, a kowadła łączą różne żywioły; każda działa trochę inaczej
+  kubas: ['Obity kubek', 'stol', 2, { rzuty: [1, 2, 3] }], zapasfarb: ['Zapas farb', 'stol', 3, { scianki: [1, 2, 3] }], kowadelko: ['Kowadełko', 'stol', 3, { kow: [1, 2, 3] }],
+  gestafarba: ['Gęsta farba', 'stol', 4, { scianki: [1, 2, 2], rzuty: [1, 1, 2] }], szkatulka: ['Szkatułka', 'stol', 4, { wybor: [1, 2, 2], rzuty: [0, 0, 1] }],
+  szuler: ['Kubek szulera', 'stol', 5, { rzuty: [2, 3, 4], wybor: [1, 1, 2] }], zkowadlo: ['Złote kowadło', 'stol', 5, { kow: [2, 3, 4], rzuty: [1, 1, 2] }],
+  skrzyniafarb: ['Skrzynia farb', 'stol', 6, { scianki: [2, 3, 3], wybor: [1, 1, 2] }]
 };
 const lp = v => String(v).replace('.', ',');
 const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
@@ -53,7 +53,9 @@ const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
   boss: v => `czary +${v}% na bossa`, pelny: v => `czary +${v}% przy pełnym życiu`, ranny: v => `czary +${v}%, gdy mało życia`, bieg: v => `czary +${v}% w biegu`, stoj: v => `czary +${v}%, gdy mag stoi`, pierw: v => `pierwszy cios we wroga +${v}%`,
   skok: v => `czar skacze na ${v} ${v < 2 ? 'wroga' : 'wrogów'}`, drugi: v => `${v}% czarów leci podwójnie`, krew: v => `co ${v}. zabity wróg leczy`, powal: v => `po walce wraca ${v} ${v < 2 ? 'życie' : 'życia'}`, kocyk: v => `co ${v} walki wraca 1 życie`,
   blok: v => v < 2 ? 'pierwszy cios w walce nie boli' : `${v} pierwsze ciosy w walce nie bolą`, stop: v => `na starcie wrogowie stoją ${lp(v)} s`, niet: v => `po ciosie nic nie boli przez ${lp(v)} s`, szMon: v => `szop znajduje ${v} ${v < 5 ? 'monety' : 'monet'} po walce`,
-  farby: v => v < 2 ? '1 farba więcej' : `${v} farby więcej`, krople: v => `każda farba na ${v + 1} ścianki`, rzuty: v => v < 2 ? '1 rzut więcej' : `${v} rzuty więcej`, mlot: v => v < 2 ? '1 uderzenie młota więcej' : `${v} uderzenia młota więcej`, zywioly: v => v < 2 ? '1 żywioł więcej' : `${v} żywioły więcej`,
+  /* rzeczy na stół mówią, ile jest razem; r: zdanie krótsze, bo rzecz robi dwie rzeczy naraz albo kupiec mówi o następnej sztuce */
+  rzuty: (v, r) => r ? `${v} ${v < 2 ? 'przerzut' : v < 5 ? 'przerzuty' : 'przerzutów'}` : `przy stole przerzucasz kości ${v} ${v < 2 ? 'raz' : 'razy'}`, wybor: (v, r) => r ? `${v} kości do wyboru` : `po arenie wybierasz z ${v} kości`,
+  scianki: (v, r) => (r ? '' : 'nowe kości mają ') + (v < 5 ? `${v} takie same ścianki` : `${v} takich samych ścianek`), kow: (v, r) => (r ? '' : 'przy stole ') + `${v} ${v < 2 ? 'raz' : 'razy'} łączysz różne żywioły`,
   proca: v => `szop strzela co ${lp(v)} s`, bomba: v => `szop rzuca bombę co ${v} s`, piorun: v => `co ${lp(v)} s piorun bije wroga`, meteor: v => `co ${v} s spada meteor`,
   wyb: ['pokonani wybuchają', 'wybuch o 50% mocniejszy', 'wybuch 2 razy mocniejszy'], kolce: ['kto dotknie maga, obrywa', 'obrywa o połowę mocniej', 'obrywa 2 razy mocniej'], zar: ['wrogowie obok maga płoną', 'płoną o połowę mocniej', 'płoną 2 razy mocniej'],
   mroz: ['wrogowie obok maga zwalniają', 'zwalniają z daleka', 'zwalniają z bardzo daleka'], pchn: ['czary odpychają wrogów', 'odpychają mocniej', 'odpychają bardzo mocno'], trut: ['czary trują', 'trują o połowę mocniej', 'trują 2 razy mocniej'],
@@ -61,11 +63,12 @@ const EF = { // opis efektu: liczba albo trzy zdania na trzy poziomy
   slad: ['za magiem zostaje ogień', 'ogień parzy o połowę mocniej', 'ogień parzy 2 razy mocniej'], szCzar: ['szop też rzuca czary', 'szop czaruje częściej', 'szop czaruje bez przerwy']
 };
 const GDZIE = {}, POZR = {}, RZAD = {}; // miejsce, opisy trzech poziomów i rzadkość każdej rzeczy
-for (const [k, [, m, r, ef]] of Object.entries(RZECZY)) { GDZIE[k] = m; RZAD[k] = r; POZR[k] = [0, 1, 2].map(n => Object.entries(ef).map(([e, v]) => v[n] ? typeof EF[e] === 'function' ? EF[e](v[n]) : EF[e][n] : '').filter(Boolean).join(', ')); }
-for (const k of ['zapasfarb', 'skrzyniafarb']) { const f = RZECZY[k][3]; POZR[k] = Object.defineProperties([], Object.fromEntries([0, 1, 2].map(n => [n, { get: () => { const v = PDR && PDR.egz ? min(f.farby[n], 1 - egz('farby')) : f.farby[n]; return [v > 0 && EF.farby(v), f.krople && EF.krople(f.krople[n])].filter(Boolean).join(', '); } }]))); } // w Egzaminie słoików jest najwyżej 6
+const STOL = { rzuty: [1, 99], wybor: [3, 5], scianki: [3, 6], kow: [0, 99] }, naStole = (e, v) => max(0, min(STOL[e][1], STOL[e][0] + v + egz(e))); // ile tego jest bez żadnej rzeczy i ile może być najwięcej (to samo liczy kosci.js); razem z klątwą, postacią i wyzwaniem
+const opisSt = (k, n, krotko) => { const f = RZECZY[k][3], l = Object.keys(f).filter(e => f[e][n]); return l.map(e => EF[e](naStole(e, f[e][n]), krotko || l.length > 1)).join(', '); }, opisKr = (k, n) => GDZIE[k] === 'stol' ? opisSt(k, n, 1) : POZR[k][n]; // opisKr: do dopisku „Druga sztuka: …”
+for (const [k, [, m, r, ef]] of Object.entries(RZECZY)) { GDZIE[k] = m; RZAD[k] = r; if (m === 'stol') { POZR[k] = Object.defineProperties([], Object.fromEntries([0, 1, 2].map(n => [n, { get: () => opisSt(k, n) }]))); continue; } POZR[k] = [0, 1, 2].map(n => Object.entries(ef).map(([e, v]) => v[n] ? typeof EF[e] === 'function' ? EF[e](v[n]) : EF[e][n] : '').filter(Boolean).join(', ')); }
 const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: { tempo: 20 }, buty: { krok: 15 }, klepsydra: { guz: 30 }, bursztyn: { zycie: 2 } }; // te same rzeczy w szybkiej walce, bez poziomów
 const rz = e => { let s = 0; for (const k of przedmioty) s += PDR ? RZECZY[k]?.[3][e]?.[lvR(k) - 1] || 0 : SZYBKA[k]?.[e] || 0; if (PDR && PDR.egz && efE[e]) s = ODSTEP.includes(e) && s ? min(s, efE[e]) : s + efE[e]; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie
-const uzyteczna = k => { const e = RZECZY[k][3]; return !(PDR.egz && Object.keys(e).every(q => ODSTEP.includes(q) && efE[q] && efE[q] <= e[q][min(2, lvR(k))]) /* wyzwanie robi to samo i częściej */ || GDZIE[k] === 'kap' && PDR.egz && LYSI.includes(PDR.egz.p) || e.guz && !PDR.guz || (e.reak || e.reakZ) && (PDR.ob < 2 || egz('bezcomb')) || e.bieg && PDR.egz && PDR.egz.p === 'drzemislawa' || e.unik && rz('unik') >= 65 || GDZIE[k] === 'stol' && (!PDR.kosci || PDR.ob < 2) || e.zywioly && !e.rzuty && Stolik.zyw() >= min(7, PDR.runy.filter(r => !PDR.r.includes(r)).length) || e.mlot && !e.rzuty && !Stolik.kuc() || e.farby && !e.krople && Stolik.farb() > 5 || e.mlot && !(PDR.kr > 1 || PDR.egz && !egz('bezmlota') || PDR.okno)); }; // nie proponujemy tego, co jeszcze nic nie da
+const uzyteczna = k => { const e = RZECZY[k][3]; return !(PDR.egz && Object.keys(e).every(q => ODSTEP.includes(q) && efE[q] && efE[q] <= e[q][min(2, lvR(k))]) /* wyzwanie robi to samo i częściej */ || GDZIE[k] === 'kap' && PDR.egz && LYSI.includes(PDR.egz.p) || e.guz && !PDR.guz || (e.reak || e.reakZ) && (PDR.ob < 2 || egz('bezcomb')) || e.bieg && PDR.egz && PDR.egz.p === 'drzemislawa' || e.unik && rz('unik') >= 65 || GDZIE[k] === 'stol' && (!PDR.kosci || !Object.keys(e).some(q => { const n = lvR(k); return naStole(q, e[q][min(2, n)]) > naStole(q, n ? e[q][n - 1] : 0); })) /* gdy klątwa albo wyzwanie doszło już do granicy, następny poziom nic nie zmieni */); }; // nie proponujemy tego, co jeszcze nic nie da
 function losRzeczy(ile, bez = []) { // skrzynia: im dalsza kraina, tym rzadsze rzeczy
   const l = []; for (let i = 0; i < 40 && l.length < ile; i++) { const r = min(6, 1 + floor(random() * 3) + floor(KR() / 2)), k = losZ(Object.keys(RZECZY).filter(q => RZAD[q] === r && wolnaRzecz(q) && !T[q].minus && !l.includes(q) && !bez.includes(q))); if (k) l.push(k); } return l;
 }

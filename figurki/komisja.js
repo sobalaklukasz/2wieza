@@ -1,6 +1,6 @@
 'use strict';
-/* Egzamin przed komisją. Bieg to najwyżej dziesięć egzaminów, a ich liczba daje ocenę od 1 do 6+ (OCENY), która idzie do rankingu.
-   Jeden egzamin: komisja rzuca kośćmi (kraina, potwory, boss, rodzaj walki), gracz raz za darmo przerzuca dowolne z nich, układa runy przy stole, zarabia na dwóch arenach na czas, idzie do kupca i na bossa.
+/* Egzamin przed komisją. Bieg to dziesięć egzaminów, a ich liczba daje ocenę od 1 do 6+ (OCENY), która idzie do rankingu. Po dziesiątym jest świadectwo i można grać dalej bez końca (E.bk): każdy następny egzamin ma te same kości i coraz więcej życia.
+   Jeden egzamin: komisja rzuca kośćmi (kraina, potwory, boss, rodzaj walki), gracz raz za darmo przerzuca dowolne z nich, układa kości przy stole, zarabia na dwóch arenach na czas, idzie do kupca i na bossa.
    Na każdym następnym dochodzi jedna rzecz (NOWOSCI): kość potworów, bossów albo walki, złote ścianki, a na dwóch ostatnich najgorsze klątwy.
    Każda kość potworów ma na ściankach potwory z innej krainy, więc pięć pierwszych daje po jednym wrogu z każdej, a dalsze losują kolejne krainy. Ten sam potwór nie wypada dwa razy. Co wypadło, to przychodzi: układów jak w pokerze nie ma (autor je usunął).
    Tu są zasady, mapa i zegar areny, a ekrany są w egzamin.js. Wyzwanie dnia nie używa tego pliku i ma stare zasady. Ładuje się przed egzamin.js. */
@@ -32,7 +32,7 @@ const SZAL_E = [['Po 20 sekundach walki wrogowie wpadają w szał', 'After 20 se
 const BOSSY_E = [['Przychodzi o jednego bossa więcej', 'One more boss comes'], { bossy: 1 }]; // z dwiema kośćmi bossów to razem trzech naraz
 
 const Kom = (() => {
-  const ROSNIE_K = [.45, .85, 1.5, 2.4, 3.5, 5, 7, 9.5, 12.5, 16], ZYCIE_P = 2.3, ZYCIE_B = 4200, NARAZ = 13; // jak rośnie życie wrogów na kolejnych egzaminach; ile razy więcej życia niż w Podróży ma potwór na pierwszym; życie bossa; ilu wrogów może być naraz
+  const ROSNIE_K = [.45, .85, 1.5, 2.4, 3.5, 5, 7, 9.5, 12.5, 16], KROK_K = 3.5 /* o tyle rośnie po dziesiątym, tak samo jak na końcu listy */, ZYCIE_P = 2.3, ZYCIE_B = 4200, NARAZ = 13; // jak rośnie życie wrogów na kolejnych egzaminach; ile razy więcej życia niż w Podróży ma potwór na pierwszym; życie bossa; ilu wrogów może być naraz
   const los = (E, t) => Egz._.ziarno(E.z + '/' + t + E.f + '/' + (E.pr || 0)), tas = (l, R) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = floor(R() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, wez = (l, R) => l[floor(R() * l.length)];
   const ileN = (f, t) => NOWOSCI.slice(1, f + 1).filter(q => q === t).length, kosci = f => ({ w: 5 + ileN(f, 'wrog'), b: 1 + ileN(f, 'boss'), r: 1 + ileN(f, 'rodzaj') }), jest = s => !!(s && s.egz && s.egz.w === null);
   const klatwa = (k, n) => k === 4 && n === 3 ? SZAL_E : k === 4 && n === 1 ? BOSSY_E : KLATWY[k][n]; // dwie najgorsze klątwy mają tu inne liczby niż w wyzwaniu
@@ -56,12 +56,12 @@ const Kom = (() => {
 
   /* ---------- kolejny egzamin i poprawka ---------- */
   function poziom(s) { const E = s.egz; delete E.kop; delete E.rz; Object.assign(E, { ok: 0, wid: 0, prz: 0, obl: 0, nast: 0 }); s.nr = 0; E.kop = JSON.stringify(s); rzuc(s); } // kop: jak było przed tym egzaminem, do poprawki
-  function poprawka(s) { const E = s.egz, k = JSON.parse(E.kop); Object.assign(k.egz, { pop: (E.pop || 0) + 1, pr: (E.pr || 0) + 1, zs: Math.random().toString(36).slice(2), hp: null, zab: E.zab, czas: E.czas }); poziom(k); return k; } // ten sam egzamin od nowa, z nowym rzutem
+  function poprawka(s) { const E = s.egz, k = Kosci.stary(JSON.parse(E.kop)); Object.assign(k.egz, { pop: (E.pop || 0) + 1, pr: (E.pr || 0) + 1, zs: Math.random().toString(36).slice(2), hp: null, zab: E.zab, czas: E.czas }); poziom(k); return k; } // ten sam egzamin od nowa, z nowym rzutem
   const zdane = E => E.f + (E.nast ? 1 : 0);
 
   /* ---------- mapa: stół, dwie areny na czas, kupiec, boss ---------- */
   function mapa(s, ef) {
-    const E = s.egz, z = E.rz, R = los(E, 'mapa'), ros = ROSNIE_K[min(9, E.f)], ma_ = n => z.ro.includes(n), zyc = 1 + (ef.hp || 0) / 100, kal = z.kr === 1 ? 2 : 0; let l = z.wr.map((_, i) => potwor(z, i)); for (let i = ef.wrog || 0; i > 0; i--) l.push(goly(potwor(z, floor(R() * z.wr.length))));
+    const E = s.egz, z = E.rz, R = los(E, 'mapa'), ros = ROSNIE_K[E.f] || 16 + KROK_K * (E.f - 9), ma_ = n => z.ro.includes(n), zyc = 1 + (ef.hp || 0) / 100, kal = z.kr === 1 ? 2 : 0; let l = z.wr.map((_, i) => potwor(z, i)); for (let i = ef.wrog || 0; i > 0; i--) l.push(goly(potwor(z, floor(R() * z.wr.length))));
     if (ma_(0)) l = [...l, ...l]; if (ef.ile) l = l.flatMap(k => Array(Math.round(1 + ef.ile / 100)).fill(k)); if (ma_(5)) l = l.map(n => (/^[+*]/.test(n) ? '*' : '!') + goly(n)); const naraz = ma_(5) ? 1 : ma_(1) ? max(2, Math.ceil(l.length / 2)) : NARAZ, k = (ma_(0) ? .5 : 1) * (ma_(1) ? 2 : 1);
     const wyg = [E.f % 2 ? 'burza' : 'pien', 'bagno', 'smok', 'cmentarz', E.f % 2 ? 'przepasc' : 'gwiazdy'][z.kr], wyg2 = ma_(0) ? 'oboz' : E.f % 2 ? 'stol' : ''; // pierwsza arena wygląda jak kraina z kości, druga jak obóz (Horda), co drugi egzamin jak stół do gry, a boss jest zawsze w sali komisji
     const arena = wyg => { const fale = [], cz = Math.ceil(l.length / naraz), n = Math.ceil(l.length / cz); while (fale.length < 90) { const t = tas(l, R); for (let i = 0; i < t.length; i += n) fale.push(t.slice(i, i + n)); } return { c: 3, j: 5, wyg, fale, zapis: 1, czasA: CZAS_A, naraz: n, hpM: ZYCIE_P * ros * zyc * k, monM: k, kaluze: kal }; };

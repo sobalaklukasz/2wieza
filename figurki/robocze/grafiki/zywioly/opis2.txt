@@ -1,0 +1,24 @@
+Generate ONE image with the image generation tool (do not write code, do not edit files). Exactly one image, one try.
+IMPORTANT: call the image tool with num_last_images_to_include: 2, so that BOTH attached pictures are given to it as input images. Give it the whole description below word for word, do not shorten it.
+
+DESCRIPTION:
+One TALL portrait picture (2:3) with exactly eight separate hand-painted fantasy game icons: 4 rows x 2 columns, on a perfectly flat pure magenta #FF00FF background.
+Input image 1 is the APPROVED sheet of the same icon family (fire, water, nature; each element grows from left to right: small seed, normal, huge and wild). Match exactly its hand-painted look: rich realistic painted texture of the material, fine brushwork, dark uneven outline, light from the upper left, deep muted colours. NOT cartoon, NOT flat vector art, NOT smooth plastic.
+Input image 2 shows the game's present NORMAL icons of the four elements for this new sheet, from top to bottom: LIGHT (sun), DEATH (bird skull), STONE (rock with gold vein), WIND (whirlwind). The new icons must be made of exactly the same material, with the same colours and the same painted detail as these four, as if the same painter painted them the same day.
+For each element paint two icons: LEFT column = its small young seed, RIGHT column = its huge, wild, mightiest form (do not paint the normal form itself).
+The left icons are small and simple: about 40 percent of the size of the right ones, one simple shape, readable even at 24 pixels. The right icons are big and fill their cell.
+
+Row 1, LIGHT, golden orange faceted sun:
+ left: a tiny young sun, a round golden ball with eight short stubby triangular rays.
+ right: a mighty blazing sun, the same round golden faceted ball in the middle, around it a double crown of long sharp golden rays mixed with wild curling tongues of solid orange and gold fire, almost round silhouette.
+Row 2, DEATH, old cracked ivory bird skull seen from the side like in image 2:
+ left: one tiny simple bird skull with a short beak and one big round dark eye socket.
+ right: a huge raven skull of the same ivory bone with the same long hooked beak, two big curved dark horns, and wild flames of cold emerald green fire rising from the back of the skull and burning in the eye sockets; the flames are solid painted tongues with dark edges.
+Row 3, STONE, grey-brown rough rock with golden veins:
+ left: one small roundish brown pebble with one short golden vein across it.
+ right: a gigantic wild rock massif with many sharp jagged peaks, wide branching veins of shining gold running all over it and a few golden crystals breaking out of the cracks.
+Row 4, WIND, white and pale blue-grey twisted ribbons of air:
+ left: one small single curl of wind, a simple thick spiral of the same white and pale blue-grey ribbon, with one tiny green leaf.
+ right: a huge raging tornado of the same twisted ribbons, very wide at the top, with extra gusts curling out to both sides, a few small stones and green leaves whirling right next to it.
+
+Rules: solid objects, crisp clean edges with a thin dark outline. No glow, no haze, no light rays, no shadow on the background, nothing semi-transparent. The background between the icons and inside every gap is plain flat #FF00FF. Wide empty gaps: no icon touches another icon or the picture's edge, all icons fully visible. No pink, magenta or purple in the icons. No text, letters, numbers, frames or grid lines. For children: no blood, nothing gruesome. Colours as deep and muted as in the input images, not brighter and not more saturated.

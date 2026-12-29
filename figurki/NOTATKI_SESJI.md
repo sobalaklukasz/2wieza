@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v217**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v218**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,7 +10,8 @@ Stan na 2026-12-29, na stronie jest **v217**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Stół zabiera build** (autor, 2026-12-29: „postać podchodzi do stołu i traci robiony build bo postać zrzuca runy. I na nowo trzeba się budować i ta część jest problematyczna i powtarzalna. Nie zmieniaj core czyli różdżek i run wspierających”). Prosił o analizę i pomysły, nic nie jest wdrożone. Pomiar (symulacja `robocze/sim_build.mjs`, 250 biegów po 10 stołów): przy najlepszym układzie z rzutu zostaje 55% dawnych comb, a co trzeci stół kasuje wszystkie; kto trzyma się swojego builda, zachowuje 83%, ale kończy z 2,1 comba zamiast 2,5. Szkic trzech pomysłów: `robocze/makiety/stol_pomysly.png` (1 dobre kichnięcie: runy zostają, mag wykichuje trzy nowe i bierze się jedną, taka sama na taką samą daje mocniejszą; 2 podwójne runy; 3 ogród run). Potem autor poprosił o makiety i więcej pomysłów (2026-12-29); dwanaście makiet jest w `robocze/makiety/stol_makiety_1-4.jpg`, `_5-8.jpg`, `_9-12.jpg`: 1 dobre kichnięcie, 2 podwójne runy, 3 ogród run, 4 stary czy nowy, 5 zaraźliwe runy, 6 bez stołu (runy z potworów), 7 każdy stół inny, 8 dwa buildy naraz (zmieniane guzikiem w walce), 9 naszywki na szacie (stare combo działa co jakiś czas samo), 10 szop bierze stary build, 11 łap runy (po kichnięciu latają po polanie), 12 wybierz cel (brakujące runy wypadają z potworów). Sprawdzony i odrzucony kręcący się krąg run: przy trzech różnych runach żaden zestaw nie daje comba w każdym ustawieniu. Polecony był 1. Autor poprosił potem (2026-12-29) o rozwiązanie całościowe: „bardziej holistyczne rozwiązanie, które też będzie zawierało mechanikę zmian różdżek. I chciałbym, żeby było jasne dla gracza, jak ulepszyć broń, tak jak w Brotato się merguje, tak chcę mieć analogiczny system ulepszeń. Ale może być inny”. Makiety: `robocze/makiety/stol_system_A.jpg` i `stol_system_B-E.jpg`. **A (polecony), siła zostaje w różdżce**: po każdej walce mag bierze jeden z trzech żywiołów, które leżą na arenie; przy stole kładzie zebrane na krąg; taki sam żywioł wzmacnia miejsce (żelazna rama, złota, złota z klejnotami; na drugi poziom jeden taki sam, na trzeci dwa), inny zamienia różdżkę albo runę, rama zostaje, a stary żywioł wraca na tackę; stuknięcie różdżki pokazuje jej trzy siły i ile brakuje. Znikają malowanie, rzuty i osobny młot. B: torba jak w Brotato (siłę nosi żywioł). C: ewolucja (najmocniejsza różdżka z combo zostaje combem na zawsze i oddaje runy). D: stragan z różdżkami za monety. E: dwie różdżki w jedną. Symulacja `robocze/sim_laczenie.mjs` (60 biegów po 30 walk, ostrożny gracz, nie prawdziwa gra): przy 10 żywiołach A kończy z 2,9 comba na 3 i około 7 zmianami różdżek, B z 1,7 comba. Autor poszedł w stronę B i poprosił o makietę (2026-12-29): „gracz ma trochę jak torbę, w której przechowuje wszystkie żywioły i można je mergować i wtedy gracz wybiera, czy chce najmocniejsze losowe układy czy combo, ale mała szansa, że (…) ulepszone. Tylko jak można by pokazać, że żywioł jest ulepszony”. Makiety: `robocze/makiety/stol_torba.jpg` (T1 torba i łączenie, T2 guzik „Najmocniejsze”, T3 księga z combami, które da się złożyć z torby, T4 trzy comba ze słabszych żywiołów) i `stol_ulepszony_zywiol.jpg` (U1 lepsza rama, U2 klejnoty, U3 żywioł dorasta, U4 więcej sztuk, U5 kolor tła, U6 rama i wzrost, polecony). Obrazek próbny do U3 i U6: `zywiol_dorasta.webp` (ogień, woda, natura w trzech postaciach); brakuje siedmiu pozostałych żywiołów w postaci pierwszej i trzeciej. Symulacja `robocze/sim_torba.mjs` (40 biegów po 30 walk): najmocniejszy układ i trzy comba wychodzą prawie tak samo silne, najlepiej idzie temu, kto miesza. W torbie zostaje wtedy zwykle do 7 żywiołów, a miejsc jest 15. Odpowiedź autora (2026-12-29): „U1 albo u6, ale ta [torba] do mergowania źle wygląda, spróbuj innych makiet na to”. Czyli ulepszenie pokazuje rama (U1) albo rama i wzrost (U6), a fioletowa torba odpada. Nowe makiety samego miejsca na żywioły i łączenia: `robocze/makiety/stol_laczenie.jpg` (M1 półka na trzy siły: im wyżej, tym mocniejszy, polecona; M2 piec na kurzych nogach; M3 kociołek szopa; M4 pień z żarem; M5 każdy żywioł ma swoje miejsce i strzałkę do łączenia; M6 żywioły luzem na suknie). Obrazki pieca, kociołka i pnia są z zapasów (`robocze/obrazy/pomysly_na_oboz`), półka to `pudlo.webp`. Brakujące obrazki do U6 (14) da się namalować na około trzech arkuszach. Potem autor poprosił (2026-12-29): „Opisz teraz holistycznie sposób i pokaż na makietach, jak by działało to zbieranie nowych run, mergowanie ich i wkładanie do gniazd. Czy można połączyć to z rzutami kośćmi?”. Odpowiedź: tak. Cała pętla krok po kroku jest w `robocze/makiety/stol_petla_1-4.jpg` i `stol_petla_5-8.jpg` (na półce M1): po każdej arenie bierze się jedną z trzech kości (połowa ścianek to jej główny żywioł), kości czekają w kubku, przy stole rzuca się wszystkimi i raz za darmo przerzuca wybrane, dwie takie same ścianki od razu łączą się w mocniejszy żywioł, reszta trafia na półkę, tam łączy się dalej i wkłada do gniazd, a wyjęty żywioł wraca na półkę. Jedna zasada wszędzie: dwa takie same robią mocniejszy. Rzut daje nowe żywioły, a nie zmienia tych w gniazdach, więc stół nie zabiera już builda. Odpadają wtedy: malowanie ścianek, młot szopa, zrzucanie run; 8 rzeczy na stół z kośćmi potrzebuje nowych działań. Inne wersje i dodatki: `stol_petla_inne.jpg` (A bez kości, B własne kości i farby, C klejnot przy łączeniu, D złota kość od bossa). Symulacja `robocze/sim_petla.mjs` (60 biegów po 10 stołów, 3 areny na stół): bez kości, z kośćmi z aren i z farbami siła wychodzi taka sama, w 43% rzutów trafia się para, a 95% stołów coś poprawia. **Autor wybrał drogę z kośćmi** (2026-12-29): „Po kroku 3 kostki się otwierają i siedzą w nich te żywioły, ten żywioł wpada na półkę. Na półce można te same ze sobą połączyć drag dropem i jest animacja i pojawia się lepsza. To umożliwi używanie wszędzie takich samych różdżek, jak się chce, i to jest ok. Dodatkowo z bossów wypada złota kostka, z której wypada ulepszony żywioł. Czy widzisz jakieś problemy z tym?”. Czyli: nic nie łączy się samo w rzucie, łączy gracz na półce (M1). Sprawdzone: (a) trzy takie same różdżki działają w walce bez błędów i biją 2,8–3,8 raza mocniej niż jedna (`robocze/boty/takie_same.mjs`); (b) to samo combo działa tylko w pierwszej z różdżek (`reakcjeU` w `reakcje.js`), a nowy stół nic o tym nie mówi, trzeba to pokazać; (c) przy kości z każdej areny pierwsza różdżka ma trzecią siłę już około drugiego stołu, a od połowy Podróży prawie wszystko jest na najwyższej (`robocze/sim_podroz.mjs`, 30 dróg według prawdziwej kolejności żywiołów); przy jednej kości na stół w lesie i dwóch później siła rośnie równo do końca; (d) po ostatnim bossie Podróży i ostatniego egzaminu nie ma już stołu, więc złota kość na nic się nie przyda; (e) prawie wszystkie rzeczy na stół (farby, kowadła) stracą sens; (f) pierwszy stół Egzaminu potrzebuje kości na start. Czekamy na zgodę autora na wdrożenie z tymi poprawkami.
+1. **Środkowy slot między runami i różdżkami jako umiejętność aktywna** (autor, 2026-12-29: „jakby po środku run i różdżek był specjalny slot, do którego doprowadzone są żywioły z każdej runy i on byłby umiejętnością aktywną”). Tylko analiza i makiety, nic nie jest wdrożone: `robocze/makiety/srodek_krok_po_kroku.jpg`, `srodek_inne.jpg`, pomiar `robocze/sim_srodek.mjs`. Polecane: trzy runy wlewają swój żywioł do środka, a jeden guzik wypuszcza wszystkie naraz; takie same łączą się w jeden większy czar; ładuje się sam mniej więcej co 12 s. Dawne przyciski ataku miały wrócić „w innym miejscu niż stół”, więc autor musi to potwierdzić.
+   **Ekran ze statystykami maga** (autor, tego samego dnia): makiety i propozycja statystyk w `robocze/makiety/statystyki_*.jpg`, też bez wdrożenia.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
@@ -25,7 +26,7 @@ Stan na 2026-12-29, na stronie jest **v217**. Dokument jest dla kolejnej sesji n
 - dziesięć nowych wyglądów aren (v202), nie były oglądane na iPhonie;
 - czterej nowi magowie (Żarosław, Sztormir, Neonidas, Rąbisław): umiejętności, spadające drzewo, disco;
 - twarze Drzemisławy, Blefomira, Pechosława, Zmarzliny i Dukaty, trzecia wersja;
-- szop z młotem w łapach, kamienne kości klątwy z ikonkami, wir wiatru tylko na podłodze;
+- kamienne kości klątwy z ikonkami, wir wiatru tylko na podłodze;
 - stałe klątwy w 50 wyzwaniach: dobrane na oko, trudność niezmierzona.
 
 **Odłożone**
@@ -37,6 +38,21 @@ Stan na 2026-12-29, na stronie jest **v217**. Dokument jest dla kolejnej sesji n
 Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 
 **Uwaga do pomiarów sprzed v198**: spowalnianie wrogów (pierścień Zmarzliny, Nagrobki, Wrzątek, Zatruty sopel, Łyżwy) prawie nie działało (`wolny` zaczynało od NaN), szybsze czary nie przyspieszały 9 comb, a sześć wyzwań dnia nie miało efektu bez kupionej rzeczy. Stare liczby pokazują je za słabo, a Lunettę za mocno (nie miała wady). Bot `robocze/boty/egz.js` liczy też darmowy pierwszy rzut i za wcześnie widzi żywioły pod stołem.
+
+## 1a. Nowy stół, półka i kości z aren (v218, decyzje autora z 2026-12-29)
+
+Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żywioł wpada na półkę. Na półce można te same ze sobą połączyć drag dropem i jest animacja i pojawia się lepsza. To umożliwi używanie wszędzie takich samych różdżek i to jest ok. Dodatkowo z bossów wypada złota kostka, z której wypada ulepszony żywioł”. Potem: „Niech będzie 7 żywiołów od początku, a każdy bohater po prostu nie ma 3 run w ogóle. Zrób takie comba, żeby działały też wielokrotnie. Po ostatnim bossie daj możliwość grania endless. Start egzaminu: przed stołem tylko jedna kość. Nie dawaj możliwości rozłączania run”.
+
+- Trzy żywioły, których bohater nie ma: tablica `BRAK` w `kosci.js` (mój wybór, dobrany tak, żeby każdemu zostało co najmniej 9 comb i żeby każda startowa różdżka miała swoje).
+- Po każdej arenie gracz bierze jedną kość z trzech (`zdobycz.js`), z bossa wypada jedna złota. Przy stole lecą wszystkie, raz za darmo można przerzucić dowolne, kości się otwierają, a żywioły wskakują na półkę (`stol.js`, `kostka.js`, zasady w `kosci.js`).
+- Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), na półce albo w gnieździe. Nic nie łączy się samo i **niczego się nie rozłącza** (autor odrzucił rozłączanie). Układ w gniazdach zostaje na zawsze, mag nie kicha już przy stole. Nie ma malowania ścianek ani młota.
+- Obrazek żywiołu rośnie z siłą (wersja U6 z makiet): `zw_<żywioł>1` zalążek, `zy_<żywioł>` zwykły, `zw_<żywioł>3` wielki. Autor odrzucił fioletową torbę, dlatego jest półka.
+- To samo combo może działać w kilku różdżkach naraz. Każda czaruje osobno: dwa takie same dają razem 1,7–2 razy tyle co jedno, trzy 2,6–3 razy (pomiar `robocze/boty/comba_razy.mjs`), więc żadnego z 20 comb nie trzeba było usuwać. `SILA_C` w `reakcje.js` to zmierzona siła comb, korzysta z niej guzik „Najmocniejsze”.
+- Połączenie dotyczy też tego, co już leży w gnieździe: mocniejszy żywioł zawsze wraca do gniazda, więc nigdzie nie zostaje pusta różdżka. Ruch palca krótszy niż 26 punktów to stuknięcie, a nie łączenie.
+- Rzuty w Podróży idą z ziarna biegu (`PDR.kosci.z`), tak jak w Egzaminie, więc odświeżenie strony nie daje nowego rzutu.
+- **Granie bez końca:** po ostatnim bossie Podróży główny guzik to „Gram dalej” (`dalej.js`, `PDR.dal`). Krainy idą w kółko od szóstej, każda ma 7 miejsc: stół, trzy areny, kupiec, stół, boss; co trzecia (8, 11, 14…) ma dwóch bossów. Śmierć kończy bieg, zostaje rekord, a skończona Podróż leży dalej w zapisie. **Egzamin** po dziesiątym daje świadectwo z „Gram dalej”: ocena 6+ jest już w rankingu, a bieg trwa (`egz.bk`), i poprawia swój wpis zamiast dodawać drugi.
+- **Rzeczy na stół** znaczą teraz co innego: kubki dają przerzuty, farby więcej takich samych ścianek na nowych kościach, szkatułka większy wybór kości, a kowadło pozwala połączyć dwa różne żywioły. Zmieniły się też cztery klątwy i siedem wyzwań dnia. To wybory przy wdrażaniu, autor ich jeszcze nie widział.
+- **Boty, które grają całą grę bez okna** (`robocze/boty/`): `cala_podroz.mjs`, `caly_egzamin.mjs`, `bez_konca.mjs`. Po większej zmianie puścić wszystkie trzy.
 
 ## 2. Jak pracować z autorem
 
@@ -52,8 +68,7 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 
 - **Trzy różdżki i trzy kości run między nimi.** Różdżka daje tylko rodzaj pocisku, efekty (podpalanie, mróz, leczenie, odpychanie) daje wyłącznie runa obok.
 - **Combo** = żywioł w różdżce i dwie konkretne runy obok. Każda różdżka ma 2 comba (razem 20), każde z własną mechaniką, około 1,5 raza mocniejsze od zwykłej różdżki.
-- **Stół z kośćmi** zastąpił ognisko, kowadło i tabliczkę run. Etapy: malowanie ścianek, rzuty kubkiem, młot szopa, układanie różdżek. Pierwsze stoły uczą po jednej rzeczy (`lekcja` w `krainy.js`).
-- **Młot szopa** („chwytaj chwilę”): zawsze jedno darmowe uderzenie na stół. Runa potrzebuje 1 uderzenia na 1. poziom i 2 na 2., różdżka 2 i 3.
+- **Stół z kośćmi**: rzut wszystkimi kośćmi z kubka, jeden darmowy przerzut, kości się otwierają, żywioły wskakują na półkę, dwa takie same łączy się palcem, a potem wkłada do różdżek i run (rozdział 1a). Do v217 malowało się ścianki i biło młotem; tego już nie ma.
 - **Siedmiu kupców** w losowej kolejności, każdy ze swoją minigrą. Złoto płaci za grę, w grze zbiera się żetony, za żetony bierze się rzeczy z półki. Druga i trzecia sztuka podnosi poziom rzeczy.
 - **Rzeczy**: 60 do noszenia (6 rzadkości) i 8 na stół z kośćmi.
 - **Bossowie** od połowy życia wchodzą w drugą fazę: chodzą o 30% szybciej i mają dodatkowy atak.
@@ -92,13 +107,12 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Umiejętność Sztormira wynika z łysej głowy: rude włosy zamieniają się w pomocnika. Dawny rozpęd od chodzenia autor odrzucił (2026-12-28).
 - Twarze magów są kreskówkowe, nigdy fotograficzne (autor, 2026-12-29, od v213): Żarosław w wersji C (kapelusz naciągnięty na oczy, wielka broda, nos w kolorze skóry, nie czerwony), Sztormir w wersji A z wyraźnym nosem, Neonidas i Rąbisław podobną kreską: Neonidas w wersji B (wybór autora, od v215: ściągnięte brwi, podkręcony wąs, szeroki uśmiech), Rąbisław w wersji A. Główny mag ma w Egzaminie opis „Zaraził kichaniem innych magów” (życzenie autora).
 - Twarz Rąbisława ma być malowana, nie fotograficzna; głowa Sztormira ma naturalny kształt, nie „żarówkę” (2026-12-28).
-- Farb przy malowaniu jest tyle, ile zdobytych run, minus 2, i nigdy więcej niż 6, także z rzeczami od kupców; w Egzaminie 5 (2026-12-28, `ILE_F` w `stol.js`). Klątwy i wyzwania odejmują albo dodają farby od tej liczby. „Zapas farb” nie jest proponowany, gdy słoików jest już 6.
-- W księdze reakcji zaznaczone są wszystkie comba, które da się teraz ułożyć z kości i różdżek na stole: złoty pergamin na górze listy, reszta w cieniu (2026-12-28, `mozliwe` w `stol.js`). Przy malowaniu liczą się wszystkie ścianki kości, przy rzutach kości, które leżą, a przy układaniu także żywioły pod stołem.
-- Gracz nie musi robić pierwszego możliwego comba (2026-12-28): stół z drugą kością tylko je podpowiada, a rzuty i układanie można zawsze pominąć.
+- (Do v217 były farby: tyle, ile run, minus 2, najwyżej 6. Od v218 nie ma malowania.)
+- W księdze comb zaznaczone są wszystkie comba, które da się teraz ułożyć z żywiołów w gniazdach i na półce: złoty pergamin na górze listy, reszta w cieniu (2026-12-28, od v218 `Kosci.mozliwe`). Dotknięcie złotego układa je samo (`Kosci.uloz`).
+- Gracz nie musi robić pierwszego możliwego comba (2026-12-28).
 - Combo na ulepszonym miejscu różdżki zyskuje tyle samo co zwykła różdżka jego żywiołu (2026-12-28, tabela `ZYSK` w `reakcje.js`, zmierzona w walce z grupą i z jednym wrogiem). Średnio 1,5 raza na 1. poziomie i 2,2 raza na 2.; wcześniej comba miały 1,3 i 1,55. Po zmianie dodatków zwykłej różdżki (`moc` w `gra.js`) trzeba zmierzyć `ZYSK` od nowa. 
 - Przy pierwszym złotym potworze szop mówi, że jest silniejszy, ale da więcej złota (2026-12-28). Raz na Podróż (`PDR.zlo`); w Egzaminie tylko temu, kto złotego jeszcze nie widział (`fig_zloty`).
 - Żarosław od v201 (autor, 2026-12-28): domyślnie siwa broda, każdy atak głównej różdżki = 1 stopień (najwyżej 15), każdy +5% obrażeń, bez ataku -1 stopień co 3 s, kolor brody zależy od stopni. Zastępuje dawne zasady (premia za zabitych, cios gasi żar, siwienie do -20%). Mój wybór: główna różdżka to ta w ustach, śmierć (rani bez przerwy) daje stopień najwyżej co 0,6 s, ruda schodzi od góry, a broda gaśnie też w drodze. Odrzucone wcześniej: cienkie siwe włoski i osobne kosmyki.
-- Słoiki z farbami nigdy na siebie nie nachodzą (autor, 2026-12-28): do czterech w jednym rzędzie, pięć i sześć w dwóch.
 - Serce życia jest delikatnie podzielone na tyle części, ile żyć ma postać (autor, 2026-12-28); rysy biegną tam, gdzie zatrzyma się żywica.
 - Neonidas ma w czasie umiejętności specjalną muzykę (2026-12-28).
 - **Egzamin to egzamin przed komisją** (2026-12-28, zastąpił Egzamin bez końca i poziomy trudności 0–8). Słowa autora: komisja losuje kośćmi krainę, 5 potworów na start (ze wszystkich krain), bossa i rodzaj aren; jeden darmowy przerzut dowolnej liczby kości; runy losuje się na początku, potem 2 areny na czas (im więcej zarobisz, tym więcej masz w sklepie), sklep i boss; następne egzaminy dokładają kości potworów, drugą kość bossów, trudniejsze ścianki albo łatwą klątwę; 10 egzaminów, na końcu 2 najtrudniejsze klątwy; każda kraina ma cechę trochę dobrą i trochę złą; oceny liczą się do rankingu; poprawka za reklamę.
@@ -110,7 +124,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Gdy widać ekran Egzaminu (`#egz`), gra pod spodem stoi (`petla`). Wcześniej toczyła się tam niewidoczna walka pokazowa ze starego menu i było ją słychać (2026-12-28).
 - Usunięte na stałe: przebudzenie pierwszej różdżki i ołtarz, licytacja u sroki, rzut kością o rzadkość rzeczy, kulki, latarnia i stalowe kości, linie łączące miejsca z rzeczami na magu, hrabia przy stołach (jest tylko bossem cmentarza).
 - Bez zmian, nie proponować ponownie: pasek życia wrogów, obrys wroga za magiem, brak podpowiedzi o combach (poza księgą, patrz wyżej), koszt śmierci.
-- „Pomiń rzuty” jest małe i pyta „Na pewno?”; duży przycisk to zawsze „Rzuć”. Pierwszego malowania nie da się pominąć.
+- Przy stole jest zawsze jeden duży złoty guzik; „Na pewno?” pyta tylko wtedy, gdy zostało puste gniazdo, a na półce leżą żywioły.
 
 **Ekran i efekty**
 
@@ -160,7 +174,11 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `czary.js` | czary, ataki potworów i bossów, druga faza `FAZA2`, wir `rysWir` |
 | `reakcje.js` | 20 comb, ich opisy i wyrównanie siły `WYR` |
 | `przejscie.js` | krąg światła przy wejściu do stołu i sklepu oraz przy wyjściu |
-| `stol.js` | stół z kośćmi i młot szopa (`szopM`, `stoiM`, `SZ_M`) |
+| `stol.js` | stół: etapy (`faza`: kubek, leca, wybor, otwiera, polka), półka, łączenie palcem, gniazda, łapa szopa, stół na planszy |
+| `kosci.js` | zasady kości i półki bez rysowania: `BRAK`, `zywiolyP`, kości do wyboru, złota kość, „Najmocniejsze” (`najmocniej`), układanie comba (`uloz`), przeróbka starych zapisów (`stary`) |
+| `kostka.js` | rysowanie kości z żywiołami, ich toczenie i otwieranie oraz żywioł w oprawie według siły (`zywiol`) |
+| `zdobycz.js` | kości leżące na arenie po walce i złota kość od bossa |
+| `dalej.js` | granie bez końca po ostatnim bossie Podróży |
 | `egzamin.js` | cały tryb Egzamin i wyzwania dnia |
 | `magowie.js` | czterej nowi magowie: `Moce` (umiejętności i ich rysowanie), `USTA` (gdzie mają usta), `KAPEL` (o ile przesunąć rzeczy na kapeluszu) |
 | `komisja.js` | Egzamin przed komisją: kości, areny na czas, oceny, poprawka |
@@ -210,17 +228,7 @@ done
 - Podgląd lokalny: `python -m http.server 8151 --bind 127.0.0.1` w głównym katalogu, potem `http://127.0.0.1:8151/figurki/index.html?test`.
 - Na bardzo długich liniach w plikach JS najbezpieczniej podmieniać tekst małym skryptem, który sprawdza, że szukany fragment występuje dokładnie raz (`robocze/lat.py`).
 
-**Szybkie dojście do młota w konsoli przeglądarki** (z `?test`):
-
-```js
-$('start').hidden = true;
-const s = Egz.nowy({ p: 'kichot', l: 0, w: null, z: 'q7' });
-await podroz(s); pauza = true;
-for (let i = 0; i < 300; i++) krok(1 / 60);
-Stolik.otworz();
-// powtarzać, aż Stolik.v.faza === 'mlot':
-Stolik.dalej(); for (let i = 0; i < 120; i++) Stolik._.ruch(1 / 60);
-```
+**Stół do prób**: w menu z `?test` przycisk „Stół” (`Stolik.sam()`), a potem `Stolik.v.faza`, `Stolik.dalej()`, `Stolik._.stuknij({ k: Stolik.v.ko[0] })`. Przeciąganie w teście to prawdziwe zdarzenia `PointerEvent` na `#sk_c`.
 
 `krok()` i `Stolik._.ruch()` przesuwają czas ręcznie, gdy karta jest w tle i animacja stoi.
 

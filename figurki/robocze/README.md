@@ -29,6 +29,7 @@ Namalowane obrazy na zapas, z podglądem w każdym folderze: [`obrazy/README.md`
 - `pom4.py`, `nowi4.py`, `broda4.py`, `drzewo4.py`: czterej nowi magowie, żarząca się broda i jej siwy dół (z namalowanego `k_791`; `k_792`–`k_796` to makiety, których autor nie wybrał), drzewo, topór i kula disco (bez cv2, zapisują do `mag4/`); `oczy4.py` wkleja Neonidasowi oczy z `k_740` (wynik `k_747`, przed `nowi4.py`); `wlosy4.py` robi trzy etapy rudych włosów Sztormira i potworka w dwóch pozach (po `nowi4.py`); `postacie4.py` dokłada ich głowy i kopiuje wszystko do `g/`. Oryginały `k_70*`–`k_77*.png` są tylko na komputerze autora: to wizerunki prawdziwych osób, zdjęć nie wrzucać do repo
 - `spod.py`: mierzy podstawki figurek do cieni (tabela `SPOD` w `gra.js`)
 - `areny_maluj.py`: makiety dziesięciu aren; `areny_maluj2.py`–`areny_maluj4.py`: polecenia do malowania części aren (4 to stół komisji bez roślin; ścieżki do obrazów wzorcowych trzeba poprawić); `areny_tnij.py ORYGINAŁY CEL [nazwy]`: wycinanie do `g/ar_*.webp`
+- `zywioly/`: żywioły rosnące z siłą (v218): trzy namalowane arkusze, opisy dla malarza i `wytnij.py`, a w `warianty/` inne wersje małego wiatru
 - `las5.py`: arena lasu; `ubiera.js`: ubieranie maga; `menu10.py`, `menu13.py`, `mag6.py`: makiety
 
 Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako `N_nazwa.webp`: skopiować tu i zapisać jako `k_N.png`. Pozostałych w repo nie ma. `mB3.py` szuka też starych różdżek w `stare/figurki/g/`. Można je wyjąć z historii (z głównego katalogu repo):
@@ -43,6 +44,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - `serwer.py` (port 8161) i `run.py`: gra uruchamiana w Chrome bez okna, z botem `bot.js` (różdżki i bossowie) albo `egz.js` (cały Egzamin). `python run.py zadania.json LIMIT_SEKUND ILE_NARAZ`, przykłady zadań robią `plan1.py` i `plan2.py`.
 - `an.py`, `kom.py`, `tab.py`, `poddps.py`: zestawienia wyników. `wyr.py` przelicza `WYR` i **zapisuje je w `reakcje.js`**.
 - `gry.js`, `kamp.js`, `kk.js`, `kociol.js`: boty do minigier i kampanii, wklejane w konsolę gry z `?test`
+- `cala_podroz.mjs` (z `cala_podroz.js`), `caly_egzamin.mjs`: bot przechodzi całą Podróż albo Egzamin z nowym stołem (v218); `comba_razy.mjs`: ile bije to samo combo w jednej, dwóch i trzech różdżkach, daje tabelę `SILA_C`; `takie_same.mjs`: to samo dla zwykłych różdżek. Uruchamia je `foto.mjs` (przeglądarka bez okna, ścieżki w środku trzeba poprawić)
 - `sim_k6.py`, `sim_k12.py`: stół z kośćmi, `kupcy/`: minigry kupców (liczone bez uruchamiania gry)
 
 Boty pisane były dla wcześniejszych wersji. Po zmianie zasad trzeba je sprawdzić, zanim uwierzy się w wyniki.

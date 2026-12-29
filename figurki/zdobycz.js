@@ -1,0 +1,96 @@
+'use strict';
+/* Kości po walce: gdy arena się kończy, obok maga spadają kości i droga otwiera się dopiero, gdy weźmie jedną z nich. Z bossa wypada jedna złota.
+   Same zasady (jakie to kości i co się z nimi dzieje dalej) są w kosci.js, rysowanie bryły i toczenie w kostka.js. Ładuje się po nich, a z gra.js korzysta dopiero w trakcie gry.
+   Miejsce ma wtedy stan „zdobycz”: walki już nie ma, zegar Egzaminu stoi, a zapis jeszcze nie liczy tej areny. p.zdob: 1 = kości leżą, 2 = jedna wzięta.
+   S.zdob = { p, l: [kości na ziemi] }, S.kubek = kubek, który na chwilę wyskakuje w rogu z wziętą kością. */
+const Zdobycz = (() => {
+  const BOK = 62, BOK_ZL = 70, WZIAC = 54, BLISKO = 132, { SA, RR } = Kostka, o1 = t => max(0, min(1, t)), wsp = t => { t = o1(t); return t * t * (3 - 2 * t); }; // bok kości (na telefonie ok. 50 px); jak blisko mag ją bierze i od kiedy ona go widzi
+  const PW = 77, PH = 50, LOT = .6, STOI = 2.1; // ścianki pod kością; ile leci do kubka i jak długo widać kubek
+
+  /* ---------- światła i ścianki malowane raz ---------- */
+  const PL = {}, plotno = (n, w, h, rys) => { if (PL[n]) return PL[n]; const c = PL[n] = document.createElement('canvas'); c.width = w; c.height = h; rys(c.getContext('2d')); return c; };
+  const krag_ = (kol, a, b) => k => { const q = k.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, kol + a); q.addColorStop(.45, kol + b); q.addColorStop(1, kol + '00'); k.fillStyle = q; k.fillRect(0, 0, 128, 128); };
+  const cieplo = () => plotno('cieplo', 128, 128, krag_('#ffab4a', 'c8', '6a')), dym = () => plotno('dym', 128, 128, krag_('#b9b0cc', 'e0', '90'));
+  const slup = () => plotno('slup', 96, 256, k => { const a = k.createLinearGradient(0, 0, 0, 256); a.addColorStop(0, '#ffc84a00'); a.addColorStop(.5, '#ffc84a70'); a.addColorStop(.7, '#ffd873b8'); a.addColorStop(.8, '#ffdc80a0'); a.addColorStop(.9, '#ffe08a44'); a.addColorStop(1, '#ffe08a00'); /* na dole gaśnie powoli, żeby nie było widać kreski */ k.fillStyle = a; k.fillRect(0, 0, 96, 256); k.globalCompositeOperation = 'destination-in'; const b = k.createLinearGradient(0, 0, 96, 0); b.addColorStop(0, '#0000'); b.addColorStop(.3, '#0007'); b.addColorStop(.5, '#000'); b.addColorStop(.7, '#0007'); b.addColorStop(1, '#0000'); k.fillStyle = b; k.fillRect(0, 0, 96, 256); });
+  function scianki(d) { // sześć ścianek w dwóch rzędach; najpierw te, których jest najwięcej
+    const a = laz(d.z ? 'sk_kosci_zl' : 'sk_kosci'); if (!a) return null; const c = document.createElement('canvas'), k = c.getContext('2d'), ile = r => d.f.filter(q => q === r).length; c.width = 252; c.height = 168; k.imageSmoothingQuality = 'high'; k.fillStyle = '#0a0714d8';
+    [...d.f].sort((x, y) => ile(y) - ile(x) || RR.indexOf(x) - RR.indexOf(y)).forEach((r, i) => { const x = 6 + i % 3 * 84, y = 6 + floor(i / 3) * 84; k.beginPath(); k.roundRect ? k.roundRect(x - 4, y - 4, 80, 82, 13) : k.rect(x - 4, y - 4, 80, 82); k.fill(); k.drawImage(a, RR.indexOf(r) * 200 + 3, 3, 194, 194, x, y, 72, 72); }); return c;
+  }
+
+  /* ---------- gdzie kości mają leżeć: na wolnej ziemi, na oczach gracza, nie pod magiem, nie pod interfejsem i nie na sobie ---------- */
+  function miejsca(p, n, mowi) { // mowi: szop zaraz się odezwie i jego dymek zasłoni kawałek areny
+    const m = S.mag, z = S.szop.skacze || S.szop, { w, h, s } = wid, [kx, ky] = okoWalki(p, m), tx = w / 2 - kx, ty = h / 2 + 26 - ky, gora = ($('zycie').getBoundingClientRect().bottom || 69) / s + 8, gal = 162 / s, zasl = [];
+    for (const k of S.kafle.values()) { const l = k.oz ? [...k.oz] : []; if (k.brama && k.brama.zamk) l.push({ x: k.brama.x, y: k.brama.y, w: k.brama.w, h: k.brama.h }); for (const q of l) if (abs(q.x - m.x) < w && abs(q.y - m.y) < h) { const i = q.h ? 0 : I['l_' + q.n], H = q.h || q.w * i.height / i.width; zasl.push([q.x - q.w * .4, q.x + q.w * .4, q.y + 8 - H * .9, q.y - 6]); } } // drzewa i krzaki rysują się przed wszystkim, co leży wyżej na ekranie
+    const zakryte = (x0, x1, y0, y1, y) => zasl.some(q => q[3] > y && q[0] < x1 && q[1] > x0 && q[2] < y1 && q[3] > y0), dymek = mowi || S.napisy.some(q => q.f === S.szop);
+    const widac = (x, y) => { const X = x + tx, Y = y + ty; return X > 56 && X < w - 56 && Y - 88 > gora && Y + 92 < h - 62 && !(X + 44 > w - gal && Y + 92 > h - gal); };
+    const dobre = (x, y, st) => { // st: 0 wszystko ma być idealnie, dalej coraz mniej wymagań
+      if (!wPolanie(p, { x, y }) || odl(m, { x, y }) < [104, 98, 92, 78, 70][st] || !wolno(x, y, 20) || st < 4 && ![[-36, 0], [36, 0], [0, -22], [0, 24]].every(([a, b]) => wolno(x + a * (st < 3 ? 1 : .7), y + b, st < 3 ? 8 : 4))) return false;
+      if (!widac(x, y) || st < 2 && abs(x - m.x) < 88 && y > m.y - 212 && y < m.y + 98 || st < 4 && zakryte(x - 42, x + 42, y - 84, y + 34, y)) return false; return st > 0 || [[-34, 48], [34, 48], [-34, 86], [34, 86]].every(([a, b]) => wolno(x + a, y + b, 4)) && !zakryte(x - 40, x + 40, y + 34, y + 90, y);
+    };
+    const osobno = (a, b, st) => { const x = abs(a.x - b.x), y = abs(a.y - b.y); return st < 1 ? x >= 112 || y >= 186 : st < 2 ? x >= 96 || y >= 180 : st < 3 ? x >= 90 || y >= 118 : x >= 84 || y >= 101; };
+    const koszt = q => { const x = q.x - m.x, y = q.y - m.y; return abs(hypot(x, y) - 165) * .45 + (y > 0 ? 16 + y * .08 : 0) /* na dole ekranu bywa kciuk */ + (dymek && abs(q.x - max(kx - w / 2 + 194, min(kx + w / 2 - 194, z.x))) < 232 && q.y - 84 < z.y - 52 && q.y + 90 > z.y - 142 ? 220 : 0) + (odl(q, z) < 62 ? 14 : 0) + (S.kaluze.some(o => hypot(o.x - q.x, (o.y - q.y) * FL) < o.r + 26) ? 24 : 0); };
+    for (let st = 0; st < 5; st++) {
+      const l = []; for (let i = 0; i < 700 + 500 * st && l.length < 260; i++) { const x = kx + los(-.5, .5) * w, y = ky + los(-.5, .5) * h; if (dobre(x, y, st)) l.push({ x, y }); } for (const q of l) q.k = koszt(q); let naj = null, ile = 1e9;
+      for (let i = 0; i < 50 && l.length >= n; i++) { const t = l.map(q => [q.k + random() * 50, q]).sort((a, b) => a[0] - b[0]), w_ = []; let k = 0; for (const [, q] of t) if (w_.every(o => osobno(o, q, st))) { w_.push(q); k += q.k; if (w_.length === n) break; } if (w_.length === n && k < ile) { ile = k; naj = w_; } } if (naj) return naj;
+    }
+    const l = []; for (let q = 0; q < 900 && l.length < n; q++) { const [c, j] = p.pola[floor(random() * p.pola.length)], x = hx(c) + los(-50, 50), y = hy(j) + los(-34, 34), r = 60 + q * .5; if (wolno(x, y, 12) && hypot(x - m.x, y - m.y) < 120 + r && odl(m, { x, y }) > 66 && l.every(o => hypot(o.x - x, o.y - y) > 84 - q * .05)) l.push({ x, y }); } while (l.length < n) l.push({ x: p.sr.x + (l.length - (n - 1) / 2) * 90, y: p.sr.y }); return l; // ostatnia deska ratunku: byle na arenie
+  }
+
+  /* ---------- koniec areny ---------- */
+  function czeka(p) { // true: droga jest jeszcze zamknięta, bo na ziemi leżą kości; woła to dalej(p)
+    if (!p.fale.length || p.zdob === 2) return false; if (p.zdob) return true;
+    const zl = p.boss && !egz('bezzlotej'), k = zl ? [Kosci.zlota(p)] : Kosci.wybor(p); if (!k.length) return false; p.zdob = 1; p.stan = 'zdobycz'; const mowi = !PDR.egz && !store.get(zl ? 'fig_kosc2' : 'fig_kosc1'), gdzie = miejsca(p, k.length, mowi), m = S.mag;
+    S.zdob = { p, zl, mowi, bez: 0, l: k.map((d, i) => { const G = gdzie[i], s = zl ? BOK_ZL : BOK, cel = [G.x, G.y - s / 2 * SA], ok = (x, y) => wolno(x, y + s / 2 * SA, 18) && hypot(x - m.x, (y - m.y) * FL) > 74 && gdzie.every(q => q === G || hypot(x - q.x, (y - q.y) * 1.3) > 78);
+      return { d, G, cel, s, r: Kostka.plan([G.x + los(-70, 70), G.y - los(70, 130)], cel, s, ok), t: (zl ? -.75 : -.4) - i * .17, un: 0, nad: 0, po: 0, w: 0, hop: 0, x: G.x, y: G.y, H: 0 }; }) }; return true;
+  }
+  const trwa = () => !!(S.zdob && S.zdob.p.zdob === 1); // wygranej areny nic już nie odbierze: do wzięcia kości mag nie dostaje ciosów
+  function mow(zl) { // szop mówi to raz na zawsze i tylko w Podróży
+    const n = zl ? 'fig_kosc2' : 'fig_kosc1'; if (PDR.egz || store.get(n)) return 1; if (S.napisy.some(q => q.f === S.mag)) return 0; /* najpierw niech dokończy mag */ store.set(n, '1'); napis(S.szop, zl ? ['Złota kość!', 'Żywioł z niej jest mocniejszy.'] : ['Weź jedną kość!', 'Rzucisz nią przy stole.'], 4.4); S.szop.czeka = max(S.szop.czeka, 3); dzw('szop'); return 1;
+  }
+  function krok(dt, p) {
+    const m = S.mag, Z = S.zdob; if (p.fale.length) for (const n of ['sk_kosci', 'sk_kubek', ...(p.boss ? ['sk_kosci_zl'] : [])]) laz(n); if (S.kubek && (S.kubek.t += dt) > STOI + .4) S.kubek = null; if (!Z) return; let cel = null, d0 = 1e9, lezy = 1;
+    for (const o of Z.l) {
+      if (o.zn !== undefined) { o.zn += dt; continue; } o.t += dt; if (o.t < 0) { lezy = 0; continue; }
+      if (!o.kon) { lezy = 0; const q = Kostka.lot(o, o.d, (st, x, y) => { kurz(x, y + 18, st < 2 ? 1.3 : .7); if (Z.zl && st < 2) { o.bl = 1; wstrzas(10); trzes = max(trzes, 11); dzw('bum'); kurz(x, y + 20, 3.4); krag({ x, y: y + 20 }, 'blysk', 190, { d: .7 }); } }), f = o1(o.t / o.r.t1); Object.assign(o, { x: q.x, y: q.y, R: q.R, H: q.H + (1 - f * f) * (Z.zl ? 520 : 330), kon: q.kon });
+        if (q.kon) { [o.x, o.y] = o.cel; o.H = 0; o.R = Kostka.Rf(o.d.g); o.pro = odl(o.G, m) < WZIAC ? .9 : 0; if (Z.zl) dzw('dar'); } continue; } // kto stał tam, gdzie kość się zatrzymała, ma chwilę, żeby ją obejrzeć
+      o.po += dt; const d = odl(o.G, m); if (d < d0) { d0 = d; cel = o; }
+    }
+    if (p.zdob === 2 || Z.p !== p) { Z.l = Z.l.filter(o => o.zn < .5); if (!Z.l.length) S.zdob = null; return; }
+    S.nastKruk = max(S.nastKruk ?? 3, 3); /* kruki nie zasłaniają kości */ if (Z.mowi && !Z.rzekl) S.szop.czeka = max(S.szop.czeka, .5); /* zanim się odezwie, nie biega, bo jego dymek nakryłby kości */ Z.bez = lezy && !m.idzie ? Z.bez + dt : 0; if (lezy && !Z.rzekl) Z.rzekl = mow(Z.zl);
+    const q = 1 - exp(-11 * dt); for (const o of Z.l) { const b = o === cel && d0 < BLISKO; o.un += (b - o.un) * q; o.nad += ((b && m.y > o.G.y + 8 && abs(m.x - o.G.x) < 96) - o.nad) * q; if (o.bl) o.bl = max(.5, o.bl - dt * .5); o.hop = o === cel && Z.bez > 4 ? abs(sin(min(1, (Z.bez - 4) % 1.5 / .8) * 2 * PI)) * ((Z.bez - 4) % 1.5 < .4 ? 20 : 9) : 0; } // długo stoi: najbliższa kość podskakuje dwa razy, raz wyżej, raz niżej
+    if (cel && d0 < WZIAC) { cel.w += dt; if (cel.w > cel.pro && !m.pada && tryb === 'gra') wez(cel); } else for (const o of Z.l) o.w = o.pro = 0;
+  }
+  function wez(o) { // od razu do kubka i do zapisu, a lot do kubka to już tylko obrazek
+    const Z = S.zdob, p = Z.p; if (p.zdob !== 1) return; p.zdob = 2; S.kubek = { t: 0, d: o.d, R: o.R, x: o.x, y: o.y - (o.H + wys(o)) * SA, s: o.s, l: PDR.kosci.kub.slice(-4) }; Kosci.wez(o.d, p);
+    Z.l = Z.l.filter(q => q !== o); for (const q of Z.l) { q.zn = 0; kurz(q.G.x, q.G.y, 1.4); } dzw('kulka'); bujnij(S.mag, 7); krag({ x: o.G.x, y: o.G.y }, 'blysk', 90, { d: .4 }); if (Z.zl) { if (!Z.rzekl) mow(1); } else for (const n of S.napisy) if (n.f === S.szop && Z.rzekl) n.d = min(n.d, n.t + .15); dalej(p);
+  }
+  const wys = o => 14 * o.un + 42 * o.nad + 2.5 * o.un * sin(S.t * 3.4) + (o.hop || 0); // gdy mag stoi przed kością, ona wznosi się nad jego kapelusz
+
+  /* ---------- rysowanie ---------- */
+  function rys(lista) {
+    const Z = S.zdob; if (!Z) return;
+    for (const o of Z.l) {
+      if (o.t < 0 || !o.R || abs(o.x - kam.x) > wid.w / 2 + 110 || abs(o.y - kam.y) > wid.h / 2 + 380) continue; const { G, s, d } = o, zn = o.zn === undefined ? 0 : o1(o.zn / .3), al = min(1, o.t / .1) * (1 - zn), H = o.H + wys(o), gy = o.y + s / 2 * SA, sw = o.kon ? o1(o.po / .5) : 0;
+      if (zn < 1) { const r = (Z.zl ? 112 : 84) * (1 + .22 * o.un + .03 * sin(S.t * 2.6 + G.x)); g.save(); g.globalAlpha = (Z.zl ? max(sw, o.bl || 0) * .8 : sw * (.5 + .42 * o.un)) * (1 - zn); g.drawImage(cieplo(), o.x - r, gy - r * .62, r * 2, r * 1.24); g.restore(); Kostka.cien(g, o.x, o.y, min(H, 130), s, al); } // miękkie ciepłe światło na ziemi, pod figurkami
+      if (o.bl) lista.push([gy - 34, () => { const W_ = 92 + 46 * max(0, o.bl - .5) * 2, h_ = 430; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (o.bl * .95 + .07 * sin(S.t * 3)) * (1 - zn); g.drawImage(slup(), o.x - W_ / 2, gy + 34 - h_, W_, h_); g.restore(); }]);
+      lista.push([gy, () => { if (zn < 1) Kostka.rys(g, d, o.R, o.x, o.y, H, s * (1 - .55 * zn), al); if (o.zn !== undefined && o.zn < .5) { const f = o.zn / .5; g.globalAlpha = .75 * (1 - f) ** 1.4; for (let i = 0; i < 6; i++) { const a = i * 1.05 + G.x, r = 8 + 34 * wsp(f * 1.3), D = 34 + 34 * f + i % 3 * 7; g.drawImage(dym(), o.x + cos(a) * r - D / 2, o.y - 14 - 14 * f + sin(a) * r * .62 - D / 2, D, D); } g.globalAlpha = 1; } }]);
+      const c = sw && zn < 1 && (o.sc ||= scianki(d)); if (!c) continue; const sk = 1 + .52 * o.un, w = PW * sk * 252 / 240, h = PH * sk * 168 / 156, na = (y, a, k) => a > .02 && lista.push([k, () => { g.globalAlpha = a * (1 - zn); g.drawImage(c, G.x - w / 2, y, w, h); g.globalAlpha = 1; }]);
+      na(G.y + s * .56, wsp(sw) * (.94 + .06 * o.un) * (1 - o.nad), G.y + 92); na(G.y - s * 1.62 - 12 - h - wys(o) * SA, wsp(sw) * o.nad, G.y + 600); // gdy mag podchodzi od dołu, zasłoniłby ścianki, więc przechodzą nad kość
+    }
+  }
+  const WK = [[[0, -46]], [[-18, -44], [18, -46]], [[0, -64], [-19, -42], [19, -42]], [[-17, -64], [18, -62], [-20, -41], [19, -40]], [[-28, -58], [0, -67], [28, -58], [-16, -40], [17, -39]]]; // jak kości wystają z kubka, tak samo jak przy stole
+  const przod = i => plotno('przod', i.width, i.height, k => { k.drawImage(i, 0, 0); k.globalCompositeOperation = 'destination-out'; k.fillRect(0, 0, i.width, 62); k.beginPath(); k.ellipse(153, 62, 121, 62, 0, 0, 7); k.fill(); }); // sama przednia ścianka: kości siedzą za nią
+  const Rk = (d, n) => Kostka.razy(Kostka.przewrot([cos(n * 2.1), sin(n * 2.1)], .3), Kostka.razy(Kostka.Rz(n * 1.1), Kostka.SCI[d.g]));
+  function rysKubek(w, h, tx, ty) { // na wierzchu ekranu: kubek w lewym dolnym rogu i kość, która do niego leci; a gdy kości zostały poza ekranem, najbliższa pokazuje się przy krawędzi
+    wskaz(w, h, tx, ty); const q = S.kubek, i = laz('sk_kubek'); if (!q || !i) return; const t = q.t, a = o1(t / .24), wy = o1((t - STOI) / .35), jest = t >= LOT, u = t - LOT, sq = jest ? .2 * exp(-8 * u) * cos(23 * u) : 0, X = 70, Y = h - 116 + (1 - a) ** 3 * 200 - 14 * sin(a * PI) + wy * wy * 210, W_ = 92, H_ = 92 * i.height / i.width;
+    const l = jest ? [...q.l, q.d] : q.l, m = l.length, kub = im => g.drawImage(im, -W_ / 2, -60, W_, H_); g.save(); g.translate(X, Y + 60); g.scale(1 + sq * .55, 1 - sq); g.translate(0, -60);
+    if (jest && u < .5) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85 * (1 - u / .5); const R = 60 + 70 * u; g.drawImage(cieplo(), -R, -56 - R, R * 2, R * 2); g.restore(); }
+    kub(i); l.forEach((d, n) => { const [x, y] = WK[m - 1][n], hop = jest ? 15 * max(0, sin(min(1, u / .3) * PI)) * (n === m - 1 ? 1 : .55) : 0; Kostka.rys(g, d, Rk(d, n), x, y - hop, 0, 35); }); const leci = () => { const f = o1(t / LOT), e = wsp(f), [px, py] = WK[min(4, q.l.length)][q.l.length], x0 = q.x + tx, y0 = q.y + ty, s = q.s + (35 - q.s) * e, k = x0 > X ? -1 : 1; g.save(); g.setTransform(wid.s * wid.d, 0, 0, wid.s * wid.d, 0, 0); Kostka.rys(g, q.d, Kostka.razy(Kostka.przewrot([k, 0], (f - 1) * 2 * PI), Rk(q.d, q.l.length)), x0 + (X + px - x0) * e, y0 + (Y + py - y0) * e - 150 * sin(f * PI) * (1 - .3 * f), 0, s); g.restore(); };
+    if (!jest && t > LOT * .88) leci(); kub(przod(i)); if (!jest && t <= LOT * .88) leci(); g.restore(); if (jest && !q.dz) { q.dz = 1; dzw('stuk', .8); dzw(q.d.z ? 'dar' : 'kostki'); }
+  }
+  function wskaz(w, h, tx, ty) {
+    const Z = S.zdob; if (!trwa() || tryb !== 'gra' || Z.l.some(o => !o.kon)) return; let c = null, d = 1e9; for (const o of Z.l) { const X = o.G.x + tx, Y = o.G.y + ty; if (X > 0 && X < w && Y > 40 && Y < h - 10) return; const q = odl(o.G, S.mag); if (q < d) { d = q; c = o; } } if (!c) return;
+    const x = max(30, min(w - 30, c.G.x + tx)), y = max(134, min(h - 150, c.G.y + ty)) + 2 * sin(S.t * 5); g.save(); g.beginPath(); g.arc(x, y, 23, 0, 7); g.fillStyle = '#221b38'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffcf6a'; g.stroke(); Kostka.rys(g, c.d, c.R, x, y - 1, 0, 23); g.restore();
+  }
+  return { czeka, trwa, krok, rys, rysKubek, miejsca };
+})();

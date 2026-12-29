@@ -1,0 +1,25 @@
+Generate ONE image with the image generation tool (do not write code, do not edit files). Exactly one image, one try.
+IMPORTANT: call the image tool with num_last_images_to_include: 3, so that ALL THREE attached pictures are given to it as input images. Give it the whole description below word for word, do not shorten it.
+
+DESCRIPTION:
+One TALL portrait picture (2:3) with exactly eight separate hand-painted fantasy game icons: 4 rows x 2 columns, on a perfectly flat pure magenta #FF00FF background.
+Input image 1 is the APPROVED sheet of the same icon family (fire, water, nature; each element grows from left to right: small seed, normal, huge and wild).
+Input image 2 shows the game's present NORMAL icons of the four elements for this new sheet, from top to bottom: LIGHTNING (golden crystal bolt), ICE (burst of pale blue ice crystals), POISON (spongy yellow-green fungus), WIND (whirlwind). The new icons must be made of exactly the same material, with the same colours and the same painted detail as these four, as if the same painter painted them the same day.
+Input image 3 is the finished sister sheet with four other elements: copy its layout, icon sizes, gaps, brushwork and dark outline, but not its subjects.
+Look: rich realistic painted texture of the material, fine visible brushwork, dark uneven outline, light from the upper left, deep muted colours. NOT cartoon, NOT flat vector art, NOT smooth plastic.
+
+Rows 1 to 3: LEFT = the small young seed of the element, about 40 percent of the size of the right one, one simple shape, readable even at 24 pixels. RIGHT = its huge, wild, mightiest form, filling its cell, with a compact, nearly round or square silhouette (do not paint the normal form itself).
+Row 1, LIGHTNING, rough golden-yellow faceted crystal with amber shadows:
+ left: one tiny stubby zigzag lightning spark of this crystal, short and thick, with two small crystal splinters flying off close to it.
+ right: a gigantic wild storm lightning of the same rough golden crystal: a very thick jagged zigzag in the middle with many splintered edges, and six thick jagged forked branches breaking out of it to all sides. One connected solid shape, only gold and amber, no blue.
+Row 2, ICE, pale blue faceted ice like in image 2:
+ left: one small simple snowflake of ice with six thick short crystal arms.
+ right: an enormous wild burst of big sharp ice crystals shooting out from one centre in all directions like in image 2, but many more and much bigger spikes of different length, broken frosty white tips and a few hanging icicles.
+Row 3, POISON, spongy porous yellow-green fungus like in image 2:
+ left: one small young mushroom of this fungus, a round cap with two or three dark holes on a short thick stem.
+ right: a huge boiling poison fungus: several big spongy caps with deep dark holes growing over one another, thick yellow-green slime dripping from them, round toxic bubbles sitting on it, and two short thick curls of poison vapour painted as solid shapes with dark outlines, close to the caps.
+Row 4, WIND, white and pale blue-grey twisted ribbons of air like in image 2: here BOTH icons are SMALL seeds (the size of the other left icons), two different ideas:
+ left: one small whirl of wind, a round snail-like spiral with one and a half turns of thick ribbon and a short tail, with one tiny green leaf on it. It must not look like a letter S.
+ right: one small fluffy white and pale blue-grey feather, slightly curved, lifted by one short curl of wind.
+
+Rules: solid objects, crisp clean edges with a thin dark outline. No glow, no haze, no light rays, no shadow on the background, nothing semi-transparent. The background between the icons and inside every gap is plain flat #FF00FF. Wide empty gaps: no icon touches another icon or the picture's edge, all icons fully visible. No pink, magenta or purple in the icons. No text, letters, numbers, frames or grid lines. For children: no faces, nothing gruesome. Colours as deep and muted as in the input images, not brighter and not more saturated.
