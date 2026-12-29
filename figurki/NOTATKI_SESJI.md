@@ -10,7 +10,7 @@ Stan na 2026-12-29, na stronie jest **v207**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Menu główne i ekran ładowania**: autor chce innego obrazu niż dotąd. Odrzucone 2026-12-29: trzy makiety „menu13” (rzut przy ognisku, figurki na planszy, mag siedzi na kości; tła w `robocze/menu/`). Tego samego dnia namalowane zostały nowe sceny: gra w kości z potworami, wysypani z kubka, egzamin przed komisją, mag rzuca kośćmi. Czekają na wybór, leżą tylko na jednym komputerze w `build/menu20/` (poza gitem). Scena musi się zmieścić między logo a przyciskami: od 26% do 68% wysokości obrazu 846×1832.
+1. **Menu główne i ekran ładowania**: autor chce innego obrazu niż dotąd. Odrzucone 2026-12-29: trzy makiety „menu13” (rzut przy ognisku, figurki na planszy, mag siedzi na kości; tła w `robocze/menu/`). Tego samego dnia namalowane zostały nowe sceny: gra w kości z potworami, wysypani z kubka, egzamin przed komisją, mag rzuca kośćmi. Czekają na wybór jako M4 (`m4.png`), M5 (`n5.png`), M6 (`n7.png`), M7 (`n8c.png`); leżą tylko na jednym komputerze w `build/menu20/` (poza gitem). Przy podmianie wyłączyć światła `.blask` starej sceny i ustawić nowe. Scena musi się zmieścić między logo a przyciskami: od 26% do 68% wysokości obrazu 846×1832.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
