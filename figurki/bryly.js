@@ -1,5 +1,5 @@
 'use strict';
-/* Kości komisji: prawdziwe bryły na jednym płótnie nad ekranem rzutu. Mistrz grzechocze kubkiem, kości z niego wypadają, odbijają się, przetaczają przez krawędzie i kładą się na swoich miejscach.
+/* Kości komisji: prawdziwe bryły na jednym płótnie nad ekranem rzutu. Na środku ekranu otwiera się wir światła, kości w nim krążą, zbiegają się w jeden punkt, wystrzeliwują z niego po kolei, odbijają się, przetaczają przez krawędzie i kładą się na swoich miejscach.
    Miejscami są niewidoczne przyciski .kosc z egzamin.js: stamtąd bierze się położenie, wielkość i dotyk. Co wypadło, wiadomo przed rzutem (komisja.js), a kość toczy się tak, żeby wylądować na tej ściance.
    Sześcian ma sześć ścianek, łatwa klątwa jest dwunastościanem, a najgorsza czworościanem. Ładuje się przed egzamin.js. */
 const Bryly = (() => {
@@ -34,10 +34,10 @@ const Bryly = (() => {
   const UKL = { 6: [75, 75, 142, 142], 12: [76.3, 74.6, 0, 0], 4: [75, 94, 0, 0] }; for (const [b, r] of [[12, 55], [4, 88]]) { const p = BR[b].s[0].p, R = Math.hypot(...p[0]); UKL[b][2] = b === 4 ? 72 / (R * Math.sqrt(.75)) : r / R; UKL[b][3] = r / R; } // środek ścianki na obrazku i ile pikseli ma jednostka
 
   /* ---------- stan ---------- */
-  let k = null, c = null, e = null, kosci = [], op = null, faza = '', T = 0, ost = 0, chodzi = 0, u_ = 1, dp_ = 1, kub = null, pyly = [], cien = null, blask = null, tk = 0, ktory = 0;
+  let k = null, c = null, e = null, kosci = [], op = null, faza = '', T = 0, ost = 0, chodzi = 0, u_ = 1, dp_ = 1, sr = {}, pyly = [], cien = null, blask = null, mrok = null, fiolet = null, tk = 0, ktory = 0;
   const plama = (r, l) => { const q = document.createElement('canvas'); q.width = q.height = 96; const g = q.getContext('2d'), w = g.createRadialGradient(48, 48, r, 48, 48, 48); l.forEach(([a, b]) => w.addColorStop(a, b)); g.fillStyle = w; g.fillRect(0, 0, 96, 96); return q; };
   const gdzie = b => { let x = b.offsetWidth / 2, y = b.offsetHeight / 2, q = b; while (q && q !== e) { x += q.offsetLeft; y += q.offsetTop; q = q.offsetParent; } return [x / u_, y / u_]; };
-  function rozmiar() { u_ = e.clientWidth / 440; const dp = dp_ = min(3, devicePixelRatio || 1) * u_; if (c.width !== Math.round(440 * dp)) { c.width = Math.round(440 * dp); c.height = Math.round(786 * dp); } k = c.getContext('2d'); k.setTransform(dp, 0, 0, dp, 0, 0); k.imageSmoothingQuality = 'high'; const i = e.querySelector('.kom>img'), [x, y] = gdzie(i), w = i.offsetWidth / u_, h = i.offsetHeight / u_; kub = { ...kub, w, h, x: x - w / 2, y: y - h / 2, ux: x - w / 2 + w * .5, uy: y - h / 2 + h * .598 }; }
+  function rozmiar() { u_ = e.clientWidth / 440; const dp = dp_ = min(3, devicePixelRatio || 1) * u_; if (c.width !== Math.round(440 * dp)) { c.width = Math.round(440 * dp); c.height = Math.round(786 * dp); } k = c.getContext('2d'); k.setTransform(dp, 0, 0, dp, 0, 0); k.imageSmoothingQuality = 'high'; sr.x = 220; sr.y = e.clientHeight / u_ * .54; }
 
   /* ---------- tor kości, liczony od końca: ostatnie przetoczenie ledwo przechodzi przez krawędź, a wcześniejsze są coraz szybsze ---------- */
   function plan(o) {
@@ -49,14 +49,14 @@ const Bryly = (() => {
   }
   function ruch(o) { // gdzie jest i jak leży lecąca kość w chwili o.t
     const t = o.t, { t1, t2, tr, s } = o; let x, y, th, zw = 0, h = 0, sk = 1;
-    if (t < t1) { const u = t / t1; x = kub.ux + (o.B[0] - kub.ux) * u; y = kub.uy + 26 + (o.B[1] - kub.uy - 26) * u; h = 54 * (1 - u) + 4 * o.h1 * u * (1 - u); th = o.thG + o.v * t2 + o.v * 1.1 * (t1 - t); zw = 1 - .6 * u; sk = .42 + .58 * wsp(o1(u * 1.9)); }
+    if (t < t1) { const u = t / t1; x = sr.x + (o.B[0] - sr.x) * u; y = sr.y + (o.B[1] - sr.y) * u; h = 20 * (1 - u) + 4 * o.h1 * u * (1 - u); th = o.thG + o.v * t2 + o.v * 1.1 * (t1 - t); zw = 1 - .6 * u; sk = .3 + .7 * wsp(o1(u * 1.9)); }
     else if (t < t1 + t2) { const u = (t - t1) / t2; x = o.B[0] + (o.G[0] - o.B[0]) * u; y = o.B[1] + (o.G[1] - o.B[1]) * u; h = 4 * o.h2 * u * (1 - u); th = o.thG + o.v * t2 * (1 - u); zw = .4 * (1 - u); }
     else if (t < t1 + t2 + tr) { const z = t1 + t2 + tr - t; let i = 1; while (i < o.l.length - 1 && o.l[i][2] < z) i++; const A = o.l[i - 1], B = o.l[i], q = o1((z - A[2]) / (B[2] - A[2] || 1)), d = (A[1] + (B[1] - A[1]) * q) * s; th = A[0] + (B[0] - A[0]) * q; x = o.sx - o.D[0] * d; y = o.sy - o.D[1] * d; }
     else { const q = t - t1 - t2 - tr; x = o.sx; y = o.sy; th = q < .13 ? .075 * sin(PI * q / .13) : q < .21 ? .025 * sin(PI * (q - .13) / .08) : 0; if (q >= .21) o.st = 'lezy'; }
     let R = razy(przewrot(o.a, -th), o.Rk); if (zw) R = razy(Rz(o.sig * zw * zw), razy(przewrot(o.a + P2, o.tau * zw * sin(t * 12)), R)); Object.assign(o, { x, y, R, sk, H: (wys(o.b, R) - BR[o.b].r) * s * (o.b === 4 ? 1 : 1) + h });
     const e_ = o.kr || 0, kr = t < t1 ? 0 : t < t1 + t2 ? 1 : t < t1 + t2 + tr ? 2 : 3; if (kr > e_) { o.kr = kr; dzw('stuk', [0, 1, .8, 1.15][kr]); pyl(x, y + s * .35, kr === 1 ? 6 : 4); if (kr === 3) op.padla(o.k); } else if (kr === 2) { const z = t1 + t2 + tr - t; while (o.stuki.length && o.stuki[o.stuki.length - 1] > z) { if (o.stuki.pop() < tr - .02) { dzw('stuk', .65); pyl(x, y + s * .35, 2); } } }
   }
-  const pyl = (x, y, n) => { for (let i = 0; i < n; i++) { const a = los(0, 7), q = los(14, 52); pyly.push({ x: x + cos(a) * 14, y: y + sin(a) * 5, vx: cos(a) * q, vy: sin(a) * q * .5 - 8, t: 0, d: los(.25, .5), r: los(2.5, 6) }); } };
+  const pyl = (x, y, n) => { for (let i = 0; i < n; i++) { const a = los(0, 7), q = los(14, 52); pyly.push({ x: x + cos(a) * 14, y: y + sin(a) * 5, vx: cos(a) * q, vy: sin(a) * q * .5 - 8, t: 0, d: los(.25, .5), r: los(2.5, 6) }); } }, iskry = n => { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + los(-.2, .2), q = los(110, 300); pyly.push({ x: sr.x + cos(a) * 12, y: sr.y + sin(a) * 9, vx: cos(a) * q, vy: sin(a) * q * SP, t: 0, d: los(.35, .7), r: los(1.4, 3.2), zl: 1 }); } };
 
   /* ---------- rysowanie ---------- */
   function rys(o) {
@@ -69,22 +69,33 @@ const Bryly = (() => {
     } k.restore();
   }
   function rysCien_(o) { const s = o.s * (o.sk || 1), H = max(0, o.H), w = s * (1.75 + H / 90), h = w * .62, y = o.y - o.oy + BR[o.b].r * s * SA; k.save(); k.globalAlpha = max(.15, .95 - H / 150) * o1((o.sk || 1) * 2 - .9); k.drawImage(cien, o.x - o.ox - w / 2 + 3 + H * .12, y - h / 2 + 2 + H * .06, w, h); if (o.wz > .02) { const r = s * 1.25; k.globalAlpha = o.wz * (.8 + .12 * sin(T * 5)); k.globalCompositeOperation = 'lighter'; k.drawImage(blask, o.x - r, o.y - r * .92, 2 * r, 2 * r); } if (o.bl > 0) { const r = s * (1.1 + .5 * (1 - o.bl)); k.globalAlpha = o.bl; k.globalCompositeOperation = 'lighter'; k.drawImage(blask, o.x - r, o.y - r, 2 * r, 2 * r); } k.restore(); }
-  function rysKubek() { // ręka z kubkiem to kawałek obrazka komisji: środek się trzęsie, a im dalej od niego, tym słabiej, więc nie widać żadnego brzegu
-    const A = kub.a || 0, i = e.querySelector('.kom>img'); if (A < .02 || !i.complete || !i.naturalWidth) return; const m = i.naturalWidth / kub.w, X = .473 * i.naturalWidth, Y = .53 * i.naturalHeight, R = 128, KW = 8, dx = kub.dx * m, dy = kub.dy * m, q = dp_ / m, w = (x, y) => wsp(o1((R - Math.hypot(x, y)) / 66)); k.save();
-    for (let y = -R; y < R; y += KW) for (let x = -R; x < R; x += KW) { const f = w(x, y), a = (w(x + KW, y) - f) / KW, b = (w(x, y + KW) - f) / KW; if (!f && !a && !b) continue; k.setTransform(q * (1 + dx * a), q * dy * a, q * dx * b, q * (1 + dy * b), dp_ * kub.x + q * (X + x + dx * f), dp_ * kub.y + q * (Y + y + dy * f)); k.drawImage(i, X + x, Y + y, KW + 1, KW + 1, 0, 0, KW + 1, KW + 1); } k.restore(); // każda kratka jest pochylona tak, żeby stykała się z sąsiednimi
+  /* wir na środku ekranu: przygasza to, co pod nim, świeci, a za każdą kością ciągnie się smuga w jej kolorze; na końcu rozchodzi się jedna fala światła */
+  const SP = .74, SMUGA = { kr: '#ffd27a', r: '#ffb84a', b: '#c070ff', w: '#ffe9b8', 12: '#6fe08a', 4: '#c070ff' }; // SP: wir widać trochę z boku, więc jest spłaszczony
+  function rysWir() {
+    const A = sr.a || 0, X = sr.x, Y = sr.y - 12; if (A < .01) return; const ob_ = (i, r, h, a) => { k.globalAlpha = o1(a); k.drawImage(i, X - r, Y - h, 2 * r, 2 * h); }; k.save(); ob_(mrok, 300, 250, A * .85); k.globalCompositeOperation = 'lighter'; const p = 1 + .05 * sin(T * 9); ob_(fiolet, 205 * p, 160 * p, A * .55); k.globalCompositeOperation = 'source-over'; const r = (46 + 40 * sr.sc) * p; ob_(blask, r, r * .86, A * (.4 + .6 * sr.sc)); k.globalCompositeOperation = 'lighter';
+    if (sr.r > 4) for (const o of wKubku()) { if (o.st !== 'krazy') continue; const L = 1.25 * o.wj, w = o.s * .3 * o.wj, n = 12, l = [], pk = (a, r) => [X + cos(a) * r, Y + sin(a) * r * SP], g = k.createLinearGradient(...pk(o.ka - L, sr.r), ...pk(o.ka, sr.r)), c_ = SMUGA[o.typ]; g.addColorStop(0, c_ + '00'); g.addColorStop(1, c_ + 'c0'); for (let i = 0; i <= n; i++) l.push(pk(o.ka - L * (1 - i / n), sr.r + w * i / n)); for (let i = n; i >= 0; i--) l.push(pk(o.ka - L * (1 - i / n), sr.r - w * i / n)); k.globalAlpha = A * .75; k.fillStyle = g; sciezka(k, l); k.fill(); }
+    k.restore();
   }
+  function rysFale() { const u = (sr.f ?? 1); if (u >= 1) return; const q = 1 - (1 - u) ** 3, r = 24 + 250 * q; k.save(); k.globalCompositeOperation = 'lighter'; k.strokeStyle = '#ffb43c'; k.globalAlpha = .8 * (1 - u) ** 2; k.lineWidth = 1 + 7 * (1 - u); k.beginPath(); k.ellipse(sr.x, sr.y - 12, r, r * SP, 0, 0, 7); k.stroke(); const b = 60 + 110 * q; k.globalAlpha = (1 - u) ** 2; k.drawImage(blask, sr.x - b, sr.y - 12 - b * .86, 2 * b, 2 * b * .86); k.restore(); }
   function maluj() {
-    k.clearRect(0, -20, 440, 830); rysKubek(); const l = kosci.filter(o => o.st !== 'kubek').sort((a, b) => (a.H > 12) - (b.H > 12) || a.y - b.y); for (const o of l) rysCien_(o); for (const o of l) rys(o);
-    for (const q of pyly) { const u = q.t / q.d; k.globalAlpha = .34 * (1 - u); k.fillStyle = '#a99bc4'; k.beginPath(); k.arc(q.x, q.y, q.r * (.6 + u), 0, 7); k.fill(); } k.globalAlpha = 1;
+    k.clearRect(0, -20, 440, 830); const l = kosci.filter(o => o.st !== 'kubek').sort((a, b) => (a.H > 12) - (b.H > 12) || a.y - b.y), wa = q => { for (const o of q) rysCien_(o); for (const o of q) rys(o); }; wa(l.filter(o => !o.leci)); rysWir(); wa(l.filter(o => o.leci)); rysFale(); // kości, które zostały na miejscu, są pod wirem
+    for (const q of pyly) { const u = q.t / q.d; k.globalAlpha = (q.zl ? .9 : .34) * (1 - u); k.fillStyle = q.zl ? '#ffe2a0' : '#a99bc4'; k.beginPath(); k.arc(q.x, q.y, q.r * (q.zl ? 1 - u * .6 : .6 + u), 0, 7); k.fill(); } k.globalAlpha = 1;
   }
 
-  /* ---------- przebieg: zbiera (wybrane kości wracają do kubka), grzechocze, rzuca, leży ---------- */
-  const lezy = o => { o.st = 'lezy'; o.R = o.Rk; o.x = o.sx; o.y = o.sy; o.H = 0; o.sk = 1; }, wKubku = () => kosci.filter(o => o.leci);
+  /* ---------- przebieg: krazy (kości wylatują ze światła albo ze swoich miejsc i krążą), zwija (zbiegają się w punkt), rzuca, leży ---------- */
+  const CZAS_W = .95, CZAS_Z = .22;
+  const lezy = o => { o.st = 'lezy'; o.R = o.Rk; o.x = o.sx; o.y = o.sy; o.H = 0; o.sk = 1; }, wKubku = () => kosci.filter(o => o.leci); // te, które są teraz w wirze albo z niego lecą
   function krok(dt) {
     T += dt; tk += dt; let rusza = 0; const l = wKubku();
-    if (faza === 'zbiera') { rusza = 1; l.forEach((o, i) => { const u = o1((tk - i * .06) / .36); if (u <= 0) return; if (o.st !== 'kubek' && u >= 1) { o.st = 'kubek'; dzw('stuk', .7); return; } if (o.st === 'kubek') return; o.st = 'wraca'; const q = wsp(u); o.x = o.x0 + (kub.ux - o.x0) * q; o.y = o.y0 + (kub.uy + 18 - o.y0) * q; o.H = o.H0 * (1 - u) + 110 * sin(PI * u) + 38 * u; o.sk = 1 - .58 * u * u; o.wz = o.wz0 * max(0, 1 - u * 3); o.R = razy(przewrot(o.os, u * 5), o.R0); }); if (l.every(o => o.st === 'kubek')) { faza = 'grzechocze'; tk = 0; l.forEach(o => Object.assign(o, o.n_)); } }
-    else if (faza === 'grzechocze') { rusza = 1; const D = .62, f = tk * 30; kub.a = o1(tk / .1); kub.dx = 5.5 * sin(f) * kub.a; kub.dy = (-2 + 2.2 * cos(f * 2)) * kub.a; const n = floor(f / PI); if (n > (kub.n || 0)) { kub.n = n; dzw('stuk', .45 + .2 * (n % 2)); } if (tk >= D && !op.brak) { /* dopóki obrazki się wczytują, mistrz dalej grzechocze */ faza = 'rzuca'; tk = 0; kub.n = 0; l.forEach(o => { [o.sx, o.sy] = gdzie(o.el); plan(o); }); /* w tym czasie mógł się wczytać obrazek komisji albo czcionka */ dzw('stuk', 1.4); } }
-    else if (faza === 'rzuca') { rusza = 1; const u = o1(tk / .16), w = o1((tk - .16 - l.length * .08) / .3); kub.a = 1 - w; kub.dx = 7 * wsp(u) * (1 - wsp(w)); kub.dy = 5 * wsp(u) * (1 - wsp(w)); l.forEach((o, i) => { const t = tk - .05 - i * .095; if (t < 0 || o.st === 'lezy') return; o.st = 'leci'; o.t = t; ruch(o); if (o.st === 'lezy') lezy(o); }); if (w >= 1 && l.every(o => o.st === 'lezy')) { faza = ''; kub.a = 0; l.forEach(o => { o.leci = 0; }); op.koniec(); } }
+    if (faza === 'krazy' || faza === 'zwija') {
+      rusza = 1; const zw = faza === 'zwija' ? o1(tk / CZAS_Z) : 0, R = min(122, 50 + 7 * l.length); sr.kat += dt * (3 + 6.5 * o1(sr.t / .9) + 9 * zw); sr.t += dt; sr.a = o1(sr.t / .3); sr.sc = .25 * o1(sr.t / .5) + zw * zw * .95; sr.r = R * (1 - zw * zw);
+      l.forEach((o, i) => { const u = o1((sr.t - i * .022) / .46), q = wsp(u), ka = o.ka = sr.kat + i * 2 * PI / l.length, ox = sr.x + cos(ka) * sr.r, oy = sr.y + sin(ka) * sr.r * SP, H = 26 + 5 * sin(T * 3 + i * 1.7); if (u > 0 && o.st !== 'krazy') { o.st = 'krazy'; if (!o.nowa) dzw('stuk', .7); } if (o.nowa) { o.x = sr.x + (ox - sr.x) * q; o.y = sr.y + (oy - sr.y) * q; o.H = H; o.sk = max(.01, q); } else { o.x = o.x0 + (ox - o.x0) * q; o.y = o.y0 + (oy - o.y0) * q; o.H = o.H0 + (H - o.H0) * q + 40 * sin(PI * u); o.sk = 1; o.wz = o.wz0 * max(0, 1 - u * 3); }
+        o.wj = q; o.sk *= (1 + .1 * sin(ka) * q) * (1 - .72 * zw * zw); o.R = razy(przewrot(o.os, dt * (1.5 + 8 * o1(sr.t / .8)) * q), o.R); });
+      if (faza === 'krazy') { if (sr.t > .5 && !sr.dz) { sr.dz = 1; dzw('zryw'); } if (sr.t >= CZAS_W && !op.brak) { faza = 'zwija'; tk = 0; } } /* dopóki obrazki się wczytują, kości dalej krążą */
+      else if (tk >= CZAS_Z) { faza = 'rzuca'; tk = 0; sr.f = 0; iskry(20); l.forEach(o => { if (o.n_) Object.assign(o, o.n_); o.st = 'kubek'; [o.sx, o.sy] = gdzie(o.el); plan(o); }); /* w tym czasie mogła się wczytać czcionka */ dzw('swiatlo'); dzw('stuk', 1.4); }
+    }
+    else if (faza === 'rzuca') { rusza = 1; const D = l.length * .07, w = o1((tk - D) / .35); sr.a = 1 - w; sr.sc = 1.2 * (1 - o1(tk / (D + .2))); sr.r = 0; l.forEach((o, i) => { const t = tk - .02 - i * .07; if (t < 0 || o.st === 'lezy') return; o.st = 'leci'; o.t = t; ruch(o); if (o.st === 'lezy') lezy(o); }); if (w >= 1 && l.every(o => o.st === 'lezy')) { faza = ''; sr.a = 0; l.forEach(o => { o.leci = 0; }); op.koniec(); } }
+    if (sr.f < 1) { sr.f = min(1, sr.f + dt / .5); rusza = 1; }
     for (const o of kosci) {
       if (o.su !== undefined) { rusza = 1; o.su += dt; const u = wsp(o1(o.su / .38)); o.x = o.x0 + (o.sx - o.x0) * u; o.y = o.y0 + (o.sy - o.y0) * u; if (o.su >= .38) { delete o.su; lezy(o); } }
       const sp = o.st === 'lezy' ? 1 : 0; if (o.sp !== sp) { rusza = 1; o.sp += max(-dt * 6, min(dt * 5, sp - o.sp)); } /* gdy kość legnie, boki trochę ciemnieją i wyraźnie widać, co wypadło */ if (o.st === 'lezy' && o.su === undefined) { const cel = o.wyb ? 1 : 0; o.wz += (cel - o.wz) * (1 - exp(-dt * 13)); if (abs(cel - o.wz) < .01) o.wz = cel; if (o.wz > 0) { rusza = 1; o.H = o.wz * (17 + 2.5 * sin(T * 3.2 + o.i)); o.R = razy(Rz(.09 * o.wz * sin(T * 2.1 + o.i * 2)), razy(przewrot(P2, -.12 * o.wz), o.Rk)); } else if (o.H) lezy(o); } if (o.bl > 0) { rusza = 1; o.bl = max(0, o.bl - dt * 1.7); } }
@@ -95,13 +106,13 @@ const Bryly = (() => {
   }
   const rusz = () => { if (chodzi) return; chodzi = 1; ost = performance.now(); const nr = ++ktory; requestAnimationFrame(q => petla(nr, q)); };
 
-  /* l: [{ el, k, typ, b, f (co jest na ściankach), g (która wypadła), wDol, krotko, leci }], o: { padla(k), koniec() }; poprzednie kości zostają, więc przy przerzucie widać, które wracają do kubka, a które się przesuwają */
+  /* l: [{ el, k, typ, b, f (co jest na ściankach), g (która wypadła), wDol, krotko, leci }], o: { padla(k), koniec() }; poprzednie kości zostają, więc przy przerzucie widać, które wpadają do wiru, a które się przesuwają */
   function pokaz(ek, l, o) {
-    const byly = o.byly || new Map(); e = ek; if (!c) { c = document.createElement('canvas'); c.className = 'bryly'; } else if (!o.byly) c.width = 0; e.append(c); /* jedno płótno na zawsze: Safari długo trzyma w pamięci porzucone */ cien ||= plama(12, [[0, '#010208f0'], [.5, '#010208a0'], [1, '#01020800']]); blask ||= plama(4, [[0, '#ffe6a0d0'], [.45, '#ffb84a70'], [1, '#ff9a2000']]); kub = null; rozmiar(); op = { ...o, czeka: 0 }; pyly = []; tk = 0; const rz = l.some(q => q.leci);
+    const byly = o.byly || new Map(); e = ek; if (!c) { c = document.createElement('canvas'); c.className = 'bryly'; } else if (!o.byly) c.width = 0; e.append(c); /* jedno płótno na zawsze: Safari długo trzyma w pamięci porzucone */ cien ||= plama(12, [[0, '#010208f0'], [.5, '#010208a0'], [1, '#01020800']]); blask ||= plama(4, [[0, '#ffe6a0d0'], [.45, '#ffb84a70'], [1, '#ff9a2000']]); mrok ||= plama(6, [[0, '#04021af2'], [.5, '#04021ab0'], [1, '#04021a00']]); fiolet ||= plama(2, [[0, '#9a5cff90'], [.4, '#6a34d060'], [1, '#3a108000']]); sr = { a: 0, t: 0, r: 0, sc: 0, kat: los(0, 7), f: 1 }; rozmiar(); op = { ...o, czeka: 0 }; pyly = []; tk = 0; const rz = l.some(q => q.leci);
     kosci = l.map((q, i) => { const [sx, sy] = gdzie(q.el), s = q.el.offsetWidth / u_ * (q.wDol ? .8 : q.b === 6 ? .76 : q.b === 4 ? .86 : .88), p = byly.get(q.k), n = { ...q, i, s, sx, sy, sk: 1, H: 0, wz: 0, wyb: 0, bl: 0, sp: q.leci && !p ? 0 : 1, ox: 0, oy: 0 }; const Rk = n.Rk = lezaca(q.b, q.g, OBR[q.b] + .05 * sin(i * 2.3 + sx)); const Y = BR[q.b].W.map(w => (il(Rk[1], w) * CA - il(Rk[2], w) * SA) * s); n.oy = (max(...Y) + min(...Y)) / 2;
-      if (q.leci && p) { Object.assign(n, { f: p.f, g: p.g, R0: p.R, x0: p.x, y0: p.y, H0: p.H, R: p.R, x: p.x, y: p.y, H: p.H, wz: p.wz, wz0: p.wz, os: los(0, 7), st: 'wraca', n_: { f: q.f, g: q.g, kr: 0, wz: 0 } }); n.s = p.s; n.n_.s = s; }
-      else if (q.leci) { n.st = 'kubek'; n.R = Rk; n.x = sx; n.y = sy; } else { lezy(n); if (p && Math.hypot(p.x - sx, p.y - sy) > 2) Object.assign(n, { x0: p.x, y0: p.y, x: p.x, y: p.y, su: 0 }); if (p) n.Rk = n.R = p.Rk; } return n; });
-    faza = !rz ? '' : kosci.some(q => q.st === 'wraca') ? 'zbiera' : 'grzechocze'; chodzi = 0; rusz();
+      if (q.leci && p) { Object.assign(n, { f: p.f, g: p.g, R0: p.R, x0: p.x, y0: p.y, H0: p.H, R: p.R, x: p.x, y: p.y, H: p.H, wz: p.wz, wz0: p.wz, os: los(0, 7), st: 'lezy', n_: { f: q.f, g: q.g, kr: 0, wz: 0 } }); n.s = p.s; n.n_.s = s; }
+      else if (q.leci) { n.st = 'kubek'; n.nowa = 1; n.os = los(0, 7); n.R = razy(Rz(los(0, 7)), Rk); n.x = sr.x; n.y = sr.y; } else { lezy(n); if (p && Math.hypot(p.x - sx, p.y - sy) > 2) Object.assign(n, { x0: p.x, y0: p.y, x: p.x, y: p.y, su: 0 }); if (p) n.Rk = n.R = p.Rk; } return n; });
+    faza = rz ? 'krazy' : ''; if (rz) dzw('wiatr'); chodzi = 0; rusz();
   }
   function zwin() { ktory++; chodzi = 0; if (c) c.width = 0; for (const n in TX) delete TX[n]; } // ekran zamknięty: oddaje pamięć
   return { pokaz, zwin, stan: () => new Map(kosci.map(o => [o.k, o])), wez(kl, jest) { const o = kosci.find(q => q.k === kl); if (o) { o.wyb = jest; rusz(); } }, blysk(l) { for (const o of kosci) if (l.includes(o.k)) o.bl = 1; rusz(); }, _: { get kosci() { return kosci; }, get faza() { return faza; }, get chodzi() { return chodzi; }, BR, lezaca, wys, przewrot, razy } };

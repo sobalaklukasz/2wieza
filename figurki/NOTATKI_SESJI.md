@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v208**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v209**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,7 +10,7 @@ Stan na 2026-12-29, na stronie jest **v208**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Kto siedzi przy stole w menu.** Od v208 menu i ekran ładowania to nocna gra w kości: Kichot z różdżką w zębach, szop chowa kość, na stole pięć szarych, niepomalowanych figurek (autor wybrał ten pomysł 2026-12-29 i sam dodał różdżkę oraz figurki). Autor poprosił o wersje z innymi postaciami, czekają na decyzję: 2 magowie brodacze (Żarosław, Sztormir, Neonidas, Rąbisław), 3 magowie kolorowi (Drzemisława, Blefomir, Zmarzlina, Bulgot), 4 kupcy, 5 potwory z innych krain. Kompozycja jest ta sama, więc mogą się też zmieniać przy każdym wejściu. Obrazy leżą tylko na jednym komputerze: `build/menu20/p2.png` do `p5.png` (poza gitem). Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza.
+1. **Obraz w menu** (v209, `g/menu3.webp`) czeka na ocenę autora na telefonie. Skład podał autor (2026-12-29): tylko główny mag z różdżką w zębach, jego figurka, ktoś ze sklepikarzy (lis), potwory (grzyb, golem) i boss (Królowa szlamu); grają na stole, na którym są kości, kilka małych kafli z gry i trzy szare, niepomalowane figurki. Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza, a z wersji v208 szop z kością i goście samych magów, samych kupców albo samych potworów.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
@@ -128,7 +128,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Śmierć sięga na 270 (`ZAS_NICI` w `gra.js`; autor kazał zwiększyć 2026-12-29, było 205). Liczba to mój wybór: dalej niż dotąd, ale wciąż bliżej niż inne różdżki (330).
 - W Egzaminie już przy pierwszym stole leżą trzy żywioły do wyboru (2026-12-29; autor zobaczył trzy puste dołki i nie wiedział, czemu nic tam nie ma). W wyzwaniu dnia pierwszy stół nadal jest bez nich, bo tak mówią opisy wyzwań („Od drugiego biomu…”), ale puste dołki się nie rysują.
 - W pauzie Egzaminu (i wyzwania dnia) jest przycisk „Klątwy” (autor, 2026-12-29): lista tego, co utrudnia grę. Mój wybór: obok klątw są na niej też cecha krainy i rodzaj walki, bo na dwóch pierwszych egzaminach klątw jeszcze nie ma (`Egz.klatwy`, `listaKl` w `opcje.js`). W Podróży przycisku nie ma.
-- **Kości komisji to prawdziwe, animowane kości** (autor, 2026-12-28), moduł `bryly.js`: mistrz grzechocze kubkiem, bryły wypadają, odbijają się, przetaczają i lądują na wylosowanej ściance. Sześciany, a klątwa jest dwunastościanem albo czworościanem. Przy przerzucie wybrane kości wracają do kubka, a reszta przesuwa się na nowe miejsca. Napisu „Komisja czeka z kośćmi” ma nie być: bez oceny miejsce pod opisem postaci jest puste.
+- **Kości komisji to prawdziwe, animowane kości** (autor, 2026-12-28), moduł `bryly.js`: bryły odbijają się, przetaczają i lądują na wylosowanej ściance. **Rzuca nimi światło, nie mag z komisji i nie jego kubek** (autor, 2026-12-29: „użyj jakiegoś efektu na środku ekranu”): na środku otwiera się wir, kości w nim krążą, zbiegają się w jeden punkt i wystrzeliwują na swoje miejsca. Komisja tylko patrzy. Sześciany, a klątwa jest dwunastościanem albo czworościanem. Przy przerzucie wybrane kości wpadają do wiru, a reszta przygasa i przesuwa się na nowe miejsca. Napisu „Komisja czeka z kośćmi” ma nie być: bez oceny miejsce pod opisem postaci jest puste.
 - **Dziesięć wyglądów aren** (autor, 2026-12-28: „Wszystkie 10” z makiet), moduł `areny.js`. Gdzie który stoi, to mój wybór: las 3 pień drwala, 6 obóz hordy, boss las w burzy; bagno 3, 6 i boss wyspa na bagnie; jaskinia 3, 6 i boss smok pod lodem; cmentarz 3, 6 i boss cmentarz przy pełni; świątynia 3 i 7 arena nad przepaścią, 5 i boss mapa gwiazd. Egzamin: pierwsza arena jak wylosowana kraina (w lesie na zmianę pień i burza, w świątyni gwiazdy i przepaść), druga to obóz przy Hordzie, a poza tym co drugi egzamin stół do gry; boss zawsze w sali egzaminacyjnej. Wyzwanie dnia: druga arena jak kraina, boss w sali. Zmienia się tylko wygląd: kształt areny, przejścia i zasady walki są te same.
 - Bez podświetlania obrysem w jednym kolorze: przedmiot się podnosi i pada na niego światło.
 
@@ -136,7 +136,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 
 - Potworów nie przemalowywać.
 - Wzorem twarzy postaci jest Kichot: malowana figurka, w połowie drogi między realizmem a kreskówką. Pierwsza wersja pięciu twarzy była zbyt realistyczna, druga zbyt kreskówkowa.
-- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu2.webp` (poprzedni obraz: `robocze/menu/menu_do_v207.webp`). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
+- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu3.webp` (poprzednie obrazy: `menu_do_v207.webp` i `menu_v208.webp` w `robocze/menu/`). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
 - Liczyć palce: mag ma cztery palce i kciuk, **łapa szopa cztery palce**. Mag ma zawsze trzy różdżki, pierwszą w zębach.
 - Rzeczy na magu muszą być widocznie przymocowane. Na podstawce leżą tylko rzeczy z pasa.
 - Logo: złote litery, szop ciągnie środkowe Z na linie.
@@ -160,7 +160,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `egzamin.js` | cały tryb Egzamin i wyzwania dnia |
 | `magowie.js` | czterej nowi magowie: `Moce` (umiejętności i ich rysowanie), `USTA` (gdzie mają usta), `KAPEL` (o ile przesunąć rzeczy na kapeluszu) |
 | `komisja.js` | Egzamin przed komisją: kości, układy, areny na czas, oceny, poprawka |
-| `bryly.js` | kości komisji jako bryły 3D na jednym płótnie nad ekranem `rzut`: tor lotu liczony od końca (`plan`), ruch (`ruch`), rysowanie ścianek (`rys`), trzęsący się kubek (`rysKubek`, kawałek obrazka komisji). Miejsca i dotyk to niewidoczne przyciski `.kosc` z `egzamin.js` |
+| `bryly.js` | kości komisji jako bryły 3D na jednym płótnie nad ekranem `rzut`: wir na środku ekranu (`rysWir`, fazy `krazy` i `zwija` w `krok`), tor lotu liczony od końca (`plan`), ruch (`ruch`), rysowanie ścianek (`rys`). Miejsca i dotyk to niewidoczne przyciski `.kosc` z `egzamin.js` |
 | `areny.js` | dziesięć wyglądów aren: tabela `WYG` (wielka rzecz nad górnym brzegiem, drobne rzeczy między drzewami, własna podłoga i otoczenie), `NAK` (rysunki na ziemi), `SWIATLA`, deszcz i błyskawica. Miejsce dostaje wygląd polem `wyg` w `krainy.js`, `komisja.js` albo `egzamin.js` |
 | `kupcy.js` | kupcy i minigry |
 | `rzeczy.js`, `sklep.js` | lista rzeczy i efektów; zakładanie i rysowanie na magu |
@@ -177,7 +177,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=208` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=209` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -186,7 +186,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 208 209 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 209 210 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
