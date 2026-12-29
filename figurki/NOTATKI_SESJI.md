@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v235**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-30, na stronie jest **v236**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -98,6 +98,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - `robocze/logi.py KOD` pokazuje też, ile czasu gracz walczył, a ile chodził, stał przy stole i u kupca.
 
 - v235: przyciemnienie z v232 jest o połowę słabsze, w Lodowej jaskini jeszcze słabsze (autor: „jest lepiej niż było, ale za mocno to poszło, szczególnie w zimowej krainie”): `ZIEMIA`, `SCIANY`, `CIEN` w `wyglad.js`. Oko cyklonu kręci się, leżąc na ziemi.
+- v236 (autor, 2026-12-30): w Podróży przed stołem bierze się **dwie kości, a od jaskini trzy** (`Kosci.ile`; boss: złota i reszta zwykłych, złotej nie da się przegapić), w Egzaminie dalej jedną. **Możliwe żywioły kości znowu widać** (sześć ścianek pod kością: `ROZPISKA`), także na stole, gdy decyduje się o przerzucie. Głowice różdżek w zębach i w prawej dłoni patrzą **na zewnątrz**, nie do maga (`robocze/grafiki/glowice_kierunek.py`).
 
 ## 2. Jak pracować z autorem
 
