@@ -1,0 +1,12 @@
+export default async ({ev,zz})=>{
+ await ev(`(async()=>{store.set('fig_egzamin','1');window.__raf=requestAnimationFrame;const s=Egz.nowy({p:'kichot',l:0,w:null,z:'t1'});s.egz.nast=1;Egz.nastepny(s);s.nr=2;$('start').hidden=true;$('egz').hidden=true;await podroz(s)})()`); for(let i=0;i<80;i++){await zz(150);if(await ev(`!wczytuje&&tryb==='gra'&&!!S&&S.egz===PDR.egz`))break} await ev(`window.requestAnimationFrame=()=>0`);
+ const r=JSON.parse(await ev(`(()=>{const m=S.mag,p=S.mapa[S.nr];m.x=p.we.x+p.kr.x*24;m.y=p.we.y+p.kr.y*24;for(let n=0;n<900&&p.stan!=='walka';n++){if(!wPolanie(p,m)){m.x=p.we.x+p.kr.x*40;m.y=p.we.y+p.kr.y*40}krok(1/60)}for(let i=0;i<120;i++){m.nietyk=1;krok(1/60)}
+  const RN=Math.random;const out=[];let bl='';
+  const mierz=(R,M,ile=5)=>{let suma=0;for(const zi of [7,99,1234]){let a=zi;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+   PDR.r=[...R];PDR.m=[...M];PDR.roz=3;PDR.ob=3;PDR.mie={};S.trwa=[];S.duszki=[];S.kom={};S.chmury=[];S.zetony=[];S.kregi=[];S.zacm=0;S.wabik=null;S.kolej=0;S.mag.co={};S.wrogowie=S.wrogowie.slice(0,5);Egz.przelicz();let d=0;S.wrogowie.forEach((q,i)=>{q.x=p.sr.x+cos(i*1.25)*95;q.y=p.sr.y+sin(i*1.25)*70;q.hp=q.max=1e7;q.trut=q.pali=q.mor=q.klat=0;q.wKuli=null;q.pada=0});m.x=p.sr.x;m.y=p.sr.y;const x0=S.wrogowie.map(q=>[q.x,q.y]);
+   for(let i=0;i<60*20;i++){m.nietyk=1;m.hp=m.max;m.x=p.sr.x+cos(i/50)*30;m.y=p.sr.y+sin(i/50)*20;m.idzie=i%70<45;S.wrogowie.forEach((q,j)=>{if(!q.wKuli&&!(q.wirM>S.t)){q.x+=(x0[j][0]-q.x)*.05;q.y+=(x0[j][1]-q.y)*.05}});try{krok(1/60)}catch(e){bl=R+' '+M+' '+e.message}}suma+=S.wrogowie.reduce((s,q)=>s+1e7-q.hp,0)}Math.random=RN;return suma/3};
+  for(const k of RUNY){const a=mierz([k,null,null],[null,null,null]),b=mierz([k,k,null],[null,null,null]),c=mierz([k,k,k],[null,null,null]);out.push([k,Math.round(a),+(b/a).toFixed(2),+(c/a).toFixed(2)])}
+  const wk=[];for(const R of Object.values(REAKCJE)){if(R.a!==R.b)continue;PDR.r=[R.k,R.k,R.k];PDR.m=[R.a,R.a,R.a];Egz.przelicz();const ile=[0,1,2].map(i=>reR(i)?1:0).join('');const j=mierz([R.k,null,null],[R.a,R.a,null]),t=mierz([R.k,R.k,R.k],[R.a,R.a,R.a]);wk.push([R.nazwa,R.id,ile,+(t/j).toFixed(2)])}
+  return JSON.stringify({out,wk,bl})})()`));
+ for(const q of r.out)console.log(q[0].padEnd(12),String(q[1]).padStart(7),'dwie x'+q[2],'trzy x'+q[3]); console.log('blad:',r.bl||'brak'); for(const q of r.wk)console.log(q[0].padEnd(20),q[1].padEnd(28),'combo w rozdzkach',q[2],'trzy takie x'+q[3]);
+};
