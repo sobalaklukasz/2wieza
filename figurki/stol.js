@@ -1,6 +1,6 @@
 'use strict';
 /* Stół z kośćmi: stoi w Podróży i w Egzaminie tam, gdzie dawniej było ognisko. Same zasady (kości, półka, siła) są w kosci.js, a rysowanie kości i żywiołów w kostka.js.
-   Kolejność: 1. kubek: wszystkie kości lecą naraz; 2. wybor: raz za darmo można przerzucić dowolne z nich; 3. otwiera: kości otwierają się jak pudełka, a żywioły wyskakują; 4. polka: żywioły stoją na półce rzędami według siły.
+   Kolejność: 1. kubek: wszystkie kości lecą naraz; 2. wybor: raz za darmo można przerzucić dowolne z nich; 3. otwiera: kości otwierają się jak szkatułki, a żywioły wyskakują; 4. polka: żywioły stoją na półce rzędami według siły.
    Na półce i w gniazdach dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy. Nic nie łączy się samo i niczego się nie rozłącza. Żywioły można dowolnie przekładać między półką a gniazdami, także te same do kilku różdżek. Różdżka nigdy nie zostaje pusta.
    Stuknięcie pokazuje opis w pasku pod kręgiem; przeciąganie robi resztę. „Comba” (w lewym dolnym rogu) otwiera księgę, a combo z księgi układa się samo.
    Na środku kręgu jest czar, który gracz rzuca w walce (zasady i rysunek: srodek.js): z każdej runy płynie do niego rynna, a stuknięcie w środek zmienia prowadzącą runę przy remisie albo pokazuje opis.
@@ -26,7 +26,7 @@ const Stolik = (() => {
     rnd = PDR.okno ? Math.random : Kosci.los('stol' + (S.ogn ? kluczM(S.ogn.p) : 0) + '/' + K.kub.length); for (const g of Kosci.otwarteM()) if (g[0] === 'r') Kosci.nowaRozdzka(+g[1]);
     v = { faza: K.kub.length ? 'kubek' : 'polka', ko: K.kub.map((d, i) => ({ d, i, stan: 'kubek', t: 0, x: 0, y: 0, u: 0 })), prz: Kosci.rzuty(), kow: max(0, Kosci.laczyRozne() - (K.uz || 0)), pol: K.pol.map(x => ({ x, px: 220, py: 760, sk: 0 })), ukr: {}, sel: null, cg: null, dot: 0, zl: [0, 1, 2, 3, 4, 5].map(poziom), sk: Array(6).fill(0), a: { polka: 0, wej: 0 }, kub: { x: KUB0[0], y: KUB0[1], kat: 0, sq: 0, vs: 0, stan: 'stoi', t: 0, w: [...K.kub.keys()], al: K.kub.length ? 1 : 0 },
       iskry: [], kregi: [], loty: [], lacz: [], nap: [], za: [], pl: DROGI.map(() => ({ r: null, a: 0, b: 0 })), ok: [0, 1, 2].map(() => ({ r: [null, null], f: [0, 0], c: 0, R: null })), byl: PDR.r.join(), combo: combaT(), sr: { u: Srodek.uklad(), t: 9 }, nowe: null, trzes: 0, gid: '', gt: 0 };
-    if (nowe_g && nowe_g[0] === 'm' && !Kosci.co(nowe_g)) v.nowe = { i: nr(nowe_g), t: -.5 }; nowe_g = null; ustaw(1); Przej.wejdz($('stolik'), S.ogn); T = 0; bylo = 0; dzw('karta'); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=221`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
+    if (nowe_g && nowe_g[0] === 'm' && !Kosci.co(nowe_g)) v.nowe = { i: nr(nowe_g), t: -.5 }; nowe_g = null; ustaw(1); Przej.wejdz($('stolik'), S.ogn); T = 0; bylo = 0; dzw('karta'); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=222`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
   }
   function zejdz() { // różdżki błyskają, świeca gaśnie, a mag idzie dalej
     const b = v.byl.split(','), st0 = S; if (v.srW) K.nau.srod = 1; K.pol = v.pol.map(o => o.x); K.n++; K.uz = 0; v = null; Przej.wyjdz($('stolik'), S.ogn); tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null;
@@ -64,13 +64,14 @@ const Stolik = (() => {
   function akcja(s, d) { // co się stanie, gdy s spadnie na d
     if (!s || !d || s.o && s.o === d.o || s.g && s.g === d.g) return null; const a = coS(s), b = coS(d), roz2 = s.g && d.g && s.g[0] === 'r' && d.g[0] === 'r'; if (!a) return null;
     if (!roz2 && Kosci.laczySie(a, b)) return 'lacz'; if (s.o && d.o) return v.kow > 0 && a[1] === b[1] && a[1] < Kosci.NAJ_S ? 'kow' : null;
-    if (d.g) return b ? 'zamien' : s.g && s.g[0] === 'r' ? null : 'wloz'; /* różdżka nigdy nie zostaje pusta */ return s.g ? s.g[0] === 'm' ? 'odloz' : d.o ? 'zamien' : null : null;
+    if (d.g) return b ? 'zamien' : 'wloz'; return s.g ? 'odloz' : null; // z różdżki też wolno zdjąć żywioł; od stołu nie da się odejść dopiero wtedy, gdy puste są wszystkie różdżki (goly)
   }
+  const goly = () => !Kosci.otwarteM().some(g => g[0] === 'r' && Kosci.co(g)); // żadna różdżka nie ma żywiołu
   const zdejm = o => { const n = v.pol.indexOf(o); if (n >= 0) v.pol.splice(n, 1); }, naPolke = (x, P) => { const o = { x, px: P[0], py: P[1], sk: 0 }; v.pol.push(o); return o; };
   function wykonaj(s, d, P = gdzieS(s)) { // P: skąd rusza, gdy był w palcach
     const co = akcja(s, d); if (!co) return 0; for (const h of [s.g, d.g]) if (h && v.ukr[h]) { v.lacz = v.lacz.filter(q => q.g !== h); delete v.ukr[h]; } const a = coS(s), b = coS(d), B = d.polka ? null : gdzieS(d);
     if (co === 'lacz' || co === 'kow') { // powstaje jeden mocniejszy, w gnieździe, jeśli choć jeden z nich był w gnieździe
-      if (co === 'kow') { v.kow--; K.uz = (K.uz || 0) + 1; } /* w zapisie, żeby odświeżenie strony nie oddawało kowadełka */ else K.nau.lacz = 1; const x = [b[0], b[1] + 1]; for (const q of [s, d]) if (q.o) zdejm(q.o); else Kosci.wstaw(q.g, null); const g = s.g && (s.g[0] === 'r' || !d.g) ? s.g : d.g || null, C = g && g === s.g ? gdzie(g) : B; let o = null; if (g) { Kosci.wstaw(g, x); v.ukr[g] = 1; } else { o = naPolke(x, B); o.ukr = 1; } // różdżka nie może zostać pusta, więc mocniejszy żywioł zawsze do niej wraca; runa też nie zostawia po sobie pustego miejsca
+      if (co === 'kow') { v.kow--; K.uz = (K.uz || 0) + 1; } /* w zapisie, żeby odświeżenie strony nie oddawało kowadełka */ else K.nau.lacz = 1; const x = [b[0], b[1] + 1]; for (const q of [s, d]) if (q.o) zdejm(q.o); else Kosci.wstaw(q.g, null); const g = s.g && (s.g[0] === 'r' || !d.g) ? s.g : d.g || null, C = g && g === s.g ? gdzie(g) : B; let o = null; if (g) { Kosci.wstaw(g, x); v.ukr[g] = 1; } else { o = naPolke(x, B); o.ukr = 1; } // łączenie nie zostawia pustego miejsca: mocniejszy żywioł wraca do różdżki albo do runy
       v.lacz.push({ a, b, x, A: [...P], B: [...C], t: 0, st: 0, g, o, D: g ? 100 : 60 }); dzw('kulka'); if (co === 'lacz' && rz('dorzut') > 0) dorzut(a[0], C); }
     else if (co === 'wloz' || co === 'zamien') { const g = d.g || s.g, z = d.g ? s : d; // g: gniazdo, z: to drugie miejsce
       if (z.g) { Kosci.wstaw(d.g, a); Kosci.wstaw(s.g, b); wGniezdzie(d.g, P); if (b) { v.ukr[s.g] = 1; lec(b, B, () => gdzie(s.g), 0, .3, 100, 100, () => { delete v.ukr[s.g]; blysk_(...gdzie(s.g), W[b[0]].kol, .7); }); } }
@@ -100,8 +101,8 @@ const Stolik = (() => {
   /* ---------- nauka: tylko w Podróży, każda rzecz raz ---------- */
   function para() { const l = [...v.pol.filter(o => !o.ukr).map(o => ({ o })), ...Kosci.otwarteM().map(g => ({ g }))]; for (const s of l) for (const d of l) if (akcja(s, d) === 'lacz') return s.g && d.o ? [d, s] : [s, d]; return null; }
   function lekcja() { // co teraz pokazać: [zdanie, skąd, dokąd]
-    if (!v || !uczy() && !v.pew) return null; const f = v.faza, N = K.nau; if (f === 'kubek') return N.rzut ? null : ['W kości siedzi żywioł', GUZ]; if (f !== 'polka' || zajete()) return null; const pu = Kosci.otwarteM().find(g => !Kosci.co(g)), wl = v.pol[v.pol.length - 1];
-    if (v.pew && pu && wl) return ['Zostało puste miejsce', [wl.px, wl.py], gdzie(pu)]; if (!uczy()) return null; if (!N.wloz && pu && wl) return ['Przeciągnij żywioł w puste miejsce', [wl.px, wl.py], gdzie(pu)]; if (!N.srod && PDR.ob && Srodek.uklad()) return ['Środek to czar! Rzucisz go w walce.', SR]; const p = !N.lacz && para(); if (p) return ['Połącz dwa takie same w jeden mocniejszy', gdzieS(p[0]), gdzieS(p[1])]; if (!N.combo && PDR.ob > 1 && !v.combo.some(Boolean) && Kosci.mozliwe().length) return ['', KSIEGA]; return null;
+    if (!v || !uczy() && !v.pew && !v.goly) return null; const f = v.faza, N = K.nau; if (f === 'kubek') return N.rzut ? null : ['W kości siedzi żywioł', GUZ]; if (f !== 'polka' || zajete()) return null; const pu = Kosci.otwarteM().find(g => !Kosci.co(g)), wl = v.pol[v.pol.length - 1];
+    if (v.goly && goly()) { const g = Kosci.otwarteM().find(g => Kosci.co(g)); return ['Włóż żywioł do różdżki', wl ? [wl.px, wl.py] : g ? gdzie(g) : null, gdzie('r0')]; } if (v.pew && pu && wl) return ['Zostało puste miejsce', [wl.px, wl.py], gdzie(pu)]; if (!uczy()) return null; if (!N.wloz && pu && wl) return ['Przeciągnij żywioł w puste miejsce', [wl.px, wl.py], gdzie(pu)]; if (!N.srod && PDR.ob && Srodek.uklad()) return ['Środek to czar! Rzucisz go w walce.', SR]; const p = !N.lacz && para(); if (p) return ['Połącz dwa takie same w jeden mocniejszy', gdzieS(p[0]), gdzieS(p[1])]; if (!N.combo && PDR.ob > 1 && !v.combo.some(Boolean) && Kosci.mozliwe().length) return ['', KSIEGA]; return null;
   }
   function lapa(dt) { // łapa szopa powtarza gest, dopóki gracz go nie zrobi; dotknięcie stołu od razu ją chowa
     const e = $('sk_lapa'), L = v.cg || v.sel || T - v.dot < 1.2 ? null : lekcja(), id = L ? L.map(p => Array.isArray(p) ? p.map(Math.round) : p).join() : ''; if (id !== v.gid) { v.gid = id; v.gt = 0; teksty(); } if (!L) { if (!e.hidden) e.hidden = true; return; } v.gt += dt;
@@ -118,7 +119,7 @@ const Stolik = (() => {
     const kw = f === 'polka' && Kosci.laczyRozne() > 0, e = $('sk_ile'); e.hidden = !kw; if (kw) e.textContent = v.kow; $('sk_rzecz').classList.toggle('zuzyte', kw && !v.kow); // kowadło: ile jeszcze razy połączy dwa różne
   }
   function opis(s) { // co daje dotknięty żywioł
-    const w = (o, t) => `<span><img src="g/${o}.webp?v=221" alt="">${t}</span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, p]) => w('ru_' + q, SKROT[q][p])).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
+    const w = (o, t) => `<span><img src="g/${o}.webp?v=222" alt="">${t}</span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, p]) => w('ru_' + q, SKROT[q][p])).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
     if (s.sr) { const u = Srodek.uklad(); return u ? dwa(Srodek.nazwa(u), `<p>${Srodek.co(u)}</p>${obok_(u.dod.map(q => [q.k, q.l]))}`) : ''; }
     const x = coS(s); if (!x) return '<p>Puste miejsce na żywioł</p>'; const [r, l] = x; if (s.o) return dwa(W[r].nazwa, w('gl_' + r, LEG[r][l]) + (PDR.ob ? w('ru_' + r, CO_ROBI[r][l]) : '')); if (s.g[0] === 'm') return dwa(W[r].nazwa, `<p>${CO_ROBI[r][l]}</p>`);
     const i = +s.g[1], R = reR(i); if (R) return dwa(R.nazwa, `<p>${l ? R.opisU : R.opis}</p>`, KOL_COMBO[R.nazwa]); const ob = [...new Set(sasiedzi(i).filter(n => n < PDR.ob && PDR.m[n]).map(n => PDR.m[n]))]; return dwa(W[r].nazwa, `<p>${LEG[r][l]}</p>${obok_(ob.map(q => [q, max(...sasiedzi(i).map(n => PDR.m[n] === q ? poziom(3 + n) : 0))]))}`);
@@ -232,10 +233,10 @@ const Stolik = (() => {
       if (o.stan === 'lezy') { if (o.wyb) { P.H = 20 + 2 * sin(T * 4); P.lit = 1; } else if (v.faza === 'wybor' && !v.ko.some(q => q.wyb)) { const u = (T * .8 - o.i * .2) % 1.9; if (u > 0 && u < .26) P.H = 11 * sin(PI * u / .26); } }
       if (o.stan === 'skok') { const u = o1(o.t / .38), q = v.kub; P.x = o.x0 + (q.x - o.x0) * u; P.y = o.y0 + (q.y - 40 - o.y0) * wsp(u); P.H = 130 * sin(PI * u); P.R = razy(przewrot([cos(o.os), sin(o.os)], u * 6), P.R); P.s = s - (s - 42) * u; P.g = 1; }
       if (o.stan === 'rzut') { if (o.t < 0) return null; Object.assign(P, Kostka.lot(o, o.d, (n, x, y) => { if (n < 3) pyl(x, y, n < 2 ? 6 : 3); if (n === 1) v.trzes = 4; }), { g: 1, s: s * min(1, .6 + o.t * 1.6) }); }
-      if (o.stan === 'otwiera') P.u = o1(o.t / .95); return P; }).filter(Boolean).sort((p, q) => p.g - q.g || p.y - q.y);
-    for (const P of l) Kostka.cien(k, P.x, P.y, P.H, P.s, P.u ? 1 - .7 * P.u : 1); for (const P of l) if (P.lit) swiatlo(P.x, P.y, 62, .8);
-    for (const P of l) if (P.u === undefined) Kostka.rys(k, P.o.d, P.R, P.x, P.y, P.H, P.s); else Kostka.otworz(k, P.o.d, P.x, P.y, P.u, P.s, 1 - o1((P.u - .5) / .4)); // puste pudełko znika, gdy tylko żywioł z niego wyskoczy
-    for (const P of l) if (P.u) { const o = P.o, u = o1((o.t - .16) / .42), e = 1 - (1 - u) ** 3; if (u > 0) { swiatlo(o.x, o.y - 30 - 44 * e, 58, .75 * u); Kostka.zywiol(k, o.zy, o.x, o.y - 74 * e, 62 * (.3 + .7 * e) * (1 + .1 * sin(PI * u)), { al: min(1, u * 3) }); } } // żywioł wyskakuje ze środka
+      if (o.stan === 'otwiera') P.u = o1(o.t / 1.02); return P; }).filter(Boolean).sort((p, q) => p.g - q.g || p.y - q.y);
+    for (const P of l) Kostka.cien(k, P.x, P.y, P.H, P.s, 1 - o1((P.u || 0) * 3.4 - 2.4)); for (const P of l) if (P.lit) swiatlo(P.x, P.y, 62, .8);
+    for (const P of l) if (P.u === undefined) Kostka.rys(k, P.o.d, P.R, P.x, P.y, P.H, P.s); else Kostka.otworz(k, P.o.d, P.x, P.y, P.o.t, P.s, W[P.o.zy[0]].kol); // pusta szkatułka znika, gdy tylko żywioł z niej wyskoczy
+    for (const P of l) if (P.u) { const o = P.o, u = o1((o.t - .24) / .46), e = 1 - (1 - u) ** 3; if (u > 0) { swiatlo(o.x, o.y - 30 - 44 * e, 58, .75 * u); Kostka.zywiol(k, o.zy, o.x, o.y - 8 - 66 * e, 62 * (.3 + .7 * e) * (1 + .1 * sin(PI * u)), { al: min(1, u * 3) }); } } // żywioł wyskakuje ze środka
     if (v.faza === 'wybor' && Kosci.rzuty() > 1) for (let i = 0; i < v.prz; i++) { const a = v.prz > 3, x = 46 + (a ? (i % 2) * 30 - 15 : 0), y = 726 + (a ? floor(i / 2) - (Math.ceil(v.prz / 2) - 1) / 2 : i - (v.prz - 1) / 2) * 27; Kostka.cien(k, x, y, 0, 19, .8); Kostka.rys(k, v.ko[0].d, Kostka.Rf(v.ko[0].d.g), x, y, 0, 19); } // tyle przerzutów zostało, po jednej kostce na każdy
     for (const P of l) if (P.kon) padlo(P.o);
   }
@@ -260,7 +261,7 @@ const Stolik = (() => {
     for (const o of v.pol) { const co_ = g ? akcja(g.s, { o }) : null, c = g ? !co_ ? 0 : g.nad && g.nad.o === o ? 1.5 : co_ === 'lacz' ? .8 + .2 * sin(T * 6) : co_ === 'kow' ? .45 : 0 : v.sel && v.sel.o === o ? 1 : 0; o.sk += (c - o.sk) * min(1, dt * 14); if (!o.ukr) { const m = 1 - exp(-13 * dt); o.px += (o.tx - o.px) * m; o.py += (o.ty - o.py) * m; } }
     if (v.wpadl && (v.wpadl.t += dt) > .6) v.wpadl = null; if (v.pew && T - v.pew > 4) { v.pew = 0; teksty(); }
     drogiRuch(dt); kubekRuch(dt); laczRuch(dt); lapa(dt); if (f === 'polka') noweCombo(); for (const q of v.nap) q.t += dt; v.nap = v.nap.filter(q => q.t < 1.7);
-    for (const o of v.ko) { const p = o.t; o.t += dt; if (o.stan === 'skok' && o.t > .38) { o.stan = 'kubek'; v.kub.w.push(o.i); v.kub.vs = 5.5; dzw('stuk', .9); } if (o.stan === 'otwiera') { if (p < 0 && o.t >= 0) dzw('karta'); if (p < .16 && o.t >= .16) { blysk_(o.x, o.y - 20, W[o.zy[0]].kol, o.d.z ? 1.5 : 1); dzw(o.d.z ? 'dar' : o.zy[0] === 'natura' ? 'pnacza' : o.zy[0]); } if (p < .5 && o.t >= .5) { dzw('stuk', .7); pyl(o.x, o.y, 5); } } }
+    for (const o of v.ko) { const p = o.t; o.t += dt; if (o.stan === 'skok' && o.t > .38) { o.stan = 'kubek'; v.kub.w.push(o.i); v.kub.vs = 5.5; dzw('stuk', .9); } if (o.stan === 'otwiera') { if (p < 0 && o.t >= 0) dzw('karta'); if (p < .16 && o.t >= .16) { blysk_(o.x, o.y - 20, W[o.zy[0]].kol, o.d.z ? 1.5 : 1); dzw(o.d.z ? 'dar' : o.zy[0] === 'natura' ? 'pnacza' : o.zy[0]); } if (p < .36 && o.t >= .36) dzw('stuk', .7); } }
     if (f === 'otwiera' && v.ko.length && v.ko.every(o => o.t > 1.15)) poOtwarciu();
     for (const e of v.za) if ((e.t += dt) >= e.d) e.f(); v.za = v.za.filter(e => e.t < e.d);
     for (const n of ['iskry', 'kregi', 'loty']) { for (const e of v[n]) { e.t += dt; if (e.vx !== undefined) { e.x += e.vx * dt; e.y += e.vy * dt; } } const kon = v[n].filter(e => e.t >= e.d); v[n] = v[n].filter(e => e.t < e.d); if (n === 'loty') for (const e of kon) e.f(); } if (v) rysuj_(dt);
@@ -273,7 +274,7 @@ const Stolik = (() => {
     const l = [...Kosci.otwarteM().map(g => [hypot(gdzie(g)[0] - x, gdzie(g)[1] - y) / (g[0] === 'r' ? 56 : 50), { g }]), ...v.pol.filter(o => !o.ukr).map(o => [hypot(o.tx - x, o.ty - y) / 38, { o }])].filter(q => q[0] < R).sort((a, b) => a[0] - b[0])[0]; return l ? l[1] : null;
   }
   function cel(g, x, y) { // gdzie spadnie niesiony żywioł: najpierw to, z czym da się coś zrobić
-    const s = g.s, l = [...Kosci.otwarteM().map(q => [hypot(gdzie(q)[0] - x, gdzie(q)[1] - y) / 64, { g: q }]), ...v.pol.filter(o => !o.ukr).map(o => [hypot(o.tx - x, o.ty - y) / 44, { o }])].filter(q => q[0] < 1 && akcja(s, q[1])).map(q => [q[0] + (akcja(s, q[1]) === 'kow' ? 1 : 0), q[1]]).sort((a, b) => a[0] - b[0])[0]; /* takie same mają pierwszeństwo przed różnymi */ if (l) return l[1]; if (s.o && PDR.ob && hypot(x - SR[0], y - SR[1]) < 50) { const g_ = Kosci.otwarteM().find(q => q[0] === 'm' && !Kosci.co(q)); if (g_) return { g: g_ }; } /* upuszczony na środek trafia w pierwsze puste miejsce na runę */ return s.g && y > POL[1] && akcja(s, { polka: 1 }) ? { polka: 1 } : null;
+    const s = g.s, l = [...Kosci.otwarteM().map(q => [hypot(gdzie(q)[0] - x, gdzie(q)[1] - y) / 64, { g: q }]), ...v.pol.filter(o => !o.ukr).map(o => [hypot(o.tx - x, o.ty - y) / 44, { o }])].filter(q => q[0] < 1 && akcja(s, q[1])).map(q => [q[0] + (akcja(s, q[1]) === 'kow' ? 1 : 0), q[1]]).sort((a, b) => a[0] - b[0])[0]; /* takie same mają pierwszeństwo przed różnymi */ if (l) return l[1]; if (!(s.g && s.g[0] === 'm') && PDR.ob && hypot(x - SR[0], y - SR[1]) < 50) { const g_ = Kosci.otwarteM().find(q => q[0] === 'm' && !Kosci.co(q)); if (g_) return { g: g_ }; } /* upuszczony na środek trafia w pierwsze puste miejsce na runę */ return s.g && y > POL[1] && akcja(s, { polka: 1 }) ? { polka: 1 } : null;
   }
   const wolneS = s => s.o ? !s.o.ukr : !v.ukr[s.g] && !!Kosci.co(s.g);
   function stuknij(q) {
@@ -292,7 +293,7 @@ const Stolik = (() => {
   }
   function dalej_() {
     if (!v || $('sk_dalej').hidden) return; const f = v.faza; if (f === 'kubek') return rzuc(); if (f === 'wybor') return v.ko.some(o => o.wyb) ? przerzuc() : otwieraj(); if (f !== 'polka' || v.lacz.length || T - (v.odP || 0) < .5) return; // szybkie drugie dotknięcie nie zamyka stołu
-    if (!v.pew && v.pol.length && Kosci.otwarteM().some(g => !Kosci.co(g))) { v.pew = T; dzw('kulka'); return teksty(); } if (v.pew && T - v.pew < .5) return; zejdz();
+    if (goly()) { v.goly = 1; v.sel = null; dzw('kulka'); const e = $('sk_dalej'); if (e.animate) e.animate([{ translate: '0' }, { translate: '-7px' }, { translate: '7px' }, { translate: '0' }], 220); return teksty(); } v.goly = 0; if (!v.pew && v.pol.length && Kosci.otwarteM().some(g => !Kosci.co(g))) { v.pew = T; dzw('kulka'); return teksty(); } if (v.pew && T - v.pew < .5) return; zejdz();
   }
 
   /* ---------- na planszy i w testach ---------- */

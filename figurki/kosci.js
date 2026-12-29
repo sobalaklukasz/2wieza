@@ -54,19 +54,23 @@ const Kosci = (() => {
     if (naj.s > teraz + 1e-6) { M.forEach((g, i) => wstaw(g, naj.t[i] || null)); K.pol = naj.t.slice(M.length).filter(Boolean); } return naj.s; // gdy nic nie da się poprawić, układ zostaje bez ruchu
   }
   function mozliwe() { // comba, które da się teraz ułożyć z tego, co leży w miejscach i na półce
-    if (PDR.ob < 2 || PDR.egz && egz('bezcomb')) return []; const n = {}, w = wszystkie(); if (w.length < PDR.roz + 2) return []; /* pozostałe różdżki też muszą coś trzymać */ for (const [r] of w) n[r] = (n[r] || 0) + 1;
+    if (PDR.ob < 2 || PDR.egz && egz('bezcomb')) return []; const n = {}, w = wszystkie(); /* pozostałe różdżki mogą zostać puste */ for (const [r] of w) n[r] = (n[r] || 0) + 1;
     return Object.values(REAKCJE).filter(R => { const p = {}; for (const r of [R.k, R.a, R.b]) p[r] = (p[r] || 0) + 1; return Object.keys(p).every(r => (n[r] || 0) >= p[r]); }).map(R => R.id);
   }
   function uloz(id) { // kładzie to combo na planszy z najmocniejszych żywiołów, jakie są, i rusza przy tym jak najmniej innych miejsc
     const R = REAKCJE[id], M = otwarteM(), K = PDR.kosci; if (!R || !mozliwe().includes(id)) return null; const l = [...M.map(co), ...K.pol]; let naj = null;
     for (let i = 0; i < PDR.roz; i++) { const [a, b] = sasiedzi(i); if (a >= PDR.ob || b >= PDR.ob) continue; for (const [x, y] of R.a === R.b ? [[R.a, R.b]] : [[R.a, R.b], [R.b, R.a]]) { const t = [...l], zaj = new Set(); let zm = 0;
       for (const [g, r] of [['r' + i, R.k], ['m' + a, x], ['m' + b, y]]) { const c = M.indexOf(g), z = t.map((q, n) => n).filter(n => t[n] && t[n][0] === r && !zaj.has(n)).sort((p, q) => t[q][1] - t[p][1] || (q === c) - (p === c) || q - p)[0]; if (z !== c) { zm++; [t[c], t[z]] = [t[z], t[c]]; } zaj.add(c); }
-      for (let n = 0; n < PDR.roz; n++) { const c = M.indexOf('r' + n); if (t[c]) continue; const z = t.map((q, k) => k).filter(k => t[k] && !zaj.has(k) && (k >= M.length || M[k][0] === 'm')).sort((p, q) => (q >= M.length) - (p >= M.length) || t[q][1] - t[p][1])[0]; if (z !== undefined) { [t[c], t[z]] = [t[z], t[c]]; zm++; } } // żadna różdżka nie zostaje pusta
+      for (let n = 0; n < PDR.roz; n++) { const c = M.indexOf('r' + n); if (t[c]) continue; const z = t.map((q, k) => k).filter(k => t[k] && !zaj.has(k) && (k >= M.length || M[k][0] === 'm')).sort((p, q) => (q >= M.length) - (p >= M.length) || t[q][1] - t[p][1])[0]; if (z !== undefined) { [t[c], t[z]] = [t[z], t[c]]; zm++; } } // pozostałe różdżki dostają, co zostało
       const s = moc({ r: [0, 1, 2].slice(0, PDR.roz).map(n => t[M.indexOf('r' + n)] || null), m: [0, 1, 2].slice(0, PDR.ob).map(n => t[M.indexOf('m' + n)] || null) }) - .05 * zm; if (!naj || s > naj.s) naj = { s, t, i }; } }
     if (!naj) return null; M.forEach((g, i) => wstaw(g, naj.t[i] || null)); K.pol = naj.t.slice(M.length).filter(Boolean); return 'r' + naj.i;
   }
   function nowaRozdzka_(n) { // nowa różdżka bierze z półki najmocniejszy żywioł, a gdy półka jest pusta, dostaje nowy
     const g = 'r' + n, K = PDR.kosci; if (co(g)) return; const i = K.pol.map((x, i) => [x[1], -i]).sort((a, b) => b[0] - a[0] || b[1] - a[1])[0]; if (i) return wstaw(g, K.pol.splice(-i[1], 1)[0]); const w = PDR.runy.filter(r => !PDR.r.includes(r)); wstaw(g, [(w.length ? w : PDR.runy)[Math.floor(Math.random() * (w.length || PDR.runy.length))], 0]);
+  }
+
+  function uzbroj() { // gracz odświeżył stronę, gdy przy stole wszystkie różdżki były puste: pierwsza bierze najmocniejszy żywioł, jaki jest
+    if (!PDR.kosci || !PDR.kosci.pol || otwarteM().some(g => g[0] === 'r' && co(g))) return; if (PDR.kosci.pol.length) return nowaRozdzka_(0); const g = otwarteM().filter(co).sort((a, b) => co(b)[1] - co(a)[1])[0]; if (g) { wstaw('r0', co(g)); wstaw(g, null); }
   }
 
   /* ---------- starsze zapisy i skróty do testów ---------- */
@@ -80,5 +84,5 @@ const Kosci = (() => {
     const K = s.kosci = nowe(), stare = PDR; PDR = s; try { for (let i = 0; i < ile + zl; i++) K.pol.push([s.runy[Math.floor(Math.random() * s.runy.length)], i < ile ? 0 : 1]); for (const g of otwarteM()) { const x = co(g); if (x) { K.pol.push(x); wstaw(g, null); } }
       for (let zm = 1; zm;) { zm = 0; for (let i = 0; i < K.pol.length && !zm; i++) for (let j = i + 1; j < K.pol.length; j++) if (laczySie(K.pol[i], K.pol[j]) && K.pol.length > otwarteM().length) { K.pol[i] = [K.pol[i][0], K.pol[i][1] + 1]; K.pol.splice(j, 1); zm = 1; break; } } najmocniej(); } finally { PDR = stare; }
   }
-  return { NAJ_S, nowe, kosc, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, stary, dobierz, los, tas };
+  return { NAJ_S, nowe, kosc, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
 })();

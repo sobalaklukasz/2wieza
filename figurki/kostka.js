@@ -23,18 +23,34 @@ const Kostka = (() => {
     const w = s * (2 + H / 160), h = w * .78; k.save(); k.globalAlpha *= al * max(.18, .9 - H / 190); k.drawImage(cienK, x - w / 2 + 5 + H * .16, y + s * .5 * SA - h / 2 + 2 + H * .1, w, h); k.restore();
   }
 
-  /* ---------- otwieranie: kość jest pudełkiem; wieko odskakuje do tyłu, boki kładą się na stół, a w środku siedzi żywioł ---------- */
-  function otworz(k, d, x, y, u, s, al = 1) { // u: 0 zamknięta, 1 rozłożona na płasko
-    if (u <= 0) return rys(k, d, Rf(d.g), x, y, 0, s, al);
-    const h = s / 2, E = SCI[d.g], na = q => E.map(w => w[0] * q[0] + w[1] * q[1] + w[2] * q[2]), [cy, sy] = [cos(YAW), sin(YAW)], obr = p => [p[0] * cy - p[1] * sy, p[0] * sy + p[1] * cy, p[2]], ek = p => [x + p[0], y + p[1] * CA - (p[2] - h) * SA], dod = (a, p, b, q) => a.map((e, n) => e * p + b[n] * q), Z = [0, 0, 1];
-    const skok = t => { t = o1(t); return t < 1 ? 1 - (1 - t) ** 3 * cos(t * 5) : 1; }, th = PI / 2 * skok((u - .3) / .7), wieko = PI / 2 * skok(u / .55), [dr, ds] = drewno(d);
-    const l = SCI.map(([a, b, n], i) => { const N0 = na(n), U0 = na(a), V0 = na(b); let F = q => q, C = [0, 0, 0];
-      if (N0[2] > .5) { const D = [0, -1, 0], e = dod(D, sin(th), Z, cos(th)), ps = th - PI / 2 + wieko, w = dod(D, sin(ps), Z, cos(ps)), nn = dod(D, cos(ps), Z, -sin(ps)); F = q => dod(dod([1, 0, 0], q[0], nn, q[2]), 1, w, q[1]); C = dod(dod(dod(D, h, Z, 0), 1, e, 2 * h), 1, w, h); } // wieko trzyma się tylnego boku
-      else if (N0[2] > -.5) { const D = N0, S_ = [-D[1], D[0], 0], e = dod(D, sin(th), Z, cos(th)), nn = dod(D, cos(th), Z, -sin(th)), il = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; F = q => dod(dod(S_, il(q, S_), nn, il(q, D)), 1, e, q[2]); C = dod(dod(D, h, Z, 0), 1, e, h); }
-      return { i, N: obr(F(N0)), U: obr(F(U0)), V: obr(F(V0)), C: obr(C), dno: N0[2] < -.5 }; }).map(q => ({ ...q, g: q.dno ? -1e9 : q.C[1] * SA + q.C[2] * CA, w: q.N[1] * SA + q.N[2] * CA })).sort((a, b) => a.g - b.g);
-    k.save(); k.globalAlpha *= al; k.lineJoin = 'round'; k.lineWidth = s * .06;
-    for (const q of l) { const p = (a, b, r) => ek([0, 1, 2].map(n => q.C[n] + (q.U[n] * a + q.V[n] * b) * r)), sc = r => { k.beginPath(); [p(-1, -1, r), p(1, -1, r), p(1, 1, r), p(-1, 1, r)].forEach((e, n) => n ? k.lineTo(...e) : k.moveTo(...e)); k.closePath(); }; k.fillStyle = k.strokeStyle = dr; sc(h * .955); k.fill(); k.stroke(); if (q.w > .015) sciana(k, d, q.i, p(-1, -1, h), q.U, q.V, q.N, s / 190); else { k.fillStyle = ds; sc(h * .8); k.fill(); } } // od środka widać gołe drewno
-    k.restore();
+  const slupy = {};
+  function slup(kol) { // słup światła o miękkich brzegach, u góry szerszy
+    if (slupy[kol]) return slupy[kol]; const e = document.createElement('canvas'); e.width = 84; e.height = 68; const q = e.getContext('2d'); q.fillStyle = kol; q.fillRect(0, 0, 84, 68); const D = q.getImageData(0, 0, 84, 68), d = D.data;
+    for (let y = 0; y < 68; y++) for (let x = 0; x < 84; x++) { const v = 1 - (y + .5) / 68, u = (x - 41.5) / (15 + 24 * v), b = max(0, 1 - u * u); d[(y * 84 + x) * 4 + 3] = 255 * b * b * min(1, v / .22) * (1 - v) ** 1.5; } q.putImageData(D, 0, 0); return slupy[kol] = e;
+  }
+  /* ---------- otwieranie: kość jest szkatułką; wieko odskakuje na tylnym zawiasie, a w wyściełanym środku świeci żywioł ---------- */
+  function otworz(k, d, x, y, t, s, kol, al = 1) { // t: ile sekund już się otwiera (ujemne: jeszcze zamknięta), kol: kolor żywiołu
+    const im_ = laz('sk_srodek'); if (t <= 0 || !im_) return rys(k, d, Rf(d.g), x, y, 0, s, al);
+    const h = s / 2, w0 = d.z ? 600 : 0, [cy, sy] = [cos(YAW), sin(YAW)], ek = ([a, b, c]) => { const X = a * cy - b * sy, Y = a * sy + b * cy; return [X, Y * CA - (c + h) * SA]; }, tr = (p, q) => p.map((e, n) => q[n] - e), E = SCI[d.g], na = q => E.map(w => w[0] * q[0] + w[1] * q[1] + w[2] * q[2]);
+    const w = o1((t - .13) / .34), kat = (t < .13 ? .1 * sin(o1(t / .13) * PI) : 0) + 2.12 * (w < 1 ? 1 - (1 - w) ** 3 * cos(w * 4.6) : 1), zam = o1((t - .13) / .1), gas = o1((t - .72) / .3), sq = t < .13 ? .07 * sin(t / .13 * PI) : -.08 * exp(-9 * (t - .13)) * cos(24 * (t - .13)), blask = zam * (1 - gas) * (1 + .08 * sin(t * 40));
+    const obrazek = (i, n, O, U, V, r = 0, H = 200) => { const o = ek(O), u = tr(o, ek(U)), z = tr(o, ek(V)); k.save(); k.transform(u[0] / 200, u[1] / 200, z[0] / H, z[1] / H, o[0], o[1]); if (r) { k.beginPath(); k.roundRect ? k.roundRect(0, 0, 200, 200, r) : k.rect(0, 0, 200, 200); k.clip(); } k.drawImage(i, n, 0, 200, H, 0, 0, 200, H); k.restore(); }, czworo = (...P) => { k.beginPath(); P.map(ek).forEach((p, n) => n ? k.lineTo(...p) : k.moveTo(...p)); k.closePath(); };
+    k.save(); k.globalAlpha *= al * (1 - gas); k.translate(x, y + h * SA + 4 * gas); k.scale((1 + sq) * (1 - .12 * gas), (1 - sq) * (1 - .12 * gas)); k.lineJoin = 'round';
+    const wieko = () => { const c = cos(kat), q = sin(kat), g = s * .13, p = (a, b, n) => [a, -h + b * c - n * q, h + b * q + n * c]; // b: od zawiasu do przodu, n: w stronę wierzchu; g: grubość deski
+      const spod = SA * (sin(kat) * cy) - CA * cos(kat) > 0; // widać spód wieka
+      k.fillStyle = k.strokeStyle = drewno(d)[1]; k.lineWidth = s * .03; for (const a of [-h, h]) { czworo(p(a, 0, 0), p(a, s, 0), p(a, s, -g), p(a, 0, -g)); k.fill(); k.stroke(); obrazek(im_, w0 + 200, p(a, 0, 0), p(a, s, 0), p(a, 0, -g), 0, 26); } k.fillStyle = k.strokeStyle = drewno(d)[0]; czworo(p(-h, s, 0), p(h, s, 0), p(h, s, -g), p(-h, s, -g)); k.fill(); k.stroke(); obrazek(im_, w0 + 200, p(-h, s, 0), p(h, s, 0), p(-h, s, -g), 0, 26);
+      if (spod) { obrazek(im_, w0, p(h, 0, -g), p(-h, 0, -g), p(h, s, -g), 14); if (blask > .02) { k.save(); czworo(p(-h, 0, -g), p(h, 0, -g), p(h, s, -g), p(-h, s, -g)); k.clip(); const o = ek(p(0, 0, -g)), z = k.createRadialGradient(o[0], o[1], 0, o[0], o[1], s * .95); z.addColorStop(0, kol); z.addColorStop(1, kol + '00'); k.globalCompositeOperation = 'lighter'; k.globalAlpha *= .55 * blask; k.fillStyle = z; k.fillRect(-2 * s, -3 * s, 4 * s, 4 * s); k.restore(); } }
+      else { obrazek(ark(d), RR.indexOf(d.f[d.g]) * 200, p(-h, 0, 0), p(h, 0, 0), p(-h, s, 0), 22); } };
+    if (kat > 1.35) wieko();
+    const g = s * .14, b_ = h - g, dn = -h + g; k.save(); czworo([-b_ - 1, -b_ - 1, h], [b_ + 1, -b_ - 1, h], [b_ + 1, b_ + 1, h], [-b_ - 1, b_ + 1, h]); k.clip(); // środek widać tylko przez otwór
+    k.fillStyle = '#0b0616'; k.fillRect(-2 * s, -2 * s, 4 * s, 4 * s); obrazek(im_, w0 + 400, [-b_, -b_, dn], [b_, -b_, dn], [-b_, b_, dn]);
+    const mrok = (...P) => { czworo(...P); const A = ek(P[0]), B = ek(P[3]), z = k.createLinearGradient(A[0], A[1], B[0], B[1]); z.addColorStop(0, '#07031000'); z.addColorStop(1, '#070310cc'); k.fillStyle = z; k.fill(); };
+    obrazek(im_, w0 + 400, [-b_, -b_, h], [b_, -b_, h], [-b_, -b_, dn]); mrok([-b_, -b_, h], [b_, -b_, h], [b_, -b_, dn], [-b_, -b_, dn]);
+    { const a = sy < 0 ? b_ : -b_; obrazek(im_, w0 + 400, [a, -b_, h], [a, b_, h], [a, -b_, dn]); mrok([a, -b_, h], [a, b_, h], [a, b_, dn], [a, -b_, dn]); k.fillStyle = '#07031055'; czworo([a, -b_, h], [a, b_, h], [a, b_, dn], [a, -b_, dn]); k.fill(); }
+    if (blask > .02) { const o = ek([0, 0, dn + s * .2]), z = k.createRadialGradient(o[0], o[1], 0, o[0], o[1], s * .72); z.addColorStop(0, '#fff6da'); z.addColorStop(.3, kol); z.addColorStop(1, kol + '00'); k.globalCompositeOperation = 'lighter'; k.globalAlpha *= .9 * blask; k.fillStyle = z; k.fillRect(-2 * s, -2 * s, 4 * s, 4 * s); } k.restore();
+    for (const i of SCI.keys()) { const N = na(SCI[i][2]), N_ = [N[0] * cy - N[1] * sy, N[0] * sy + N[1] * cy, N[2]]; if (abs(N[2]) > .5 || N_[1] * SA < .015) continue; const U = na(SCI[i][0]), V = na(SCI[i][1]), O = N.map((e, n) => (e - U[n] - V[n]) * h), rot = q => [q[0] * cy - q[1] * sy, q[0] * sy + q[1] * cy, q[2]]; const P = (a, b) => N.map((e, n) => (e + U[n] * a + V[n] * b) * h * .955); k.fillStyle = k.strokeStyle = drewno(d)[0]; k.lineWidth = s * .075; czworo(P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)); k.fill(); k.stroke(); sciana(k, d, i, ek(O), rot(U), rot(V), N_, s / 190); }
+    obrazek(im_, w0 + 200, [-h, -h, h], [h, -h, h], [-h, h, h]); // drewniany brzeg z okuciami
+    if (blask > .02) { const o = ek([0, 0, h]), H_ = s * 1.7; k.save(); k.globalCompositeOperation = 'lighter'; k.globalAlpha *= .75 * blask; k.drawImage(slup(kol), o[0] - s * 1.05, o[1] + s * .22 - H_, s * 2.1, H_); k.restore(); } // słup światła ze środka
+    if (kat <= 1.35) wieko(); k.restore();
   }
 
   /* ---------- toczenie: dwa odbicia, dwa przewroty przez krawędź, a czasem kość jeszcze się zawaha ---------- */

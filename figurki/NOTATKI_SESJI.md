@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v221**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v222**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -46,7 +46,7 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), na półce albo w gnieździe. Nic nie łączy się samo i **niczego się nie rozłącza** (autor odrzucił rozłączanie). Układ w gniazdach zostaje na zawsze, mag nie kicha już przy stole. Nie ma malowania ścianek ani młota.
 - Obrazek żywiołu rośnie z siłą (wersja U6 z makiet): `zw_<żywioł>1` zalążek, `zy_<żywioł>` zwykły, `zw_<żywioł>3` wielki. Autor odrzucił fioletową torbę, dlatego jest półka.
 - To samo combo może działać w kilku różdżkach naraz. Każda czaruje osobno: dwa takie same dają razem 1,7–2 razy tyle co jedno, trzy 2,6–3 razy (pomiar `robocze/boty/comba_razy.mjs`), więc żadnego z 20 comb nie trzeba było usuwać. `SILA_C` w `reakcje.js` to zmierzona siła comb, księga wybiera po niej różdżkę dla „Ułóż”.
-- Połączenie dotyczy też tego, co już leży w gnieździe: mocniejszy żywioł zawsze wraca do gniazda, więc nigdzie nie zostaje pusta różdżka. Ruch palca krótszy niż 26 punktów to stuknięcie, a nie łączenie.
+- Połączenie dotyczy też tego, co już leży w gnieździe: mocniejszy żywioł zawsze wraca do gniazda, więc łączenie nie zostawia dziury. Ruch palca krótszy niż 26 punktów to stuknięcie, a nie łączenie.
 - Rzuty w Podróży idą z ziarna biegu (`PDR.kosci.z`), tak jak w Egzaminie, więc odświeżenie strony nie daje nowego rzutu.
 - **Granie bez końca:** po ostatnim bossie Podróży główny guzik to „Gram dalej” (`dalej.js`, `PDR.dal`). Krainy idą w kółko od szóstej, każda ma 7 miejsc: stół, trzy areny, kupiec, stół, boss; co trzecia (8, 11, 14…) ma dwóch bossów. Śmierć kończy bieg, zostaje rekord, a skończona Podróż leży dalej w zapisie. **Egzamin** po dziesiątym daje świadectwo z „Gram dalej”: ocena 6+ jest już w rankingu, a bieg trwa (`egz.bk`), i poprawia swój wpis zamiast dodawać drugi.
 - Rzeczy na stół: od v221 są trzy, zobacz rozdział 1b.
@@ -73,7 +73,9 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - Przy remisie prowadzi najmocniejsza runa, a stuknięcie w środek zmienia prowadzącą (`PDR.sr`). Bez remisu stuknięcie pokazuje opis.
 - W walce jeden guzik w lewym dolnym rogu z tym samym obrazkiem. Ładuje się sam 12 s, tylko w walce, i zostaje naładowany na następną arenę (`PDR.lad`). Szybkość ataku skraca ładowanie, obrażenia wzmacniają czar. Na komputerze spacja.
 - Każdy z kilku czarów wybiera innego wroga albo inne miejsce; gdy wróg jest jeden, lecą jeden po drugim. Siła żywiołów wyrównana pomiarem (`MOC`, próba `robocze/boty/czary_srodka.mjs`). Klątwa na bossie bije mało celowo, bo podwaja wszystkie inne obrażenia.
-- Opis na stole stoi teraz w pasku między kręgiem a półką, a „Comba” to księga w lewym dolnym rogu.
+- Opis na stole stoi teraz w pasku między kręgiem a półką, a „Comba” to księga w lewym dolnym rogu. **Nigdy na środku kręgu** (autor, 2026-12-29).
+- **Żywioły wolno swobodnie przekładać** (autor, 2026-12-29, v222): z różdżki na runę, z runy do różdżki i z każdego gniazda na półkę. Różdżka może więc zostać pusta. Od stołu nie da się odejść dopiero wtedy, gdy puste są wszystkie („Włóż żywioł do różdżki”, `goly` w `stol.js`), a po odświeżeniu strony w takiej chwili pierwszą napełnia `Kosci.uzbroj`. Księga pokazuje też comba, przy których druga różdżka zostaje pusta.
+- **Kość otwiera się jak szkatułka** (v222; autor o poprzednim, płasko rozkładanym pudełku: „wnętrze kostki jest bardzo brzydkie”): wieko na tylnym zawiasie, drewniany albo złoty brzeg, aksamit w środku i światło w kolorze żywiołu. `Kostka.otworz`, obrazek `g/sk_srodek.webp` (skrypt `robocze/grafiki/wnetrze.py`, robi też ramkę `g/pyt_ramka.webp`).
 - Czego nie sprawdzono: na iPhonie (dotyk, płynność, dźwięk) i o ile łatwiejsza jest z czarem cała gra.
 
 ## 2. Jak pracować z autorem
@@ -176,6 +178,8 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 
 - Potworów nie przemalowywać.
 - Wzorem twarzy postaci jest Kichot: malowana figurka, w połowie drogi między realizmem a kreskówką. Pierwsza wersja pięciu twarzy była zbyt realistyczna, druga zbyt kreskówkowa.
+- **Z gry do menu wychodzi się dopiero po pytaniu** „Wyjść do menu?” z Nie po lewej i Tak po prawej (autor, 2026-12-29: gracz może kliknąć niechcący). `pytaj(co)` w `opcje.js`: wieża w pauzie, „Do menu” w opcjach i wieża na ekranach zaczętego Egzaminu. Przez pierwsze 0,35 s nie przyjmuje odpowiedzi, żeby podwójne dotknięcie samo nie wyszło.
+- **Logo zachodzi na czubek kapelusza w menu** (autor, 2026-12-29), na każdym telefonie: wzór w `styl.css` liczy górę obrazu od logo (`--lt`, `--lw`), a dół obrazu rozpływa się w tło.
 - Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu5.webp` (poprzednie obrazy: `menu_do_v207.webp` i `menu_v208.webp`–`menu_v210.webp` w `robocze/menu/`). Skład podał autor (2026-12-29): główny mag z różdżką w zębach, Król żab na jednym miejscu, mag z komisji Egzaminu, lis sklepikarz i potwór z przodu po lewej (grzyb to mój wybór). Wszyscy tacy sami jak modele w grze. Na stole stoją te same modele jako figurki z szarego, niepomalowanego plastiku, główny mag też. Układa je skrypt `robocze/grafiki/ustaw_menu.py` z obrazu z pustym stołem (`robocze/menu/menu5_pusty_stol.webp`) i arkusza figurek (`robocze/menu/figurki_plastik.webp`). Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone: „menu13”, wysypani z kubka, komisja, rzut w gracza, szop z kością (v208), Królowa galaret z grzybem i golemem (v209), figurki matowe i kolorowe, Król żab na całą lewą stronę (v210). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
 - Liczyć palce: mag ma cztery palce i kciuk, **łapa szopa cztery palce**. Mag ma zawsze trzy różdżki, pierwszą w zębach.
 - Rzeczy na magu muszą być widocznie przymocowane. Na podstawce leżą tylko rzeczy z pasa.
