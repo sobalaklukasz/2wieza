@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v225**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v226**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -45,6 +45,7 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - Po każdej arenie gracz bierze jedną kość z trzech (`zdobycz.js`), z bossa wypada jedna złota. Przy stole lecą wszystkie, raz za darmo można przerzucić dowolne, kości się otwierają, a żywioły wskakują na półkę (`stol.js`, `kostka.js`, zasady w `kosci.js`).
 - Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), na półce albo w gnieździe. Nic nie łączy się samo i **niczego się nie rozłącza** (autor odrzucił rozłączanie). Układ w gniazdach zostaje na zawsze, mag nie kicha już przy stole. Nie ma malowania ścianek ani młota.
 - Obrazek żywiołu rośnie z siłą (wersja U6 z makiet): `zw_<żywioł>1` zalążek, `zy_<żywioł>` zwykły, `zw_<żywioł>3` wielki. Autor odrzucił fioletową torbę, dlatego jest półka. **Na różdżce żywioł ma zawsze ten sam rozmiar, a z siłą zmienia się tylko jego model** (autor, 2026-12-29, v223): tak jest na magu, na stole, w pauzie i na ekranach końcowych. Obrazki `mn_<p|l|u>_<żywioł><nic|2|3>` i `gl_<żywioł><1|2|3>` składa `robocze/grafiki/rozdzki.py` (uruchomiony jako `rozdzki.py g 1.05 .7`), a samo `gl_<żywioł>` to ogólny znak różdżki, na przykład w księdze. **Przy czarze na środku (stół i guzik w walce) dodatki to kamienne runy `ru_<żywioł>`, nigdy modele żywiołów** (autor, 2026-12-29, v224).
+- **Kubek po rzucie wyjeżdża za lewy brzeg ekranu** (autor, 2026-12-29: „kubek chamsko znika, niech wychodzi animacją z ekranu”, v226): `kubekRuch` w `stol.js`. Wcześniej nowy stan liczył czas poprzedniego, więc całe wysypywanie i odjazd mijały w jednej klatce. Rzeczy z ekranu mają schodzić ruchem, a nie znikać; kubek na arenie (`zdobycz.js`) też zjeżdża do końca, choć stoi nad guzikiem czaru.
 - To samo combo może działać w kilku różdżkach naraz. Każda czaruje osobno: dwa takie same dają razem 1,7–2 razy tyle co jedno, trzy 2,6–3 razy (pomiar `robocze/boty/comba_razy.mjs`), więc żadnego z 20 comb nie trzeba było usuwać. `SILA_C` w `reakcje.js` to zmierzona siła comb, księga wybiera po niej różdżkę dla „Ułóż”.
 - Połączenie dotyczy też tego, co już leży w gnieździe: mocniejszy żywioł zawsze wraca do gniazda, więc łączenie nie zostawia dziury. Ruch palca krótszy niż 26 punktów to stuknięcie, a nie łączenie.
 - Rzuty w Podróży idą z ziarna biegu (`PDR.kosci.z`), tak jak w Egzaminie, więc odświeżenie strony nie daje nowego rzutu.
