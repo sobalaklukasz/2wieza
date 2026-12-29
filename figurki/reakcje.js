@@ -150,17 +150,18 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, zas = 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100); let w = celStrzalu(m.x, m.y, zas, { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; if (zajety(q, w)) w = swoj(q, m, zas) || w; else wez(q, w); const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=236" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=237" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
     const R = PDR.r[nr] ? reR(nr) : null; if (!R) { if (S.kom?.[nr]) sprzatnijR(nr); continue; } const q = pamiecR(R, nr);
     if (!sa) { if (!m.pada && S.wrogowie.some(w => !w.pada && !w.kukla)) q.pusto = 0; else if ((q.pusto = (q.pusto || 0) + dt) > 1.6) sprzatnijR(nr); continue; } /* combo nie zeruje się między falami ani gdy wróg zanurkuje */ q.pusto = 0; if (R.krok) { const c = silaR(R, nr); q.tempo = RYT.tempo; if (!R.strzal && bliski(m, 340)) Moce.atak(); /* combo, które samo goni wrogów, też jest atakiem */ const o = q.o; R.krok(q, dt, c, 're_' + R.id); if (q.o && q.o !== o) pierwszyR(R); rS = 1; }
   }
+  if (S.gasna) { for (const q of S.gasna) q.zej += dt; S.gasna = S.gasna.filter(q => q.zej < Klatki.zej(q.n)); }
   if (!S.trwa) return; for (const q of S.trwa) {
     const p = q.t; q.t += dt; rS = q.rs || 1; rN = q.nr; rK = q.kol; // wybuch ma wielkość różdżki, która go wysłała
     if (q.za) { if (q.za.pada) zgas(q, .01); q.x = q.za.x + (q.dx || 0); q.y = q.za.y + (q.dy || 0); q.z = q.za.z; } if (q.kon1 && p < q.spada && q.t >= q.spada) q.kon1(q); if (q.krok && q.t < q.d) q.krok(q, dt); if (q.t >= q.d && q.kon && !q.po) { q.po = 1; q.kon(q); }
-  } rS = 1; S.trwa = S.trwa.filter(q => q.t < q.d);
+  } rS = 1; for (const q of S.trwa) if (q.t >= q.d) { q.zej = 0; (S.gasna ??= []).push(q); } S.trwa = S.trwa.filter(q => q.t < q.d); // skończona rzecz nie znika od razu: jeszcze schodzi z planszy (klatki.js), ale nic już nie robi
 }
 /* ---------- co combo robi z samym wrogiem ---------- */
 const wabikDla = w => { let n = null, d = 330; if (!w.m.boss) for (const nr in S.kom) { const q = S.kom[nr].o; if (q && q.wab && q.t < q.d && odl(q, w) < d) { d = odl(q, w); n = q; } } return n || Duo.wabik(w); }; // bagienny duszek ściąga wrogów na siebie
@@ -179,12 +180,12 @@ function wskrzes(w) { // Ożywieniec: pokonany wróg wstaje i walczy po stronie 
 function rysReakcje(lista) { // co leży na ziemi, rysuje się od razu pod figurkami; co stoi albo lata, trafia do kolejki razem z nimi
   if (S.zacm > S.t - .4) { const al = S.zacm > S.t ? min(1, (2.7 - (S.zacm - S.t)) / .35) : 1 - (S.t - S.zacm) / .4; g.globalAlpha = .56 * max(0, al); g.fillStyle = '#0b0524'; g.fillRect(kam.x - 900, kam.y - 900, 1800, 1800); g.globalAlpha = 1; }
   for (const nr in S.kom || {}) S.kom[nr].R.rys?.(S.kom[nr]);
-  const sl = (S.trwa || []).filter(q => q.niebo); for (const q of S.trwa || []) {
-    const i = laz(q.n); if (!i) continue; const we = min(1, q.t / .14), sk = q.spada ? 1 : .55 + .45 * (1 - (1 - we) ** 3) + .09 * sin(we * PI), al = (q.al || 1) * min(1, q.t / .07) * min(1, (q.d - q.t) / min(.25, q.d * .4)), W_ = q.ros ? q.w + (q.ros * (q.rs || 1) - q.w) * min(1, q.t / q.d) : q.w, k = W_ / max(i.width, i.height) * sk, w = i.width * k, h = i.height * k, f = q.spada && q.t < q.spada ? 1 - (q.t / q.spada) ** 2 : 0;
-    const z = (q.z || 0) + f * (q.wbity ? 90 : 210) + (q.buja ? 3 * sin(S.t * 3) : 0) + (q.hop ? 13 * abs(sin(q.t * 9)) : 0), x = q.x + (q.skos ? f * 130 : 0), a = q.kat || (q.kiwa ? .05 * q.kiwa * sin(S.t * 5 * q.kiwa + q.nr) : q.hop ? .13 * sin(q.t * 9) : 0);
-    if (q.niebo) { const j = sl.indexOf(q) - (sl.length - 1) / 2, X = kam.x + j * 104, Y = kam.y - wid.h * .27 + abs(j) * 26; /* słońca kilku różdżek stoją na niebie łukiem */ lista.push([1e6, () => { poswiata(X, Y, 96, '#ffb347', .55 * al); obr(q.n, X, Y, q.w * (.7 + .3 * we), al, 1, S.t * .25); }]); continue; }
-    if (q.gora && !q.wbity) rysCien(q.x, q.y, z, W_ * (q.toczy ? .36 : .3)); if (!q.wbity && !q.toczy) blaskP(q.x, q.y - 3, W_ * (q.plask ? .5 : .66), q.kol, al * (1 - f) * .5);
-    const rys = () => { g.save(); g.globalAlpha = al; if (q.plask) { g.translate(x, q.y); g.scale(1, .72 * h / w); g.rotate(q.t * 4.5); g.drawImage(i, -w / 2, -w / 2, w, w); /* kręci się leżąc na ziemi, w tę stronę, w którą porywa wrogów */ } else if (q.toczy) { g.translate(x, q.y - z - h / 2); g.rotate((sign(q.vx) || 1) * q.t * 9); g.drawImage(i, -w / 2, -h / 2, w, h); } else { g.translate(x, q.y - z); if (a) g.rotate(a); g.drawImage(i, -w / 2, 5 - h, w, h); if (q.lsni) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (.12 + .12 * sin(S.t * 4)); g.drawImage(i, -w / 2, 5 - h, w, h); } } g.restore(); };
+  const sl = (S.trwa || []).filter(q => q.niebo); for (const q of [...S.gasna || [], ...S.trwa || []]) {
+    const i = laz(q.n); if (!i) continue; const Z = q.zej === undefined ? 0 : max(.001, min(1, q.zej / Klatki.zej(q.n))), sk = 1, al = (q.al || 1) * min(1, q.t / .07), W_ = q.ros ? q.w + (q.ros * (q.rs || 1) - q.w) * min(1, q.t / q.d) : q.w, k = W_ / max(i.width, i.height) * sk, w = i.width * k, h = i.height * k, f = q.spada && q.t < q.spada ? 1 - (q.t / q.spada) ** 2 : 0;
+    const z = (q.z || 0) + f * (q.wbity ? 90 : 210) + (q.buja ? 3 * sin(S.t * 3) : 0) + (q.hop ? 13 * abs(sin(q.t * 9)) : 0), x = q.x + (q.skos ? f * 130 : 0), a = q.kat || (Z ? 0 : q.kiwa ? .05 * q.kiwa * sin(S.t * 5 * q.kiwa + q.nr) : q.hop ? .13 * sin(q.t * 9) : 0);
+    if (q.niebo) { const j = Z ? q.nieb || 0 : q.nieb = sl.indexOf(q) - (sl.length - 1) / 2, e = 1 - (1 - min(1, q.t / .5)) ** 3, X = kam.x + j * 104, Y = kam.y - wid.h * .27 + abs(j) * 26 - 170 * (1 - e) - 190 * Z * Z; /* słońca kilku różdżek stoją na niebie łukiem */ lista.push([1e6, () => { poswiata(X, Y, 96 * (1 + .1 * sin(S.t * 5)), '#ffb347', .55 * al * e * (1 - Z)); obr(q.n, X, Y, q.w * (.35 + .65 * e) * (1 + .04 * sin(S.t * 6)) * (1 - .5 * Z), al * (1 - Z * Z), 1, S.t * .35 - 2.5 * (1 - e) + 2 * Z); }]); /* wschodzi zza górnej krawędzi i tam zachodzi */ continue; }
+    if (q.gora && !q.wbity && !Z) rysCien(q.x, q.y, z, W_ * (q.toczy ? .36 : .3)); if (!q.wbity && !q.toczy) blaskP(q.x, q.y - 3, W_ * (q.plask ? .5 : .66), q.kol, al * (1 - f) * .5 * (1 - Z) * min(1, q.t / .3));
+    const rys = () => { g.save(); g.globalAlpha = al; if (q.plask) Klatki.wir(i, x, q.y, w, q.t, Z, al, .72 * h / w); /* rozkręca się, kręci leżąc na ziemi w tę stronę, w którą porywa wrogów, i rozplata */ else if (q.toczy && !Z) { const e = min(1, q.t / .22), s = .2 + .8 * (1 - (1 - e) ** 3) + .12 * sin(e * PI); g.translate(x, q.y - z - h / 2); g.rotate((sign(q.vx) || 1) * q.t * 9); g.scale(s, s); g.drawImage(i, -w / 2, -h / 2, w, h); } else { g.translate(x, q.y - z); if (a) g.rotate(a); g.translate(0, 5); Klatki.rys(q.n, i, w, h, q.t, Z, q.spada); if (q.lsni && !Z) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (.12 + .12 * sin(S.t * 4)); Klatki.rys(q.n, i, w, h, q.t, Z, q.spada); } } g.restore(); };
     if (q.gora) lista.push([q.y + (q.z > 40 ? 30 : q.wbity ? 1 : 0), rys]); else rys();
   }
 }

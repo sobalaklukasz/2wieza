@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-30, na stronie jest **v236**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-30, na stronie jest **v237**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -43,7 +43,7 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żywioł wpada na półkę. Na półce można te same ze sobą połączyć drag dropem i jest animacja i pojawia się lepsza. To umożliwi używanie wszędzie takich samych różdżek i to jest ok. Dodatkowo z bossów wypada złota kostka, z której wypada ulepszony żywioł”. Potem: „Niech będzie 7 żywiołów od początku, a każdy bohater po prostu nie ma 3 run w ogóle. Zrób takie comba, żeby działały też wielokrotnie. Po ostatnim bossie daj możliwość grania endless. Start egzaminu: przed stołem tylko jedna kość. Nie dawaj możliwości rozłączania run”.
 
 - Trzy żywioły, których bohater nie ma: tablica `BRAK` w `kosci.js` (mój wybór, dobrany tak, żeby każdemu zostało co najmniej 9 comb i żeby każda startowa różdżka miała swoje).
-- Kość (jedna z trzech, `zdobycz.js`) jest tylko po ostatniej arenie przed stołem (`Kosci.daje`), a w Egzaminie po każdej; autor 2026-12-30: „nie po każdej arenie, to za często”. Kości do wyboru lewitują i obracają się w każdej płaszczyźnie, bez rozpiski ścianek (`ROZPISKA`). Z bossa wypada jedna złota. Przy stole lecą wszystkie, raz za darmo można przerzucić dowolne, kości się otwierają, a żywioły wskakują na półkę (`stol.js`, `kostka.js`, zasady w `kosci.js`).
+- Kości (dwie, a od jaskini trzy; w Egzaminie jedna, `zdobycz.js`) są tylko po ostatniej arenie przed stołem (`Kosci.daje`), a w Egzaminie po każdej; autor 2026-12-30: „nie po każdej arenie, to za często”. Kości do wyboru lewitują i obracają się w każdej płaszczyźnie, a pod każdą widać jej sześć ścianek (`ROZPISKA`, v236). Z bossa wypada też złota. Przy stole lecą wszystkie, raz za darmo można przerzucić dowolne, kości się otwierają, a żywioły wskakują na półkę (`stol.js`, `kostka.js`, zasady w `kosci.js`).
 - Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), na półce albo w gnieździe. Nic nie łączy się samo i **niczego się nie rozłącza** (autor odrzucił rozłączanie). Układ w gniazdach zostaje na zawsze, mag nie kicha już przy stole. Nie ma malowania ścianek ani młota.
 - Obrazek żywiołu rośnie z siłą (wersja U6 z makiet): `zw_<żywioł>1` zalążek, `zy_<żywioł>` zwykły, `zw_<żywioł>3` wielki. Autor odrzucił fioletową torbę, dlatego jest półka. **Na różdżce żywioł ma zawsze ten sam rozmiar, a z siłą zmienia się tylko jego model** (autor, 2026-12-29, v223): tak jest na magu, na stole, w pauzie i na ekranach końcowych. Obrazki `mn_<p|l|u>_<żywioł><nic|2|3>` i `gl_<żywioł><1|2|3>` składa `robocze/grafiki/rozdzki.py` (uruchomiony jako `rozdzki.py g 1.05 .7`), a samo `gl_<żywioł>` to ogólny znak różdżki, na przykład w księdze. **Przy czarze na środku (stół i guzik w walce) dodatki to kamienne runy `ru_<żywioł>`, nigdy modele żywiołów** (autor, 2026-12-29, v224).
 - **Kubek po rzucie wyjeżdża za lewy brzeg ekranu** (autor, 2026-12-29: „kubek chamsko znika, niech wychodzi animacją z ekranu”, v226): `kubekRuch` w `stol.js`. Wcześniej nowy stan liczył czas poprzedniego, więc całe wysypywanie i odjazd mijały w jednej klatce. Rzeczy z ekranu mają schodzić ruchem, a nie znikać; kubek na arenie (`zdobycz.js`) też zjeżdża do końca, choć stoi nad guzikiem czaru.
@@ -98,6 +98,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - `robocze/logi.py KOD` pokazuje też, ile czasu gracz walczył, a ile chodził, stał przy stole i u kupca.
 
 - v235: przyciemnienie z v232 jest o połowę słabsze, w Lodowej jaskini jeszcze słabsze (autor: „jest lepiej niż było, ale za mocno to poszło, szczególnie w zimowej krainie”): `ZIEMIA`, `SCIANY`, `CIEN` w `wyglad.js`. Oko cyklonu kręci się, leżąc na ziemi.
+- v237 (autor, 2026-12-30): „nie lubię, jak szczególnie duże grafiki, typu oko cyklonu, pojawiają się jako jedna grafika, nawet bez animacji wejścia, i potem znikają”. **Każdy duży efekt ma wejście, ruch i zejście**: tabela `RUCHY` w `klatki.js` (skąd się bierze, co robi, dopóki trwa, i jak odchodzi). Klatki powstają z malowanego obrazka: poziome pasy ruszają się osobno (ogień, para, woda, chmury), a lód i skała pękają na krzywe odłamki. Skończona reakcja trafia do `S.gasna`: tylko się dorysowuje, nic już nie robi, więc walka się nie zmieniła. Nowy duży obrazek bez wpisu w `RUCHY` dostaje zwykłe wejście i zejście, ale lepiej mu coś dobrać. Do obejrzenia klatka po klatce: `zjawa(...)`, potem `krokReakcji(dt)` i `rysuj()` przy `pauza=true`.
 - v236 (autor, 2026-12-30): w Podróży przed stołem bierze się **dwie kości, a od jaskini trzy** (`Kosci.ile`; boss: złota i reszta zwykłych, złotej nie da się przegapić), w Egzaminie dalej jedną. **Możliwe żywioły kości znowu widać** (sześć ścianek pod kością: `ROZPISKA`), także na stole, gdy decyduje się o przerzucie. Głowice różdżek w zębach i w prawej dłoni patrzą **na zewnątrz**, nie do maga (`robocze/grafiki/glowice_kierunek.py`).
 
 ## 2. Jak pracować z autorem
@@ -149,7 +150,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 **Mechanika**
 
 - Kości się rzuca, nigdy nie obraca na wybraną ściankę.
-- Potwory zawsze spadają daleko od maga, a miejsce pokazuje delikatny znak: krąg z bladej kredy, 0,6 s przed spadnięciem (autor, 2026-12-29). Robią to `gdzieSpadnie` i `pilnujSladu` w `gra.js`: gdy mag podejdzie do kręgu, krąg przenosi się gdzie indziej. Nikt nie ląduje też tuż pod magiem, bo w locie zasłaniałby go sobą.
+- Potwory zawsze spadają daleko od maga, a miejsce pokazuje **czerwony krąg z krzyżykiem**, 0,6 s przed spadnięciem (autor, 2026-12-30: „resp przeciwnika powinien mieć czerwony indykator”; przedtem blada kreda). Krzyżyk jest mój: odróżnia lądowanie od czerwonego znaku ciosu, który zamalowuje się od środka. Robią to `gdzieSpadnie` i `pilnujSladu` w `gra.js`: gdy mag podejdzie do kręgu, krąg przenosi się gdzie indziej. Nikt nie ląduje też tuż pod magiem, bo w locie zasłaniałby go sobą.
 - Potwór nie ginie zaraz po pojawieniu się (autor, 2026-12-29): przez 0,55 s po wylądowaniu (`NOWY`, pole `w.nowy`) nic go nie trafia i on nikogo nie rusza.
 - Każde combo to własna mechanika, nie suma dwóch efektów run.
 - Ulepszenie wzmacnia to, co jest (większy wybuch, więcej sopli), nie dodaje nowego efektu.
@@ -226,6 +227,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `podroz.js` | przebieg Podróży, zapis, żywioły, skróty testowe |
 | `krainy.js` | krainy, fale, lekcje przy stołach, trudność `TRUD` i `TEMPO`, zakończenie |
 | `czary.js` | czary, ataki potworów i bossów, druga faza `FAZA2`, wir `rysWir` |
+| `klatki.js` | wejście, ruch i zejście dużych efektów (combo, czary z run, czar na środku) |
 | `reakcje.js` | 20 comb, ich opisy i wyrównanie siły `WYR` |
 | `przejscie.js` | krąg światła przy wejściu do stołu i sklepu oraz przy wyjściu |
 | `stol.js` | stół: etapy (`faza`: kubek, leca, wybor, otwiera, polka), półka, łączenie palcem, gniazda, łapa szopa, stół na planszy |

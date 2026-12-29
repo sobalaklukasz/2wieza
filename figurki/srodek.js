@@ -113,7 +113,7 @@ const Srodek = (() => {
   }
   function rys(lista) {
     const s = S.srod; if (!s) return; for (const k of s.kl) { const w = k.w; if (w.pada) continue; const f = min(1, k.t / .32), al = min(1, k.t / .12) * min(1, (k.d - k.t) / .5), W_ = max(64, w.r * 4.2) * (1 + .22 * k.j) * (1 + .05 * sin(S.t * 3 + k.j)), spad = (1 - f * f) * 190, bl = (k.bl || 0) / .3;
-      blaskP(w.x, w.y, W_ * .95, '#8a5cff', al * f * (.6 + .4 * bl)); if (f < 1) lista.push([w.y + 300, () => obr('e_klatwa', w.x, w.y - spad, W_ * (1.5 - .5 * f), al)]); else obr('e_klatwa', w.x, w.y + 3, W_ * (1 + .1 * bl), al, 1); // wir spada na wroga i zostaje pod jego nogami
+      blaskP(w.x, w.y, W_ * .95, '#8a5cff', al * f * (.6 + .4 * bl)); if (f < 1) lista.push([w.y + 300, () => obr('e_klatwa', w.x, w.y - spad, W_ * (1.5 - .5 * f), al)]); else Klatki.wir(laz('e_klatwa'), w.x, w.y + 3, W_ * (1 + .1 * bl), k.t, max(0, 1 - (k.d - k.t) / .5), 1, .47, -3.2, .01); // wir spada na wroga i zostaje pod jego nogami
       if (f === 1 && random() < .16) S.okruchy.push({ x: w.x + los(-24, 24), y: w.y + 4, z: 4, vx: los(-8, 8), vy: 0, vz: los(60, 120), o: 0, vo: 3, r: los(1.6, 3.2), kol: random() < .5 ? '#a983ff' : '#6b8cff', t: 0 }); }
     for (const q of s.sk) { if (q.t < 0) continue; const f = q.t / q.d, u = min(1, q.t / .13), a = (u < 1 ? u * 1.12 : 1 + .12 * max(0, 1 - (q.t - .13) / .1)) * min(1, (1 - f) / .28); lista.push([q.y - (q.w ? 7 : 0), () => stoiObr('zw_kamien3', q.x, q.y + 14, q.r, a, 1, q.k)]); }
   }
