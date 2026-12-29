@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v206**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v207**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,12 +10,7 @@ Stan na 2026-12-29, na stronie jest **v206**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Menu główne i ekran ładowania**, trzy makiety „menu13” (ta sama scena co dziś, z drobnymi akcentami planszówki):
-   1. Rzut przy ognisku: przewrócony kubek z kośćmi, szop trzyma kość.
-   2. Figurki na planszy: ziemia z sześciokątnych kafelków, potwory na podstawkach, trzy kości.
-   3. Mag siedzi na kości: mag i szop na wielkich kamiennych kościach, małe kostki przy ognisku, klepsydra (polecane).
-
-   Pokazane ponownie 2026-12-28, bez odpowiedzi. Tła są w `robocze/menu/`.
+1. **Menu główne i ekran ładowania**: autor chce innego obrazu niż dotąd. Odrzucone 2026-12-29: trzy makiety „menu13” (rzut przy ognisku, figurki na planszy, mag siedzi na kości; tła w `robocze/menu/`). Tego samego dnia namalowane zostały nowe sceny: gra w kości z potworami, wysypani z kubka, egzamin przed komisją, mag rzuca kośćmi. Czekają na wybór, leżą tylko na jednym komputerze w `build/menu20/` (poza gitem). Scena musi się zmieścić między logo a przyciskami: od 26% do 68% wysokości obrazu 846×1832.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
@@ -127,6 +122,8 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Okna mają stałą wysokość, nic się nie przesuwa przy dwóch liniach tekstu.
 - Opisy krótkie, pełne zdania mówiące, co się dzieje, najwyżej dwie linie.
 - Rogi ekranu to zawsze gałęzie drzew pasujące do krainy. Wyjątek od v202: stół do gry i sala egzaminacyjna, bo na wybranych makietach gałęzi nie było.
+- **Na polanach nie stoi nic, co wygląda na rzecz do użycia, a nią nie jest** (autor, 2026-12-29: nowi gracze wchodzili w lampy). Grzybki, latarnie i świece rosną tylko w krzakach za brzegiem polany, bez kolizji: dół zasłonięty, świecąca część wystaje (`drobiazgi` w `gra.js`). Gdzie nie ma dobrego miejsca, tam ich nie ma. „Gdzie nie ma sensu, to wywal”: usunięte z aren o własnym wyglądzie, z całej Lodowej jaskini (kryształy ginęły wśród lodu), a w Świątyni zniknęła misa z ogniem (wyglądała jak ognisko); wybór tych miejsc jest mój.
+- **Stół z kośćmi żyje** (autor, 2026-12-29): im bliżej mag, tym wyżej podskakują kości, kubek się trzęsie, świeca i ziemia świecą mocniej; z daleka co jakiś czas podskakuje jedna kość. Użyty stół gaśnie jak dotąd. Obrazki `sk_stol2` (pusty blat) i `sk_zywe` (kubek i trzy kości), kod `naPlanszy` i `cieplo` w `stol.js`, cichy dźwięk `kostki`.
 - Śmierć sięga na 270 (`ZAS_NICI` w `gra.js`; autor kazał zwiększyć 2026-12-29, było 205). Liczba to mój wybór: dalej niż dotąd, ale wciąż bliżej niż inne różdżki (330).
 - W Egzaminie już przy pierwszym stole leżą trzy żywioły do wyboru (2026-12-29; autor zobaczył trzy puste dołki i nie wiedział, czemu nic tam nie ma). W wyzwaniu dnia pierwszy stół nadal jest bez nich, bo tak mówią opisy wyzwań („Od drugiego biomu…”), ale puste dołki się nie rysują.
 - W pauzie Egzaminu (i wyzwania dnia) jest przycisk „Klątwy” (autor, 2026-12-29): lista tego, co utrudnia grę. Mój wybór: obok klątw są na niej też cecha krainy i rodzaj walki, bo na dwóch pierwszych egzaminach klątw jeszcze nie ma (`Egz.klatwy`, `listaKl` w `opcje.js`). W Podróży przycisku nie ma.
@@ -178,7 +175,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=206` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=207` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -187,7 +184,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 206 207 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 207 208 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
