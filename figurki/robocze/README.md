@@ -28,6 +28,7 @@ Namalowane obrazy na zapas, z podglądem w każdym folderze: [`obrazy/README.md`
 - `mA*.py`: mag Podróży (ciało, zęby, różdżki); `mB2.py`, `mB3.py`: postacie Egzaminu; `glowy.py`: głowy postaci
 - `pom4.py`, `nowi4.py`, `broda4.py`, `drzewo4.py`: czterej nowi magowie, żarząca się broda i jej siwy dół (z namalowanego `k_791`; `k_792`–`k_796` to makiety, których autor nie wybrał), drzewo, topór i kula disco (bez cv2, zapisują do `mag4/`); `oczy4.py` wkleja Neonidasowi oczy z `k_740` (wynik `k_747`, przed `nowi4.py`); `wlosy4.py` robi trzy etapy rudych włosów Sztormira i potworka w dwóch pozach (po `nowi4.py`); `postacie4.py` dokłada ich głowy i kopiuje wszystko do `g/`. Oryginały `k_70*`–`k_77*.png` są tylko na komputerze autora: to wizerunki prawdziwych osób, zdjęć nie wrzucać do repo
 - `spod.py`: mierzy podstawki figurek do cieni (tabela `SPOD` w `gra.js`)
+- `otoczenie229.py ORYGINAŁY FOLDER_G`: skała pod wielką ruiną z mapy gwiazd i drzewo z cmentarza bez sznura (oryginały: `ar_gwiazdy_0.webp` i `cmentarz/l_d6.webp` z v228)
 - `areny_maluj.py`: makiety dziesięciu aren; `areny_maluj2.py`–`areny_maluj4.py`: polecenia do malowania części aren (4 to stół komisji bez roślin; ścieżki do obrazów wzorcowych trzeba poprawić); `areny_tnij.py ORYGINAŁY CEL [nazwy]`: wycinanie do `g/ar_*.webp`
 - `zywioly/`: żywioły rosnące z siłą (v218): trzy namalowane arkusze, opisy dla malarza i `wytnij.py`, a w `warianty/` inne wersje małego wiatru
 - `las5.py`: arena lasu; `ubiera.js`: ubieranie maga; `menu10.py`, `menu13.py`, `mag6.py`: makiety

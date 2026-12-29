@@ -12,12 +12,16 @@ const Areny = (() => {
     oboz: { w: 560, d: { 6: [128, 4.5], 1: [92, 3], 5: [88, 2.6] }, n: { 2: [112, 3], 3: [92, 3], 4: [90, 3] }, podl: 'ar_bloto', krz: .8 },
     bagno: { w: 560, mrok: '#b4c2bd', d: { 6: [150, 2.2], 1: [112, 5], 2: [132, 2.4], 3: [84, 2.2] }, n: { 4: [92, 3], 1: [92, 4] }, k: { 5: [84, 9] }, dno: 'ar_woda', brzeg: .4, dal: .42, krz: .5 },
     smok: { w: 580, mrok: '#7d9cb2', d: { 1: [140, 2.6], 2: [140, 2.6], 3: [136, 2.2], 5: [122, 2] }, n: { 4: [92, 3], 6: [104, 2] } },
-    cmentarz: { w: 580, mrok: '#a7b0a6', d: { 3: [92, 3.4], 4: [140, 3], 2: [86, 3] }, n: { 1: [118, 3.4], 5: [118, 2.6], 6: [104, 2] } },
-    gwiazdy: { w: 540, mrok: '#b3a59d', d: { 1: [118, 3], 4: [96, 3], 3: [146, 2.4] }, n: { 2: [118, 2.6], 5: [106, 2.6], 6: [108, 3] } },
-    przepasc: { w: 580, mrok: '#bdb2b0', d: { 1: [92, 2], 2: [84, 2], 5: [104, 2], 6: [132, 1.4], 3: [112, 1] }, n: { 4: [88, 3], 3: [92, 1] }, k: { 4: [60, 1] }, sam: 1, dno: 'ar_niebo', brzeg: .3, dal: .5, krz: .22, pl: ['ar_klif'] },
+    cmentarz: { w: 580, mrok: '#a7b0a6', d: { 3: [92, 1.2], 4: [140, 1], 2: [86, 1] }, n: { 1: [118, 1.2], 5: [118, .9], 6: [104, .7] } },
+    gwiazdy: { w: 540, mrok: '#b3a59d' }, // dookoła jest niebo, więc drobnych rzeczy (ar_gwiazdy_1 do 6) już nie widać
+    przepasc: { w: 580, mrok: '#bdb2b0', d: { 1: [92, 2], 5: [104, 2], 6: [132, 1.4], 3: [112, 1.2] }, n: { 4: [88, 3], 3: [92, 1] }, k: { 4: [60, 1] }, sam: 1, dno: 'ar_niebo', pl: ['ar_klif'] },
     stol: { w: 520, d: { 1: [150, 2], 3: [104, 1.6], 4: [104, 1.8], 5: [82, 1.6] }, n: { 2: [128, 3], 6: [92, 3] }, k: { 2: [70, 1], 6: [54, 1.2] }, sam: 1, dno: 'ar_blat', podl: 'ar_deska', brzeg: .34, dal: .6, krz: .2, bez: 1 },
     sala: { w: 640, d: { 2: [104, 4], 1: [84, 3], 4: [92, 1.6], 5: [126, 1.8] }, n: { 3: [132, 2], 6: [118, 3], 1: [70, 2] }, k: { 6: [78, 1] }, sam: 1, slepa: 1, dno: 'ar_parkiet', podl: 'ar_parkiet', brzeg: .62, dal: .9, krz: .5, bez: 1 }
   };
+  /* Otoczenie całych krain: na cmentarzu i w świątyni ruiny stały jedna na drugiej i zlewały się w szary mur (autor, 2026-12-29). Każda rzecz stoi teraz osobno: odst mówi, jak daleko od następnej (1 = tyle, ile mają szerokości).
+     rzeczy, ziemia: o ile ciemniejsze są kolejne rzędy; cien: miękki mrok na ziemi za krawędzią. W świątyni ziemia jest tylko wokół obozu, stołu i sali, wszędzie indziej niebo (`niebo` niżej) */
+  const OTO = { 3: { odst: .92, rzeczy: [0, .1, .45, .68, .84], ziemia: [0, .3, .6, .8, .9], cien: .45 }, 4: { odst: 1.1, rzeczy: [0, .16, .48, .72, .86], ziemia: [0, .36, .64, .82, .9], cien: .5 } }, NIEBO = 4;
+  const oto = k => !(k.wy && WYG[k.wy].sam) && OTO[zestaw];
   const NAK = { smok: 'ar_szkielet', gwiazdy: 'ar_mapa' }; // obraz na podłodze całej areny
   const SWIATLA = { // co świeci: [gdzie w bok od środka, na jakiej wysokości (części obrazka), promień, kolor, siła]
     pien_0: [[-.126, .547, 62, '#ffb04e', .5], [.104, .399, 48, '#ffb04e', .45]], pien_2: [[.018, .6, 78, '#ffb04e', .62]], burza_0: [[.075, .42, 74, '#ff7a2e', .5]], burza_4: [],
@@ -25,18 +29,18 @@ const Areny = (() => {
     przepasc_0: [[-.168, .43, 80, '#ff9a3e', .55], [.176, .43, 80, '#ff9a3e', .55]], przepasc_2: [[.015, .88, 84, '#ff9a3e', .6]], sala_0: [[-.343, .44, 104, '#ffb85a', .5], [.353, .41, 96, '#ffb85a', .5]], sala_1: [[.13, .93, 74, '#ffb85a', .6]], stol_0: [[.343, .57, 130, '#ffb85a', .6]], smok_0: [[0, .4, 230, '#4aa8ff', .16]]
   };
   const DESKI = ['rgb(58,82,106)', 'rgb(58,90,86)', 'rgb(92,62,84)'], KOSZ = {}, WZORY = {};
-  const nazwa = (n, i) => 'ar_' + n + '_' + i, ma = n => !!(n && I['l_' + nazwa(n, 6)]), los_ = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  const nazwa = (n, i) => 'ar_' + n + '_' + i, ma = n => !!(n && I['l_' + nazwa(n, 0)]), los_ = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
   /* ---------- wczytywanie: tylko te wyglądy, które są na tej mapie ---------- */
-  const ktore = nr => [...new Set((wlasnaMapa(PDR) || KRAINY[nr].m).map(p => p.wyg).filter(Boolean))];
-  const obrazy = n => [...[0, 1, 2, 3, 4, 5, 6].map(i => nazwa(n, i)), ...new Set([WYG[n].dno, WYG[n].podl, NAK[n], ...(WYG[n].pl || [])].filter(Boolean))], pliki = nr => [...new Set(ktore(nr).flatMap(obrazy))];
+  const ktore = nr => [...new Set([...(wlasnaMapa(PDR) || KRAINY[nr].m).map(p => p.wyg), nr === NIEBO ? 'przepasc' : ''].filter(Boolean))], numery = n => [...new Set([0, ...['d', 'n', 'k'].flatMap(t => Object.keys(WYG[n][t] || {}).map(Number))])];
+  const obrazy = n => [...numery(n).map(i => nazwa(n, i)), ...new Set([WYG[n].dno, WYG[n].podl, NAK[n], ...(WYG[n].pl || [])].filter(Boolean))], pliki = nr => [...new Set(ktore(nr).flatMap(obrazy))];
   function cien_(im, plywa) { // miękki cień pod rzeczą: dolny kawałek jej kształtu, zmniejszony i rozciągnięty z powrotem
     const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 45; c.height = 22; if (plywa) return c; const h = im.height * .3;
     for (const [dx, dy, a] of [[0, 0, .4], [-1.4, 1, .24], [1.4, 1, .24], [0, 2.2, .22]]) { k.globalAlpha = a; k.drawImage(im, 0, im.height - h, im.width, h, 7.5 + dx, 4 + dy, 30, 9); } k.globalAlpha = 1; k.globalCompositeOperation = 'source-in'; k.fillStyle = '#050914'; k.fillRect(0, 0, 45, 22); return c;
   }
   function wloz(nr) { // po zmianie krainy: rzeczy wchodzą między jej drzewa pod nazwami l_ i c_, a niepotrzebne znikają z pamięci
     const l = ktore(nr), po = new Set(l.flatMap(obrazy)); for (const k of Object.keys(I)) if (/^([lc]_)?ar_/.test(k) && !po.has(k.replace(/^[lc]_/, '').replace(/^(ar_[a-z]+_\d)_\d$/, '$1'))) delete I[k]; for (const k in WZORY) delete WZORY[k];
-    for (const n of l) if (!ma(n)) for (let i = 0; i < 7; i++) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl <= GLAB; gl++) I['l_' + a + '_' + gl] = !i || gl < 2 ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, '#4a3a86', .4, .5), zestaw ? '#04060f' : '#0c0720', [0, 0, .3, .55, .76][gl], zestaw || WYG[n].sam ? .5 : 1); }
+    for (const n of l) if (!ma(n)) for (const i of numery(n)) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl <= GLAB; gl++) { const o = !WYG[n].sam && OTO[nr], moc = o ? o.rzeczy[gl] * .8 : [0, 0, .3, .55, .76][gl]; I['l_' + a + '_' + gl] = !i || !moc ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, '#4a3a86', .4, .5), zestaw ? '#04060f' : '#0c0720', moc, gl > 1 && (zestaw || WYG[n].sam) ? .5 : 1); } }
   }
 
   /* ---------- mapa: które kafle należą do jakiego wyglądu i co na nich stoi ---------- */
@@ -44,6 +48,7 @@ const Areny = (() => {
     const l = new Map(), wyg = p => p && ma(p.wyg) ? p.wyg : '', daj = (k, w) => { l.set(klucz(k.c, k.j), w); if (!w) return; k.wy = w; if (WYG[w].slepa) k.droga = 0; };
     mapa.forEach((p, i) => { for (const k of p.kafle) daj(k, wyg(p)); p.dalej.forEach((k, q) => daj(k, wyg(q < p.dalej.length / 2 ? p : mapa[i + 1]))); });
     for (let d = 1; d <= GLAB; d++) { const n = []; for (const k of gleb.values()) if (k.gl === d) { const g_ = {}; let naj = '', m = 0; for (let q = 0; q < 6; q++) { const w = l.get(klucz(...obok(k.c, k.j, q))); if (w !== undefined && (g_[w] = (g_[w] || 0) + 1) > m) { m = g_[w]; naj = w; } } n.push([k, naj]); } for (const [k, w] of n) { if (w) k.wy = w; l.set(klucz(k.c, k.j), w); } }
+    if (zestaw === NIEBO && ma('przepasc')) for (const k of gleb.values()) if (!k.wy || k.wy === 'gwiazdy') k.wy = 'przepasc'; // cała świątynia unosi się na niebie
   }
   function postaw(mapa, gleb, zb) { // wielka rzecz: jak najbliżej środka górnego brzegu, jak największa i nigdy na drodze
     for (const p of mapa) { if (!ma(p.wyg)) continue; const n = nazwa(p.wyg, 0), i = I['l_' + n], ob = sylwetka(n); let naj = null, kara = 1e9;
@@ -79,7 +84,7 @@ const Areny = (() => {
   function trasaStolu(k) { // droga na planszy: rząd wytartych złotych kropek
     if (!k.droga || k.wy !== 'stol' || k.mur) return; g.fillStyle = '#d2ae62'; for (const l of Object.values(wstega(k.c, k.j, k.droga))) for (let i = 1; i < l.length; i += 4) { const [a, b] = l[i]; g.globalAlpha = .2 + .16 * los_(k.c + i, k.j, 8); g.beginPath(); g.ellipse(a, b, 6.5, 4.6, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
   }
-  const RANT = { stol: ['#140c0a', '#3b2820'], sala: ['#140e0c', '#2a201b'], bagno: ['#07120f', '#1d3a30'], przepasc: ['#15100f', '#3a2f2c'] }, rant = k => !k.mur && RANT[k.wy] || ['#1b1430', '#3a2f55']; // boki kafli: drewno, muł i kamień zamiast fioletu
+  const RANT = { stol: ['#140c0a', '#3b2820'], sala: ['#140e0c', '#2a201b'], bagno: ['#07120f', '#1d3a30'], przepasc: ['#15100f', '#3a2f2c'] }, rant = k => !k.mur && (RANT[k.wy] || zestaw === NIEBO && RANT.przepasc) || ['#1b1430', '#3a2f55']; // boki kafli: drewno, muł i kamień zamiast fioletu
   const bezLacz = (k, n) => plaski(k) || plaski(n) || podl(k) === 'ar_deska' && podl(n) === 'ar_deska', bezTrawy = k => !!(k.wy && WYG[k.wy].sam);
   const calosc = p => { if (p.obrys) return p.obrys; const s = new Path2D(); for (const k of p.kafle) { const x = hx(k.c), y = hy(k.j); W6.forEach(([a, b], i) => i ? s.lineTo(x + a, y + b) : s.moveTo(x + a, y + b)); s.closePath(); } return p.obrys = s; };
   function nakladki(wi) { // rysunek na całej podłodze areny: szkielet pod lodem, mapa gwiazd, światło księżyca, kałuże
@@ -105,5 +110,5 @@ const Areny = (() => {
     if (S.t > blysk + 1 || blysk > S.t + 20) blysk = S.t + 6 + 8 * los_(floor(S.t), 3, 7); const t = S.t - blysk; if (t > 0) { g.globalAlpha = teraz.a * .13 * (t < .06 ? t / .06 : exp(-(t - .06) * 6)); g.fillStyle = '#aab6ff'; g.fillRect(0, 0, w, h); } g.restore(); // jeden łagodny błysk co kilka sekund, nigdy seria
   }
   const galezie = () => teraz.n && WYG[teraz.n].bez ? 1 - teraz.a : 1;
-  return { WYG, ma, pliki, ktore, wloz, oznacz, postaw, lista, gesto, wlasne, plaski, podl, podSpodem, kafel, bezLacz, bezTrawy, nakladki, znak, rant, swoj, mrok, bloto, trasaStolu, bezKs, unos, blask, krople, nad, galezie };
+  return { WYG, OTO, oto, ma, pliki, ktore, wloz, oznacz, postaw, lista, gesto, wlasne, plaski, podl, podSpodem, kafel, bezLacz, bezTrawy, nakladki, znak, rant, swoj, mrok, bloto, trasaStolu, bezKs, unos, blask, krople, nad, galezie };
 })();
