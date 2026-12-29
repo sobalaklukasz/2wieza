@@ -4,7 +4,7 @@ async function calyEgz(o) { // o: {p,l,pol,z,niesm}
   const E0 = Egz.nowy({ p: o.p, l: o.l, w: o.w ?? null, z: o.z }), log = []; let s = E0; if (o.kl) { s.egz.kl = o.kl; } const kom = Kom.jest(s);
   const czek = async () => { for (let i = 0; i < 400 && wczytuje; i++) await new Promise(r => setTimeout(r, 25)); };
   for (let bio = 0; bio < Egz.ileBiomow(s); bio++) {
-    await podroz(s); await czek(); pauza = true; Egz.przelicz(); const rb = { kr: s.kr, a: [], rz: kom ? [s.egz.rz.ro.join(), s.egz.rz.bo.join(), Kom.grupy(s.egz).map(q => q.k + q.n).join(' '), s.egz.kl.map(q => q.join('.')).join(' ')] : 0 }; log.push(rb); let zab = 0;
+    await podroz(s); await czek(); pauza = true; Egz.przelicz(); const rb = { kr: s.kr, a: [], rz: kom ? [s.egz.rz.ro.join(), s.egz.rz.bo.join(), s.egz.rz.wr.map((_, i) => Kom.potwor(s.egz.rz, i)).join(' '), s.egz.kl.map(q => q.join('.')).join(' ')] : 0 }; log.push(rb); let zab = 0;
     for (let i = 0; i < 400; i++) krok(DT);
     for (let nr = 0; nr < S.mapa.length; nr++) {
       const p = S.mapa[nr], m = S.mag; if (S.nr !== nr) return { log, blad: 'nr ' + S.nr + ' zamiast ' + nr };
