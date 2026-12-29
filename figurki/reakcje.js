@@ -150,7 +150,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, zas = 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100); let w = celStrzalu(m.x, m.y, zas, { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; if (zajety(q, w)) w = swoj(q, m, zas) || w; else wez(q, w); const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=234" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=235" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
@@ -184,7 +184,7 @@ function rysReakcje(lista) { // co leży na ziemi, rysuje się od razu pod figur
     const z = (q.z || 0) + f * (q.wbity ? 90 : 210) + (q.buja ? 3 * sin(S.t * 3) : 0) + (q.hop ? 13 * abs(sin(q.t * 9)) : 0), x = q.x + (q.skos ? f * 130 : 0), a = q.kat || (q.kiwa ? .05 * q.kiwa * sin(S.t * 5 * q.kiwa + q.nr) : q.hop ? .13 * sin(q.t * 9) : 0);
     if (q.niebo) { const j = sl.indexOf(q) - (sl.length - 1) / 2, X = kam.x + j * 104, Y = kam.y - wid.h * .27 + abs(j) * 26; /* słońca kilku różdżek stoją na niebie łukiem */ lista.push([1e6, () => { poswiata(X, Y, 96, '#ffb347', .55 * al); obr(q.n, X, Y, q.w * (.7 + .3 * we), al, 1, S.t * .25); }]); continue; }
     if (q.gora && !q.wbity) rysCien(q.x, q.y, z, W_ * (q.toczy ? .36 : .3)); if (!q.wbity && !q.toczy) blaskP(q.x, q.y - 3, W_ * (q.plask ? .5 : .66), q.kol, al * (1 - f) * .5);
-    const rys = () => { g.save(); g.globalAlpha = al; if (q.plask) { g.translate(x, q.y); g.drawImage(i, -w / 2, -h * .36, w, h * .72); } else if (q.toczy) { g.translate(x, q.y - z - h / 2); g.rotate((sign(q.vx) || 1) * q.t * 9); g.drawImage(i, -w / 2, -h / 2, w, h); } else { g.translate(x, q.y - z); if (a) g.rotate(a); g.drawImage(i, -w / 2, 5 - h, w, h); if (q.lsni) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (.12 + .12 * sin(S.t * 4)); g.drawImage(i, -w / 2, 5 - h, w, h); } } g.restore(); };
+    const rys = () => { g.save(); g.globalAlpha = al; if (q.plask) { g.translate(x, q.y); g.scale(1, .72 * h / w); g.rotate(q.t * 4.5); g.drawImage(i, -w / 2, -w / 2, w, w); /* kręci się leżąc na ziemi, w tę stronę, w którą porywa wrogów */ } else if (q.toczy) { g.translate(x, q.y - z - h / 2); g.rotate((sign(q.vx) || 1) * q.t * 9); g.drawImage(i, -w / 2, -h / 2, w, h); } else { g.translate(x, q.y - z); if (a) g.rotate(a); g.drawImage(i, -w / 2, 5 - h, w, h); if (q.lsni) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (.12 + .12 * sin(S.t * 4)); g.drawImage(i, -w / 2, 5 - h, w, h); } } g.restore(); };
     if (q.gora) lista.push([q.y + (q.z > 40 ? 30 : q.wbity ? 1 : 0), rys]); else rys();
   }
 }

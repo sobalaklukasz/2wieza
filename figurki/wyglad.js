@@ -16,11 +16,11 @@ const Wyglad = (() => {
   }
 
   /* ---------- światło: najjaśniej jest tam, gdzie stoi mag ---------- */
-  const ZIEMIA = ['#98a5bb', '#e2e2e2', '#7f8fa9', '#dcdce4', '#bdb7c0'], SCIANY = [[0, .42, .58, .76, .88], [0, .2, .45, .68, .84], [0, .5, .67, .82, .9]]; // kolejno krainy; ściany tylko tam, gdzie były za jasne
-  const sciany = nr => SCIANY[nr] && { rzeczy: SCIANY[nr], ziemia: [0, .12, .5, .72, .87] }, mag = () => Duo.ja || S.mag;
+  const ZIEMIA = ['#c4ccda', '#f0f0f0', '#cad7e8', '#eeeef3', '#dedae0'], SCIANY = [[0, .2, .42, .64, .82], [0, .1, .37, .62, .8], [0, .24, .45, .66, .82]], CIEN = [[.2, .62], [.18, .6], [.1, .48], [.18, .6], [.18, .6]]; /* v235: autor „za mocno to poszło, szczególnie w zimowej krainie”, więc przyciemnienie jest o połowę słabsze; CIEN: w połowie drogi i na brzegu ekranu */ // kolejno krainy; ściany tylko tam, gdzie były za jasne
+  const sciany = nr => SCIANY[nr] && { rzeczy: SCIANY[nr], ziemia: [0, .05, .43, .68, .86] }, mag = () => Duo.ja || S.mag;
   function mrok(k) { const m = !k.mur && !k.wy && ZIEMIA[zestaw]; if (!m) return; g.globalCompositeOperation = 'multiply'; g.fillStyle = m; g.fill(HEKS); g.globalCompositeOperation = 'source-over'; }
   function podMagiem() { const m = mag(); if (!m || m.pada) return; g.save(); g.globalCompositeOperation = 'lighter'; blaskP(m.x, m.y, 150, '#ffd9a0', .2); g.restore(); }
-  function swiatlo(w, h, tx, ty) { const m = mag(), x = m.x + tx, y = m.y - 30 + ty, q = g.createRadialGradient(x, y, 120, x, y, hypot(w, h) * .62), kol = zestaw === 0 ? '18,9,44' : '5,4,20'; q.addColorStop(0, `rgba(${kol},0)`); q.addColorStop(.45, `rgba(${kol},.34)`); q.addColorStop(1, `rgba(${kol},.74)`); g.fillStyle = q; g.fillRect(0, 0, w, h); }
+  function swiatlo(w, h, tx, ty) { const m = mag(), x = m.x + tx, y = m.y - 30 + ty, q = g.createRadialGradient(x, y, 120, x, y, hypot(w, h) * .62), kol = zestaw === 0 ? '18,9,44' : '5,4,20', [c1, c2] = CIEN[zestaw] || CIEN[1]; q.addColorStop(0, `rgba(${kol},0)`); q.addColorStop(.45, `rgba(${kol},${c1})`); q.addColorStop(1, `rgba(${kol},${c2})`); g.fillStyle = q; g.fillRect(0, 0, w, h); }
 
   /* ---------- monety: złote jak ta w liczniku, z lekkim blaskiem ---------- */
   const zlote = {}, ZL = [[0, 34, 14, 4], [.22, 92, 44, 8], [.42, 196, 112, 18], [.62, 250, 184, 46], [.82, 255, 228, 128], [1, 255, 250, 214]]; // jasność oryginału -> kolor

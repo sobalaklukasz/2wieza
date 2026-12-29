@@ -48,7 +48,7 @@ const Dalej = (() => {
   const nazwa = n => 'Kraina ' + n, znak = () => PDR && PDR.dal ? `<li class="ktora">${nazwa(PDR.dal.n)}</li>` : ''; // mała plakietka pod paskiem drogi
   function koniec() { // po bossie następna kraina, po śmierci wynik i rekord
     const d = PDR.dal, w = S.wygrana, kr = krW(), n = d.n, e = $('cdn'); if (w && !S.nast) { nast(PDR); S.nast = 1; } zapisz(); $('wynik').hidden = $('zebrane').hidden = true; e.hidden = false; $('inna').textContent = 'Do menu';
-    if (w) { $('pokonany').src = `g/${BOSS_E[kr]}_z.webp?v=234`; $('koniec').querySelector('h2').textContent = kr === KRAINY.length - 1 ? 'Świątynia za tobą' : KRAINY[kr].koniec; e.textContent = `${nazwa(d.n)}: ${KRAINY[krW()].nazwa}`; $('jeszcze').textContent = 'Dalej'; return; }
+    if (w) { $('pokonany').src = `g/${BOSS_E[kr]}_z.webp?v=235`; $('koniec').querySelector('h2').textContent = kr === KRAINY.length - 1 ? 'Świątynia za tobą' : KRAINY[kr].koniec; e.textContent = `${nazwa(d.n)}: ${KRAINY[krW()].nazwa}`; $('jeszcze').textContent = 'Dalej'; return; }
     $('koniec').classList.add('bez_k'); $('koniec').querySelector('h2').textContent = 'Mag leży'; e.innerHTML = `<b>${nazwa(n)}</b><span>${n > d.rek0 ? 'Nowy rekord!' : 'Rekord: ' + d.rek0}</span>`; $('jeszcze').textContent = 'Jeszcze raz';
   }
   Object.assign(ANG, { 'Gram dalej': 'Play on', 'Świątynia za tobą': 'The temple is behind you', 'Rekord': 'Record' }); WZORY.push([/^Kraina (\d+)$/, 'Land $1']);

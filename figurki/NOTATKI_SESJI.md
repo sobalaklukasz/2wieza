@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v234**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v235**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -96,6 +96,8 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - Przy przerzucie kubek jest nad kośćmi, które leżą.
 - v234: walki w Przygodzie trwają ok. 2 razy dłużej (autor: „są 2x za krótkie”): `DLUZEJ` w `gra.js` dokłada fale, boss ma 2 razy więcej życia, monet z areny jest tyle co przedtem. Zmierzone botem: areny średnio x2,1, bossy x1,4–1,6 (bagno x3,4). Egzamin i granie dalej bez zmian.
 - `robocze/logi.py KOD` pokazuje też, ile czasu gracz walczył, a ile chodził, stał przy stole i u kupca.
+
+- v235: przyciemnienie z v232 jest o połowę słabsze, w Lodowej jaskini jeszcze słabsze (autor: „jest lepiej niż było, ale za mocno to poszło, szczególnie w zimowej krainie”): `ZIEMIA`, `SCIANY`, `CIEN` w `wyglad.js`. Oko cyklonu kręci się, leżąc na ziemi.
 
 ## 2. Jak pracować z autorem
 
