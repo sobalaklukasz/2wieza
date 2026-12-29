@@ -5,6 +5,7 @@
    S.zdob = { p, l: [kości na ziemi] }, S.kubek = kubek, który na chwilę wyskakuje w rogu z wziętą kością. */
 const Zdobycz = (() => {
   const BOK = 62, BOK_ZL = 70, WZIAC = 54, BLISKO = 132, { SA, RR } = Kostka, o1 = t => max(0, min(1, t)), wsp = t => { t = o1(t); return t * t * (3 - 2 * t); }; // bok kości (na telefonie ok. 50 px); jak blisko mag ją bierze i od kiedy ona go widzi
+  const ROZPISKA = false; // sześć ścianek wypisanych pod kością; autor kazał je wyłączyć (2026-12-30), odkąd kość się obraca
   const PW = 77, PH = 50, LOT = .6, STOI = 2.1; // ścianki pod kością; ile leci do kubka i jak długo widać kubek
 
   /* ---------- światła i ścianki malowane raz ---------- */
@@ -38,7 +39,7 @@ const Zdobycz = (() => {
 
   /* ---------- koniec areny ---------- */
   function czeka(p) { // true: droga jest jeszcze zamknięta, bo na ziemi leżą kości; woła to dalej(p)
-    if (!p.fale.length || p.zdob === 2) return false; if (p.zdob) return true; if (p.boss && PDR.egz && Egz.ostatni()) return false; /* po ostatnim bossie wyzwania dnia nie ma już stołu */
+    if (!p.fale.length || p.zdob === 2 || !PDR.egz && !Kosci.daje(p.nr, KRAINA)) return false; if (p.zdob) return true; if (p.boss && PDR.egz && Egz.ostatni()) return false; /* po ostatnim bossie wyzwania dnia nie ma już stołu */
     const zl = p.boss && !egz('bezzlotej'), k = zl ? [Kosci.zlota(p)] : Kosci.wybor(p); if (!k.length) return false; p.zdob = 1; p.stan = 'zdobycz'; const mowi = !PDR.egz && !store.get(zl ? 'fig_kosc2' : 'fig_kosc1'), gdzie = miejsca(p, k.length, mowi), m = S.mag;
     S.zdob = { p, zl, mowi, bez: 0, l: k.map((d, i) => { const G = gdzie[i], s = zl ? BOK_ZL : BOK, cel = [G.x, G.y - s / 2 * SA], ok = (x, y) => wolno(x, y + s / 2 * SA, 18) && hypot(x - m.x, (y - m.y) * FL) > 74 && gdzie.every(q => q === G || hypot(x - q.x, (y - q.y) * 1.3) > 78);
       return { d, G, cel, s, r: Kostka.plan([G.x + los(-70, 70), G.y - los(70, 130)], cel, s, ok), t: (zl ? -.75 : -.4) - i * .17, un: 0, nad: 0, po: 0, w: 0, hop: 0, x: G.x, y: G.y, H: 0 }; }) }; pamietaj(p); return true;
@@ -56,7 +57,7 @@ const Zdobycz = (() => {
       if (o.zn !== undefined) { o.zn += dt; continue; } o.t += dt; if (o.t < 0) { lezy = 0; continue; }
       if (!o.kon) { lezy = 0; const q = Kostka.lot(o, o.d, (st, x, y) => { kurz(x, y + 18, st < 2 ? 1.3 : .7); if (Z.zl && st < 2) { o.bl = 1; wstrzas(10); trzes = max(trzes, 11); dzw('bum'); kurz(x, y + 20, 3.4); krag({ x, y: y + 20 }, 'blysk', 190, { d: .7 }); } }), f = o1(o.t / o.r.t1); Object.assign(o, { x: q.x, y: q.y, R: q.R, H: q.H + (1 - f * f) * (Z.zl ? 520 : 330), kon: q.kon });
         if (q.kon) { [o.x, o.y] = o.cel; o.H = 0; o.R = Kostka.Rf(o.d.g); o.pro = odl(o.G, m) < WZIAC ? .9 : 0; if (Z.zl) dzw('dar'); } continue; } // kto stał tam, gdzie kość się zatrzymała, ma chwilę, żeby ją obejrzeć
-      o.po += dt; const d = odl(o.G, m); if (d < d0) { d0 = d; cel = o; }
+      o.po += dt; o.R = obrot(o); const d = odl(o.G, m); if (d < d0) { d0 = d; cel = o; }
     }
     if (p.zdob === 2 || Z.p !== p) { Z.l = Z.l.filter(o => o.zn < .5); if (!Z.l.length) S.zdob = null; return; }
     S.nastKruk = max(S.nastKruk ?? 3, 3); /* kruki nie zasłaniają kości */ if (Z.mowi && !Z.rzekl) S.szop.czeka = max(S.szop.czeka, .5); /* zanim się odezwie, nie biega, bo jego dymek nakryłby kości */ Z.bez = lezy && !m.idzie ? Z.bez + dt : 0; if (lezy && !Z.rzekl) Z.rzekl = mow(Z.zl);
@@ -67,7 +68,9 @@ const Zdobycz = (() => {
     const Z = S.zdob, p = Z.p; if (p.zdob !== 1) return; p.zdob = 2; PDR.nr = Z.nr0; delete PDR.zd; S.kubek = { t: 0, d: o.d, R: o.R, x: o.x, y: o.y - (o.H + wys(o)) * SA, s: o.s, l: PDR.kosci.kub.slice(-4) }; Kosci.wez(o.d, p);
     Z.l = Z.l.filter(q => q !== o); for (const q of Z.l) { q.zn = 0; kurz(q.G.x, q.G.y, 1.4); } dzw('kulka'); bujnij(S.mag, 7); krag({ x: o.G.x, y: o.G.y }, 'blysk', 90, { d: .4 }); if (Z.zl) { if (!Z.rzekl) mow(1); } else for (const n of S.napisy) if (n.f === S.szop && Z.rzekl) n.d = min(n.d, n.t + .15); dalej(p);
   }
-  const wys = o => 14 * o.un + 42 * o.nad + 2.5 * o.un * sin(S.t * 3.4) + (o.hop || 0); // gdy mag stoi przed kością, ona wznosi się nad jego kapelusz
+  // leżąca kość pokazywała na wierzchu jeden żywioł i gracz brał ją dla niego (autor: „niech lewitują i się obracają w każdej płaszczyźnie”), więc wisi i koziołkuje, aż pokaże każdą ściankę
+  const obrot = o => { const t = o.po * o.po / (o.po + .5), z = o.G.x % 1 - .5; return Kostka.razy(Kostka.przewrot([1, 0], t * (1.15 + .2 * z)), Kostka.razy(Kostka.przewrot([0, 1], t * (.8 - .2 * z)), Kostka.razy(Kostka.Rz(t * .55), Kostka.Rf(o.d.g)))); };
+  const wys = o => wsp(o.po / .7) * (17 + 5 * sin(o.po * 2.1)) + 14 * o.un + 42 * o.nad + 2.5 * o.un * sin(S.t * 3.4) + (o.hop || 0); // gdy mag stoi przed kością, ona wznosi się nad jego kapelusz
 
   /* ---------- rysowanie ---------- */
   function rys(lista) {
@@ -77,7 +80,7 @@ const Zdobycz = (() => {
       if (zn < 1) { const r = (Z.zl ? 112 : 84) * (1 + .22 * o.un + .03 * sin(S.t * 2.6 + G.x)); g.save(); g.globalAlpha = (Z.zl ? max(sw, o.bl || 0) * .8 : sw * (.5 + .42 * o.un)) * (1 - zn); g.drawImage(cieplo(), o.x - r, gy - r * .62, r * 2, r * 1.24); g.restore(); Kostka.cien(g, o.x, o.y, min(H, 130), s, al); } // miękkie ciepłe światło na ziemi, pod figurkami
       if (o.bl) lista.push([gy - 34, () => { const W_ = 92 + 46 * max(0, o.bl - .5) * 2, h_ = 430; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (o.bl * .95 + .07 * sin(S.t * 3)) * (1 - zn); g.drawImage(slup(), o.x - W_ / 2, gy + 34 - h_, W_, h_); g.restore(); }]);
       lista.push([gy, () => { if (zn < 1) Kostka.rys(g, d, o.R, o.x, o.y, H, s * (1 - .55 * zn), al); if (o.zn !== undefined && o.zn < .5) { const f = o.zn / .5; g.globalAlpha = .75 * (1 - f) ** 1.4; for (let i = 0; i < 6; i++) { const a = i * 1.05 + G.x, r = 8 + 34 * wsp(f * 1.3), D = 34 + 34 * f + i % 3 * 7; g.drawImage(dym(), o.x + cos(a) * r - D / 2, o.y - 14 - 14 * f + sin(a) * r * .62 - D / 2, D, D); } g.globalAlpha = 1; } }]);
-      const c = sw && zn < 1 && (o.sc ||= scianki(d)); if (!c) continue; const sk = 1 + .52 * o.un, w = PW * sk * 252 / 240, h = PH * sk * 168 / 156, na = (y, a, k) => a > .02 && lista.push([k, () => { g.globalAlpha = a * (1 - zn); g.drawImage(c, G.x - w / 2, y, w, h); g.globalAlpha = 1; }]);
+      const c = ROZPISKA && sw && zn < 1 && (o.sc ||= scianki(d)); if (!c) continue; const sk = 1 + .52 * o.un, w = PW * sk * 252 / 240, h = PH * sk * 168 / 156, na = (y, a, k) => a > .02 && lista.push([k, () => { g.globalAlpha = a * (1 - zn); g.drawImage(c, G.x - w / 2, y, w, h); g.globalAlpha = 1; }]);
       na(G.y + s * .56, wsp(sw) * (.94 + .06 * o.un) * (1 - o.nad), G.y + 92); na(G.y - s * 1.62 - 12 - h - wys(o) * SA, wsp(sw) * o.nad, G.y + 600); // gdy mag podchodzi od dołu, zasłoniłby ścianki, więc przechodzą nad kość
     }
   }

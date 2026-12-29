@@ -11,8 +11,9 @@ const Srodek = (() => {
   const JESZCZE = { ogien: .38, piorun: .38, natura: 0, zimno: .5, woda: .48, trucizna: .7, swiatlo: 0, smierc: .4, kamien: .8, wiatr: 1 }; // gdy wrogów jest mniej niż czarów, lecą jeden po drugim w to samo miejsce, co tyle sekund
 
   /* ---------- kto prowadzi ---------- */
+  const jest = (s = PDR) => !!s && !!(s.egz || s.dal || s.okno || s.kr > 1); // w Podróży czar na środku i jego guzik pojawiają się dopiero przy pierwszym stole Lodowej jaskini (autor: „przedstaw na późniejszym etapie gry”)
   function uklad(s = PDR) {
-    if (!s || !s.m) return null; const l = []; for (let j = 0; j < s.ob; j++) if (s.m[j]) l.push({ k: s.m[j], l: s.mie['m' + j] || 0, j }); if (!l.length) return null;
+    if (!s || !s.m || !jest(s)) return null; const l = []; for (let j = 0; j < s.ob; j++) if (s.m[j]) l.push({ k: s.m[j], l: s.mie['m' + j] || 0, j }); if (!l.length) return null;
     const ile = k => l.filter(q => q.k === k).length, sila = k => max(...l.filter(q => q.k === k).map(q => q.l)), naj = max(...l.map(q => ile(q.k))), kand = [...new Set(l.map(q => q.k))].filter(k => ile(k) === naj).sort((a, b) => sila(b) - sila(a)), k = kand.includes(s.sr) ? s.sr : kand[0];
     const pr = l.filter(q => q.k === k).sort((a, b) => b.l - a.l), dod = l.filter(q => q.k !== k); return { k, n: pr.length, pr, dod, kand, id: k + pr.length + dod.map(q => q.k + q.j).join('') + pr.map(q => q.j).join('') };
   }
@@ -105,7 +106,7 @@ const Srodek = (() => {
 
   /* ---------- krok i rysowanie na arenie ---------- */
   function krok(dt) {
-    if (!PDR) return; const p = S.mapa[S.nr], w_ = p && p.stan === 'walka' && !p.ognisko, ku = !w_ && S.wrogowie.some(w => w.kukla && zywy(w)); if (dt && lad() < 1 && (w_ || ku) && !S.stoj) PDR.lad = min(1, lad() + dt / czas() * (ku ? 4 : 1)); /* przy kukłach ładuje się szybko, bo to tylko próba */ const s = S.srod; if (!s) return;
+    if (!PDR) return; const p = S.mapa[S.nr], w_ = p && p.stan === 'walka' && !p.ognisko; if (w_ && !PDR.egz && lad() >= 1 && tryb === 'gra' && !store.get('fig_srodek1') && S.wrogowie.some(zywy) && uklad() && !S.napisy.some(q => q.f === S.szop)) { store.set('fig_srodek1', '1'); napis(S.szop, ['Masz czar!', 'Stuknij go na dole.'], 4.4); dzw('szop'); } /* raz na zawsze */ const ku = !w_ && S.wrogowie.some(w => w.kukla && zywy(w)); if (dt && lad() < 1 && (w_ || ku) && !S.stoj) PDR.lad = min(1, lad() + dt / czas() * (ku ? 4 : 1)); /* przy kukłach ładuje się szybko, bo to tylko próba */ const s = S.srod; if (!s) return;
     if (s.po.length) { for (const q of s.po) q.t -= dt; const l = s.po.filter(q => q.t <= 0); s.po = s.po.filter(q => q.t > 0); for (const q of l) odpal(q); }
     for (const k of s.kl) { k.t += dt; if (k.w.pada || !S.wrogowie.includes(k.w)) { const n = S.wrogowie.find(o => zywy(o) && o.klat > S.t && !s.kl.some(q => q.w === o)); if (!n) { k.nie = 1; continue; } k.w = n; k.t = max(k.t, .3); } if ((k.co -= dt) <= 0) { k.co = 1; rani(k.w, k.sila * naB(k.w, k.b)); k.bl = .3; if (!k.w.pada) dokladaj(k.w, k.b); } k.bl = max(0, (k.bl || 0) - dt); } s.kl = s.kl.filter(k => !k.nie && k.t < k.d); // klątwa co sekundę gryzie, a po śmierci wroga przechodzi na następnego
     for (const q of s.sk) { const p = q.t; q.t += dt; if (p < 0 && q.t >= 0) { kurz(q.x, q.y + 4, q.w ? 1.6 : 1); const w = q.w; if (w && zywy(w)) { q.x = w.x; q.y = w.y; w.porazenie = max(w.porazenie, w.m.boss ? .5 : 2); if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = w.a = 0; } traf_(w, q.sila, q.b, sign(w.x - S.mag.x) || 1); } } } s.sk = s.sk.filter(q => q.t < q.d);
@@ -120,5 +121,5 @@ const Srodek = (() => {
   function slup(s, dt) { // słup z tego czaru: każdy goni innego wroga, a gdy wróg jest jeden, krążą wokół niego
     const zaj = new Set(S.slupy.filter(o => o !== s && o.bron).map(o => o.cel)); let c = null, d = 1e9, ws = 0; for (const w of S.wrogowie) if (zywy(w)) { const o = odl(w, s) + (zaj.has(w) ? 900 : 0); if (o < d) { d = o; c = w; } } s.cel = c; if (!c || odl(c, s) > 500) return; ws = zaj.has(c) ? 24 : 0; const x = c.x + cos(s.ob + S.t * 2) * ws, y = c.y + sin(s.ob + S.t * 2) * ws * .6, o = hypot(x - s.x, y - s.y); if (o > 3) { const v = min(o, 210 * dt); s.x += (x - s.x) / o * v; s.y += (y - s.y) / o * v; }
   }
-  return { uklad, zmien, nazwa, co, rysuj, wczytaj, guzik, wys, rzuc, krok, rys, slup, wir, traf: traf_, dokladaj, naB, lad, _: { MOC, cele, moc } };
+  return { jest, uklad, zmien, nazwa, co, rysuj, wczytaj, guzik, wys, rzuc, krok, rys, slup, wir, traf: traf_, dokladaj, naB, lad, _: { MOC, cele, moc } };
 })();

@@ -22,6 +22,8 @@ const Kosci = (() => {
   function kosc(g, R = Math.random, z = 0, runy = PDR.runy, wiecej = 0) { // g: główny żywioł, ma trzy ścianki albo więcej, a na pozostałych są inne żywioły bohatera
     const inne = tas(runy.filter(r => r !== g), R), n = min(6, 3 + wiecej), l = Array(n).fill(g); for (let i = 0; l.length < 6; i++) l.push(inne.length ? inne[i % inne.length] : g); const f = tas(l, R); return { f, g: f.indexOf(g), z };
   }
+  // autor (2026-12-30): „nagrody z kości nie powinny być po każdej arenie, to za często”: w Podróży i w graniu dalej kość daje ostatnia arena przed stołem, a boss złotą; w Egzaminie aren przed stołem jest mało, więc każda
+  const daje = (nr, mapa) => { if (mapa[nr].boss) return true; const n = mapa.slice(nr + 1).find(q => q.fale.length || q.ognisko); return !n || !!n.ognisko; };
   function wybor(p) { const R = los('kosci' + kluczM(p)), n = min(5, 3 + rz('wybor')), l = tas(PDR.runy, R); /* gdy żywiołów jest mniej niż kości, idą od nowa po kolei */ return Array.from({ length: n }, (_, i) => l[i % l.length]).map(g => kosc(g, R, 0, PDR.runy, rz('scianki'))); } // spośród tych kości bierze się jedną po arenie p
   function zlota(p) { const R = los('zlota' + kluczM(p)); return kosc(tas(PDR.runy, R)[0], R, 1, PDR.runy, rz('scianki')); } // z bossa: daje od razu żywioł drugiej siły
   function wez(d, p) { PDR.kosci.kub.push({ f: [...d.f], g: d.g, z: d.z ? 1 : 0, n: kluczM(p) }); }
@@ -84,5 +86,5 @@ const Kosci = (() => {
     const K = s.kosci = nowe(), stare = PDR; PDR = s; try { for (let i = 0; i < ile + zl; i++) K.pol.push([s.runy[Math.floor(Math.random() * s.runy.length)], i < ile ? 0 : 1]); for (const g of otwarteM()) { const x = co(g); if (x) { K.pol.push(x); wstaw(g, null); } }
       for (let zm = 1; zm;) { zm = 0; for (let i = 0; i < K.pol.length && !zm; i++) for (let j = i + 1; j < K.pol.length; j++) if (laczySie(K.pol[i], K.pol[j]) && K.pol.length > otwarteM().length) { K.pol[i] = [K.pol[i][0], K.pol[i][1] + 1]; K.pol.splice(j, 1); zm = 1; break; } } najmocniej(); } finally { PDR = stare; }
   }
-  return { NAJ_S, nowe, kosc, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
+  return { NAJ_S, nowe, kosc, daje, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
 })();

@@ -26,7 +26,7 @@ const Stolik = (() => {
     rnd = PDR.okno ? Math.random : Kosci.los('stol' + (S.ogn ? kluczM(S.ogn.p) : 0) + '/' + K.kub.length); for (const g of Kosci.otwarteM()) if (g[0] === 'r') Kosci.nowaRozdzka(+g[1]);
     v = { faza: K.kub.length ? 'kubek' : 'polka', ko: K.kub.map((d, i) => ({ d, i, stan: 'kubek', t: 0, x: 0, y: 0, u: 0 })), prz: Kosci.rzuty(), kow: max(0, Kosci.laczyRozne() - (K.uz || 0)), pol: K.pol.map(x => ({ x, px: 220, py: 760, sk: 0 })), ukr: {}, sel: null, cg: null, dot: 0, zl: [0, 1, 2, 3, 4, 5].map(poziom), sk: Array(6).fill(0), a: { polka: 0, wej: 0 }, kub: { x: KUB0[0], y: KUB0[1], kat: 0, sq: 0, vs: 0, stan: 'stoi', t: 0, w: [...K.kub.keys()], al: K.kub.length ? 1 : 0 },
       iskry: [], kregi: [], loty: [], lacz: [], nap: [], za: [], pl: DROGI.map(() => ({ r: null, a: 0, b: 0 })), ok: [0, 1, 2].map(() => ({ r: [null, null], f: [0, 0], c: 0, R: null })), byl: PDR.r.join(), combo: combaT(), sr: { u: Srodek.uklad(), t: 9 }, nowe: null, trzes: 0, gid: '', gt: 0 };
-    if (nowe_g && nowe_g[0] === 'm' && !Kosci.co(nowe_g)) v.nowe = { i: nr(nowe_g), t: -.5 }; nowe_g = null; ustaw(1); Przej.wejdz($('stolik'), S.ogn); T = 0; bylo = 0; dzw('karta'); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=232`; } rozmiar_(); teksty(); Logi.stol(1, K.pol); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
+    if (nowe_g && nowe_g[0] === 'm' && !Kosci.co(nowe_g)) v.nowe = { i: nr(nowe_g), t: -.5 }; nowe_g = null; ustaw(1); Przej.wejdz($('stolik'), S.ogn); T = 0; bylo = 0; dzw('karta'); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=233`; } rozmiar_(); teksty(); Logi.stol(1, K.pol); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
   }
   function zejdz() { // różdżki błyskają, świeca gaśnie, a mag idzie dalej
     const b = v.byl.split(','), st0 = S; if (v.srW) K.nau.srod = 1; K.pol = v.pol.map(o => o.x); Logi.stol(0, K.pol); K.n++; K.uz = 0; v = null; Przej.wyjdz($('stolik'), S.ogn); tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null;
@@ -119,7 +119,7 @@ const Stolik = (() => {
     const kw = f === 'polka' && Kosci.laczyRozne() > 0, e = $('sk_ile'); e.hidden = !kw; if (kw) e.textContent = v.kow; $('sk_rzecz').classList.toggle('zuzyte', kw && !v.kow); // kowadło: ile jeszcze razy połączy dwa różne
   }
   function opis(s) { // co daje dotknięty żywioł
-    const w = (o, t) => `<span><img src="g/${o}.webp?v=232" alt="">${t}</span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, p]) => w('ru_' + q, SKROT[q][p])).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
+    const w = (o, t) => `<span><img src="g/${o}.webp?v=233" alt="">${t}</span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, p]) => w('ru_' + q, SKROT[q][p])).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
     if (s.sr) { const u = Srodek.uklad(); return u ? dwa(Srodek.nazwa(u), `<p>${Srodek.co(u)}</p>${obok_(u.dod.map(q => [q.k, q.l]))}`) : ''; }
     const x = coS(s); if (!x) return '<p>Puste miejsce na żywioł</p>'; const [r, l] = x; if (s.o) return dwa(W[r].nazwa, w(`gl_${r}${l + 1}`, LEG[r][l]) + (PDR.ob ? w('ru_' + r, CO_ROBI[r][l]) : '')); if (s.g[0] === 'm') return dwa(W[r].nazwa, `<p>${CO_ROBI[r][l]}</p>`);
     const i = +s.g[1], R = reR(i); if (R) return dwa(R.nazwa, `<p>${l ? R.opisU : R.opis}</p>`, KOL_COMBO[R.nazwa]); const ob = [...new Set(sasiedzi(i).filter(n => n < PDR.ob && PDR.m[n]).map(n => PDR.m[n]))]; return dwa(W[r].nazwa, `<p>${LEG[r][l]}</p>${obok_(ob.map(q => [q, max(...sasiedzi(i).map(n => PDR.m[n] === q ? poziom(3 + n) : 0))]))}`);
@@ -139,7 +139,7 @@ const Stolik = (() => {
   }
   const wzdluz = (g, im_, P, n0, n1, sz, prz, sk) => { const w = im_.width, h = im_.height, kr = 1.6 * h / sz * sk; for (let n = max(0, n0); n < min(P.length, n1); n++) { const [x, y, a] = P[n], sx = (((n * kr - prz) % (w - kr - 2)) + w - kr - 2) % (w - kr - 2); g.save(); g.translate(x, y); g.rotate(a); g.drawImage(im_, sx, 0, kr + 1, h, -1.1, -sz / 2, 2.5, sz); g.restore(); } };
   function drogi() {
-    const id = PDR.roz + '_' + PDR.ob + '_' + k.dp, i = laz('sk_rynna'); if (!i) return; const jest = q => otw(q.w) && otw(3 + q.j);
+    const id = PDR.roz + '_' + PDR.ob + '_' + k.dp + Srodek.jest(), i = laz('sk_rynna'); if (!i) return; const jest = q => otw(q.w) && otw(3 + q.j) && (q.w < 3 || Srodek.jest());
     if (!rynny || rynny.id !== id) { rynny = document.createElement('canvas'); rynny.id = id; rynny.width = 440 * k.dp; rynny.height = 400 * k.dp; const g = rynny.getContext('2d'); g.scale(k.dp, k.dp); for (const q of DROGI) if (jest(q)) { g.strokeStyle = '#02060a66'; g.lineWidth = 30; g.lineCap = 'round'; g.beginPath(); q.P.forEach(([x, y], n) => n ? g.lineTo(x + 2, y + 4) : g.moveTo(x + 2, y + 4)); g.stroke(); wzdluz(g, i, q.P, 0, 1e9, 27, 0, 1); } }
     k.drawImage(rynny, 0, 0, 440, 400);
     DROGI.forEach((q, n) => { const e = v.pl[n]; if (!jest(q) || !e.r || e.a <= e.b) return; const im_ = plyn(e.r); if (!im_) return; const L = q.P.length, zl = poziom(3 + q.j); wzdluz(k, im_, q.P, floor(e.b * L), Math.ceil(e.a * L), 15 + .8 * sin(T * 2.6 + n), T * (zl ? 105 : 62), .62); if (e.a < 1) { const p = q.P[min(L - 1, floor(e.a * L))]; k.fillStyle = W[e.r].kol; k.beginPath(); k.arc(p[0], p[1], 7.5, 0, 7); k.fill(); }
@@ -204,7 +204,7 @@ const Stolik = (() => {
     if (r) czubek(q[0], q[1]); else Kostka.zywiol(k, q, 0, 0, 100, { rama: 0 }); k.restore();
   }
   function srodekRys(dt) { // okno z czarem: rysunek zmienia się od razu, gdy zmienią się runy, i lekko podskakuje
-    if (!otw(3) || v.nowe && v.nowe.i === 3 && v.nowe.t < 0) return; const u = Srodek.uklad(), q = v.sr, id = u ? u.id : ''; if ((q.u ? q.u.id : '') !== id) { v.sr = { u, st: q.u, t: 0 }; if (u) { Srodek.wczytaj(u); blysk_(SR[0], SR[1], W[u.k].kol, .9); } return srodekRys(0); } q.t += dt; if (u && q.w !== id) { q.w = id; Srodek.wczytaj(u); }
+    if (!otw(3) || !Srodek.jest() || v.nowe && v.nowe.i === 3 && v.nowe.t < 0) return; const u = Srodek.uklad(), q = v.sr, id = u ? u.id : ''; if ((q.u ? q.u.id : '') !== id) { v.sr = { u, st: q.u, t: 0 }; if (u) { Srodek.wczytaj(u); blysk_(SR[0], SR[1], W[u.k].kol, .9); } return srodekRys(0); } q.t += dt; if (u && q.w !== id) { q.w = id; Srodek.wczytaj(u); }
     const [x, y] = SR, wy = v.sel && v.sel.sr ? 1 : 0, t = q.t, s = (1 + .05 * wy) * (u && t < .45 ? 1 + .17 * (1 - t / .45) * cos(t * 17) : 1); if (u) swiatlo(x, y, SD * .82, min(1, .34 + .5 * wy + max(0, .6 - t))); k.save(); k.translate(x, y); k.scale(s, s); Srodek.rysuj(k, u, 0, 0, SD, 1, k.dp); if (q.st && t < .16) { k.globalAlpha *= 1 - t / .16; Srodek.rysuj(k, q.st, 0, 0, SD, 1, k.dp); k.globalAlpha /= max(.01, 1 - t / .16); }
     if (u && u.kand.length > 1 && v.faza === 'polka') { const X = SD * .33, Y = -SD * .33, r = SD * .15; k.translate(X, Y); k.fillStyle = '#140d22'; k.beginPath(); k.arc(0, 0, r, 0, 7); k.fill(); k.lineWidth = 2; k.strokeStyle = '#d8a24a'; k.stroke(); k.strokeStyle = k.fillStyle = '#ffdf95'; k.lineWidth = 2.4; k.lineCap = 'butt'; k.rotate(-t * 6 * max(0, 1 - t)); for (const z of [0, PI]) { k.beginPath(); k.arc(0, 0, r * .52, z + .35, z + 2.35); k.stroke(); const a = z + 2.45, c_ = r * .52; k.save(); k.translate(cos(a) * c_, sin(a) * c_); k.rotate(a + PI / 2); k.beginPath(); k.moveTo(5, 0); k.lineTo(-2.4, -4.2); k.lineTo(-2.4, 4.2); k.fill(); k.restore(); } } // dwie strzałki w kółku: stuknięcie zmienia prowadzącą runę
     k.restore();
@@ -233,14 +233,15 @@ const Stolik = (() => {
       if (o.stan === 'rzut') { if (o.t < 0) return null; Object.assign(P, Kostka.lot(o, o.d, (n, x, y) => { if (n < 3) pyl(x, y, n < 2 ? 6 : 3); if (n === 1) v.trzes = 4; }), { g: 1, s: s * min(1, .6 + o.t * 1.6) }); }
       if (o.stan === 'otwiera') P.u = o1(o.t / 1.02); return P; }).filter(Boolean).sort((p, q) => p.g - q.g || p.y - q.y);
     for (const P of l) Kostka.cien(k, P.x, P.y, P.H, P.s, 1 - o1((P.u || 0) * 3.4 - 2.4)); for (const P of l) if (P.lit) swiatlo(P.x, P.y, 62, .8);
-    for (const P of l) if (P.u === undefined) Kostka.rys(k, P.o.d, P.R, P.x, P.y, P.H, P.s); else Kostka.otworz(k, P.o.d, P.x, P.y, P.o.t, P.s, W[P.o.zy[0]].kol); // pusta szkatułka znika, gdy tylko żywioł z niej wyskoczy
+    let kub = 1; const kubek = () => { kub = 0; kubekRys(); }; // kubek jest nad kośćmi, które leżą (autor), a pod tymi, które do niego wskakują albo z niego lecą
+    for (const P of l) { if (kub && P.g) kubek(); if (P.u === undefined) Kostka.rys(k, P.o.d, P.R, P.x, P.y, P.H, P.s); else Kostka.otworz(k, P.o.d, P.x, P.y, P.o.t, P.s, W[P.o.zy[0]].kol); } if (kub) kubek(); // pusta szkatułka znika, gdy tylko żywioł z niej wyskoczy
     for (const P of l) if (P.u) { const o = P.o, u = o1((o.t - .24) / .46), e = 1 - (1 - u) ** 3; if (u > 0) { swiatlo(o.x, o.y - 30 - 44 * e, 58, .75 * u); Kostka.zywiol(k, o.zy, o.x, o.y - 8 - 66 * e, 62 * (.3 + .7 * e) * (1 + .1 * sin(PI * u)), { al: min(1, u * 3) }); } } // żywioł wyskakuje ze środka
     if (v.faza === 'wybor' && Kosci.rzuty() > 1) for (let i = 0; i < v.prz; i++) { const a = v.prz > 3, x = 46 + (a ? (i % 2) * 30 - 15 : 0), y = 726 + (a ? floor(i / 2) - (Math.ceil(v.prz / 2) - 1) / 2 : i - (v.prz - 1) / 2) * 27; Kostka.cien(k, x, y, 0, 19, .8); Kostka.rys(k, v.ko[0].d, Kostka.Rf(v.ko[0].d.g), x, y, 0, 19); } // tyle przerzutów zostało, po jednej kostce na każdy
     for (const P of l) if (P.kon) padlo(P.o);
   }
   function rysuj_(dt) {
     const g = v.cg && v.cg.leci ? v.cg : null; k.setTransform(k.dp, 0, 0, k.dp, 0, 0); k.clearRect(0, 0, 440, 764); if (v.trzes > .1) { k.translate(los(-1, 1) * v.trzes * .5, los(-1, 1) * v.trzes * .5); v.trzes *= exp(-12 * dt); }
-    const ta = Wyglad.taca(); if (ta) k.drawImage(ta, ...POL); drogi(); for (let i = 0; i < 6; i++) gniazdo(i, 1); for (let i = 5; i >= 0; i--) gniazdo(i); srodekRys(dt); polka(); kubekRys(); kosciRys();
+    const ta = Wyglad.taca(); if (ta) k.drawImage(ta, ...POL); drogi(); for (let i = 0; i < 6; i++) gniazdo(i, 1); for (let i = 5; i >= 0; i--) gniazdo(i); srodekRys(dt); polka(); kosciRys();
     for (const q of v.kregi) { const u = q.t / q.d; k.save(); k.globalAlpha = 1 - u; const i = laz('blysk'), w = q.R * (1.3 + 1.2 * u); if (i) k.drawImage(i, q.x - w / 2, q.y - w / 2, w, w); swiatlo(q.x, q.y, q.R * (.8 + .5 * u), .8); k.restore(); }
     for (const q of v.loty) { if (q.uk && q.t < 0) continue; /* jeszcze siedzi w środku */ const u = wsp(o1(q.t / q.d)), B = q.B(), dx = B[0] - q.A[0], dy = B[1] - q.A[1], L = hypot(dx, dy) || 1, z = sin(PI * u) * q.luk; Kostka.zywiol(k, q.x, q.A[0] + dx * u - dy / L * z, q.A[1] + dy * u + dx / L * z - (q.sk || 18) * sin(PI * u) + (q.t < 0 ? 3 * sin(T * 6 + q.luk) : 0), q.D0 + (q.D1 - q.D0) * u); if (q.t > 0 && random() < .6) v.iskry.push({ x: q.A[0] + dx * u, y: q.A[1] + dy * u, vx: los(-20, 20), vy: los(-20, 20), t: 0, d: .35, r: los(1.5, 3.4), kol: W[q.x[0]].kol }); }
     for (const q of v.lacz) laczRys(q);
@@ -268,7 +269,7 @@ const Stolik = (() => {
   /* ---------- dotyk ---------- */
   const pkt = e => { const r = c.getBoundingClientRect(), s = r.width / 440; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; };
   function co(x, y, R = 1) { // co leży pod palcem: kość albo żywioł na półce i w gnieździe
-    if (v.faza === 'wybor') { const l = v.ko.map(o => [hypot(o.x - x, o.y - y), o]).sort((a, b) => a[0] - b[0])[0]; return l && l[0] < 50 ? { k: l[1] } : null; } if (v.faza !== 'polka') return null; if (PDR.ob && hypot(x - SR[0], y - SR[1]) < 48) return { sr: 1 };
+    if (v.faza === 'wybor') { const l = v.ko.map(o => [hypot(o.x - x, o.y - y), o]).sort((a, b) => a[0] - b[0])[0]; return l && l[0] < 50 ? { k: l[1] } : null; } if (v.faza !== 'polka') return null; if (PDR.ob && Srodek.jest() && hypot(x - SR[0], y - SR[1]) < 48) return { sr: 1 };
     const l = [...Kosci.otwarteM().map(g => [hypot(gdzie(g)[0] - x, gdzie(g)[1] - y) / (g[0] === 'r' ? 56 : 50), { g }]), ...v.pol.filter(o => !o.ukr).map(o => [hypot(o.tx - x, o.ty - y) / 38, { o }])].filter(q => q[0] < R).sort((a, b) => a[0] - b[0])[0]; return l ? l[1] : null;
   }
   function cel(g, x, y) { // gdzie spadnie niesiony żywioł: najpierw to, z czym da się coś zrobić

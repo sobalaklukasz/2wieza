@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v232**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v233**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -43,7 +43,7 @@ Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żywioł wpada na półkę. Na półce można te same ze sobą połączyć drag dropem i jest animacja i pojawia się lepsza. To umożliwi używanie wszędzie takich samych różdżek i to jest ok. Dodatkowo z bossów wypada złota kostka, z której wypada ulepszony żywioł”. Potem: „Niech będzie 7 żywiołów od początku, a każdy bohater po prostu nie ma 3 run w ogóle. Zrób takie comba, żeby działały też wielokrotnie. Po ostatnim bossie daj możliwość grania endless. Start egzaminu: przed stołem tylko jedna kość. Nie dawaj możliwości rozłączania run”.
 
 - Trzy żywioły, których bohater nie ma: tablica `BRAK` w `kosci.js` (mój wybór, dobrany tak, żeby każdemu zostało co najmniej 9 comb i żeby każda startowa różdżka miała swoje).
-- Po każdej arenie gracz bierze jedną kość z trzech (`zdobycz.js`), z bossa wypada jedna złota. Przy stole lecą wszystkie, raz za darmo można przerzucić dowolne, kości się otwierają, a żywioły wskakują na półkę (`stol.js`, `kostka.js`, zasady w `kosci.js`).
+- Kość (jedna z trzech, `zdobycz.js`) jest tylko po ostatniej arenie przed stołem (`Kosci.daje`), a w Egzaminie po każdej; autor 2026-12-30: „nie po każdej arenie, to za często”. Kości do wyboru lewitują i obracają się w każdej płaszczyźnie, bez rozpiski ścianek (`ROZPISKA`). Z bossa wypada jedna złota. Przy stole lecą wszystkie, raz za darmo można przerzucić dowolne, kości się otwierają, a żywioły wskakują na półkę (`stol.js`, `kostka.js`, zasady w `kosci.js`).
 - Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), na półce albo w gnieździe. Nic nie łączy się samo i **niczego się nie rozłącza** (autor odrzucił rozłączanie). Układ w gniazdach zostaje na zawsze, mag nie kicha już przy stole. Nie ma malowania ścianek ani młota.
 - Obrazek żywiołu rośnie z siłą (wersja U6 z makiet): `zw_<żywioł>1` zalążek, `zy_<żywioł>` zwykły, `zw_<żywioł>3` wielki. Autor odrzucił fioletową torbę, dlatego jest półka. **Na różdżce żywioł ma zawsze ten sam rozmiar, a z siłą zmienia się tylko jego model** (autor, 2026-12-29, v223): tak jest na magu, na stole, w pauzie i na ekranach końcowych. Obrazki `mn_<p|l|u>_<żywioł><nic|2|3>` i `gl_<żywioł><1|2|3>` składa `robocze/grafiki/rozdzki.py` (uruchomiony jako `rozdzki.py g 1.05 .7`), a samo `gl_<żywioł>` to ogólny znak różdżki, na przykład w księdze. **Przy czarze na środku (stół i guzik w walce) dodatki to kamienne runy `ru_<żywioł>`, nigdy modele żywiołów** (autor, 2026-12-29, v224).
 - **Kubek po rzucie wyjeżdża za lewy brzeg ekranu** (autor, 2026-12-29: „kubek chamsko znika, niech wychodzi animacją z ekranu”, v226): `kubekRuch` w `stol.js`. Wcześniej nowy stan liczył czas poprzedniego, więc całe wysypywanie i odjazd mijały w jednej klatce. Rzeczy z ekranu mają schodzić ruchem, a nie znikać; kubek na arenie (`zdobycz.js`) też zjeżdża do końca, choć stoi nad guzikiem czaru.
@@ -87,6 +87,13 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - Wybrane wersje makiet: A3, B3, C2, D3, E2, F3. Kod: `wyglad.js`, pasek drogi i ciemniejszy stół na końcu `styl.css`; makiety z przełącznikami: `robocze/makiety/wyglad_makiety.js`.
 - Wybuch leży pod figurkami, trwa krócej i je oświetla. Jasno jest przy magu, dalej ciemniej. Znaki stanów małe, chowają się za tym, kto stoi bliżej. Długa droga pokazuje cztery najbliższe miejsca i koniec. Monety złote. Kości leżą na tacy bez przegródek.
 - Różdżka śmierci (autor: „nie pasuje i jest zbyt mocna”): zamiast kościstej ręki małe blade dusze płyną z wroga do różdżki (`g/dusze.webp`); cios 4 → 3,4. Zmierzone przed zmianą: w pierwszej krainie biła najmocniej z dziesięciu, ok. 24% ponad średnią. Liczba 3,4 to mój wybór.
+
+## 1d. Początek Przygody (v233, autor 2026-12-30)
+
+- Mroczny las kończy się na bossie: druga różdżka, złota kość, „Las za tobą”. Golem stoi na arenie przed ostatnim stołem, a arena z samymi ropuchami odpadła. Stare zapisy z miejsca za bossem trafiają na początek bagna.
+- O nowej różdżce (drugiej i trzeciej) mówi okno `Nowa` (`tablica.js`, `#nowa`), walka wtedy stoi.
+- Czar na środku i jego guzik są w Podróży dopiero od pierwszego stołu Lodowej jaskini (`Srodek.jest`; miejsce to mój wybór), a przy pierwszej walce mówi o nim szop. W Egzaminie jest od razu.
+- Przy przerzucie kubek jest nad kośćmi, które leżą.
 
 ## 2. Jak pracować z autorem
 
