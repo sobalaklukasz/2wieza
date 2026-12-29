@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v207**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v208**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,7 +10,7 @@ Stan na 2026-12-29, na stronie jest **v207**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Menu główne i ekran ładowania**: autor chce innego obrazu niż dotąd. Odrzucone 2026-12-29: trzy makiety „menu13” (rzut przy ognisku, figurki na planszy, mag siedzi na kości; tła w `robocze/menu/`). Tego samego dnia namalowane zostały nowe sceny: gra w kości z potworami, wysypani z kubka, egzamin przed komisją, mag rzuca kośćmi. Czekają na wybór jako M4 (`m4.png`), M5 (`n5.png`), M6 (`n7.png`), M7 (`n8c.png`); leżą tylko na jednym komputerze w `build/menu20/` (poza gitem). Przy podmianie wyłączyć światła `.blask` starej sceny i ustawić nowe. Scena musi się zmieścić między logo a przyciskami: od 26% do 68% wysokości obrazu 846×1832.
+1. **Kto siedzi przy stole w menu.** Od v208 menu i ekran ładowania to nocna gra w kości: Kichot z różdżką w zębach, szop chowa kość, na stole pięć szarych, niepomalowanych figurek (autor wybrał ten pomysł 2026-12-29 i sam dodał różdżkę oraz figurki). Autor poprosił o wersje z innymi postaciami, czekają na decyzję: 2 magowie brodacze (Żarosław, Sztormir, Neonidas, Rąbisław), 3 magowie kolorowi (Drzemisława, Blefomir, Zmarzlina, Bulgot), 4 kupcy, 5 potwory z innych krain. Kompozycja jest ta sama, więc mogą się też zmieniać przy każdym wejściu. Obrazy leżą tylko na jednym komputerze: `build/menu20/p2.png` do `p5.png` (poza gitem). Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
@@ -123,6 +123,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Opisy krótkie, pełne zdania mówiące, co się dzieje, najwyżej dwie linie.
 - Rogi ekranu to zawsze gałęzie drzew pasujące do krainy. Wyjątek od v202: stół do gry i sala egzaminacyjna, bo na wybranych makietach gałęzi nie było.
 - **Na polanach nie stoi nic, co wygląda na rzecz do użycia, a nią nie jest** (autor, 2026-12-29: nowi gracze wchodzili w lampy). Grzybki, latarnie i świece rosną tylko w krzakach za brzegiem polany, bez kolizji: dół zasłonięty, świecąca część wystaje (`drobiazgi` w `gra.js`). Gdzie nie ma dobrego miejsca, tam ich nie ma. „Gdzie nie ma sensu, to wywal”: usunięte z aren o własnym wyglądzie, z całej Lodowej jaskini (kryształy ginęły wśród lodu), a w Świątyni zniknęła misa z ogniem (wyglądała jak ognisko); wybór tych miejsc jest mój.
+- **Żaden ekran nie wyskakuje od razu** (autor, 2026-12-29: „zrób jakąś animację przyjemną dla oka”). Stół z kośćmi i sklep otwierają się kręgiem światła z miejsca, w którym stoją, a polana się do nich przybliża; przy wyjściu krąg zamyka się na tym samym stole, a gracz może iść od razu. Kod: `przejscie.js` (`Przej.wejdz`, `Przej.wyjdz`). Półka, przymierzanie i gra kupca przechodzą w siebie łagodnie (`pr`, `zd` w `kupcy.js`).
 - **Stół z kośćmi żyje** (autor, 2026-12-29): im bliżej mag, tym wyżej podskakują kości, kubek się trzęsie, świeca i ziemia świecą mocniej; z daleka co jakiś czas podskakuje jedna kość. Użyty stół gaśnie jak dotąd. Obrazki `sk_stol2` (pusty blat) i `sk_zywe` (kubek i trzy kości), kod `naPlanszy` i `cieplo` w `stol.js`, cichy dźwięk `kostki`.
 - Śmierć sięga na 270 (`ZAS_NICI` w `gra.js`; autor kazał zwiększyć 2026-12-29, było 205). Liczba to mój wybór: dalej niż dotąd, ale wciąż bliżej niż inne różdżki (330).
 - W Egzaminie już przy pierwszym stole leżą trzy żywioły do wyboru (2026-12-29; autor zobaczył trzy puste dołki i nie wiedział, czemu nic tam nie ma). W wyzwaniu dnia pierwszy stół nadal jest bez nich, bo tak mówią opisy wyzwań („Od drugiego biomu…”), ale puste dołki się nie rysują.
@@ -135,7 +136,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 
 - Potworów nie przemalowywać.
 - Wzorem twarzy postaci jest Kichot: malowana figurka, w połowie drogi między realizmem a kreskówką. Pierwsza wersja pięciu twarzy była zbyt realistyczna, druga zbyt kreskówkowa.
-- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu.webp`. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
+- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu2.webp` (poprzedni obraz: `robocze/menu/menu_do_v207.webp`). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
 - Liczyć palce: mag ma cztery palce i kciuk, **łapa szopa cztery palce**. Mag ma zawsze trzy różdżki, pierwszą w zębach.
 - Rzeczy na magu muszą być widocznie przymocowane. Na podstawce leżą tylko rzeczy z pasa.
 - Logo: złote litery, szop ciągnie środkowe Z na linie.
@@ -154,6 +155,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `krainy.js` | krainy, fale, lekcje przy stołach, trudność `TRUD` i `TEMPO`, zakończenie |
 | `czary.js` | czary, ataki potworów i bossów, druga faza `FAZA2`, wir `rysWir` |
 | `reakcje.js` | 20 comb, ich opisy i wyrównanie siły `WYR` |
+| `przejscie.js` | krąg światła przy wejściu do stołu i sklepu oraz przy wyjściu |
 | `stol.js` | stół z kośćmi i młot szopa (`szopM`, `stoiM`, `SZ_M`) |
 | `egzamin.js` | cały tryb Egzamin i wyzwania dnia |
 | `magowie.js` | czterej nowi magowie: `Moce` (umiejętności i ich rysowanie), `USTA` (gdzie mają usta), `KAPEL` (o ile przesunąć rzeczy na kapeluszu) |
@@ -175,7 +177,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=207` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=208` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -184,7 +186,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 207 208 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 208 209 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash

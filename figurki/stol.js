@@ -54,12 +54,12 @@ const Stolik = (() => {
     v.cb = !od && !PDR.okno && ile() > 1 && (lek === 4 || !PDR.ksiega.length) ? 1 : 0; /* pierwsze combo stół tylko podpowiada, gracz nie musi go robić: 1 jeszcze nie ma, 2 kości już pasują, 0 bez podpowiedzi */
     v.musi = !od && (lek === 2 || lek === 3 && !!brak); /* pierwszego malowania nie można pominąć */
     for (const j of kostki()) { const [x, y] = mj(j); v.ko[j] = { stan: od ? 'lezy' : 'siatka', x, y, t: 0 }; } if (od) zgraj(); else { zgraj(); PDR.m = [null, null, null]; } for (let i = 0; i < 6; i++) v.zl[i] = poziom(i);
-    $('stolik').hidden = false; T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=207`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
+    Przej.wejdz($('stolik'), S.ogn); T = 0; bylo = 0; dzw('karta'); $('sk_ksiega').hidden = ile() < 2; $('sk_fazy').hidden = lek === 1; $('sk_fazy').firstElementChild.hidden = !v.mal; $('sk_fazy').children[2].hidden = !jestMlot(); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=208`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
   }
   function zejdz() { // różdżki błyskają, świeca gaśnie, a mag idzie dalej
-    for (const j of kostki()) v.ko[j].stan = 'lezy'; /* kość, która jeszcze leci na miejsce, też się liczy */ zgraj(); K.n++; for (const j of kostki()) delete da(j).nowa; const b = v.byl.split(','); v = null; $('stolik').hidden = true; tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null; const pu = S.puste, st0 = S; S.puste = 0; S.psik = null; /* żywioły wracają ze stołu do różdżek */
-    rozdzki().forEach((q, i) => { if (q && (pu || b[i] !== q)) setTimeout(() => { if (S === st0) iskry(i); }, 170 * i); }); S.duszki = []; S.mag.co = {}; S.kom = {}; S.trwa = []; S.wabik = null; for (const w of S.wrogowie) w.mor = 0;
-    postawKukle(); if (PDR.okno || !PDR.ulO.includes(idOgniska())) { if (!PDR.okno) PDR.ulO.push(idOgniska()); /* w testach stół też gaśnie, ale można do niego wrócić */ if (S.ogn && S.ogn.gas === null) { S.ogn.gas = S.t + .5; const st = S; setTimeout(() => { if (S === st) dzw('gasnie'); }, 500); } } zapisz();
+    for (const j of kostki()) v.ko[j].stan = 'lezy'; /* kość, która jeszcze leci na miejsce, też się liczy */ zgraj(); K.n++; for (const j of kostki()) delete da(j).nowa; const b = v.byl.split(','); v = null; Przej.wyjdz($('stolik'), S.ogn); tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null; const pu = S.puste, st0 = S; S.puste = 0; S.psik = null; /* żywioły wracają ze stołu do różdżek */
+    rozdzki().forEach((q, i) => { if (q && (pu || b[i] !== q)) setTimeout(() => { if (S === st0) iskry(i); }, 420 + 170 * i); }); /* błyskają dopiero, gdy krąg się zamknie */ S.duszki = []; S.mag.co = {}; S.kom = {}; S.trwa = []; S.wabik = null; for (const w of S.wrogowie) w.mor = 0;
+    postawKukle(); if (PDR.okno || !PDR.ulO.includes(idOgniska())) { if (!PDR.okno) PDR.ulO.push(idOgniska()); /* w testach stół też gaśnie, ale można do niego wrócić */ if (S.ogn && S.ogn.gas === null) { S.ogn.gas = S.t + .8; const st = S; setTimeout(() => { if (S === st) dzw('gasnie'); }, 800); } } zapisz();
   }
 
   /* ---------- fazy ---------- */
@@ -191,7 +191,7 @@ const Stolik = (() => {
 
   function opisM() { // co teraz robi miejsce, w które uderzył szop
     const i = v.ml.i, zl = poziom(i), w = i < 3, r = w ? PDR.r[i] : PDR.m[i - 3]; if (!r) return ''; $('sk_karty').classList.add('opis'); const [ma_, n_] = v.ml.up ? [KOSZT(i)[v.ml.byl], KOSZT(i)[v.ml.byl]] : brakuje(i) || [0, 0]; // te same kamienie co pod miejscem: ile uderzeń już jest i ile trzeba
-    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${Array.from({ length: n_ }, (_, e) => `<img src="g/klejnot${e < ma_ ? '' : '0'}.webp?v=207" alt="">`).join('')}</u>`;
+    return `<i class="${w ? 'roz' : ''}"><s style="--n:${RR.indexOf(r)}"></s></i><p><b>${W[r].nazwa}</b> <span>${w ? LEG[r][zl] : CO_ROBI[r][zl]}</span></p><u>${Array.from({ length: n_ }, (_, e) => `<img src="g/klejnot${e < ma_ ? '' : '0'}.webp?v=208" alt="">`).join('')}</u>`;
   }
   function opisK(j) { // co daje dotknięta kość: nic się przez to nie rzuca
     const w = v.kub.w.includes(j), g = da(j).g, l = q => `<s style="--n:${RR.indexOf(q)}"></s>`; const d = da(j), r = d.f[g];
@@ -364,7 +364,7 @@ const Stolik = (() => {
   const taca = n => { const l = K.los.length; return l < 4 ? [220 + (n - (l - 1) / 2) * 126, 615] : [220 + (n - (l - 1) / 2) * (396 / l), l > 4 ? 612 + (n % 2 ? 22 : -20) : 615]; };
 
   function klatka(t, nr) {
-    if (!v || v.nr !== nr) return; requestAnimationFrame(q => klatka(q, nr)); const dt = min(.05, (t - bylo) / 1000 || 0); bylo = t; if (tryb === 'stolik') ruch(dt); // pod księgą stół odpoczywa
+    if (!v || v.nr !== nr) return; requestAnimationFrame(q => klatka(q, nr)); const dt = min(.05, (t - bylo) / 1000 || 0); bylo = t; if (tryb === 'stolik') ruch(Przej.gotowe ? dt : 0); // pod księgą stół odpoczywa
   }
   function ruch(dt) {
     T += dt; const f = v.faza, a = v.a, ku = (n, c) => { a[n] += (c - a[n]) * min(1, dt * 9); if (abs(a[n] - c) < .004) a[n] = c; };

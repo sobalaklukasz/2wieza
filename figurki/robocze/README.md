@@ -6,7 +6,7 @@ Python: `pip install pillow numpy opencv-python`. **Skrypty uruchamiać z folder
 
 ## `menu/`
 
-Tła trzech wersji menu do wyboru, 846×1832, bez logo i przycisków. Wybrane trzeba zapisać jako WebP i podmienić `g/menu.webp`.
+Trzy odrzucone tła menu (menu13) i obraz menu używany do v207 (`menu_do_v207.webp`), 846×1832, bez logo i przycisków. Obecny obraz to `g/menu2.webp`.
 
 1. `menu13_tlo_1.png`: Rzut przy ognisku
 2. `menu13_tlo_2.png`: Figurki na planszy
