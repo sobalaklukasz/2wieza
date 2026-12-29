@@ -10,7 +10,7 @@ Stan na 2026-12-29, na stronie jest **v209**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Obraz w menu** (v209, `g/menu3.webp`) czeka na ocenę autora na telefonie. Skład podał autor (2026-12-29): tylko główny mag z różdżką w zębach, jego figurka, ktoś ze sklepikarzy (lis), potwory (grzyb, golem) i boss (Królowa szlamu); grają na stole, na którym są kości, kilka małych kafli z gry i trzy szare, niepomalowane figurki. Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza, a z wersji v208 szop z kością i goście samych magów, samych kupców albo samych potworów.
+1. **Obraz w menu** (v209, `g/menu3.webp`) czeka na ocenę autora na telefonie. Skład podał autor (2026-12-29): tylko główny mag z różdżką w zębach, jego figurka, ktoś ze sklepikarzy (lis), potwory (grzyb, golem) i boss (Królowa galaret); grają na stole, na którym są kości, kilka małych kafli z gry i trzy szare, niepomalowane figurki. Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza, a z wersji v208 szop z kością i goście samych magów, samych kupców albo samych potworów.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
