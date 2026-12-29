@@ -13,7 +13,7 @@ const BRAK = { // tych trzech żywiołów bohater nie ma wcale; dobrane tak, że
 };
 const zywiolyP = (p = 'kichot') => RUNY.filter(r => !(BRAK[p] || []).includes(r));
 const Kosci = (() => {
-  const NAJ_S = 2, BAZA = { ogien: 1.43, piorun: 1.09, natura: .8, zimno: .75, woda: .88, trucizna: 1.05, swiatlo: .98, smierc: .81, kamien: 1.15, wiatr: 1.29 }; // najwyższa siła; ile biją zwykłe różdżki względem średniej, zmierzone w walce
+  const NAJ_S = 2, BAZA = { ogien: 1.43, piorun: 1.09, natura: .8, zimno: .75, woda: .88, trucizna: 1.05, swiatlo: .98, smierc: .69, kamien: 1.15, wiatr: 1.29 }; // najwyższa siła; ile biją zwykłe różdżki względem średniej, zmierzone w walce
   const nowe = () => ({ wer: 2, kub: [], pol: [], n: 0, z: Math.random().toString(36).slice(2) }); // z: ziarno rzutów w Podróży
   const tas = (l, R) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   const los = t => Egz._.ziarno((PDR.egz ? PDR.egz.zs || PDR.egz.z : PDR.kosci.z ||= Math.random().toString(36).slice(2)) + '/' + t); // kości i rzuty idą z ziarna biegu, więc odświeżenie strony ich nie zmienia

@@ -28,7 +28,7 @@ const Srodek = (() => {
 
   /* ---------- rysunek: jeden dla stołu i dla guzika w walce, malowany raz na układ ---------- */
   const OBR = { ogien: ['e_meteor', 1], piorun: ['e_grom', .42], natura: ['duszek1', .7], zimno: ['e_kolce', .95], woda: ['e_fala', 1.1], trucizna: ['e_jad', 1.15], swiatlo: ['e_slup', .75], smierc: ['e_klatwa', 1.15], kamien: ['zw_kamien3', 1.1], wiatr: ['zy_wiatr', .9] }; // obrazek czaru i jak szeroki
-  const EF = { ogien: ['e_meteor'], piorun: ['e_grom', 'sm1', 'sm2', 'sm3'], natura: [], zimno: ['e_kolce'], woda: ['e_fala', 'e_plusk'], trucizna: ['e_jad'], swiatlo: ['e_slup'], smierc: ['e_klatwa'], kamien: ['zw_kamien3', 'pekniecie_c'], wiatr: ['wir1', 'wir2'] }; // co musi być wczytane, zanim czar poleci
+  const EF = { ogien: ['e_meteor'], piorun: ['e_grom'], natura: [], zimno: ['e_kolce'], woda: ['e_fala', 'e_plusk'], trucizna: ['e_jad'], swiatlo: ['e_slup'], smierc: ['e_klatwa'], kamien: ['zw_kamien3', 'pekniecie_c'], wiatr: ['wir1', 'wir2'] }; // co musi być wczytane, zanim czar poleci
   const KAT = [-150, -30, 90], pam = new Map(); let ramka = null; // skąd do środka wpada płyn z każdej runy
   function oprawa() { // sama oprawa z kolcami, bez ciemnego wnętrza, żeby czar był pod kolcami
     if (ramka) return ramka; const i = laz('gn_duze'); if (!i) return null; const e = document.createElement('canvas'), w = e.width = i.width, h = e.height = i.height, k = e.getContext('2d'); k.drawImage(i, 0, 0); const D = k.getImageData(0, 0, w, h), d = D.data;

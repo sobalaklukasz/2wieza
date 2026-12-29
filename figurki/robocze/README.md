@@ -18,7 +18,8 @@ Namalowane obrazy na zapas, z podglądem w każdym folderze: [`obrazy/README.md`
 
 ## Na wierzchu
 
-- `pub.sh`: publikacja nowej wersji gry
+- `pub.sh`: publikacja nowej wersji gry: testy naraz, wysłanie, czekanie na stronę i porównanie plików. Puszczać w tle
+- `zywo.py`: czy strona ma te same pliki co repo
 - `lat.py`: funkcje do bezpiecznego podmieniania fragmentów kodu
 
 ## `grafiki/`
@@ -43,6 +44,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 ## `boty/`
 
 - `serwer.py` (port 8161) i `run.py`: gra uruchamiana w Chrome bez okna, z botem `bot.js` (różdżki i bossowie) albo `egz.js` (cały Egzamin). `python run.py zadania.json LIMIT_SEKUND ILE_NARAZ`, przykłady zadań robią `plan1.py` i `plan2.py`.
+- **`wszystko.mjs`**: wszystkie testy gry naraz, po 8, na kopii gry; sam wzór nazw puszcza część, np. `node wszystko.mjs . "kraina|duo"`
 - `nowa_gra.mjs`: nowy gracz od menu przez wstęp aż za pierwszy stół, z rysowaniem w prawdziwym czasie; puszczać przed każdą publikacją
 - `logi_test.mjs`, `reguly.mjs`: zapisy z gry na udawanej bazie z prawdziwymi regułami (`../LOGI.md`)
 - `duo.mjs`, `dwa_boty.mjs` (z `dwa_boty.js`): dwie połączone gry naraz, do Egzaminu we dwóch, opis w `KOOPERACJA.md`

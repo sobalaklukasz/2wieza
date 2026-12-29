@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v231**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v232**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -82,7 +82,15 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **Kość otwiera się jak szkatułka** (v222; autor o poprzednim, płasko rozkładanym pudełku: „wnętrze kostki jest bardzo brzydkie”): wieko na tylnym zawiasie, drewniany albo złoty brzeg, aksamit w środku i światło w kolorze żywiołu. `Kostka.otworz`, obrazek `g/sk_srodek.webp` (skrypt `robocze/grafiki/wnetrze.py`, robi też ramkę `g/pyt_ramka.webp`).
 - Czego nie sprawdzono: na iPhonie (dotyk, płynność, dźwięk) i o ile łatwiejsza jest z czarem cała gra.
 
+## 1c. Czytelność walki (v232, autor 2026-12-29: „zrób wszystkie wizualne zmiany, które polecasz”)
+
+- Wybrane wersje makiet: A3, B3, C2, D3, E2, F3. Kod: `wyglad.js`, pasek drogi i ciemniejszy stół na końcu `styl.css`; makiety z przełącznikami: `robocze/makiety/wyglad_makiety.js`.
+- Wybuch leży pod figurkami, trwa krócej i je oświetla. Jasno jest przy magu, dalej ciemniej. Znaki stanów małe, chowają się za tym, kto stoi bliżej. Długa droga pokazuje cztery najbliższe miejsca i koniec. Monety złote. Kości leżą na tacy bez przegródek.
+- Różdżka śmierci (autor: „nie pasuje i jest zbyt mocna”): zamiast kościstej ręki małe blade dusze płyną z wroga do różdżki (`g/dusze.webp`); cios 4 → 3,4. Zmierzone przed zmianą: w pierwszej krainie biła najmocniej z dziesięciu, ok. 24% ponad średnią. Liczba 3,4 to mój wybór.
+
 ## 2. Jak pracować z autorem
+
+- **Szybko (autor, 2026-12-29: „zrób wszystkie punkty do przyspieszenia”):** jedno `robocze/pub.sh` w tle robi wszystko: testy naraz (ok. minuty), wysłanie i porównanie strony. Zbierać kilka zmian w jedną publikację. Wiadomości przysłane w trakcie pracy dołączać do tego, co się robi, a nie robić po kolei osobnych publikacji.
 
 - **Publikować od razu, autor testuje sam.** Jego słowa: „Ja będę testował ty jak najszybciej wrzucaj na strone. Nie testuj, daj mi jak najszybciej do sprawdzenia”. Mimo to po każdej zmianie w JS otworzyć grę raz przed wypchnięciem (v56 poszła z błędem skryptu) i uczciwie napisać, czego nie sprawdzono.
 - Autor gra na iPhonie w Safari, w pionie, około 440×798 punktów.
