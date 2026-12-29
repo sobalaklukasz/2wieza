@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v210**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v211**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,7 +10,7 @@ Stan na 2026-12-29, na stronie jest **v210**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Obraz w menu** (v210, `g/menu4.webp`): czeka na ocenę autora na telefonie, głównie czy trzy figurki na stole mają być szare, czy pomalowane. Skład podał autor (2026-12-29): główny mag z różdżką w zębach, Król żab, mag z komisji Egzaminu i lis sklepikarz, wszyscy tacy sami jak modele w grze. Figurki na stole to te same modele co na arenie, wklejone skryptem `robocze/grafiki/ustaw_menu.py` na obraz z pustym stołem (`robocze/menu/menu4_pusty_stol.webp`); z argumentem skrypt robi je kolorowe. Mag z komisji nie miał figurki, więc jest nowa: `robocze/menu/mag_komisji_figurka.webp`. Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza, szop z kością (v208), Królowa galaret z grzybem i golemem (v209).
+1. **Twarze Żarosława i Sztormira**: autorowi wyglądają zbyt realistycznie (2026-12-29). Makiety po trzy wersje: `robocze/makiety/twarze_zaroslaw.jpg` i `twarze_sztormir.jpg` (A: ta sama twarz prostą kreską, B: mocniej kreskówkowa, C: karykatura; mój wybór to B). Czekają na wybór. Potem do zmiany: ciało `mb_*`, zęby `mz_*`, u Żarosława broda `mb_zaroslaw_b` i siwe wersje `s0`–`s3`, u Sztormira włosy `mb_sztormir_1`–`3`, główki w `ek_glowy.webp` i miejsce różdżki w `USTA`. Arkusze na zielonym tle: `robocze/makiety/twarze_zaroslaw_tlo.webp` i `twarze_sztormir_tlo.webp`.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
@@ -103,6 +103,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - **Egzamin to egzamin przed komisją** (2026-12-28, zastąpił Egzamin bez końca i poziomy trudności 0–8). Słowa autora: komisja losuje kośćmi krainę, 5 potworów na start (ze wszystkich krain), bossa i rodzaj aren; jeden darmowy przerzut dowolnej liczby kości; runy losuje się na początku, potem 2 areny na czas (im więcej zarobisz, tym więcej masz w sklepie), sklep i boss; następne egzaminy dokładają kości potworów, drugą kość bossów, trudniejsze ścianki albo łatwą klątwę; 10 egzaminów, na końcu 2 najtrudniejsze klątwy; każda kraina ma cechę trochę dobrą i trochę złą; układy jak w pokerze; oceny liczą się do rankingu; poprawka za reklamę.
 - Odrzucone przy tym przez autora: stała zapłata za arenę, kara za przerzut, wybór jednego z dwóch utrudnień.
 - Mag ślizga się po ścianach, a w korytarzach między arenami sam skręca do przejścia, gdy gałka wskazuje je mniej więcej (autor, 2026-12-28; `krokMaga` i `doPrzejscia` w `gra.js`). W trakcie walki, gdy przejścia są zamknięte, pomoc w korytarzach nie działa. Gdyby mag chodził za bardzo „jak po szynach”, zmniejszyć 300 na końcu `doPrzejscia`.
+- Zmiana postaci na ekranie Egzaminu ma animację, a postacie nie mogą się wczytywać na oczach gracza (autor, 2026-12-29). Stara figurka odjeżdża w bok, nowa wskakuje i stuka podstawką (`wskok` w `egzamin.js`). Obrazki wszystkich postaci pobierają się już w menu, przed potworami (`Egz.grzej`, `fetchPriority`), a postać rysuje się dopiero, gdy ma wszystkie części.
 - Do zaczętego Egzaminu wraca się z menu głównego („Wróć do egzaminu”), nie z ekranu Egzaminu (2026-12-28). Domek na ekranie rzutu też prowadzi do menu. Nowy Egzamin pyta „Na pewno?”, bo kasuje zaczęty.
 - Gdy widać ekran Egzaminu (`#egz`), gra pod spodem stoi (`petla`). Wcześniej toczyła się tam niewidoczna walka pokazowa ze starego menu i było ją słychać (2026-12-28).
 - Usunięte na stałe: przebudzenie pierwszej różdżki i ołtarz, licytacja u sroki, rzut kością o rzadkość rzeczy, kulki, latarnia i stalowe kości, linie łączące miejsca z rzeczami na magu, hrabia przy stołach (jest tylko bossem cmentarza).
@@ -136,7 +137,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 
 - Potworów nie przemalowywać.
 - Wzorem twarzy postaci jest Kichot: malowana figurka, w połowie drogi między realizmem a kreskówką. Pierwsza wersja pięciu twarzy była zbyt realistyczna, druga zbyt kreskówkowa.
-- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu4.webp` (poprzednie obrazy: `menu_do_v207.webp`, `menu_v208.webp` i `menu_v209.webp` w `robocze/menu/`). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
+- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu5.webp` (poprzednie obrazy: `menu_do_v207.webp` i `menu_v208.webp`–`menu_v210.webp` w `robocze/menu/`). Skład podał autor (2026-12-29): główny mag z różdżką w zębach, Król żab na jednym miejscu, mag z komisji Egzaminu, lis sklepikarz i potwór z przodu po lewej (grzyb to mój wybór). Wszyscy tacy sami jak modele w grze. Na stole stoją te same modele jako figurki z szarego, niepomalowanego plastiku, główny mag też. Układa je skrypt `robocze/grafiki/ustaw_menu.py` z obrazu z pustym stołem (`robocze/menu/menu5_pusty_stol.webp`) i arkusza figurek (`robocze/menu/figurki_plastik.webp`). Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone: „menu13”, wysypani z kubka, komisja, rzut w gracza, szop z kością (v208), Królowa galaret z grzybem i golemem (v209), figurki matowe i kolorowe, Król żab na całą lewą stronę (v210). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
 - Liczyć palce: mag ma cztery palce i kciuk, **łapa szopa cztery palce**. Mag ma zawsze trzy różdżki, pierwszą w zębach.
 - Rzeczy na magu muszą być widocznie przymocowane. Na podstawce leżą tylko rzeczy z pasa.
 - Logo: złote litery, szop ciągnie środkowe Z na linie.
@@ -177,7 +178,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=210` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=211` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -186,7 +187,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 210 211 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 211 212 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
