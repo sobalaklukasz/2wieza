@@ -2,9 +2,9 @@
 /* Czterej nowi magowie (Egzamin): ich umiejętności i wszystko, co przy nich widać. Same postacie są w POSTACIE (egzamin.js).
    Żarosław: siwa broda rozpala się od czarów głównej różdżki, a bez ataku stygnie. Sztormir: rude włosy rosną i zeskakują jako potworek. Neonidas: disco co 12 sekund. Rąbisław: co dziesiąty czar przewraca drzewo.
    Ładuje się przed egzamin.js i gra.js, więc przy wczytywaniu nie może z nich niczego użyć. */
-const USTA = { zaroslaw: [-3, -1], sztormir: [2, -17], neonidas: [1, -11], rabislaw: [11, -8] }; // o ile dalej niż u pozostałych postaci leżą zęby i różdżka w ustach
+const USTA = { zaroslaw: [0, -16], sztormir: [4, -22], neonidas: [2, -17], rabislaw: [0, -10] }; // o ile dalej niż u pozostałych postaci leżą zęby i różdżka w ustach
 const ustaP = p => USTA[p] || [0, 0];
-const KAPEL = { zaroslaw: [-9], neonidas: [-29], rabislaw: [-30, { dzwonek: -36, lisc: 24, pioro: 24, swieczka: 24 }] }; // o ile wyżej (i w bok) siedzą rzeczy na ich kapeluszach
+const KAPEL = { zaroslaw: [-13], neonidas: [-29], rabislaw: [-30, { dzwonek: -36, lisc: 24, pioro: 24, swieczka: 24 }] }; // o ile wyżej (i w bok) siedzą rzeczy na ich kapeluszach
 const nosP = q => { const [x, y] = NOS[q], k = GDZIE[q] === 'kap' && PDR && PDR.egz && KAPEL[PDR.egz.p]; return k ? [x + (k[1] && k[1][q] || 0), y + k[0]] : [x, y]; };
 const LYSI = ['sztormir']; // nie noszą kapeluszy, więc nie dostają rzeczy na kapelusz
 
@@ -28,6 +28,11 @@ const Moce = (() => {
   }
   const stopien = () => kto() === 'sztormir' ? etap() : kto() === 'zaroslaw' ? 1 + Math.ceil(zar() / 2) : 0; // figurka zapamiętuje się w dziewięciu odcieniach brody, a z włosami w trzech
   function naMagu(k) { const n = stopien(); if (kto() === 'sztormir') { const w = n && laz('mb_sztormir_' + n); if (w) k.drawImage(w, 0, 0); return; } if (!n) return; const o = n - 1, zr = o > 2 && laz('mb_zaroslaw_b'), si = o < 4 && laz('mb_zaroslaw_s' + o); /* 0: cała siwa, potem ruda schodzi od góry do końca, a od połowy broda coraz mocniej się żarzy */ if (zr) { k.save(); k.globalAlpha = min(1, (o - 2) / 6); k.drawImage(zr, 0, 0); k.restore(); } if (si) k.drawImage(si, 0, 0); }
+
+  const WAS = document.createElement('canvas'); WAS.width = 62; WAS.height = 40;
+  function wargi(c, p, zeby, x, y) { // co leży na patyku w ustach: u Żarosława wąsy, wycięte z tego, co już jest narysowane, więc zawsze w kolorze brody; wołać przed narysowaniem różdżki
+    if (p !== 'zaroslaw') return zeby; const k = WAS.getContext('2d'); k.globalCompositeOperation = 'copy'; k.drawImage(c, -x, -y); k.globalCompositeOperation = 'destination-in'; k.drawImage(zeby, 0, 0); return WAS;
+  }
 
   /* ---------- Sztormir ---------- */
   const KUDLY = ['#e2672a', '#b8431a', '#f08a3c', '#5a1c0c'], KUD = ['kudlacz', 'kudlacz_a']; // spokojny i w ataku
@@ -117,12 +122,12 @@ const Moce = (() => {
 
   /* ---------- wspólne ---------- */
   function mocne() { return 1 + broda(); }
-  function krok(dt) { const k = kto(); if (k === 'sztormir') krokWlosow(dt); if (S.klaki) { for (const q of S.klaki) { q.t += dt; q.vz -= 260 * dt; q.z += q.vz * dt; q.x += q.vx * dt; q.vx *= 1 - 2.2 * dt; q.o += q.vo * dt; if (q.z < 1) { q.z = 1; q.vz = 0; q.vx = 0; q.vo = 0; } } S.klaki = S.klaki.filter(q => q.t < 1.5); } if (k === 'neonidas') krokDisco(dt); krokDrzew(dt); if (k === 'zaroslaw') krokBrody(dt); if (k === 'zaroslaw' && zar() > 4 && random() < dt * 12 * broda() && !S.mag.pada) (S.iskryB ??= []).push({ x: los(-13, 13), z: los(28, 38), v: los(16, 34), t: 0 }); if (S.iskryB) { for (const q of S.iskryB) { q.t += dt; q.z += q.v * dt; } S.iskryB = S.iskryB.filter(q => q.t < .8); } }
+  function krok(dt) { const k = kto(); if (k === 'sztormir') krokWlosow(dt); if (S.klaki) { for (const q of S.klaki) { q.t += dt; q.vz -= 260 * dt; q.z += q.vz * dt; q.x += q.vx * dt; q.vx *= 1 - 2.2 * dt; q.o += q.vo * dt; if (q.z < 1) { q.z = 1; q.vz = 0; q.vx = 0; q.vo = 0; } } S.klaki = S.klaki.filter(q => q.t < 1.5); } if (k === 'neonidas') krokDisco(dt); krokDrzew(dt); if (k === 'zaroslaw') krokBrody(dt); if (k === 'zaroslaw' && zar() > 4 && random() < dt * 12 * broda() && !S.mag.pada) (S.iskryB ??= []).push({ x: los(-17, 17), z: los(34, 48), v: los(16, 34), t: 0 }); if (S.iskryB) { for (const q of S.iskryB) { q.t += dt; q.z += q.v * dt; } S.iskryB = S.iskryB.filter(q => q.t < .8); } }
   function cios() { if (kto() === 'sztormir' && etap()) { klaki(S.mag.x, S.mag.y, 92, 6 * etap()); PDR.egz.wlosy = 0; dzw('rozpad'); } }
   function podFigurkami(lista) { rysKlaki(lista); rysPlamy(); rysDrzewa(lista); }
   function przyMagu(m) { // w układzie przechylonej figurki: żar brody i iskry
-    const b = broda(), x = m.x - 1, y = m.y - m.z - 32; if (b > 0) { g.save(); g.globalCompositeOperation = 'lighter'; blaskP(x, y, 22 + 20 * b, '#ff7a1a', (.16 + .4 * b) * (1 + .13 * sin(S.t * 9) + .09 * sin(S.t * 23)), .8); g.restore(); g.globalAlpha = 1; for (const q of S.iskryB || []) { const f = q.t / .8; g.globalAlpha = 1 - f; g.fillStyle = f < .4 ? '#ffe08a' : '#ff8a2a'; g.beginPath(); g.arc(m.x + q.x + 4 * sin(q.t * 9 + q.v), m.y - m.z - q.z, 1.9 * (1 - f * .6), 0, 7); g.fill(); } g.globalAlpha = 1; }
+    const b = broda(), x = m.x - 1, y = m.y - m.z - 40; if (b > 0) { g.save(); g.globalCompositeOperation = 'lighter'; blaskP(x, y, 26 + 20 * b, '#ff7a1a', (.16 + .4 * b) * (1 + .13 * sin(S.t * 9) + .09 * sin(S.t * 23)), .8); g.restore(); g.globalAlpha = 1; for (const q of S.iskryB || []) { const f = q.t / .8; g.globalAlpha = 1 - f; g.fillStyle = f < .4 ? '#ffe08a' : '#ff8a2a'; g.beginPath(); g.arc(m.x + q.x + 4 * sin(q.t * 9 + q.v), m.y - m.z - q.z, 1.9 * (1 - f * .6), 0, 7); g.fill(); } g.globalAlpha = 1; }
     const d = S.dymB; if (d) { const f = (S.t - d.od) / .7, i = f < 1 && laz('e_dym'); if (f >= 1) S.dymB = null; else if (i) { const w = 34 + 26 * f; g.globalAlpha = .75 * (1 - f); g.drawImage(i, x - w / 2, y - 14 - 30 * f - w * i.height / i.width / 2, w, w * i.height / i.width); g.globalAlpha = 1; } }
   }
-  return { obrazki, mocne, czar, atak, krok, cios, disco, poDisco: () => !!(S && (S.disco || S.poDisco > S.t)), tancza, taniec, stopien, naMagu, rozsyp, etap, podFigurkami, przyMagu, rysKula };
+  return { obrazki, wargi, mocne, czar, atak, krok, cios, disco, poDisco: () => !!(S && (S.disco || S.poDisco > S.t)), tancza, taniec, stopien, naMagu, rozsyp, etap, podFigurkami, przyMagu, rysKula };
 })();

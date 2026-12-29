@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v212**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v213**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,7 +10,7 @@ Stan na 2026-12-29, na stronie jest **v212**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Twarze Żarosława i Sztormira**: autorowi wyglądają zbyt realistycznie (2026-12-29). Makiety po trzy wersje: `robocze/makiety/twarze_zaroslaw.jpg` i `twarze_sztormir.jpg` (A: ta sama twarz prostą kreską, B: mocniej kreskówkowa, C: karykatura; mój wybór to B). Czekają na wybór. Potem do zmiany: ciało `mb_*`, zęby `mz_*`, u Żarosława broda `mb_zaroslaw_b` i siwe wersje `s0`–`s3`, u Sztormira włosy `mb_sztormir_1`–`3`, główki w `ek_glowy.webp` i miejsce różdżki w `USTA`. Arkusze na zielonym tle: `robocze/makiety/twarze_zaroslaw_tlo.webp` i `twarze_sztormir_tlo.webp`.
+1. **Mocniejsze twarze Neonidasa i Rąbisława**: w grze są wersje A. Mocniejsze B i C (jak u Żarosława) są na `robocze/makiety/twarze_neonidas_rabislaw.jpg`, gdyby autor chciał je zamienić.
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
@@ -90,6 +90,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Bez darmowych rzeczy na początku krain i bez darmowego kapelusza na bagnie.
 - Sztormir jest łysy i nigdy nie nosi nakryć głowy, więc nie dostaje rzeczy na kapelusz (`LYSI`).
 - Umiejętność Sztormira wynika z łysej głowy: rude włosy zamieniają się w pomocnika. Dawny rozpęd od chodzenia autor odrzucił (2026-12-28).
+- Twarze magów są kreskówkowe, nigdy fotograficzne (autor, 2026-12-29, od v213): Żarosław w wersji C (kapelusz naciągnięty na oczy, wielka broda, nos w kolorze skóry, nie czerwony), Sztormir w wersji A z wyraźnym nosem, Neonidas i Rąbisław podobną kreską.
 - Twarz Rąbisława ma być malowana, nie fotograficzna; głowa Sztormira ma naturalny kształt, nie „żarówkę” (2026-12-28).
 - Farb przy malowaniu jest tyle, ile zdobytych run, minus 2, i nigdy więcej niż 6, także z rzeczami od kupców; w Egzaminie 5 (2026-12-28, `ILE_F` w `stol.js`). Klątwy i wyzwania odejmują albo dodają farby od tej liczby. „Zapas farb” nie jest proponowany, gdy słoików jest już 6.
 - W księdze reakcji zaznaczone są wszystkie comba, które da się teraz ułożyć z kości i różdżek na stole: złoty pergamin na górze listy, reszta w cieniu (2026-12-28, `mozliwe` w `stol.js`). Przy malowaniu liczą się wszystkie ścianki kości, przy rzutach kości, które leżą, a przy układaniu także żywioły pod stołem.
@@ -179,7 +180,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=212` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=213` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -188,7 +189,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 212 213 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 213 214 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
@@ -235,7 +236,7 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 
 | Pliki w `g/` | Co to |
 |---|---|
-| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s0` cała siwa broda, `s1`–`s3` jej coraz niższy siwy dół (`robocze/grafiki/broda5.py`, główka: `glowa_siwa.py`) |
+| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s0` cała siwa broda, `s1`–`s3` jej coraz niższy siwy dół; `mz_zaroslaw` to sama maska wąsów, które leżą na patyku i biorą kolor z brody (`Moce.wargi`). Czterej ostatni magowie od v213: `robocze/grafiki/twarze7.py` (ciała, zęby, broda, włosy; źródła w `robocze/grafiki/twarze/`), `podglad7.py` (wszystkie stany na jednym arkuszu), `glowy7.py` (główki) |
 | `dr_1`–`dr_3`, `dr_topor`, `ek_kula` | drzewo Rąbisława (stoi, krzyczy, leży), jego topór, kula disco Neonidasa |
 | `ma_*`, `mn_*`, `kn_*` | mag Podróży, czyli Kichot: ciało i zęby, różdżki, nakrycia głowy |
 | `ek_glowy` | głowy czternastu postaci |
