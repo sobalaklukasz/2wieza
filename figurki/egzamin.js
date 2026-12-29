@@ -164,6 +164,7 @@ const Egz = (() => {
   }
   function wpisz(wyg) { const E = PDR.egz; if (!E.kon) { E.kon = 1; store.usun(E.w === null ? 'fig_egz2' : 'fig_egzd'); E.m = doRankingu(E, wyg).m; } return E.m; } // koniec biegu od razu trafia do rankingu, więc odświeżenie strony go nie cofnie
   function biomZa() { const E = PDR.egz; E.nast = 1; if (E.f + 1 < ileBiomow(PDR)) zapisz(); else if (Kom.jest(PDR)) { E.m = doRankingu(E, 1).m; E.bk = 1; zapisz(); } /* najlepsza ocena jest już w rankingu, a bieg trwa dalej */ else wpisz(1); } // zapis od razu, żeby odświeżenie strony nie cofało zwycięstwa
+  const ostatni = () => !Kom.jest(PDR) && PDR.egz.f + 1 >= ileBiomow(PDR); // ostatni biom wyzwania dnia
   function nastepny(s) { const E = s.egz; if (!E.nast) return; E.nast = 0; E.f++; s.nr = 0; if (E.f >= ileBiomow(s)) return; if (Kom.jest(s)) Kom.poziom(s); else s.kr = E.ko[E.f]; przelicz(s); }
   function smierc() { const E = PDR.egz; if (!Kom.jest(PDR) || E.pop) return wpisz(0); E.obl = 1; E.kto = S.zab; zapisz(); } // oblany egzamin można raz poprawić, więc do rankingu trafia dopiero potem
 
@@ -182,7 +183,7 @@ const Egz = (() => {
 
   /* ---------- ekrany ---------- */
   let ek = '', wyb = { p: 'kichot' }, zakl = 'e', petlaK = 0, wyn = null, pewny_ = 0, wziete = new Set(), leca = null, rozW = null; // rozW: różdżki postaci w wyzwaniu dnia (przy dwóch żywiołach inne niż zwykle); wziete: kości zaznaczone do przerzutu; leca: które kości mają teraz wpaść (null: wszystkie leżą)
-  const img = (n, k = '') => `<img src="g/${n}.webp?v=218" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
+  const img = (n, k = '') => `<img src="g/${n}.webp?v=219" alt="" ${k}>`, kostkaK = (k, n) => `<i class="ko_kl k${k}${n === undefined ? '' : ' ik'}" style="--i:${n || 0}"></i>` /* n: która klątwa z KLATWY[k], jej ikonka jest wyryta na kości */, glowa = p => `<i class="glowa" style="--n:${POSTACIE.findIndex(q => q.id === p)}"></i>`;
   const kto = k => IMG[k] || k, cyfra = (n, k = '') => `<i class="cyfra ${k}" style="--n:${n}"></i>`, ocena = (n, k = '') => { const o = OCENY[min(n, ILE_EGZ)]; return `<span class="ocena ${k}" role="img" aria-label="Ocena ${o}">${cyfra(+o[0] - 1)}${o[1] ? cyfra(6, 'plusik') : ''}</span>`; }; // ocena czerwonym atramentem
   const kosc = (k, n) => `<button class="kosc" data-k="${k}" aria-pressed="false" aria-label="${n}"></button>` /* samo miejsce kości: bryłę rysuje bryly.js */, lada = (a, b = '', l = '', p = '') => `<div class="kom">${img('eg_komisja')}<div class="lada"><div class="bok">${l}</div><p><b>${a}</b>${b ? `<span>${b}</span>` : ''}</p><div class="bok">${p}</div></div></div>`;
   const cyfry = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), czas_ = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`;
@@ -243,7 +244,7 @@ const Egz = (() => {
     },
     oblany() { const E = PDR.egz; return lada('Egzamin oblany', '') + `<p class="slowo">${DOBIL[E.kto] || 'Różdżki leżą. Mag też.'}</p><div class="kartka"><span>Ocena na teraz</span>${ocena(Kom.zdane(E))}</div><button class="glowny z_ik" data-a="reklama">${img('eg_klaps')}<span>Poprawka</span><small>za krótką reklamę</small></button><button class="maly" data-a="koncze">Kończę</button>`; },
     reklama() { return `<div class="teatr">${img('eg_reklama')}<p>Tu będzie reklama</p></div><div class="pasek_r"><i></i></div>`; },
-    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=218" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
+    biom() { const E = PDR.egz, c = CECHY[E.cecha]; return `<img class="kraj" src="g/lad${PDR.kr}.webp?v=219" alt=""><button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button><div class="etap"><span>Biom ${E.f + 1} z ${ileBiomow(PDR)}</span></div><h1>${KRAINY[PDR.kr].nazwa}</h1><div class="cecha"><b>${c.n[0]}</b><span>${c.t[0]}</span></div>${E.f ? `<p class="zdrow">${img('w_serce0')}<b>${E.hp}</b>${img('moneta3')}<b>${PDR.ile}</b></p>` : ''}${E.kl.length ? `<button class="maly" data-a="spis">Twoje klątwy</button>` : ''}<button class="glowny" data-a="graj">Do stołu</button>`; },
     spis() { const E = PDR.egz, w = wyzw(PDR), l = [...(w ? [[0, w[5][0]]] : []), ...E.kl.map(([k, n]) => [k, (w ? KLATWY[k][n] : Kom.klatwa(k, n))[0][0], n])]; return `<h1>Twoje klątwy</h1><ol class="klat stoi" style="--w:${min(74, 580 / l.length)}">${l.map(([k, t, n]) => `<li>${k ? kostkaK(k, n) : glowa(E.p)}<span>${t}</span></li>`).join('')}</ol><button class="glowny" data-a="biom">Wróć</button>`; },
     wyzwanie() {
       const n = wyzwanie(), w = WYZWANIA[n], dz = dzis(), s = nowy({ p: w[1], l: w[3], w: n, z: 'dzien' + dz, dz }); rozW = POST_[w[1]].r && s.r; const l = czytajL('fig_rankd').filter(q => q.dz === dz); return gora('Wyzwanie dnia', 'wybor') + `<canvas class="post"></canvas><div class="opis wyz"><p><b>${w[0][0]}</b><span>${w[5][0]}</span></p></div>
@@ -274,7 +275,7 @@ const Egz = (() => {
     }
   };
   function klatwy() { // do pauzy: wszystko, co komisja (albo wyzwanie dnia) narzuciła na tę walkę
-    const E = PDR.egz, w = wyzw(PDR), r = (ik, n, ...t) => `<li>${ik}<p>${n ? `<b>${n}</b>` : ''}${t.join('')}</p></li>`, sc = (n, i, z) => `<i class="ko_sc" style="background-image:url(g/${n}.webp?v=218);background-size:${z}00% 100%;background-position:${i * 100 / (z - 1)}% 0"></i>`, sp = (t, k = '') => `<span class="${k}">${t}</span>`, kr = sc('eg_krainy', PDR.kr, 5), c = CECHY[E.cecha], K = KRAJE[PDR.kr];
+    const E = PDR.egz, w = wyzw(PDR), r = (ik, n, ...t) => `<li>${ik}<p>${n ? `<b>${n}</b>` : ''}${t.join('')}</p></li>`, sc = (n, i, z) => `<i class="ko_sc" style="background-image:url(g/${n}.webp?v=219);background-size:${z}00% 100%;background-position:${i * 100 / (z - 1)}% 0"></i>`, sp = (t, k = '') => `<span class="${k}">${t}</span>`, kr = sc('eg_krainy', PDR.kr, 5), c = CECHY[E.cecha], K = KRAJE[PDR.kr];
     const l = w ? [r(glowa(E.p), '', sp(w[5][0])), ...(c ? [r(kr, c.n[0], sp(c.t[0]))] : [])] : [r(kr, KRAINY[PDR.kr].nazwa, sp(K.plus[0], 'plus'), sp(K.minus[0], 'minus')), ...E.rz.ro.map(q => r(sc('eg_rodzaje', q, 6), RODZAJE[q].n[0], sp(RODZAJE[q].t[0])))];
     return [...l, ...E.kl.map(([k, n]) => r(kostkaK(k, n), '', sp((w ? KLATWY[k][n] : Kom.klatwa(k, n))[0][0])))].join('');
   }
@@ -312,11 +313,11 @@ const Egz = (() => {
     e.addEventListener('pointerup', pusc); e.addEventListener('pointercancel', pusc); addEventListener('resize', () => { if (ek === 'wybor') { miara(); ustaw(); } });
   }
   const zapamietaj = () => store.set('fig_egz_w', JSON.stringify(wyb));
-  function otworz() { grzej(); for (const n of ['ek_k12', 'ek_k4', 'eg_komisja', 'eg_krainy', 'eg_rodzaje', 'eg_puste', 'eg_oceny', ...BOSS_E, ...new Set(PULA_E.flatMap(l => Object.keys(l)).map(kto))]) new Image().src = `g/${n}.webp?v=218`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
+  function otworz() { grzej(); for (const n of ['ek_k12', 'ek_k4', 'eg_komisja', 'eg_krainy', 'eg_rodzaje', 'eg_puste', 'eg_oceny', ...BOSS_E, ...new Set(PULA_E.flatMap(l => Object.keys(l)).map(kto))]) new Image().src = `g/${n}.webp?v=219`; pewny_ = 0; dzw('karta'); pokaz('wybor'); }
   function koniec() { // po bossie następny egzamin albo biom; oblany egzamin można raz poprawić, a potem jest świadectwo
     const E = PDR.egz, s = PDR; $('koniec').hidden = true; if (S.wygrana) { s.ile = S.ile; s.prz = przedmioty; const ost = E.bk && E.nast && E.f + 1 === ILE_EGZ; nastepny(s); if (E.f < ileBiomow(s)) { zapiszE(); if (!ost) return naBiom(); wyn = { E, wyg: true, zab: 0, m: E.m, r: s.r }; pokaz('koniec'); return dzw('dar'); } } else if (E.obl) { pokaz('oblany'); return dzw('rozpad'); }
     const m = wpisz(S.wygrana); wyn = { E, wyg: !!S.wygrana, zab: S.zab, m, r: s.r }; pokaz('koniec'); dzw(S.wygrana ? 'dar' : 'rozpad');
   }
   function podepnij() { try { const q = JSON.parse(store.get('fig_egz_w') || 'null'); if (q && POST_[q.p]) wyb = { p: q.p }; } catch (e) {} /* dopiero tutaj, bo wcześniej nie ma jeszcze store */ $('egz').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled || performance.now() - poKlik < 60) return; const d = b.dataset; if (d.p) naGlowe(d.p); else if (d.k) wezK(b, d.k); else if (d.z) { zakl = d.z; dzw('kulka'); pokaz('ranking'); } else if (d.a) { if (!/^p/.test(d.a)) dzw('kulka'); AKCJE[d.a](); } }); sluchajPalca($('egz')); }
-  return { otworz, otwarty, grzej, klatwy, poPodrozy, trwa, wroc: () => { dzw('karta'); AKCJE.wroc(); }, podepnij, przelicz, mapa, grafiki, cios, zabity, fala: fala_, krok, arena, biomZa, smierc, koniec, zapisz: zapiszE, pelnia: pelnia_, nowy, nastepny, wczytaj, wyzwanie, punkty, zamknij, pokaz, rysPostac, ileBiomow, _: { ziarno, get ef() { return efE; } } };
+  return { otworz, otwarty, grzej, klatwy, poPodrozy, trwa, wroc: () => { dzw('karta'); AKCJE.wroc(); }, podepnij, przelicz, mapa, grafiki, cios, zabity, fala: fala_, krok, arena, biomZa, ostatni, smierc, koniec, zapisz: zapiszE, pelnia: pelnia_, nowy, nastepny, wczytaj, wyzwanie, punkty, zamknij, pokaz, rysPostac, ileBiomow, _: { ziarno, get ef() { return efE; } } };
 })();

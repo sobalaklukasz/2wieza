@@ -38,10 +38,13 @@ const Zdobycz = (() => {
 
   /* ---------- koniec areny ---------- */
   function czeka(p) { // true: droga jest jeszcze zamknięta, bo na ziemi leżą kości; woła to dalej(p)
-    if (!p.fale.length || p.zdob === 2) return false; if (p.zdob) return true;
+    if (!p.fale.length || p.zdob === 2) return false; if (p.zdob) return true; if (p.boss && PDR.egz && Egz.ostatni()) return false; /* po ostatnim bossie wyzwania dnia nie ma już stołu */
     const zl = p.boss && !egz('bezzlotej'), k = zl ? [Kosci.zlota(p)] : Kosci.wybor(p); if (!k.length) return false; p.zdob = 1; p.stan = 'zdobycz'; const mowi = !PDR.egz && !store.get(zl ? 'fig_kosc2' : 'fig_kosc1'), gdzie = miejsca(p, k.length, mowi), m = S.mag;
     S.zdob = { p, zl, mowi, bez: 0, l: k.map((d, i) => { const G = gdzie[i], s = zl ? BOK_ZL : BOK, cel = [G.x, G.y - s / 2 * SA], ok = (x, y) => wolno(x, y + s / 2 * SA, 18) && hypot(x - m.x, (y - m.y) * FL) > 74 && gdzie.every(q => q === G || hypot(x - q.x, (y - q.y) * 1.3) > 78);
-      return { d, G, cel, s, r: Kostka.plan([G.x + los(-70, 70), G.y - los(70, 130)], cel, s, ok), t: (zl ? -.75 : -.4) - i * .17, un: 0, nad: 0, po: 0, w: 0, hop: 0, x: G.x, y: G.y, H: 0 }; }) }; return true;
+      return { d, G, cel, s, r: Kostka.plan([G.x + los(-70, 70), G.y - los(70, 130)], cel, s, ok), t: (zl ? -.75 : -.4) - i * .17, un: 0, nad: 0, po: 0, w: 0, hop: 0, x: G.x, y: G.y, H: 0 }; }) }; pamietaj(p); return true;
+  }
+  function pamietaj(p) { // walka jest wygrana już teraz: po odświeżeniu strony mag stoi na tej arenie, wrogów nie ma, a na ziemi leżą te same kości (PDR.zd, czyta to gra.js)
+    const i = S.ile, z = S.zar, reszta = S.monety.reduce((a, q) => a + (q.zab ? 0 : q.ile), 0); S.zdob.nr0 = PDR.nr; PDR.nr = p.nr; PDR.zd = kluczM(p); S.ile += reszta; S.zar = (z || 0) + reszta; zapisz(); S.ile = i; S.zar = z; // monety, które jeszcze leżą, też są już w zapisie
   }
   const trwa = () => !!(S.zdob && S.zdob.p.zdob === 1); // wygranej areny nic już nie odbierze: do wzięcia kości mag nie dostaje ciosów
   function mow(zl) { // szop mówi to raz na zawsze i tylko w Podróży
@@ -61,7 +64,7 @@ const Zdobycz = (() => {
     if (cel && d0 < WZIAC) { cel.w += dt; if (cel.w > cel.pro && !m.pada && tryb === 'gra') wez(cel); } else for (const o of Z.l) o.w = o.pro = 0;
   }
   function wez(o) { // od razu do kubka i do zapisu, a lot do kubka to już tylko obrazek
-    const Z = S.zdob, p = Z.p; if (p.zdob !== 1) return; p.zdob = 2; S.kubek = { t: 0, d: o.d, R: o.R, x: o.x, y: o.y - (o.H + wys(o)) * SA, s: o.s, l: PDR.kosci.kub.slice(-4) }; Kosci.wez(o.d, p);
+    const Z = S.zdob, p = Z.p; if (p.zdob !== 1) return; p.zdob = 2; PDR.nr = Z.nr0; delete PDR.zd; S.kubek = { t: 0, d: o.d, R: o.R, x: o.x, y: o.y - (o.H + wys(o)) * SA, s: o.s, l: PDR.kosci.kub.slice(-4) }; Kosci.wez(o.d, p);
     Z.l = Z.l.filter(q => q !== o); for (const q of Z.l) { q.zn = 0; kurz(q.G.x, q.G.y, 1.4); } dzw('kulka'); bujnij(S.mag, 7); krag({ x: o.G.x, y: o.G.y }, 'blysk', 90, { d: .4 }); if (Z.zl) { if (!Z.rzekl) mow(1); } else for (const n of S.napisy) if (n.f === S.szop && Z.rzekl) n.d = min(n.d, n.t + .15); dalej(p);
   }
   const wys = o => 14 * o.un + 42 * o.nad + 2.5 * o.un * sin(S.t * 3.4) + (o.hop || 0); // gdy mag stoi przed kością, ona wznosi się nad jego kapelusz

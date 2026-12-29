@@ -22,7 +22,7 @@ const Kosci = (() => {
   function kosc(g, R = Math.random, z = 0, runy = PDR.runy, wiecej = 0) { // g: główny żywioł, ma trzy ścianki albo więcej, a na pozostałych są inne żywioły bohatera
     const inne = tas(runy.filter(r => r !== g), R), n = min(6, 3 + wiecej), l = Array(n).fill(g); for (let i = 0; l.length < 6; i++) l.push(inne.length ? inne[i % inne.length] : g); const f = tas(l, R); return { f, g: f.indexOf(g), z };
   }
-  function wybor(p) { const R = los('kosci' + kluczM(p)), n = min(5, 3 + rz('wybor')); return tas(PDR.runy, R).slice(0, n).map(g => kosc(g, R, 0, PDR.runy, rz('scianki'))); } // spośród tych kości bierze się jedną po arenie p
+  function wybor(p) { const R = los('kosci' + kluczM(p)), n = min(5, 3 + rz('wybor')), l = tas(PDR.runy, R); /* gdy żywiołów jest mniej niż kości, idą od nowa po kolei */ return Array.from({ length: n }, (_, i) => l[i % l.length]).map(g => kosc(g, R, 0, PDR.runy, rz('scianki'))); } // spośród tych kości bierze się jedną po arenie p
   function zlota(p) { const R = los('zlota' + kluczM(p)); return kosc(tas(PDR.runy, R)[0], R, 1, PDR.runy, rz('scianki')); } // z bossa: daje od razu żywioł drugiej siły
   function wez(d, p) { PDR.kosci.kub.push({ f: [...d.f], g: d.g, z: d.z ? 1 : 0, n: kluczM(p) }); }
   function cofnij(od) { const K = PDR.kosci; K.kub = K.kub.filter(d => d.n === undefined || d.n < od); } // powrót do wcześniejszego miejsca oddaje kości zdobyte dalej, bo te areny gra się jeszcze raz

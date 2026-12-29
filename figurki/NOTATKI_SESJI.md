@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v218**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v219**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -52,6 +52,8 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - Rzuty w Podróży idą z ziarna biegu (`PDR.kosci.z`), tak jak w Egzaminie, więc odświeżenie strony nie daje nowego rzutu.
 - **Granie bez końca:** po ostatnim bossie Podróży główny guzik to „Gram dalej” (`dalej.js`, `PDR.dal`). Krainy idą w kółko od szóstej, każda ma 7 miejsc: stół, trzy areny, kupiec, stół, boss; co trzecia (8, 11, 14…) ma dwóch bossów. Śmierć kończy bieg, zostaje rekord, a skończona Podróż leży dalej w zapisie. **Egzamin** po dziesiątym daje świadectwo z „Gram dalej”: ocena 6+ jest już w rankingu, a bieg trwa (`egz.bk`), i poprawia swój wpis zamiast dodawać drugi.
 - **Rzeczy na stół** znaczą teraz co innego: kubki dają przerzuty, farby więcej takich samych ścianek na nowych kościach, szkatułka większy wybór kości, a kowadło pozwala połączyć dwa różne żywioły. Zmieniły się też cztery klątwy i siedem wyzwań dnia. To wybory przy wdrażaniu, autor ich jeszcze nie widział.
+- **v219, po krytyku:** gdy na ziemi leżą kości, wygrana arena i boss są już w zapisie (`PDR.zd`), więc odświeżenie strony nie każe walczyć drugi raz; „Mocniej się nie da” tylko wtedy, gdy nie ma pary do połączenia, a jak jest, łapa ją pokazuje; stuknięcie w kubek też rzuca; małe kostki przy guziku to zostające przerzuty, a cyfra przy kowadle to łączenia różnych; najsłabszy ogień to mały płomień (wcześniej mylił się z kamieniem); dymek szopa jest nad liśćmi i nie zasłania maga, gdy da się tego uniknąć.
+- **Od krytyka, do decyzji autora:** słoiki farby (Zapas farb, Gęsta farba, Skrzynia farb) dają teraz takie same ścianki kości i mogłyby dostać nowe nazwy i obrazki; środek polany w Mrocznym lesie jest jaśniejszy niż ziemia w innych krainach.
 - **Boty, które grają całą grę bez okna** (`robocze/boty/`): `cala_podroz.mjs`, `caly_egzamin.mjs`, `bez_konca.mjs`. Po większej zmianie puścić wszystkie trzy.
 
 ## 2. Jak pracować z autorem
