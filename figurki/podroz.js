@@ -30,7 +30,7 @@ function na3(s) { // starsze zapisy: ulepszenia run przechodzą na miejsca, w kt
   s.ksiega = (s.ksiega || []).filter(id => REAKCJE[id]); s.ulO = [...(s.ogn || [])]; if (s.kr && s.ob < 2) s.ob = 2; for (const k of ['ulep', 'wyp', 'zuz', 'ogn', 'nowa']) delete s[k]; s.wer = 3; return s;
 }
 async function podroz(s) {
-  document.body.classList.toggle('okno', !!(s && s.okno)); $('opowiesc').hidden = true; PDR = s || czytaj() || nowaPdr(); if (PDR.koniec) PDR = nowaPdr(); const P = PDR; P.ksiega = P.test || P.egz ? Object.keys(REAKCJE) : razemR(P.ksiega); /* w testach cała księga jest odkryta */ Egz.przelicz(); const mE = P.egz ? Duo.miejsca() || Egz.mapa(P) : Dalej.wejdz(P); await wejdzDo(krW(P)); if (mE) Egz.grafiki(mE); PDR = P; KRAINA = MIEJSCA = mE || KRAINY[P.kr].m; dodatkowe = []; przedmioty = [...P.prz]; ulep = {}; $('start').hidden = $('koniec').hidden = true; graj(P.nr); S.ile = P.ile; if (P.egz) { S.egz = P.egz; S.zar = P.egz.zar || 0; if (P.egz.hp) S.mag.hp = min(S.mag.max, P.egz.hp); } if (P.kr && !P.nr && !P.egz) S.tytul = { txt: KRAINY[krW()].nazwa, d: 3.4 }; zapisz();
+  document.body.classList.toggle('okno', !!(s && s.okno)); $('opowiesc').hidden = true; PDR = s || czytaj() || nowaPdr(); if (PDR.koniec) PDR = nowaPdr(); const P = PDR; P.ksiega = P.test || P.egz ? Object.keys(REAKCJE) : razemR(P.ksiega); /* w testach cała księga jest odkryta */ Egz.przelicz(); const mE = P.egz ? Duo.miejsca() || Egz.mapa(P) : Dalej.wejdz(P); await wejdzDo(krW(P)); if (mE) Egz.grafiki(mE); PDR = P; KRAINA = MIEJSCA = mE || KRAINY[P.kr].m; dodatkowe = []; przedmioty = [...P.prz]; ulep = {}; $('start').hidden = $('koniec').hidden = true; graj(P.nr); S.ile = P.ile; if (P.egz) { S.egz = P.egz; S.zar = P.egz.zar || 0; if (P.egz.hp) S.mag.hp = min(S.mag.max, P.egz.hp); } if (P.kr && !P.nr && !P.egz) S.tytul = { txt: KRAINY[krW()].nazwa, d: 3.4 }; zapisz(); Logi.bieg();
 }
 const obokR = i => [[0, 1], [0, 2], [1, 2]][i].filter(n => n < PDR.ob).map(n => PDR.m[n]).filter(Boolean); // runy, które sąsiadują z różdżką i
 const latwiej = () => PDR && !PDR.egz ? max(.5, 1 - .12 * floor(PDR.por / 2)) : 1; // po każdych dwóch porażkach potwory mają mniej życia
@@ -111,7 +111,7 @@ function wstep(dt) {
 
 /* ---------- znaleziska ---------- */
 function wezRune(o) { // ogień, który po kichnięciu został przy magu: od niego zaczyna się Podróż
-  const k = o.runa, m = S.mag; dzw('dar'); o.wlot = { t: 0, d: .5, n: 0, x: o.x, y: o.y, z: 9 }; PDR.r[0] = k; m.wsuwa = { n: 0, t: .5 }; PDR.nr = 1; dalej(S.mapa[S.nr]); S.wst = null; zapisz();
+  const k = o.runa, m = S.mag; dzw('dar'); o.wlot = { t: 0, d: .5, n: 0, x: o.x, y: o.y, z: 9 }; PDR.r[0] = k; m.wsuwa = { n: 0, t: .5 }; PDR.nr = 1; dalej(S.mapa[S.nr]); S.wst = null; zapisz(); Logi.wstep();
 }
 function otworzSkrzynie(o) {
   o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(kluczM(o.p)); const k = znalezione(); if (!k) { for (let i = 0; i < 10; i++) S.monety.push({ ile: 3, x: o.x, y: o.y + 6, vx: los(-90, 90), vy: los(-20, 80), z: 30, vz: los(120, 220), t: 0 }); zapisz(); return; } // mag ma już wszystkie miejsca zajęte: w skrzyni są monety
@@ -231,22 +231,23 @@ function pokazStart() { setTimeout(nowaWersja, 0); $('opowiesc').hidden = true; 
 const BOSSY = ['krolowa', 'krolzab', 'kroltroli', 'wampir', 'kolos'];
 const UKL = { r0: [220, 92], r1: [76, 232], r2: [364, 232], m0: [99, 114], m1: [341, 114], m2: [220, 312] }; // te same miejsca co na stole, na kartce 392 × 324
 function ukladHtml() { // koniec krainy: różdżki i runy, z którymi mag skończył, w takim samym kręgu i takich samych oprawach jak na stole, tylko trochę większych, żeby były czytelne w małym obrazku
-  const K = 1.16, im_ = (n, x, y, w, h = w) => `<img src="g/${n}.webp?v=230" alt="" decoding="sync" style="position:absolute;left:${(x - 24 - w * K / 2) / 3.92}%;top:${(y - 40 - h * K / 2) / 3.24}%;width:${w * K / 3.92}%;height:${h * K / 3.24}%;object-fit:contain">`;
+  const K = 1.16, im_ = (n, x, y, w, h = w) => `<img src="g/${n}.webp?v=231" alt="" decoding="sync" style="position:absolute;left:${(x - 24 - w * K / 2) / 3.92}%;top:${(y - 40 - h * K / 2) / 3.24}%;width:${w * K / 3.92}%;height:${h * K / 3.24}%;object-fit:contain">`;
   return `<span style="grid-column:1/-1;justify-self:center;position:relative;display:block;width:clamp(100px,48dvh - 140px,196px);margin:5px 0;aspect-ratio:392/324"><i style="position:absolute;inset:16% 13.3%;border:4px solid #464f69;border-radius:36%/42%"></i>` + Object.entries(UKL).map(([g, [x, y]]) => {
     const r = g[0] === 'r', D = r ? 104 : 100, q = Kosci.co(g), l = q ? q[1] : 0; if (!Kosci.otw(g)) return im_(r ? 'wieko' : 'wieko_m', x, y, D).replace('style="', 'style="filter:brightness(.6);');
     return im_(`gn_${r ? 'd' : 'm'}${l + 1}`, x, y, D) + (!q ? '' : r ? im_(`gl_${q[0]}${l + 1}`, x, y - 8, 80, 110) : im_(l === 1 ? 'zy_' + q[0] : `zw_${q[0]}${l + 1}`, x, y - (l > 1 ? 3 : 0), [46, 60, 84][l]));
   }).join('') + '</span>';
 }
 function koniecPodrozy() {
+  Logi.koniec();
   if (PDR.egz) return Egz.koniec(); if (PDR.dal) return Dalej.koniec(); if (S.wygrana && PDR.kr === 4 && !S.nast && !PDR.test) store.set('fig_egzamin', '1'); // skończona Podróż otwiera Egzamin
-  const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_o').src = 'g/final.webp?v=230'; } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = `g/${BOSSY[KRAINY.indexOf(K)]}_z.webp?v=230`;
+  const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_o').src = 'g/final.webp?v=231'; } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = `g/${BOSSY[KRAINY.indexOf(K)]}_z.webp?v=231`;
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Gram dalej' : KRAINA[PDR.nr].ognisko ? 'Do stołu' : 'Jeszcze raz'; $('inna').textContent = 'Do menu'; $('wynik').hidden = true;
   z.hidden = !w || fin; z.innerHTML = w && !fin ? ukladHtml() : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Żywioły wróciły. Ktoś musi je odkurzyć.';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   $('podroz').onclick = () => podroz(); $('egzamin').onclick = () => Egz.otworz(); $('do_egz').onclick = () => Egz.wroc(); $('bez_konca').onclick = () => Dalej.graj(); Egz.podepnij(); grzejMale(); /* po podepnij, bo wtedy wiadomo, kto jest wybrany */
   $('t_pasek').onclick = $('t_tab').onclick = e => { const b = e.target.closest('button'); if (b) testPrzycisk(b.dataset.t); };
-  $('miejsca').innerHTML = '<button id="t_stol">Stół z kośćmi</button><button id="t_muz">Muzyka</button><button id="t_odnowa">Podróż od nowa</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=230" alt="" decoding="sync"></button>`).join('') + Kupcy.KUPCY.map(k => `<button data-s="${k.id}" aria-label="Test kupca: ${k.n}"><img src="g/ps_${k.id}.webp?v=230" alt="" decoding="sync"></button>`).join('');
+  $('miejsca').innerHTML = '<button id="t_stol">Stół z kośćmi</button><button id="t_muz">Muzyka</button><button id="t_odnowa">Podróż od nowa</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="g/${i}.webp?v=231" alt="" decoding="sync"></button>`).join('') + Kupcy.KUPCY.map(k => `<button data-s="${k.id}" aria-label="Test kupca: ${k.n}"><img src="g/ps_${k.id}.webp?v=231" alt="" decoding="sync"></button>`).join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) k.dataset.s ? Kupcy.sam(k.dataset.s) : k.id === 't_stol' ? Stolik.sam() : k.id === 't_muz' ? location.href = 'muzyka.html' : k.id === 't_odnowa' ? k.textContent !== tl('Na pewno?') ? (k.textContent = 'Na pewno?', dzw('stuk')) : podroz(nowaPdr()) : podroz(stanNa(+k.dataset.k, +k.dataset.e)); };
   $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_) return; if (of_.co === 'ksiega') return ulozZKsiegi(k.dataset.u); const q = k.dataset.k; of_.wyb = of_.co !== 'kapelusz' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
   podepnijTablice(); Kupcy.podepnij(); Stolik.podepnij();

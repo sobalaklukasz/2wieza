@@ -26,10 +26,10 @@ const Stolik = (() => {
     rnd = PDR.okno ? Math.random : Kosci.los('stol' + (S.ogn ? kluczM(S.ogn.p) : 0) + '/' + K.kub.length); for (const g of Kosci.otwarteM()) if (g[0] === 'r') Kosci.nowaRozdzka(+g[1]);
     v = { faza: K.kub.length ? 'kubek' : 'polka', ko: K.kub.map((d, i) => ({ d, i, stan: 'kubek', t: 0, x: 0, y: 0, u: 0 })), prz: Kosci.rzuty(), kow: max(0, Kosci.laczyRozne() - (K.uz || 0)), pol: K.pol.map(x => ({ x, px: 220, py: 760, sk: 0 })), ukr: {}, sel: null, cg: null, dot: 0, zl: [0, 1, 2, 3, 4, 5].map(poziom), sk: Array(6).fill(0), a: { polka: 0, wej: 0 }, kub: { x: KUB0[0], y: KUB0[1], kat: 0, sq: 0, vs: 0, stan: 'stoi', t: 0, w: [...K.kub.keys()], al: K.kub.length ? 1 : 0 },
       iskry: [], kregi: [], loty: [], lacz: [], nap: [], za: [], pl: DROGI.map(() => ({ r: null, a: 0, b: 0 })), ok: [0, 1, 2].map(() => ({ r: [null, null], f: [0, 0], c: 0, R: null })), byl: PDR.r.join(), combo: combaT(), sr: { u: Srodek.uklad(), t: 9 }, nowe: null, trzes: 0, gid: '', gt: 0 };
-    if (nowe_g && nowe_g[0] === 'm' && !Kosci.co(nowe_g)) v.nowe = { i: nr(nowe_g), t: -.5 }; nowe_g = null; ustaw(1); Przej.wejdz($('stolik'), S.ogn); T = 0; bylo = 0; dzw('karta'); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=230`; } rozmiar_(); teksty(); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
+    if (nowe_g && nowe_g[0] === 'm' && !Kosci.co(nowe_g)) v.nowe = { i: nr(nowe_g), t: -.5 }; nowe_g = null; ustaw(1); Przej.wejdz($('stolik'), S.ogn); T = 0; bylo = 0; dzw('karta'); $('sk_lapa').hidden = true; { const q = wMiejscu('stol'), e = $('sk_rzecz'); e.hidden = !q; if (q) e.src = `g/t_${q}.webp?v=231`; } rozmiar_(); teksty(); Logi.stol(1, K.pol); v.nr = (otworz.nr = (otworz.nr || 0) + 1); requestAnimationFrame(t => v && klatka(t, v.nr));
   }
   function zejdz() { // różdżki błyskają, świeca gaśnie, a mag idzie dalej
-    const b = v.byl.split(','), st0 = S; if (v.srW) K.nau.srod = 1; K.pol = v.pol.map(o => o.x); K.n++; K.uz = 0; v = null; Przej.wyjdz($('stolik'), S.ogn); tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null;
+    const b = v.byl.split(','), st0 = S; if (v.srW) K.nau.srod = 1; K.pol = v.pol.map(o => o.x); Logi.stol(0, K.pol); K.n++; K.uz = 0; v = null; Przej.wyjdz($('stolik'), S.ogn); tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null;
     rozdzki().forEach((q, i) => { if (q && b[i] !== q) setTimeout(() => { if (S === st0) iskry(i); }, 420 + 170 * i); }); /* błyskają dopiero, gdy krąg się zamknie */ S.duszki = []; S.mag.co = {}; S.kom = {}; S.trwa = []; S.wabik = null; for (const w of S.wrogowie) w.mor = 0;
     postawKukle(); if (PDR.okno || !PDR.ulO.includes(idOgniska())) { if (!PDR.okno) PDR.ulO.push(idOgniska()); /* w testach stół też gaśnie, ale można do niego wrócić */ if (S.ogn && S.ogn.gas === null) { S.ogn.gas = S.t + .8; setTimeout(() => { if (S === st0) dzw('gasnie'); }, 800); } } zapisz();
   }
@@ -42,14 +42,14 @@ const Stolik = (() => {
   }
   function rzuc() { if (v.faza !== 'kubek' || v.kub.stan !== 'stoi') return; K.nau.rzut = 1; v.faza = 'leca'; Object.assign(v.kub, { stan: 'trzesie', t: 0 }); teksty(); }
   function przerzuc() { // wybrane kości wskakują do kubka i lecą jeszcze raz
-    const l = v.ko.filter(o => o.wyb); if (v.faza !== 'wybor' || !l.length || !v.prz) return; v.prz--; v.faza = 'leca'; Object.assign(v.kub, { stan: 'zbiera', t: 0, x: -70, y: KUBL[1], al: 1, w: [] }); l.forEach((o, n) => Object.assign(o, { bylo: o.d.f[o.d.g], stan: 'skok', t: -.22 - n * .09, x0: o.x, y0: o.y, os: los(0, 7), wyb: 0 })); dzw('kulka'); teksty();
+    const l = v.ko.filter(o => o.wyb); if (v.faza !== 'wybor' || !l.length || !v.prz) return; v.prz--; Logi.licz('przerz', l.length); v.faza = 'leca'; Object.assign(v.kub, { stan: 'zbiera', t: 0, x: -70, y: KUBL[1], al: 1, w: [] }); l.forEach((o, n) => Object.assign(o, { bylo: o.d.f[o.d.g], stan: 'skok', t: -.22 - n * .09, x0: o.x, y0: o.y, os: los(0, 7), wyb: 0 })); dzw('kulka'); teksty();
   }
   function wysyp() { // wynik losuje się tutaj, a kość dotacza się do wylosowanej ścianki
     const q = v.kub; q.stan = 'syp'; q.t = 0; q.kon = .3 + .07 * q.w.length; /* kubek czeka, aż wyleci ostatnia kość */ const s = bokK(), wolno_ = (x, y) => x > 40 && x < 402 && y > 410 && y < 640; q.w.forEach((i, n) => { const o = v.ko[i]; o.d.g = o.bylo && rz('inny') > 0 ? Kosci.sciankaPo(o.d, o.bylo, rnd) : floor(rnd() * 6); o.bylo = null; Object.assign(o, { stan: 'rzut', t: -.16 - n * .07, st: 0, r: Kostka.plan([KUBL[0] + 74, KUBL[1] - 26], miejsceK(i), s, wolno_) }); }); q.w = []; v.trzes = 4; dzw('stuk', 1.4);
   }
   function padlo(o) { const [x, y] = miejsceK(o.i), r = o.d.f[o.d.g]; Object.assign(o, { stan: 'lezy', x, y, t: 0 }); blysk_(x, y, W[r].kol, .9); dzw(r === 'natura' ? 'pnacza' : r); if (ruch_()) return; if (v.prz > 0) { v.faza = 'wybor'; teksty(); } else poz_(.6, otwieraj); }
   function otwieraj() { // żywioły są już gracza, zanim animacja się skończy, więc odświeżenie strony niczego nie gubi
-    if (!v || v.faza === 'otwiera' || ruch_()) return; v.faza = 'otwiera'; v.ko.forEach((o, n) => { const x = [o.d.f[o.d.g], o.d.z ? 1 : 0]; Object.assign(o, { stan: 'otwiera', t: -n * .2, wyb: 0, zy: x, st: 0 }); }); const nowe = v.ko.map(o => o.zy); K.pol = [...v.pol.map(q => q.x), ...nowe]; K.kub = []; zapisz(); teksty();
+    if (!v || v.faza === 'otwiera' || ruch_()) return; v.faza = 'otwiera'; v.ko.forEach((o, n) => { const x = [o.d.f[o.d.g], o.d.z ? 1 : 0]; Object.assign(o, { stan: 'otwiera', t: -n * .2, wyb: 0, zy: x, st: 0 }); }); const nowe = v.ko.map(o => o.zy); K.pol = [...v.pol.map(q => q.x), ...nowe]; K.kub = []; zapisz(); Logi.licz('padlo', nowe.map(x => x[0] + (x[1] + 1))); teksty();
   }
   function poOtwarciu() { // półka wjeżdża pod żywioły, a one po kolei na nią wskakują
     v.faza = 'polka'; v.odP = T; v.stare = v.ko; v.ko.forEach((o, n) => { const e = { x: o.zy, px: o.x, py: o.y - 74, sk: 0, ukr: 1 }; v.pol.push(e); }); ustaw(); const l = v.pol.slice(-v.ko.length); l.forEach((e, n) => lec(e.x, [v.ko[n].x, v.ko[n].y - 74], () => [e.tx, e.ty], .42 + n * .13, .4, 66, 60, () => { e.ukr = 0; [e.px, e.py] = [e.tx, e.ty]; e.pop = T; blysk_(e.tx, e.ty, W[e.x[0]].kol, .7); dzw('stuk', .8 + n * .08); })); v.ko = []; dzw('karta'); teksty();
@@ -69,7 +69,7 @@ const Stolik = (() => {
   const goly = () => !Kosci.otwarteM().some(g => g[0] === 'r' && Kosci.co(g)); // żadna różdżka nie ma żywiołu
   const zdejm = o => { const n = v.pol.indexOf(o); if (n >= 0) v.pol.splice(n, 1); }, naPolke = (x, P) => { const o = { x, px: P[0], py: P[1], sk: 0 }; v.pol.push(o); return o; };
   function wykonaj(s, d, P = gdzieS(s)) { // P: skąd rusza, gdy był w palcach
-    const co = akcja(s, d); if (!co) return 0; for (const h of [s.g, d.g]) if (h && v.ukr[h]) { v.lacz = v.lacz.filter(q => q.g !== h); delete v.ukr[h]; } const a = coS(s), b = coS(d), B = d.polka ? null : gdzieS(d);
+    const co = akcja(s, d); if (!co) return 0; Logi.licz(co); for (const h of [s.g, d.g]) if (h && v.ukr[h]) { v.lacz = v.lacz.filter(q => q.g !== h); delete v.ukr[h]; } const a = coS(s), b = coS(d), B = d.polka ? null : gdzieS(d);
     if (co === 'lacz' || co === 'kow') { // powstaje jeden mocniejszy, w gnieździe, jeśli choć jeden z nich był w gnieździe
       if (co === 'kow') { v.kow--; K.uz = (K.uz || 0) + 1; } /* w zapisie, żeby odświeżenie strony nie oddawało kowadełka */ else K.nau.lacz = 1; const x = [b[0], b[1] + 1]; for (const q of [s, d]) if (q.o) zdejm(q.o); else Kosci.wstaw(q.g, null); const g = s.g && (s.g[0] === 'r' || !d.g) ? s.g : d.g || null, C = g && g === s.g ? gdzie(g) : B; let o = null; if (g) { Kosci.wstaw(g, x); v.ukr[g] = 1; } else { o = naPolke(x, B); o.ukr = 1; } // łączenie nie zostawia pustego miejsca: mocniejszy żywioł wraca do różdżki albo do runy
       v.lacz.push({ a, b, x, A: [...P], B: [...C], t: 0, st: 0, g, o, D: g ? 100 : 60 }); dzw('kulka'); if (co === 'lacz' && rz('dorzut') > 0) dorzut(a[0], C); }
@@ -119,7 +119,7 @@ const Stolik = (() => {
     const kw = f === 'polka' && Kosci.laczyRozne() > 0, e = $('sk_ile'); e.hidden = !kw; if (kw) e.textContent = v.kow; $('sk_rzecz').classList.toggle('zuzyte', kw && !v.kow); // kowadło: ile jeszcze razy połączy dwa różne
   }
   function opis(s) { // co daje dotknięty żywioł
-    const w = (o, t) => `<span><img src="g/${o}.webp?v=230" alt="">${t}</span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, p]) => w('ru_' + q, SKROT[q][p])).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
+    const w = (o, t) => `<span><img src="g/${o}.webp?v=231" alt="">${t}</span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, p]) => w('ru_' + q, SKROT[q][p])).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
     if (s.sr) { const u = Srodek.uklad(); return u ? dwa(Srodek.nazwa(u), `<p>${Srodek.co(u)}</p>${obok_(u.dod.map(q => [q.k, q.l]))}`) : ''; }
     const x = coS(s); if (!x) return '<p>Puste miejsce na żywioł</p>'; const [r, l] = x; if (s.o) return dwa(W[r].nazwa, w(`gl_${r}${l + 1}`, LEG[r][l]) + (PDR.ob ? w('ru_' + r, CO_ROBI[r][l]) : '')); if (s.g[0] === 'm') return dwa(W[r].nazwa, `<p>${CO_ROBI[r][l]}</p>`);
     const i = +s.g[1], R = reR(i); if (R) return dwa(R.nazwa, `<p>${l ? R.opisU : R.opis}</p>`, KOL_COMBO[R.nazwa]); const ob = [...new Set(sasiedzi(i).filter(n => n < PDR.ob && PDR.m[n]).map(n => PDR.m[n]))]; return dwa(W[r].nazwa, `<p>${LEG[r][l]}</p>${obok_(ob.map(q => [q, max(...sasiedzi(i).map(n => PDR.m[n] === q ? poziom(3 + n) : 0))]))}`);
@@ -286,7 +286,7 @@ const Stolik = (() => {
     e.addEventListener('pointermove', rusz);
     const pusc = z => { const g = v && v.cg; if (!g || g.id !== z.pointerId) return; if (g.leci) rusz(z); v.cg = null; v.dot = T; if (!g.leci) { if (z.type !== 'pointercancel') stuknij(g.s); return; } const malo = g.dal < 26; /* palec prawie nie ruszył: to stuknięcie, a nie łączenie z sąsiadem */ if (z.type !== 'pointercancel' && !malo && g.nad && wykonaj(g.s, g.nad, [g.px, g.py])) return;
       if (g.s.o) { g.s.o.px = g.px; g.s.o.py = g.py; } else { const [x, y] = gdzie(g.s.g); v.wpadl = { g: g.s.g, t: 0, x0: g.px - x, y0: g.py - y }; } if (malo && z.type !== 'pointercancel') return stuknij(g.s); dzw('stuk', .6); teksty(); }; e.addEventListener('pointerup', pusc); e.addEventListener('pointercancel', pusc); // puszczony obok wraca na swoje miejsce
-    $('sk_dalej').onclick = dalej_; $('sk_comba').onclick = () => { if (!v || v.faza !== 'polka' || v.lacz.length) return; v.sel = null; K.nau.combo = 1; otworzOferte('ksiega', () => { tryb = 'stolik'; }); };
+    $('sk_dalej').onclick = dalej_; $('sk_comba').onclick = () => { if (!v || v.faza !== 'polka' || v.lacz.length) return; v.sel = null; K.nau.combo = 1; Logi.licz('ksiega'); otworzOferte('ksiega', () => { tryb = 'stolik'; }); };
     addEventListener('resize', () => { if (v) rozmiar_(); }); // stół zostaje pod księgą, więc przy powrocie nic nie rysuje się od nowa
   }
   function dalej_() {
