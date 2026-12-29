@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "$root": {
+      "log": {
+        "$day": {
+          "$id": {
+            ".write": "!data.exists() && newData.exists() && $root.matches(/^(t1|v1)$/) && $day.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && $id.length <= 40",
+            ".validate": "newData.hasChildren(['e', 'p', 's', 'n', 'at', 'v', 't'])",
+            "e": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+            "p": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)" },
+            "s": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8}$/)" },
+            "n": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000" },
+            "at": { ".validate": "newData.isNumber() && newData.val() > 1700000000 && newData.val() < 4000000000" },
+            "v": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "t": { ".validate": "newData.val() == now" },
+            "$f": { ".validate": "$f.matches(/^[a-z][a-z0-9_]{0,11}$/) && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 3000))" }
+          }
+        }
+      }
+    }
+  }
+}
