@@ -65,5 +65,13 @@ for p in dict.fromkeys(r['p'] for r in L):
     for k in dict.fromkeys((r.get('tryb'), r.get('kr') if r.get('tryb') == 'podroz' else r.get('egz') or r.get('dal')) for r in A):
         l = [r for r in A if (r.get('tryb'), r.get('kr') if r.get('tryb') == 'podroz' else r.get('egz') or r.get('dal')) == k]; w = [r for r in l if r['wynik'] == 'wygrana']; cs = [c for r in l for c in J(r.get('ciosy'), [])]
         print(f"  {gdzie(l[0]).rsplit(' ', 1)[0]:14} aren {len(l):3} śmierci {sum(r['wynik'] == 'smierc' for r in l)} czas zwykłej {med([r['czas'] for r in w if not r.get('boss')])} s, bossa {med([r['czas'] for r in w if r.get('boss')])} s, straty życia na arenę {round(sum(c[2] for c in cs) / len(l), 1)}, w ruchu {med([r.get('ruch', 0) for r in l])}%")
+    # ile czasu w walce, a ile poza: każda sesja i kraina osobno, od pierwszego do ostatniego zapisu; przerwa ponad 3 minuty to odłożony telefon
+    print('czas w walce i poza nią:')
+    for k in dict.fromkeys((r['s'], r.get('tryb'), r.get('kr')) for r in A):
+        l = [r for r in G if (r['s'], r.get('tryb'), r.get('kr')) == k and r['e'] in ('arena', 'kosc', 'stol', 'kram')]; sek = lambda e, q='sek': sum(r.get(q, 0) for r in l if r['e'] == e)
+        pocz = l[0]['at'] - l[0].get('real', l[0].get('sek', 0)); cale, t0 = 0, pocz
+        for r in l: d = r['at'] - t0; t0 = r['at']; wl = r.get('real', r.get('sek', 0)); cale += d if d - wl < 180 else wl
+        wal, ko, sto, kr = sek('arena', 'czas'), sek('kosc'), sek('stol'), sek('kram'); cale = max(cale, wal + ko + sto + kr, 1); pr = lambda x: f'{czas(x)} ({round(100 * x / cale)}%)'
+        print(f"  {gdzie(l[0]).rsplit(' ', 1)[0]:14} razem {czas(cale)}: walka {pr(wal)}, wybór kości {pr(ko)}, stół {pr(sto)}, kupiec {pr(kr)}, chodzenie, monety i przejścia {pr(cale - wal - ko - sto - kr)}")
     C = collections.Counter(); [C.update({f'{k} ({s})': n}) for r in A for _, k, n, s in J(r.get('ciosy'), [])]; print('kto zabierał życie:', ', '.join(f'{k} {n}' for k, n in C.most_common(12)) or '-')
     cz, got, wal = sum(r.get('czary', 0) for r in A), sum(r.get('czar_got', 0) for r in A), sum(r.get('czas', 0) for r in A); print(f"czar na środku: {cz} razy, gotowy i nieużyty przez {round(100 * got / max(1, wal))}% walki"); f = [r['fps'] for r in A if r.get('fps')]; print(f"walki razem {czas(wal)}, płynność {med(f)} klatek/s, najgorsza {min(f) if f else '-'}")
