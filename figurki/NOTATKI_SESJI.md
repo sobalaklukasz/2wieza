@@ -33,6 +33,18 @@ Stan na 2026-12-30, na stronie jest **v238**. Dokument jest dla kolejnej sesji n
 - ranking i zapis gry we dwóch (celowo ich nie ma);
 - dawne przyciski ataku i ratunku nie wracają: zastąpił je czar ze środka stołu (rozdział 1b);
 - dalsze balansowanie różdżek (autor: „później”).
+- **cel trudności całej Przygody** (autor, 2026-12-30: „boss na cmentarzu to poziom trudności, jaki chcemy osiągnąć w całej przygodzie, zapisz, ale jeszcze nie balansuj”). **Nie ruszać liczb, dopóki autor nie powie, że zaczynamy.** Wzór to Hrabia (miejsce 309) z v238: `hp 13000, krok 84, czeka .5, promien 72, co 1.25`, ataki `znik, wachlarz, znik, sluga, spirala`, druga faza w `FAZA2`. Pomiar bota z tego dnia (`robocze/boty/trudnosc.mjs`, średnio trafień na przejście, 4 przejścia, bot nieśmiertelny, każda kraina zaczynana od zwykłego zestawu, więc to wskazówka, a nie wyrok):
+
+  | miejsce | średni gracz | słaby gracz |
+  |---|---|---|
+  | **Hrabia, cmentarz (wzór)** | **4,0** | **6,8** |
+  | Królowa galaret, las | 3,5 | 7,8 |
+  | Król żab, bagno | 1,5 | 3,8 |
+  | Król trolli, jaskinia | 0 | 1,0 |
+  | Kolos, świątynia | 2,3 | 8,0 |
+  | zwykłe areny | 0–2, najwyżej 4,5 (las, miejsce 5) | 0–3,3, najwyżej 8,3 (bagno, miejsce 106) |
+
+  Do ustalenia z autorem na początku balansu: czy tak trudna ma być każda arena, czy każdy boss.
 
 Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 
