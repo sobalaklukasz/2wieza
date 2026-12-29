@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v209**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v210**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -10,7 +10,7 @@ Stan na 2026-12-29, na stronie jest **v209**. Dokument jest dla kolejnej sesji n
 
 **Na decyzję autora**
 
-1. **Obraz w menu** (v209, `g/menu3.webp`) czeka na ocenę autora na telefonie. Skład podał autor (2026-12-29): tylko główny mag z różdżką w zębach, jego figurka, ktoś ze sklepikarzy (lis), potwory (grzyb, golem) i boss (Królowa galaret); grają na stole, na którym są kości, kilka małych kafli z gry i trzy szare, niepomalowane figurki. Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza, a z wersji v208 szop z kością i goście samych magów, samych kupców albo samych potworów.
+1. **Obraz w menu** (v210, `g/menu4.webp`): czeka na ocenę autora na telefonie, głównie czy trzy figurki na stole mają być szare, czy pomalowane. Skład podał autor (2026-12-29): główny mag z różdżką w zębach, Król żab, mag z komisji Egzaminu i lis sklepikarz, wszyscy tacy sami jak modele w grze. Figurki na stole to te same modele co na arenie, wklejone skryptem `robocze/grafiki/ustaw_menu.py` na obraz z pustym stołem (`robocze/menu/menu4_pusty_stol.webp`); z argumentem skrypt robi je kolorowe. Mag z komisji nie miał figurki, więc jest nowa: `robocze/menu/mag_komisji_figurka.webp`. Szopa na obrazie nie ma, siedzi tylko na logo. Odrzucone wcześniej: „menu13” (tła w `robocze/menu/`), wysypani z kubka, komisja, rzut w gracza, szop z kością (v208), Królowa galaret z grzybem i golemem (v209).
 2. **Ranking wspólny dla wszystkich.** Dziś ranking jest tylko w telefonie. Wspólny wymaga konta w zewnętrznej usłudze, więc najpierw zgoda autora.
 
 3. **Neonidas: wersja disco czy czarny T-shirt.** W grze jest disco. Druga wersja: skrypt `robocze/grafiki/nowi4.py` robi ją jako `neonidasb` (usta `[1, -24]` w `USTA`), ale jeszcze z dawnym, węższym kształtem twarzy; w wersji disco kształt jest już nowy, a oczy są szarozielone i węższe, z wersji `k_740`, którą autor wskazał (2026-12-28).
@@ -136,7 +136,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 
 - Potworów nie przemalowywać.
 - Wzorem twarzy postaci jest Kichot: malowana figurka, w połowie drogi między realizmem a kreskówką. Pierwsza wersja pięciu twarzy była zbyt realistyczna, druga zbyt kreskówkowa.
-- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu3.webp` (poprzednie obrazy: `menu_do_v207.webp` i `menu_v208.webp` w `robocze/menu/`). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
+- Menu i ładowanie: spokojnie, nasycone kolory, granatowa noc, bez wyglądu „AI slop”. Wzór stylu: `g/menu4.webp` (poprzednie obrazy: `menu_do_v207.webp`, `menu_v208.webp` i `menu_v209.webp` w `robocze/menu/`). Nazwa pliku jest w trzech miejscach `index.html` i na liście w `laduj()` w `gra.js`; światła `.blask` i `.pylek` w `styl.css` pasują tylko do jednego obrazu. Odrzucone: wersje malowane jako zdjęcie stołu, zielony filc, szlak z kafelków do wieży.
 - Liczyć palce: mag ma cztery palce i kciuk, **łapa szopa cztery palce**. Mag ma zawsze trzy różdżki, pierwszą w zębach.
 - Rzeczy na magu muszą być widocznie przymocowane. Na podstawce leżą tylko rzeczy z pasa.
 - Logo: złote litery, szop ciągnie środkowe Z na linie.
@@ -177,7 +177,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=209` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- Numer `v=210` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -186,7 +186,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 209 210 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+Gotowy skrypt: `bash figurki/robocze/pub.sh 210 211 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
 
 ```bash
 #!/bin/bash
