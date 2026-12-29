@@ -70,18 +70,21 @@ const Kom = (() => {
   }
 
   /* ---------- arena na czas: wrogowie dochodzą, aż skończy się czas ---------- */
+  function koniecCzasu() { // wrogowie znikają bez monet; woła to także gość, gdy gospodarz da znać
+    const m = S.mag; for (const w of S.wrogowie) if (!w.pada && !w.kukla) { Object.assign(w, { pada: .001, pk: 1, skacze: null, cel: null, ukr: 0, banka: 0, wyn: 1, niewid: 1, st: 2, a: 0, zam: [], wydal: 1 }); kurz(w.x, w.y, 1.4); }
+      S.kulki = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga'); m.nietyk = max(m.nietyk, 2.5); dzw('dar'); napis(S.szop, 'Koniec czasu!', 2);
+  }
   function krokA(dt, p) {
-    const m = S.mag, zyw = S.wrogowie.filter(w => !w.pada && !w.kukla).length; p.zost ??= p.czasA; if (m.pada) return; if (p.fala) { const b = Math.ceil(p.zost); p.zost -= dt; if (b < 6 && b > 0 && Math.ceil(p.zost) < b) dzw('stuk', .5 + .1 * b); }
-    if (p.zost <= 0) { // resztę wrogów komisja zabiera i nie płaci za nich
-      for (const w of S.wrogowie) if (!w.pada && !w.kukla) { Object.assign(w, { pada: .001, pk: 1, skacze: null, cel: null, ukr: 0, banka: 0, wyn: 1, niewid: 1, st: 2, a: 0, zam: [], wydal: 1 }); kurz(w.x, w.y, 1.4); }
-      S.kulki = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga'); m.nietyk = max(m.nietyk, 2.5); dzw('dar'); napis(S.szop, 'Koniec czasu!', 2); return dalej(p);
+    const m = S.mag, zyw = S.wrogowie.filter(w => !w.pada && !w.kukla).length; p.zost ??= p.czasA; if (Duo.leza()) return; if (p.fala) { const b = Math.ceil(p.zost); p.zost -= dt; if (b < 6 && b > 0 && Math.ceil(p.zost) < b) dzw('stuk', .5 + .1 * b); }
+    if (p.zost <= 0) { Duo.ev('ka', p.nr); // resztę wrogów komisja zabiera i nie płaci za nich
+      koniecCzasu(); return dalej(p);
     }
-    p.przerwa -= dt; const nast = p.fale[p.fala]; /* na dwóch pierwszych egzaminach nowi wchodzą dopiero, gdy padną wszyscy */ if (p.przerwa > 0 || p.fala && (zyw > (PDR.egz.f < 2 ? 0 : floor(p.naraz / 3)) || zyw + nast.length > NARAZ + 2)) return; fala(p); p.przerwa = .7;
+    p.przerwa -= dt; const nast = p.fale[p.fala]; /* na dwóch pierwszych egzaminach nowi wchodzą dopiero, gdy padną wszyscy */ if (p.przerwa > 0 || p.fala && (zyw > (PDR.egz.f < 2 ? 0 : floor(p.naraz / 3)) || zyw + nast.length > (NARAZ + 2) * Duo.razy())) return; fala(p); p.przerwa = .7;
     if (p.fala === 1 && !store.get('fig_czas')) { store.set('fig_czas', '1'); napis(S.szop, ['Pokonuj, ilu zdążysz!', 'Monety wydasz u kupca.'], 3.8); }
   }
   let byl = ''; function zegar() { // klepsydra w miejscu paska drogi
     const p = PDR && S && S.mapa && S.mapa[S.nr], e = $('droga'), li = e.querySelector('.pasek_c'), jest_ = !!(li && p && p.czasA && p.stan === 'walka' && p.fala); e.classList.toggle('czas', jest_); if (!jest_) { byl = ''; return; } const t = max(0, p.zost), n = Math.ceil(t), id = n + '/' + Math.round(t * 8); if (id === byl) return; byl = id; li.style.setProperty('--t', t / p.czasA); li.querySelector('b').textContent = n; li.classList.toggle('malo', n < 6);
   }
   const naArenie = () => { const p = S && S.mapa && S.mapa[S.nr]; return !!(p && p.czasA); };
-  return { jest, kosci, rzuc, przerzuc, potwor, dawny, poziom, poprawka, zdane, mapa, krokA, zegar, naArenie, klatwa };
+  return { jest, kosci, rzuc, przerzuc, potwor, dawny, poziom, poprawka, zdane, mapa, krokA, koniecCzasu, zegar, naArenie, klatwa };
 })();

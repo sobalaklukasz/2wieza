@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-29, na stronie jest **v226**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-29, na stronie jest **v227**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -20,6 +20,7 @@ Stan na 2026-12-29, na stronie jest **v226**. Dokument jest dla kolejnej sesji n
 
 **Na ocenę autora po zagraniu**
 
+- Egzamin we dwóch (v227) na dwóch telefonach: czy się łączą, czy ruch wrogów u drugiego jest płynny;
 - toczące się kości komisji (v203): wygląd, tempo (cały rzut trwa 2,5–3 s) i dźwięk, nie były oglądane na iPhonie;
 - dziesięć nowych wyglądów aren (v202), nie były oglądane na iPhonie;
 - czterej nowi magowie (Żarosław, Sztormir, Neonidas, Rąbisław): umiejętności, spadające drzewo, disco;
@@ -29,7 +30,7 @@ Stan na 2026-12-29, na stronie jest **v226**. Dokument jest dla kolejnej sesji n
 
 **Odłożone**
 
-- „Ze znajomym” w Egzaminie (przycisk jest, z napisem „wkrótce”);
+- ranking i zapis gry we dwóch (celowo ich nie ma);
 - dawne przyciski ataku i ratunku nie wracają: zastąpił je czar ze środka stołu (rozdział 1b);
 - dalsze balansowanie różdżek (autor: „później”).
 
@@ -116,6 +117,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **poprawka**: raz na bieg, po reklamie. Na razie to sekunda z szopem w teatrzyku (`reklama`). Przywraca stan sprzed oblanego egzaminu (`egz.kop`), ale z nowym rzutem i nowym stołem;
 - **zapis**: odświeżenie strony wraca do początku walki z tym życiem, które mag miał (każdy cios się zapisuje), i bez monet z tej walki. Rzut komisji, przerzut i stół są z ziarna biegu, więc odświeżenie niczego nie zmienia. Oblany egzamin czeka na ekranie z poprawką;
 - boty (72 biegi, `robocze/boty/egz.js`): pierwszy egzamin zdaje 9 biegów na 10, połowa kończy się przed czwartym, do dziesiątego dochodzi kilka na sto;
+- **Ze znajomym** (v227): ten sam Egzamin we dwóch na dwóch telefonach, zasady i budowa w `robocze/KOOPERACJA.md`. Wrogów jest 2 razy więcej, każdy ma o 20% więcej życia, bossowie mają 250% życia; leżącego maga drugi podnosi, stojąc obok 2 sekundy; leżą obaj: oblany. Moje wybory do potwierdzenia: przerzut na zmianę, jedna poprawka dla obu, każdy ma swoje monety, stół i kupca, bez zapisu i rankingu;
 - 50 wyzwań dnia (`WYZWANIA`) ma nadal dawne zasady: 3 biomy z cechą (`CECHY`), w każdym stół, trzy areny i boss, liczą się punkty; każde ma 2–4 stałe klątwy i osobny zapis;
 
 Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biomów i wyzwań, ceny u kupców, żetony, kolejność lekcji przy stołach.
@@ -209,6 +211,8 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `egzamin.js` | cały tryb Egzamin i wyzwania dnia |
 | `magowie.js` | czterej nowi magowie: `Moce` (umiejętności i ich rysowanie), `USTA` (gdzie mają usta), `KAPEL` (o ile przesunąć rzeczy na kapeluszu) |
 | `komisja.js` | Egzamin przed komisją: kości, areny na czas, oceny, poprawka |
+| `siec.js` | łącze dwóch telefonów po kodzie (`Siec`), o grze nic nie wie |
+| `duo.js` | wspólna gra (`Duo`): pokój, wysyłanie wrogów i czarów, drugi mag, podnoszenie, gra dalej w pojedynkę |
 | `bryly.js` | kości komisji jako bryły 3D na jednym płótnie nad ekranem `rzut`: wir na środku ekranu (`rysWir`, fazy `krazy` i `zwija` w `krok`), tor lotu liczony od końca (`plan`), ruch (`ruch`), rysowanie ścianek (`rys`). Miejsca i dotyk to niewidoczne przyciski `.kosc` z `egzamin.js` |
 | `areny.js` | dziesięć wyglądów aren: tabela `WYG` (wielka rzecz nad górnym brzegiem, drobne rzeczy między drzewami, własna podłoga i otoczenie), `NAK` (rysunki na ziemi), `SWIATLA`, deszcz i błyskawica. Miejsce dostaje wygląd polem `wyg` w `krainy.js`, `komisja.js` albo `egzamin.js` |
 | `kupcy.js` | kupcy i minigry |
@@ -223,6 +227,7 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 **Pułapki**
 
+- Gra we dwóch: każda nowa mechanika, która rusza wrogów, rzuca czar albo losuje mapę, musi działać też u gościa. Los mapy tylko przez `random()` z `gra.js`, nie `Math.random()`. Cios wroga w ziemię przez `trafPole`, nie prosto w `S.mag`. Po zmianie walki puścić `robocze/boty/dwa_boty.mjs`.
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.

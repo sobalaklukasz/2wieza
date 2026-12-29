@@ -1,0 +1,20 @@
+// Dwa boty przechodzą razem Egzamin: W=390 H=700 [N=3] [SEK=400] [NIESM=1] [A=kichot] [B=dukata] [CEL=2] [LAG=90] node duo.mjs <folder z figurki> <początek nazw zdjęć> <pełna ścieżka do tego pliku>
+import fs from 'node:fs';
+const { env } = process, czyt = n => fs.readFileSync(new URL(n, import.meta.url), 'utf8');
+export async function polacz({ evA, evB, zz }, a = 'kichot', b = 'dukata') { // od menu do pierwszego rzutu komisji
+  const kl = (f, s) => f(`document.querySelector(${JSON.stringify(s)}).click();1`); for (const [f, p] of [[evA, a], [evB, b]]) await f(`store.set('fig_egzamin','1');store.set('fig_egz_w',JSON.stringify({p:'${p}'}));Egz.podepnij&&0;Egz.otworz();document.querySelector('[data-a=dwoch]').click();1`);
+  await kl(evA, '[data-a=stworz]'); const k = await evA('Siec.kod'); await kl(evB, '[data-a=mamkod]'); await zz(200); for (const c of k) await kl(evB, `[data-n="${c}"]`); for (let i = 0; i < 100 && (await evB('Siec.stan')) !== 'gra'; i++) await zz(100); await zz(300);
+  for (const [f, p] of [[evA, a], [evB, b]]) await f(`{const q=document.querySelector('.glowy [data-p=${p}]');if(q)q.click()}1`); await zz(200); for (const f of [evA, evB]) await kl(f, '[data-a=gotow]'); await zz(600); return k;
+}
+export const boty = async ({ evA, evB }, o = {}) => { for (const f of [evA, evB]) await f(czyt('./cala_podroz.js') + ';' + czyt('./dwa_boty.js') + `;Object.assign(BD,${JSON.stringify(o)});1`); };
+export const POR = `JSON.stringify({S:S&&S.egz&&S.mapa?{nr:S.nr,st:S.mapa[S.nr].stan,fala:S.mapa[S.nr].fala,wr:S.wrogowie.filter(w=>!w.pada&&!w.kukla).map(w=>[w._i,w.k,Math.round(w.hp),Math.round(w.x),Math.round(w.y)]).sort((a,b)=>a[0]-b[0]),hp:S.mag.hp,zl:S.ile,m:[S.mag.x,S.mag.y].map(Math.round),sr:S.mapa[S.nr].sr,we:S.mapa[S.nr].we,wP:wPolanie(S.mapa[S.nr],S.mag),wo:wolno(S.mag.x,S.mag.y),got:Duo._.got,dg:Duo.druh&&[Duo.druh.got,Duo.druh.nr,Math.round(Duo.druh.x),Math.round(Duo.druh.y)],st_:S.stoj}:0,tryb,ek:$('egz').hidden?'':$('egz').className,f:PDR&&PDR.egz&&PDR.egz.f,zle:Duo._.zle,trwa:Duo.trwa,bledy:window.bledy})`;
+export default async q => {
+  const { evA, evB, foto, zz } = q, N = +env.N || 3, SEK = +env.SEK || 400, CEL = +env.CEL || 2; await polacz(q, env.A, env.B); if (+env.LAG) for (const f of [evA, evB]) await f(`{const w=Siec.wyslij,kq=[];let ost=0;Siec.wyslij=o=>{const t=Math.max(ost,performance.now()+${+env.LAG}*(.6+Math.random()*.9));ost=t;kq.push(JSON.stringify(o));setTimeout(()=>w(JSON.parse(kq.shift())),t-performance.now());return true}}1`); /* LAG: opóźnienie łącza w ms, z drganiami */ await boty(q, { n: N, on: 1, niesm: +(env.NIESM ?? 1), popraw: env.POPRAW || 'popraw', slabi: +env.SLABI || 1 }); const t0 = Date.now(); let nr = 0, bylo = '', stoi = 0;
+  while (Date.now() - t0 < SEK * 1000) {
+    await zz(1000); const a = JSON.parse(await evA(POR)), b = JSON.parse(await evB(POR)), s = JSON.stringify([a.S && [a.S.nr, a.S.st, a.S.fala], a.ek, b.ek, a.f, a.tryb, b.tryb]);
+    if (a.bledy.length || b.bledy.length || a.zle || b.zle) { console.log('BLAD', JSON.stringify([a.bledy, b.bledy, a.zle, b.zle]).slice(0, 1500)); break; } if (!a.trwa || !b.trwa) { console.log('ROZLACZONE', a.trwa, b.trwa); break; }
+    if (a.S && b.S && a.S.st === 'walka' && b.S.st === 'walka' && a.S.nr === b.S.nr && a.S.nr !== 0) { const ia = new Set(a.S.wr.map(w => w[0])), ib = new Set(b.S.wr.map(w => w[0])), rozn = [...ia].filter(i => !ib.has(i)).length + [...ib].filter(i => !ia.has(i)).length; if (++nr % 8 === 1) console.log(Math.round((Date.now() - t0) / 1000) + 's f' + a.f + ' nr' + a.S.nr, 'fala', a.S.fala, b.S.fala, 'wrogow', ia.size, ib.size, 'roznych', rozn, 'hp', a.S.hp, b.S.hp, 'zl', a.S.zl, b.S.zl); }
+    stoi = s === bylo ? stoi + 1 : 0; bylo = s; if (stoi > 90) { console.log('STOI', s, JSON.stringify(a).slice(0, 700), '\n', JSON.stringify(b).slice(0, 700)); break; } if (a.f >= CEL || /koniec/.test(a.ek) && /koniec/.test(b.ek)) { console.log('DOSZLI f', a.f, a.ek, b.ek); break; }
+  }
+  await foto('koniec'); console.log('--- A\n' + await evA('BD.log.slice(-60).join("\\n")')); console.log('--- B\n' + await evB('BD.log.slice(-60).join("\\n")'));
+};

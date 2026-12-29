@@ -62,10 +62,10 @@ const Moce = (() => {
   function krokDisco(dt) {
     if (S.disco) { S.discoT += dt; S.disco.t += dt; if (S.disco.t >= DISCO_D || S.mag.pada) { S.disco = null; S.poDisco = S.t + .4; /* tuż po tańcu chwila na odejście: potwór stojący obok nie bije od razu */ } return; } if (!walka() || S.mag.pada) return;
     S.discoT = (S.discoT || 0) + dt; if (S.discoT >= DISCO_CO) { S.discoT = 0; S.disco = { t: 0, x: S.mag.x, y: S.mag.y }; if (!Muzyka.disco()) dzw('disco'); } }
-  const tancza = w => disco() && !w.kukla && !w.skacze && w.t > .34; // kto już skoczył, najpierw wyląduje
+  const tancza = w => (disco() || Duo.disco()) && !w.kukla && !w.skacze && w.t > .34; // kto już skoczył, najpierw wyląduje
   function taniec(f) { // [przechył, podskok]: tylko rysunek, więc po tańcu nikt nie zostaje krzywo
     if (f.k === 'mag' && !f.pada && etap() === 3) return [2.2 * sin(S.t * 38), 0]; // czupryna szarpie się, zanim zeskoczy
-    if (f.strach > S.t && !f.pada) return [2.4 * sin(S.t * 46), 0]; if (!disco() || f.pada || f.k !== 'mag' && !(f.m && tancza(f))) return null; const f0 = f.odd ??= random() * 6, r = rytmD() + (f0 > 3 ? PI : 0), s = min(1, S.disco.t / .25, (DISCO_D - S.disco.t) / .25), k = f.m && f.m.boss ? .55 : 1; return [11 * k * s * sin(r), 13 * k * s * abs(sin(r))];
+    if (f.strach > S.t && !f.pada) return [2.4 * sin(S.t * 46), 0]; const D = S.disco || f.k !== 'mag' && Duo.disco(); if (!D || f.pada || f.k !== 'mag' && !(f.m && tancza(f))) return null; const f0 = f.odd ??= random() * 6, r = D.t * 2 * PI + (f0 > 3 ? PI : 0), s = min(1, D.t / .25, (DISCO_D - D.t) / .25), k = f.m && f.m.boss ? .55 : 1; return [11 * k * s * sin(r), 13 * k * s * abs(sin(r))];
   }
   const PLAMY = ['#ff4fc3', '#38e1e6', '#ffc94a'];
   function rysPlamy() { // światełka z kuli wędrują po ziemi

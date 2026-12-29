@@ -150,7 +150,7 @@ function rzutR(R, nr) { // zamiast strzału różdżki; oddaje, za ile sekund mo
   const m = S.mag, zas = 340 * (kap().zasieg || 1) * (1 + rz('zasieg') / 100); let w = celStrzalu(m.x, m.y, zas, { k: R.k, dod: obokR(nr) }); if (!w || S.stoj) return false; if (w.ciern) { iskra({ x: m.x + CZUB[nr][0], y: m.y }, w, 60); spal(w); return 1; }
   const q = pamiecR(R, nr); if (!R.strzal) return false; if (zajety(q, w)) w = swoj(q, m, zas) || w; else wez(q, w); const ry = rytm(), c = silaR(R, nr) * ry; m.ts = 0; m.ks = sign(w.x - m.x) || 1; dzw(R.k); rozblyskR(nr, W[R.k].kol); pierwszyR(R); const t = R.strzal(q, w, c, 're_' + R.id); rS = 1; return t * ry / RYT.tempo;
 }
-function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=226" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
+function nazwaReakcji(R) { const e = $('reakcja'); e.innerHTML = `<img src="g/re_${R.id}.webp?v=227" alt=""><b>${R.nazwa}</b>`; e.hidden = false; clearTimeout(nazwaReakcji.c); nazwaReakcji.c = setTimeout(() => { e.hidden = true; }, 1900); }
 function krokReakcji(dt) {
   const m = S.mag, sa = !m.pada && !S.stoj && S.wrogowie.some(zywy);
   if (PDR) for (let nr = 0; nr < PDR.roz; nr++) {
@@ -163,12 +163,12 @@ function krokReakcji(dt) {
   } rS = 1; S.trwa = S.trwa.filter(q => q.t < q.d);
 }
 /* ---------- co combo robi z samym wrogiem ---------- */
-const wabikDla = w => { let n = null, d = 330; if (!w.m.boss) for (const nr in S.kom) { const q = S.kom[nr].o; if (q && q.wab && q.t < q.d && odl(q, w) < d) { d = odl(q, w); n = q; } } return n; }; // bagienny duszek ściąga wrogów na siebie
+const wabikDla = w => { let n = null, d = 330; if (!w.m.boss) for (const nr in S.kom) { const q = S.kom[nr].o; if (q && q.wab && q.t < q.d && odl(q, w) < d) { d = odl(q, w); n = q; } } return n || Duo.wabik(w); }; // bagienny duszek ściąga wrogów na siebie
 function stanR(w, dt) { // true = wróg nie może teraz nic zrobić
   if (w.lata) { const l = w.lata, f = min(1, (l.t += dt) / .95); w.z = 150 * sin(f * PI) ** .85; w.a = 360 * f * l.k; if (f >= 1) { w.lata = null; w.z = w.a = 0; bujnij(w, 12 * l.k); kurz(w.x, w.y, 1.2); dzw('bum', .8); for (const o of wZasiegu(w, 84 * l.s)) cios(o, (o === w ? 38 : 26) * l.c, sign(o.x - w.x) || 1); } return true; }
   if (w.wKuli) { const o = w.wKuli; if (o.po || !S.trwa?.includes(o)) { w.wKuli = null; w.z = w.a = 0; return true; } const k = w.kuK + o.t * 7; w.x = o.x + cos(k) * o.w * .22; w.y = o.y + 1; w.z = max(0, o.w * .3 + sin(k) * o.w * .3); w.a = o.t * 400 * (sign(o.vx) || 1); return true; }
   if (w.wirM > S.t) { w.a = 6 * sin(S.t * 9 + w.waga * 40); return true; }
-  return S.zacm > S.t && !w.m.boss && !w.kukla && !w.skacze;
+  return (S.zacm > S.t || Duo.zacm()) && !w.m.boss && !w.kukla && !w.skacze;
 }
 const maSluge = q => S.duszki.some(d => d.ozyw === q.nr + 1 && d.zyje > 0);
 function wskrzes(w) { // Ożywieniec: pokonany wróg wstaje i walczy po stronie maga, po jednym na każdą różdżkę z tym combem
