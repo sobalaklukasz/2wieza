@@ -65,13 +65,22 @@ for p in dict.fromkeys(r['p'] for r in L):
     for k in dict.fromkeys((r.get('tryb'), r.get('kr') if r.get('tryb') == 'podroz' else r.get('egz') or r.get('dal')) for r in A):
         l = [r for r in A if (r.get('tryb'), r.get('kr') if r.get('tryb') == 'podroz' else r.get('egz') or r.get('dal')) == k]; w = [r for r in l if r['wynik'] == 'wygrana']; cs = [c for r in l for c in J(r.get('ciosy'), [])]
         print(f"  {gdzie(l[0]).rsplit(' ', 1)[0]:14} aren {len(l):3} śmierci {sum(r['wynik'] == 'smierc' for r in l)} czas zwykłej {med([r['czas'] for r in w if not r.get('boss')])} s, bossa {med([r['czas'] for r in w if r.get('boss')])} s, straty życia na arenę {round(sum(c[2] for c in cs) / len(l), 1)}, w ruchu {med([r.get('ruch', 0) for r in l])}%")
-    # ile czasu w walce, a ile poza: każda sesja i kraina osobno, od pierwszego do ostatniego zapisu; przerwa ponad 3 minuty to odłożony telefon
-    print('czas w walce i poza nią:')
-    for k in dict.fromkeys((r['s'], r.get('tryb'), r.get('kr')) for r in A):
-        l = [r for r in G if (r['s'], r.get('tryb'), r.get('kr')) == k and r['e'] in ('arena', 'kosc', 'stol', 'kram')]; sek = lambda e, q='sek': sum(r.get(q, 0) for r in l if r['e'] == e)
-        pocz = l[0]['at'] - l[0].get('real', l[0].get('sek', 0)); cale, t0 = 0, pocz
-        for r in l: d = r['at'] - t0; t0 = r['at']; wl = r.get('real', r.get('sek', 0)); cale += d if d - wl < 180 else wl
-        wal, ko, sto, kr = sek('arena', 'czas'), sek('kosc'), sek('stol'), sek('kram'); cale = max(cale, wal + ko + sto + kr, 1); pr = lambda x: f'{czas(x)} ({round(100 * x / cale)}%)'
-        print(f"  {gdzie(l[0]).rsplit(' ', 1)[0]:14} razem {czas(cale)}: walka {pr(wal)}, wybór kości {pr(ko)}, stół {pr(sto)}, kupiec {pr(kr)}, chodzenie, monety i przejścia {pr(cale - wal - ko - sto - kr)}")
+    # ile czasu w walce, a ile poza: z tego, co było na ekranie („wizyta”), więc bez odłożonego telefonu, menu, pauzy i opcji
+    print('czas w walce i poza nią (tylko gdy gra była na ekranie):'); T = collections.defaultdict(collections.Counter); odc = []
+    for r in G:
+        if r.get('tryb') and r['e'] != 'koniec': odc.append(r)
+        if r['e'] == 'arena': T[r['tryb'], r.get('kr')]['walka'] += r['czas']
+        if r['e'] != 'wizyta': continue
+        E = collections.Counter(J(r.get('ekrany'), {})); kr = list(dict.fromkeys((x['tryb'], x.get('kr')) for x in odc)) or list(T)[-1:]
+        for k in reversed(kr):  # odcinek przez dwie krainy: późniejsza dostaje czas od swojego początku, pierwsza resztę
+            l = [x for x in odc if (x['tryb'], x.get('kr')) == k]; ile = {'stolik': E['stolik'], 'kram': E['kram'], 'gra': E['gra'] + E['oferta']}
+            if k != kr[0]:
+                sek = lambda e: sum(x['sek'] for x in l if x['e'] == e); cale = r['at'] - l[0]['at']; ile = {'stolik': min(E['stolik'], sek('stol')), 'kram': min(E['kram'], sek('kram'))}; ile['gra'] = min(E['gra'] + E['oferta'], max(0, cale - sum(ile.values())))
+            for e, v in ile.items(): T[k][e] += v; E[e] -= v
+            E['gra'] += E['oferta']; E['oferta'] = 0
+        odc = []
+    for k, c in T.items():
+        cale = max(1, c['stolik'] + c['kram'] + c['gra'], c['walka']); pr = lambda x: f'{czas(x)} ({round(100 * x / cale)}%)'
+        print(f"  {KR[k[1] or 0] if k[0] == 'podroz' else k[0]:14} razem {czas(cale)}: walka {pr(c['walka'])}, stół {pr(c['stolik'])}, kupiec {pr(c['kram'])}, chodzenie, monety i wybór kości {pr(max(0, c['gra'] - c['walka']))}")
     C = collections.Counter(); [C.update({f'{k} ({s})': n}) for r in A for _, k, n, s in J(r.get('ciosy'), [])]; print('kto zabierał życie:', ', '.join(f'{k} {n}' for k, n in C.most_common(12)) or '-')
     cz, got, wal = sum(r.get('czary', 0) for r in A), sum(r.get('czar_got', 0) for r in A), sum(r.get('czas', 0) for r in A); print(f"czar na środku: {cz} razy, gotowy i nieużyty przez {round(100 * got / max(1, wal))}% walki"); f = [r['fps'] for r in A if r.get('fps')]; print(f"walki razem {czas(wal)}, płynność {med(f)} klatek/s, najgorsza {min(f) if f else '-'}")

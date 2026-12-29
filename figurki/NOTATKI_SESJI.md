@@ -33,6 +33,16 @@ Stan na 2026-12-30, na stronie jest **v238**. Dokument jest dla kolejnej sesji n
 - ranking i zapis gry we dwóch (celowo ich nie ma);
 - dawne przyciski ataku i ratunku nie wracają: zastąpił je czar ze środka stołu (rozdział 1b);
 - dalsze balansowanie różdżek (autor: „później”).
+- **jak grał autor** (zapisy z 2026-12-29/30, cztery krainy na v231–v236; tylko czas z grą na ekranie, `robocze/logi.py`):
+
+  | kraina | razem | walka | stół | kupiec | chodzenie, monety, wybór kości |
+  |---|---|---|---|---|---|
+  | las (v231) | 6:32 | 37% | 12% | 15% | 36% |
+  | bagno (v232) | 7:39 | 15% | 25% | 27% | 33% |
+  | jaskinia (v234, po wydłużeniu walk) | 7:35 | 36% | 16% | 16% | 33% |
+  | cmentarz (v236) | 7:49 | 58% | 12% | 5% | 25% |
+
+  Ani razu nie zginął; tylko Hrabia zabrał mu naprawdę dużo (z 10 do 3). Czaru ze środka nie użył w jaskini ani razu przed bossem, choć guzik był i działa (sprawdzone): podpowiedź szopa pokazała się już w lesie, zanim czar przeniesiono, a pokazuje się raz. Dla porównania, ile gry to walka: Brotato ok. 60–85% (jedyny policzony z zegara fal), Archero ok. 60–85%, Survivor.io i podobne ok. 75–90%, Hades ok. połowy, Backpack Battles ok. 15–30% (wszystkie poza Brotato i Hadesem to szacunki; nikt tego nie publikuje).
 - **cel trudności całej Przygody** (autor, 2026-12-30: „boss na cmentarzu to poziom trudności, jaki chcemy osiągnąć w całej przygodzie, zapisz, ale jeszcze nie balansuj”). **Nie ruszać liczb, dopóki autor nie powie, że zaczynamy.** Wzór to Hrabia (miejsce 309) z v238: `hp 13000, krok 84, czeka .5, promien 72, co 1.25`, ataki `znik, wachlarz, znik, sluga, spirala`, druga faza w `FAZA2`. Pomiar bota z tego dnia (`robocze/boty/trudnosc.mjs`, średnio trafień na przejście, 4 przejścia, bot nieśmiertelny, każda kraina zaczynana od zwykłego zestawu, więc to wskazówka, a nie wyrok):
 
   | miejsce | średni gracz | słaby gracz |
