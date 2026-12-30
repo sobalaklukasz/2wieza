@@ -74,5 +74,5 @@ const Kostka = (() => {
   function zywiol(k, [r, l], x, y, D, { al = 1, rama = 1, sk = 1 } = {}) { // D: średnica oprawy; sk: skala samego żywiołu
     k.save(); k.globalAlpha *= al; const o = rama && laz('gn_m' + (l + 1)); if (o) k.drawImage(o, x - D / 2, y - D / 2 * o.height / o.width, D, D * o.height / o.width); const i = znak(r, l); if (i) { const w = D * WZ[l] * sk, q = w / max(i.width, i.height); k.drawImage(i, x - i.width * q / 2, y - i.height * q / 2 - (l > 1 ? D * .03 : 0), i.width * q, i.height * q); } k.restore();
   }
-  return { RR, SCI, razy, Rz, przewrot, CA, SA, YAW, Rf, rys, cien, otworz, plan, lot, zywiol, znak, wsp, o1 };
+  return { RR, SCI, razy, Rz, przewrot, CA, SA, YAW, Rf, rys, cien, slup, otworz, plan, lot, zywiol, znak, wsp, o1 };
 })();

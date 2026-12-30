@@ -140,7 +140,8 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 let gra_dzw = (store.get('fig_dzwiek') ?? store.get('wizSound') ?? '1') !== '0', AC = null, GL = null, szum = null, ostatni = {}, glosnosc = +(store.get('fig_glos') ?? 1); // GL: wspólna głośność wszystkich dźwięków
 function budzik() {
   if (!gra_dzw) return;
-  if (Bokiem.jest) return; if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); GL = AC.createGain(); GL.gain.value = glosnosc ** 1.6; GL.connect(AC.destination); szum = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); const d = szum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; }
+  if (Bokiem.jest) return; if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); GL = AC.createGain(); GL.gain.value = glosnosc ** 1.6; GL.connect(AC.destination); szum = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); const d = szum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
+    ['sine', 'triangle', 'sawtooth'].forEach((t, i) => setTimeout(() => { AC.createOscillator().type = t; }, 400 * (i + 1))); /* pierwszy dźwięk każdego rodzaju długo się szykuje, więc niech to będzie teraz, po cichu, a nie w połowie rzutu */ }
   if (AC.state !== 'running') AC.resume()?.catch?.(() => {}); // po rozmowie telefonicznej Safari podaje stan interrupted
 }
 function ton(f, f2, t, g, typ = 'sine', op = 0) { const n = AC.currentTime + op, o = AC.createOscillator(), a = AC.createGain(); o.type = typ; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f2, n + t); a.gain.setValueAtTime(g, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(a).connect(GL); o.start(n); o.stop(n + t); }
