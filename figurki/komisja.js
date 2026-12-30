@@ -51,7 +51,7 @@ const Kom = (() => {
   const ROSNIE_K = [.45, .85, 1.5, 2.4, 3.5, 5, 7, 9.5, 12.5, 16], KROK_K = 3.5 /* o tyle rośnie po dziesiątym, tak samo jak na końcu listy */, ZYCIE_P = 2.3, ZYCIE_B = 4200, NARAZ = 13; // jak rośnie życie wrogów na kolejnych egzaminach; ile razy więcej życia niż w Podróży ma potwór na pierwszym; życie bossa; ilu wrogów może być naraz
   const los = (E, t) => Egz._.ziarno(E.z + '/' + t + E.f + '/' + (E.pr || 0)), tas = (l, R) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = floor(R() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, wez = (l, R) => l[floor(R() * l.length)];
   const ileN = (f, t) => NOWOSCI.slice(1, f + 1).filter(q => q === t).length, kosci = f => ({ w: 5 + ileN(f, 'wrog'), b: 1 + ileN(f, 'boss'), r: 1 + ileN(f, 'rodzaj') }), jest = s => !!(s && s.egz && s.egz.w === null);
-  const klatwa = (k, n) => k === 4 && n === 3 ? SZAL_E : k === 4 && n === 1 ? BOSSY_E : KLATWY[k][n]; // dwie najgorsze klątwy mają tu inne liczby niż w wyzwaniu
+  const klatwa = (k, n) => k === 4 && n === 3 ? SZAL_E : k === 4 && n === 1 ? BOSSY_E : KLATWY[k][n]; // dwie najgorsze klątwy mają tu swoje liczby
   const rodzaj = (R, inny) => wez([0, 1, 2, 3, 4, 5].filter(q => inny === undefined || q !== inny && !(LICZBA.includes(q) && LICZBA.includes(inny))), R), nowaKl = (E, k, R) => { const l = KLATWY[k].map((_, i) => i).filter(i => !E.kl.some(([a, b]) => a === k && b === i)); return [k, wez(l, R)]; };
 
   /* ---------- kraina z kości: 0-4 z Przygody, od 100 nowe; na obrazku ścianek i wśród bossów nowe idą zaraz za starymi ---------- */

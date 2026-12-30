@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v259**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-31, na stronie jest **v260**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -23,7 +23,7 @@ Stan na 2026-12-31, na stronie jest **v259**. Dokument jest dla kolejnej sesji n
 - **siedem nowych krain wchodzi do Egzaminu od razu** (v258), balans później. Potem **pięć starych krain dostaje podobne mechaniki, ale tylko w Egzaminie**: pliki `me_<id>.js`, silnik w `nowekr.js` („mechaniki pięciu starych krain”); Przygoda, wyzwanie dnia i gra we dwóch ich nie mają;
 - **mechaniki starych krain są w grze od v259** (las: purchawki, bagno: rosiczki, jaskinia: śnieżna kula, cmentarz: latarnie, świątynia: gwiazdozbiór), opis w `robocze/NOWE_KRAINY.md`; pomysły są moje, autor jeszcze w nie nie grał, balans później;
 - trudność Przygody jest teraz w porządku, autor jeszcze ją sprawdzi;
-- wyzwanie dnia: tylko jedna negatywna rzecz, innego typu niż klątwy, bez klątw („co do wyzwania to tak”);
+- wyzwanie dnia: tylko jedna negatywna rzecz, innego typu niż klątwy, bez klątw („co do wyzwania to tak”). **Zrobione w v260**: 28 wyzwań, dziewięć zasad w `dzienne.js` (ciemno, ślisko, pancerze, nieumarli, wiatr, na odwrót, gorąca podłoga, wybuchy, głazy), po dwa na maga; zasady są moje, trudność niezmierzona;
 - próby z ludźmi i na dwóch telefonach są zrobione;
 - sprzątanie (napis „Tu będzie reklama”, ukrycie Testów) dopiero w ostatniej chwili przed wydaniem;
 - zapisy z gry mogą leżeć w bazie bardzo długo, bo zajmują mało. Nie ma w nich nic o graczach, służą tylko do szukania błędów i statystyk;
@@ -37,9 +37,6 @@ Stan na 2026-12-31, na stronie jest **v259**. Dokument jest dla kolejnej sesji n
 - czterej nowi magowie (Żarosław, Sztormir, Neonidas, Rąbisław): umiejętności, spadające drzewo, disco;
 - twarze Drzemisławy, Blefomira, Pechosława, Zmarzliny i Dukaty, trzecia wersja;
 - kamienne kości klątwy z ikonkami, wir wiatru tylko na podłodze;
-- stałe klątwy w 50 wyzwaniach: dobrane na oko, trudność niezmierzona.
-- **wyzwanie dnia ma mieć tylko jedną negatywną rzecz, innego typu niż klątwy** (autor, 2026-12-30: „żeby nie kombinować zrobimy w wyzwaniu dnia tylko negatywną rzecz, ale innego typu niż klątwy”; to zastępuje jego wcześniejszy pomysł „efekt negatywny 2 razy gorszy niż pozytywny”). Jeszcze nie zrobione, czeka na balans. Klątwy (`KLATWY`) zmieniają głównie liczby, a kilka zabiera coś całego (kupców, comba, różdżkę, runę) albo dokłada bossów, więc wyzwanie ma zmieniać to, jak wygląda i zachowuje się arena. Rzeczy do zrobienia, najpierw ciemność, kurcząca się arena i prześladowca: ciemność (widać tylko kawałek wokół maga), kurcząca się arena, ślizganie się po lodzie, pokonany zostawia trującą kałużę, co 10 sekund różdżki zamieniają się miejscami, jeden potwór goni maga przez całą walkę i nie da się go pokonać. Stałe klątwy znikają z wyzwań (autor, 2026-12-30: „usuniemy też klątwy”). Kierunek przyjęty („Tak zrób, ale potem, jak będziemy to balansować”). Przy okazji: w 37 z 50 wyzwań wrogowie mają dziś celowo 8–22% mniej życia (`lat_`), a czterej nowi magowie nie mają żadnego wyzwania.
-
 - **siedem nowych krain** (od v251 trafiają się też w Egzaminie, patrz „Egzamin przed komisją”; najpierw były tylko w osobnym trybie testowym) (autor, 2026-12-30: „Stwórz 7 dodatkowych krain wraz z potworami. Dodaj je tylko w osobnym trybie testowym. Niech każda ma jakąś unikalną mechanikę”). W budowie. Krainy i mechaniki to mój wybór: Stara kopalnia (wózek na torach), Gorące piaski (wiatr), Ogniste pola (pola toną w lawie), Kraina słodyczy (trampoliny), Dno morza (powietrze w bąblach), Zaczarowana biblioteka (dwie księgi-przejścia), Nocny cyrk (karuzela). Autor zgodził się namalować obrazki do wszystkich (najwyżej 40 z jego limitu, 2026-12-30: „Wszystkie”). Do Przygody i Egzaminu nic z nich nie wchodzi.
 
 **Odłożone**

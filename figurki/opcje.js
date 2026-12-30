@@ -39,7 +39,8 @@ const PA_M = { stol: [14, 44], kap: [14, 118], szyja: [6, 194], plecy: [14, 270]
 let paW = null; // miejsce albo statystyka, której opis widać
 function rogEkranu() { if (PDR && tryb === 'gra') otworzPauze(); else otworzOpcje(); }
 function otworzPauze() { if (!$('pauza').hidden || S && S.koniec) return; tryb = 'pauza'; puscSter(); paW = null; listaKl(0); rysPauze(); $('pauza').hidden = false; miesciR(); dzw('karta'); $('pa_graj').focus({ preventScroll: true }); }
-function listaKl(j) { $('pauza').classList.toggle('lista', !!j); $('pauza').querySelector('h1 span').textContent = j ? 'Klątwy' : 'Pauza'; if (j) $('pa_li').innerHTML = Egz.klatwy(); } // w Egzaminie: lista klątw w miejscu maga i różdżek
+const nazwaKl = () => Dzienne.zasada() ? 'Zasada' : 'Klątwy'; // guzik i nagłówek listy: w wyzwaniu dnia jest tam jedna zasada
+function listaKl(j) { $('pauza').classList.toggle('lista', !!j); $('pauza').querySelector('h1 span').textContent = j ? nazwaKl() : 'Pauza'; if (j) $('pa_li').innerHTML = Egz.klatwy(); } // w Egzaminie: lista klątw w miejscu maga i różdżek
 function zamknijPauze() { if ($('pauza').hidden) return; if ($('pauza').classList.contains('lista')) { listaKl(0); return dzw('stuk', .5); } $('pauza').hidden = true; tryb = 'gra'; dzw('stuk', .5); rysGalke(); }
 function rysRz() {
   $('pa_rz').innerHTML = Object.entries(PA_M).map(([m, [x, y]]) => { const k = wMiejscu(m), e = k && STAT[k]; return `<button data-m="${m}" ${k ? '' : 'disabled'} aria-pressed="${m === paW}" aria-label="${k ? T[k].nazwa : NA[m]}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u))">${k ? `<img src="${adr(`g/t_${k}.webp`)}" alt="">` : ''}${e ? `<img class="st" src="${adr(`g/${STATY[e].ik}.webp`)}" alt="">` : ''}</button>`; }).join('');
@@ -50,7 +51,7 @@ function rysSz() { // szop siedzi obok maga i trzyma swoją rzecz
   const r = wMiejscu('szop'), i = szopObraz().n, c = $('pa_szop'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); if (r && !I['t_' + r] && tryb === 'pauza') setTimeout(rysSz, 150); // obrazek rzeczy jeszcze się wczytuje
 }
 function rysPauze() {
-  const c = $('pa_mag'), q = c.getContext('2d'); c.width = 609; c.height = 487; q.drawImage(magObraz().n, 0, 0); rysSz(); rysRz(); $('pa_kl').hidden = !PDR.egz;
+  const c = $('pa_mag'), q = c.getContext('2d'); c.width = 609; c.height = 487; q.drawImage(magObraz().n, 0, 0); rysSz(); rysRz(); $('pa_kl').hidden = !PDR.egz; $('pa_kl').classList.toggle('zas', !!Dzienne.zasada()); { const z = Dzienne.zasada(), [a, b] = $('pa_kl').querySelectorAll('img'); a.src = adr(`g/${z ? z.ob : 'ek_4'}.webp`); b.hidden = !!z; $('pa_kl').querySelector('span').textContent = nazwaKl(); }
   $('pa_ro').innerHTML = rozdzki().map((k, i) => { if (!k) return ''; const R = reR(i), p = poz('r' + i), l = R ? [p ? R.opisU : R.opis] : [LEG[k][p]], ob = [[0, 1], [0, 2], [1, 2]][i].filter(n => n < PDR.ob && PDR.m[n]);
     if (!R) for (const e of new Set(ob.map(n => PDR.m[n]))) l.push(SKROT[e][max(...ob.map(n => PDR.m[n] === e ? poz('m' + n) : 0))]);
     return `<div><i class="gl" style="background-image:url(${adr(`g/gn_d${p + 1}.webp`)})"><img src="${adr(`g/gl_${k}${p + 1}.webp`)}" alt=""></i><i class="ks">${ob.map(n => `<s role="img" aria-label="${W[PDR.m[n]].nazwa}" style="background-position:${SCIANKA.indexOf(PDR.m[n]) * 10}% 0"></s>`).join('')}</i><p><b>${R ? R.nazwa : W[k].nazwa}</b><span>${l.join(', ')}</span></p></div>`; }).join('');
@@ -84,7 +85,7 @@ for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if
 
 /* ---------- "dotknij, by iść": mag sam szuka drogi do dotkniętego miejsca ---------- */
 function naMape(px, py) {
-  const { w, h, s } = wid; let x = px / s - w / 2 + kam.x, y = py / s - h / 2 - 26 + kam.y; const t = performance.now(), i = S.idz; if (i && t - i.kiedy < 110 && palec) return; if (S.stoj) return;
+  const { w, h, s } = wid; let x = px / s - w / 2 + kam.x, y = py / s - h / 2 - 26 + kam.y; const t = performance.now(), i = S.idz; if (i && t - i.kiedy < 110 && palec) return; if (S.stoj) return; [x, y] = Dzienne.cel(x, y);
   if (!wolno(x, y, 22)) { let c = null; for (let r = 14; r < 210 && !c; r += 14) for (let q = 0; q < 16; q++) { const X = x + cos(q * PI / 8) * r, Y = y + sin(q * PI / 8) * r; if (wolno(X, Y, 22)) { c = [X, Y]; break; } } if (!c) return; [x, y] = c; }
   S.idz = { x, y, tr: sciezka(S.mag, { x, y }), t: 0, kiedy: t, stoi: 0 };
 }

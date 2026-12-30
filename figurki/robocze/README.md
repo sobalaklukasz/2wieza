@@ -64,6 +64,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - `an.py`, `kom.py`, `tab.py`, `poddps.py`: zestawienia wyników. `wyr.py` przelicza `WYR` i **zapisuje je w `reakcje.js`**.
 - `gry.js`, `kamp.js`, `kk.js`, `kociol.js`: boty do minigier i kampanii, wklejane w konsolę gry z `?test`
 - `cala_podroz.mjs` (z `cala_podroz.js`), `caly_egzamin.mjs`: bot przechodzi całą Podróż albo Egzamin z nowym stołem (v218); `comba_razy.mjs`: ile bije to samo combo w jednej, dwóch i trzech różdżkach, daje tabelę `SILA_C`; `takie_same.mjs`: to samo dla zwykłych różdżek. Uruchamia je `foto.mjs` (przeglądarka bez okna, ścieżki w środku trzeba poprawić)
+- `wyzwania.mjs`: wyzwanie dnia z jedną zasadą (`dzienne.js`): lista 28 wyzwań, każda zasada zmierzona na arenie, a z `KTORA=wiatr` bot gra całe wyzwanie. `OBRAZY=2` robi zdjęcia wszystkich 28 ekranów i każdej zasady w walce.
 - `sim_k6.py`, `sim_k12.py`: stół z kośćmi, `kupcy/`: minigry kupców (liczone bez uruchamiania gry)
 
 Boty pisane były dla wcześniejszych wersji. Po zmianie zasad trzeba je sprawdzić, zanim uwierzy się w wyniki.
