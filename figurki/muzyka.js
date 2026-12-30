@@ -1,11 +1,12 @@
 'use strict';
-/* Muzyka w grze: jeden utwór u kupca, inne na planszach. U kupca zawsze Sakiewka (wybór autora), na planszach utwory wybrane na stronie muzyka.html, a bez wyboru wszystkie pięć po kolei. Idzie przez tę samą głośność co dźwięki. Neonidas ma własny kawałek disco: gra tylko w czasie jego umiejętności, a zwykła muzyka wtedy milknie. */
+/* Muzyka w grze: jeden utwór u kupca, inne na planszach. U kupca zawsze Sakiewka (wybór autora), na planszach utwory wybrane na stronie muzyka.html, a bez wyboru wszystkie pięć po kolei. Każda nowa kraina ma swój własny utwór. Idzie przez tę samą głośność co dźwięki. Neonidas ma własny kawałek disco: gra tylko w czasie jego umiejętności, a zwykła muzyka wtedy milknie. */
 const Muzyka = (() => {
   const GLOS = .32, OD = .3, bufory = new Map(), miejsce = {}; let teraz = null, czeka = 0; // OD: skąd zaczyna się pętla; plik ma przed nią i za nią zapas, więc szwu nie słychać
   const wyb = k => (k === 'sklep' ? '1' : store.get('fig_muz_areny') ?? '5,6,7,8,9').split(',').map(Number).filter(n => UTWORY[n - 1]);
   function ktory() { // 0 = cisza
     if (!gra_dzw || !S || wczytuje || !$('start').hidden || tryb === 'wybor') return 0; if (tryb === 'kram') return wyb('sklep')[0] || 0;
-    const l = wyb('areny'); return l.length ? l[krW() % l.length] : 0; // kilka utworów: każda kraina dostaje następny
+    const l = wyb('areny'), wl = l.length && S.nk && UTWORY.find(u => u.kraina === PDR.nk.id); if (wl) return wl.n; // nowa kraina ma swój utwór
+    return l.length ? l[krW() % l.length] : 0; // kilka utworów: każda kraina dostaje następny
   }
   const poziom = () => D.s && Moce.disco() ? 0 : GLOS * (tryb === 'pauza' || tryb === 'koniec' ? .45 : tryb === 'gra' || tryb === 'kram' ? 1 : .7);
   async function wczytaj(n) {

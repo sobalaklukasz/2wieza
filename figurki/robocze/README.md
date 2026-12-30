@@ -70,4 +70,4 @@ Boty pisane były dla wcześniejszych wersji. Po zmianie zasad trzeba je sprawdz
 
 ## `muzyka/`
 
-Utwory liczone od zera w Pythonie: `instr.py` instrumenty, `silnik.py` składanie i pogłos, `utwory.py` nuty, `koduj.ps1` zapis do formatu gry (Windows), `disco.py` muzyka na umiejętność Neonidasa (własne instrumenty, 120 uderzeń na minutę jak taniec, cztery części po 3 s co 4 s w jednym pliku; zapis przez ffmpeg), `barwa.py`, `zgrzyty.py`, `proba.py` pomiary.
+Utwory liczone od zera w Pythonie: `instr.py` instrumenty, `silnik.py` składanie i pogłos, `utwory.py` nuty, `koduj.ps1` zapis do formatu gry (Windows), `disco.py` muzyka na umiejętność Neonidasa (własne instrumenty, 120 uderzeń na minutę jak taniec, cztery części po 3 s co 4 s w jednym pliku; zapis przez ffmpeg), `barwa.py`, `zgrzyty.py`, `proba.py` pomiary. `krainy/11_kopalnia.py` do `krainy/17_cyrk.py`: nuty i własne instrumenty siedmiu nowych krain (każdy plik uruchamia się sam i zapisuje `wav/<numer>.wav`; `ocena.py` mierzy, czy melodię słychać).
