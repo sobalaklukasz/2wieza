@@ -657,7 +657,7 @@ function mysliW(w, dt, wol) {
 }
 function wstrzas(k) { trzes = max(trzes, k); for (const f of [S.mag, ...S.wrogowie]) if (!f.pada && !f.skacze && !f.ukr) { f.pod = .001; bujnij(f, los(-6, 6)); } }
 
-const okoWalki = (p, m) => { const du = p.ozd && p.ozd.duzy; return [m.x + (p.sr.x - m.x) * .16, m.y - 14 - (p.boss ? 46 : du ? 56 : 0) + (p.sr.y - m.y) * (du ? .33 : .16)]; }; // gdzie patrzy kamera w czasie walki
+const okoWalki = (p, m) => { const du = p.ozd && p.ozd.duzy; return Skraj.kamera(m.x + (p.sr.x - m.x) * .16, m.y - 14 - (p.boss ? 46 : du ? 56 : 0) + (p.sr.y - m.y) * (du ? .33 : .16), m); }; // gdzie patrzy kamera w czasie walki
 const wPolanie = (p, q) => { const k = stoi(q.x, q.y); return !!k && p.zbior.has(klucz(k.c, k.j)); };
 /* ---------- krok gry ---------- */
 const ster = { x: 0, y: 0 }, klaw = {};
@@ -749,7 +749,7 @@ function krok(dt) {
   for (const q of S.kruki) { q.t += dt; q.x += q.k * q.v * (bitwa ? 2.2 : 1) * dt; q.y += q.vy * dt; } S.kruki = S.kruki.filter(q => (q.x - kam.x) * q.k < wid.w / 2 + 320);
 
   // kamera
-  const s = srodek(p), wal = /walka|zdobycz/.test(p.stan), oko = okoWalki(p, m), cx = S.pokaz ? s.x : (wal ? oko[0] : m.x + (S.nr ? p.kr.x * 60 : 0)), cy = S.pokaz ? s.y : (wal ? oko[1] : m.y - 10 + p.kr.y * 70), q = 1 - exp(-4 * dt);
+  Skraj.tik(dt); const s = srodek(p), wal = /walka|zdobycz/.test(p.stan), [cx, cy] = S.pokaz ? [s.x, s.y] : wal ? okoWalki(p, m) : Skraj.kamera(m.x + (S.nr ? p.kr.x * 60 : 0), m.y - 10 + p.kr.y * 70, m), q = 1 - exp(-4 * dt);
   Logi.krok(dt); if (S.widok) { const v = 1 - exp(-7 * dt); kam.x += (S.widok.x - kam.x) * v; kam.y += (S.widok.y - kam.y) * v; } else { kam.x += (cx - kam.x) * q; kam.y += (cy - kam.y) * q; }
 }
 function przyOgniu() { if (PDR) przyOgniuPdr(); else otworzOgien(); }

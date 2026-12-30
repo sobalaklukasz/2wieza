@@ -38,6 +38,7 @@ Skrypt pracuje około 10 sekund, wypisuje gotowe `FIG`, `SPOD` i szerokości rze
 - `ziemia`: `jasnosc` to średnia jasność (podłoga 50-60, ziemia za areną 32-40; stare krainy: podłoga 40-80 przed przyciemnieniem), `kontrast`, `bok` kafla w pikselach, `na_jednostke` 1,5.
 - `brama`: trzy zapory przejść (`b1`, `b2` po skosie, `b3` w poziomie) ułożone z gotowych rzeczy: `[nazwa, x, dół, szerokość, odbicie]`.
 - `bruk`: kamyki ścieżki ze starej krainy w nowej barwie (układ kamyków musi zostać, gra zna go z `bruk_nr`).
+- **Rogi to same gałęzie, korzenie, pnącza albo korale, nigdy meble ani budowle** (autor, 2026-12-30). Siedem pierwszych krain ma je z osobnych arkuszy `obrazy/nowe_krainy/rogi_1..4.webp` (`rogi_galezie.py`); skrypt krainy zapisuje rogi z arkusza mechaniki tylko z opcją `z_arkusza: 1`, a wtedy malować tam gałęzie.
 - `rogi`: `kolor` i `moc` zafarbu, `jasnosc` ok. 50, `rozmycie`; `pg` i `pd` to przycięcie prawych rogów (lewo, góra, prawo, dół), żeby nie były równym odbiciem lewych.
 - `ladowanie`: `droga` (początek i kafle sześciokątne `[kolumna, wiersz]`), `tlo` `[rzecz, x, dół, szerokość, odbicie, przyciemnienie]`, `postacie` `[potwór, x, dół, szerokość, odbicie]`, `tory`, `swiatlo`. Wysoki telefon widzi z obrazka 900 x 1350 tylko środek, **x od 140 do 760**: każdy potwór musi się w nim zmieścić cały (x plus i minus pół szerokości); na boki idą tylko rzeczy z `tlo` i `wozek_s`.
 

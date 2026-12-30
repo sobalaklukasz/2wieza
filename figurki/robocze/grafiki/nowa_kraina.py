@@ -460,7 +460,8 @@ def main():
     for n, e in M.get('wir', {}).items(): i = wir(cz[e['z']], e); wyn['mech'][n] = (i, e['szer']); zapisz(i, n, 86)
     for n, e in M.get('lacha', {}).items(): i = lacha(wyn['mech'][e['z']][0], ark('ziemia'), e); wyn['mech'][n] = (i, i.width / wyn['pq']); zapisz(i, n, 78)
     wyn['rogi'] = rogi(cz['rog_g'], cz['rog_d'], op.get('rogi', {}))
-    for n, i in wyn['rogi'].items(): zapisz(i, n, 84)
+    if op.get('rogi', {}).get('z_arkusza'):  # rogi z arkusza mechaniki; siedem pierwszych krain ma same gałęzie z rogi_galezie.py (autor: w rogach nie ma być mebli ani budowli)
+        for n, i in wyn['rogi'].items(): zapisz(i, n, 84)
     if op.get('ladowanie'): wyn['lad'] = ladowanie(id_, wyn['podloga'], wyn['ziemia'], {n: i for n, (i, w) in wyn['rz'].items()}, {n: i for n, (i, w) in wyn['mech'].items()}, wyn['obr'], {'kotwica': M.get('kotwica', {}), **op['ladowanie']}, los); zapisz(wyn['lad'], 'lad', 82)
     f = lambda d: ', '.join(f"{k}: [{', '.join(f'{v:g}' for v in q)}]" for k, q in d.items()); js = f"FIG: {{ {f(wyn['FIG'])} }}\nSPOD: {{ {f(wyn['SPOD'])} }}\nstany [x, y, promień, 1 = ma _p1 i _p2]: {{ {f(wyn['stany'])} }}\nrzeczy (szerokość w jednostkach gry): {{ {', '.join(f'{n}: {w:g}' for n, (i, w) in wyn['rz'].items())} }}\nmechanika [szerokość, wysokość w jednostkach gry]: {{ {', '.join(f'{n}: [{w:g}, {w * i.height / i.width:.1f}]' for n, (i, w) in wyn['mech'].items())} }}\nziemia i podłoga: {wyn['pq']} punktu obrazka na jednostkę"
     print('\n' + js + f'\n\nrazem {suma / 1024:.0f} KB w {len(spis)} plikach'); print(', '.join(f'{n} {s[0]}x{s[1]} {b // 1024}K' for n, (s, b) in spis.items()))

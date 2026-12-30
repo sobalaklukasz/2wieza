@@ -40,7 +40,7 @@ const Areny = (() => {
   }
   function wloz(nr) { // po zmianie krainy: rzeczy wchodzą między jej drzewa pod nazwami l_ i c_, a niepotrzebne znikają z pamięci
     const l = ktore(nr), po = new Set(pliki(nr)); for (const k of Object.keys(I)) if (/^([lc]_)?ar_/.test(k) && !po.has(k.replace(/^[lc]_/, '').replace(/~[a-z]+/, '').replace(/^(ar_[a-z]+_\d)_\d$/, '$1'))) delete I[k]; for (const k in WZORY) delete WZORY[k];
-    for (const n of l) if (!ma(n)) for (const i of numery(n, nr)) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl < 2; gl++) { /* dalsze rzeczy ściemnia skraj.js */ const o = !WYG[n].sam && OTO[nr], moc = o ? o.rzeczy[gl] * .8 : [0, 0, .3, .55, .76][gl]; I['l_' + a + '_' + gl] = !i || !moc ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, '#4a3a86', .4, .5), zestaw ? '#04060f' : '#0c0720', moc, gl > 1 && (zestaw || WYG[n].sam) ? .5 : 1); } }
+    for (const n of l) if (!ma(n)) for (const i of numery(n, nr)) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl <= (WYG[n].sam ? GLAB : 1); gl++) { /* dalsze rzeczy ściemnia skraj.js, a na stole i w sali, które mają dookoła swoją podłogę, każdy rząd ma swoją ciemność */ const o = !WYG[n].sam && OTO[nr], moc = o ? o.rzeczy[gl] * .8 : [0, 0, .3, .55, .76][gl]; I['l_' + a + '_' + gl] = !i || !moc ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, '#4a3a86', .4, .5), zestaw ? '#04060f' : '#0c0720', moc, gl > 1 && (zestaw || WYG[n].sam) ? .5 : 1); } }
     Woda.przygotuj(nr); Lod.przygotuj(nr);
   }
 

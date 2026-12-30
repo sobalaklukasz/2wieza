@@ -50,7 +50,7 @@ h1{font-size:28px}h2{font-size:38.5px}
 #zycie img[hidden]{display:none}#rysy{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 #zycie.malo{filter:drop-shadow(0 0 5px #ffc45a) drop-shadow(0 0 13px #ff8a1e)}
 /* przy pierwszym połączeniu dwóch run: nazwa reakcji zawsze w tym samym miejscu, nad walką */
-#reakcja{position:fixed;z-index:1;top:calc(112px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 18px 6px 9px;border-radius:24px;background:#1c1533e6;box-shadow:inset 0 0 0 2px var(--braz),0 4px 10px #0009;white-space:nowrap;pointer-events:none;animation:wejdz .2s}#reakcja img{width:32px;height:32px;object-fit:contain}#reakcja b{font-family:var(--tyt);font-weight:800;font-size:22px;color:#ffd98a;margin-left:5px}
+#reakcja{position:fixed;z-index:1;top:calc(112px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 18px 6px 9px;border-radius:24px;background:#1c1533e6;box-shadow:inset 0 0 0 2px var(--braz),0 4px 10px #0009;white-space:nowrap;pointer-events:none;animation:wejdz .2s}#reakcja.nizej{top:56%}#reakcja img{width:32px;height:32px;object-fit:contain}#reakcja b{font-family:var(--tyt);font-weight:800;font-size:22px;color:#ffd98a;margin-left:5px}
 .wstep #zycie,.wstep #droga,.wstep #monety,.wstep #atak,.wstep #ratunek{visibility:hidden}
 #zycie.bol{animation:bol .35s}
 @keyframes bol{25%{transform:translateX(-5px) scale(1.25)}60%{transform:translateX(5px) scale(1.15)}}
