@@ -1,0 +1,64 @@
+{
+  "id": "wulkan",
+  "nazwa": "Ogniste pola",
+  "klucz": "#00FF00",
+  "potwory": {
+    "rzedy": [["ognik", "zolw"], ["salamandra", "piecuch"]],
+    "boss": "piecuch",
+    "skala": 0.565,
+    "skale": { "zolw": 0.95 },
+    "br_boss": 195,
+    "miekkie_pekniecia": 1,
+    "pekniecia": {
+      "ognik": { "spod": "utopiec", "cialo": [["nagrobek", 0.45, 0.33, 0.24, 0], ["utopiec", 0.5, 0.72, 0.24, 0]] },
+      "zolw": { "spod": "nagrobek", "cialo": [["troll", 0.56, 0.36, 0.2, 0], ["utopiec", 0.42, 0.74, 0.12, 0]] },
+      "salamandra": { "spod": "zbroja", "cialo": [["gargulec_b", 0.68, 0.5, 0.22, 0], ["troll_p", 0.24, 0.8, 0.12, 60]] },
+      "piecuch": { "spod": "kroltroli", "cialo": [["utopiec", 0.55, 0.69, 0.14, 0], ["troll", 0.77, 0.52, 0.15, 10], ["gargulec", 0.31, 0.69, 0.11, 0]] }
+    },
+    "pokonany": {
+      "czysta_szmatka": 1,
+      "oko": [[0.575, 0.14, 0.695, 0.255, 0.487, 0.222, 1.0, 1]],
+      "przechyl": 4,
+      "osiad": 0.91,
+      "dodatki": [["plaster", 0.655, 0.33, 0.075, -10], ["szmatka", 0.695, 0.275, 0.2, 0]]
+    }
+  },
+  "rzeczy": {
+    "rzedy": [["komin", "kolumny", "drzewo", "luk"], ["glaz", "kosz", "zuzel", "skorupa"], ["pien", "kamienie", "korzenie", "placek"]],
+    "szer": { "komin": 124, "kolumny": 160, "drzewo": 180, "luk": 188, "glaz": 138, "kosz": 98, "zuzel": 136, "skorupa": 126, "pien": 100, "kamienie": 88, "korzenie": 124, "placek": 112 },
+    "ciemniej": 0.08,
+    "zgas": { "komin": 0.4 }
+  },
+  "brama": {
+    "b1": [["zuzel", 0.23, 0.42, 62, 0], ["placek", 0.37, 0.6, 70, 0], ["zuzel", 0.56, 0.79, 68, 1], ["pien", 0.71, 0.9, 50, 0], ["kamienie", 0.8, 0.99, 48, 0]],
+    "b2": [["pien", 0.2, 0.4, 50, 1], ["zuzel", 0.34, 0.58, 68, 1], ["placek", 0.55, 0.75, 70, 1], ["zuzel", 0.7, 0.9, 64, 0], ["kamienie", 0.85, 0.99, 38, 1]],
+    "b3": [["zuzel", 0.2, 0.95, 58, 0], ["placek", 0.4, 0.86, 74, 0], ["zuzel", 0.6, 0.97, 60, 1], ["pien", 0.74, 0.84, 54, 1], ["kamienie", 0.86, 0.97, 38, 0]]
+  },
+  "bruk": { "z": "cmentarz", "kolor": "#6e4a42", "moc": 0.85, "jasnosc": 72 },
+  "ziemia": {
+    "na_jednostke": 1.5,
+    "ziemia": { "jasnosc": 33, "kontrast": 0.78, "odcien": [1.55, 0.67, 0.58], "bok": 640 },
+    "podloga": { "jasnosc": 52, "kontrast": 0.92, "odcien": [1.28, 0.745, 0.7], "bok": 640 }
+  },
+  "mechanika": {
+    "plasko": { "lawa": 0.788, "kafel": 0.788, "slad": 0.58 },
+    "rzedy": [["lawa", "kafel"], ["krater", "kula", "plusk"], ["slad", "poduszka", "czapka"]],
+    "szer": { "lawa": 204, "kafel": 172, "krater": 130, "kula": 44, "plusk": 112, "slad": 84, "poduszka": 54, "czapka": 58 },
+    "obwodka": ["kula"],
+    "przemaluj": {
+      "kafel": [{ "nasyc": [0.55, 0.3], "na": "#4a2f2a", "moc": 0.9, "jasniej": 0.95 }],
+      "plusk": [{ "barwa": [350, 45], "nasyc": [0.35, 0.6], "na": "#f08a1e", "moc": 0.75, "jasniej": 1.45 }]
+    },
+    "ciemniej": { "lawa": 0.1, "krater": 0.1, "slad": 0.3 }
+  },
+  "rogi": { "kolor": "#3d3444", "moc": 0.28, "jasnosc": 50, "rozmycie": 1.1, "pg": [0, 0.16, 1, 1], "pd": [0, 0, 0.86, 0.8] },
+  "ladowanie": {
+    "niebo": "#0b0b24",
+    "horyzont": 330,
+    "jasniej": 1.45,
+    "droga": [[450, 500, [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [-2, 4], [-1, 5], [0, 6], [0, 8], [-1, 9], [-2, 8], [1, 9]]]],
+    "tlo": [["drzewo", 790, 470, 290, 1, 0.3], ["komin", 110, 500, 240, 0, 0.25], ["kolumny", 320, 400, 160, 1, 0.55], ["luk", 610, 395, 200, 0, 0.6], ["glaz", 45, 660, 190, 0, 0.1], ["kolumny", 860, 700, 220, 0, 0.12], ["krater", 672, 822, 215, 0, 0], ["skorupa", 60, 930, 190, 0, 0], ["kosz", 95, 1235, 165, 0, 0], ["kamienie", 450, 1262, 120, 0, 0.1], ["placek", 800, 1190, 190, 0, 0], ["korzenie", 660, 1270, 170, 1, 0.1], ["zuzel", 850, 960, 170, 0, 0.05]],
+    "postacie": [["piecuch", 452, 640, 340, 0], ["zolw", 160, 800, 215, 1], ["ognik", 450, 925, 165, 0], ["salamandra", 305, 1130, 150, 0]],
+    "swiatlo": [450, 545, 300, "#b8542a", 0.34]
+  }
+}

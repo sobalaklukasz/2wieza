@@ -8,8 +8,9 @@
    PDR.dal = { n: numer krainy (6, 7, 8…), z: ziarno map, rek0: rekord sprzed biegu, kop: zapis skończonej Podróży, po: 1 = mag już padł }. PDR.kr zostaje przy ostatniej krainie, bo od niego zależą siła czarów, tempo wrogów i ceny; jak wygląda plansza, mówi krW().
    Ładuje się po komisja.js, a z innych plików korzysta dopiero w trakcie gry. */
 const KROK_D = 4; // O tyle rośnie mnożnik życia wrogów (TRUD) z każdą krainą po Podróży. Krok jest stały i taki jak średnio w krainach 2-5: szósta zaczyna od 18, na czym skończyła piąta, siódma od 22, ósma od 26…
-const krW = (s = PDR) => !s ? 0 : s.dal ? (s.dal.n - 1) % KRAINY.length : s.kr; // która kraina jest teraz na planszy: kafle, drzewa, muzyka, kruki
-const wlasnaMapa = s => s ? s.egz ? Egz.mapa(s) : Dalej.mapa(s) : null; // mapa spoza krainy.js: Egzaminu albo grania dalej; null w zwykłej Podróży
+const krW = (s = PDR) => !s ? 0 : s.nk ? Nk.nr(s.nk.id) : s.dal ? (s.dal.n - 1) % KRAINY.length : s.kr; // która kraina jest teraz na planszy: kafle, drzewa, muzyka, kruki
+const wlasnaMapa = s => s ? s.nk ? Nk.mapa(s) : s.egz ? Egz.mapa(s) : Dalej.mapa(s) : null; // mapa spoza krainy.js: nowej krainy (nowekr.js), Egzaminu albo grania dalej; null w zwykłej Podróży
+const krN = nr => KRAINY[nr] || Nk.kraina(nr); // kraina o tym numerze; nowe krainy mają numery od 100
 
 const Dalej = (() => {
   const ZYCIE_F = 320, MONET_A = 30, MONET_B = 60, NAJW = 8; // życie jednej fali (przed mnożnikiem) i monety za arenę i bossa, tyle co średnio w piątej krainie; ilu wrogów może być w fali

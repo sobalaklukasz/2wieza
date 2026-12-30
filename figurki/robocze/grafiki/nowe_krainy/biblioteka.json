@@ -1,0 +1,64 @@
+{
+  "id": "biblioteka",
+  "nazwa": "Zaczarowana biblioteka",
+  "klucz": "#00FF00",
+  "potwory": {
+    "rzedy": [["ksiega", "kalamarz"], ["ptak", "mol"]],
+    "boss": "mol",
+    "skala": 0.565,
+    "skale": { "ksiega": 1.07, "kalamarz": 1.12, "ptak": 1.04 },
+    "br_boss": 195,
+    "pekniecia": {
+      "ksiega": { "spod": "utopiec", "cialo": [["troll_l", 0.12, 0.47, 0.15, 0], ["nagrobek", 0.56, 0.645, 0.28, 0, [0.728, 0.655]]] },
+      "kalamarz": { "spod": "zbroja", "cialo": [["utopiec", 0.58, 0.63, 0.15, 0], ["troll_p", 0.09, 0.62, 0.1, 10]] },
+      "ptak": { "spod": "nagrobek", "cialo": [["gargulec_b", 0.62, 0.48, 0.2, 0], ["troll", 0.45, 0.2, 0.2, 20]] },
+      "mol": { "spod": "kroltroli", "cialo": [["gargulec", 0.13, 0.6, 0.13, 20], ["utopiec", 0.86, 0.5, 0.13, 0], ["troll", 0.52, 0.76, 0.2, 0]] }
+    },
+    "pokonany": {
+      "czysta_szmatka": 1,
+      "oczy": [[0.415, 0.166, 0.495, 0.215], [0.528, 0.166, 0.608, 0.215]],
+      "powieka": 0.85,
+      "przechyl": 5,
+      "osiad": 0.9,
+      "dodatki": [["plaster", 0.53, 0.2, 0.08, -8], ["szmatka", 0.8, 0.3, 0.2, 0]]
+    }
+  },
+  "rzeczy": {
+    "rzedy": [["regal", "drabina", "wieza", "lampa"], ["globus", "fotel", "stos", "kufer"], ["tom", "zwoje", "swieca", "pioro"]],
+    "szer": { "regal": 164, "drabina": 142, "wieza": 128, "lampa": 100, "globus": 122, "fotel": 130, "stos": 134, "kufer": 118, "tom": 80, "zwoje": 82, "swieca": 66, "pioro": 88 },
+    "ciemniej": 0.16,
+    "ciemniej_co": { "zwoje": 0.42, "swieca": 0.34, "stos": 0.26, "globus": 0.2 }
+  },
+  "brama": {
+    "b1": [["stos", 0.24, 0.42, 66, 0], ["tom", 0.42, 0.56, 52, 0], ["stos", 0.56, 0.78, 66, 1], ["zwoje", 0.7, 0.88, 50, 0], ["tom", 0.82, 0.99, 48, 1]],
+    "b2": [["tom", 0.19, 0.38, 50, 0], ["stos", 0.36, 0.58, 66, 1], ["zwoje", 0.55, 0.72, 52, 1], ["stos", 0.7, 0.9, 66, 0], ["tom", 0.85, 0.99, 42, 1]],
+    "b3": [["stos", 0.21, 0.93, 60, 0], ["tom", 0.4, 0.9, 52, 0], ["stos", 0.58, 0.97, 62, 1], ["zwoje", 0.75, 0.9, 50, 1], ["tom", 0.87, 0.98, 42, 1]]
+  },
+  "bruk": { "z": "cmentarz", "kolor": "#5c4e74", "moc": 0.9, "jasnosc": 68 },
+  "ziemia": {
+    "na_jednostke": 1.5,
+    "ziemia": { "jasnosc": 32, "kontrast": 1.05, "odcien": [0.98, 0.9, 1.38], "bok": 640 },
+    "podloga": { "jasnosc": 50, "kontrast": 1.05, "wyrownaj": 0.85, "odcien": [0.94, 0.93, 1.44], "bok": 640 }
+  },
+  "mechanika": {
+    "rzedy": [["ks_wir", "ks_spi", "ks_zam"], ["ksiega_zam", "strzala", "kartka"], ["kaluza", "kropla"]],
+    "szer": { "ks_wir": 140, "ks_spi": 140, "ks_zam": 105, "strzala": 80, "kartka": 34, "kaluza": 130, "kropla": 42 },
+    "stany": { "ksiega_zam": { "z": "ksiega", "spod": "utopiec", "cialo": [["troll_l", 0.12, 0.47, 0.15, 0], ["nagrobek", 0.5, 0.655, 0.28, 0, [0.73, 0.652]]] } },
+    "obwodka": ["kropla", "kartka"],
+    "przemaluj": { "kropla": [{ "na": "#3f6fb0", "moc": 0.8, "jasniej": 1.5 }] },
+    "plasko": ["kaluza"],
+    "jednakowe": [["ks_wir", "ks_spi"]],
+    "wir": { "wir": { "z": "ks_wir", "bez": "ks_spi", "srodek": [0.529, 0.395], "r": [0.36, 0.36], "szer": 100 } },
+    "katy": { "wir": [0, 50, 100] }
+  },
+  "rogi": { "kolor": "#3d3a55", "moc": 0.28, "jasnosc": 50, "rozmycie": 1.1, "pg": [0, 0.16, 1, 1], "pd": [0.25, 0, 1, 0.88] },
+  "ladowanie": {
+    "niebo": "#0b0b24",
+    "horyzont": 330,
+    "jasniej": 1.7,
+    "droga": [[450, 500, [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [-2, 4], [-1, 5], [0, 6], [0, 8], [-1, 9], [-2, 8], [1, 9]]]],
+    "tlo": [["regal", 130, 480, 290, 0, 0.25], ["drabina", 790, 470, 250, 1, 0.3], ["wieza", 335, 390, 130, 1, 0.55], ["lampa", 610, 400, 120, 1, 0.6], ["fotel", 60, 660, 200, 0, 0.1], ["globus", 850, 690, 200, 0, 0.12], ["ks_wir", 690, 850, 260, 0, 0], ["stos", 60, 930, 210, 0, 0], ["lampa", 80, 1245, 150, 1, 0], ["tom", 450, 1262, 130, 0, 0.1], ["kufer", 800, 1190, 190, 0, 0], ["pioro", 650, 1275, 150, 0, 0.1]],
+    "postacie": [["mol", 452, 640, 350, 0], ["kalamarz", 160, 800, 200, 0], ["ksiega", 450, 925, 150, 0], ["ptak", 305, 1130, 185, 0]],
+    "swiatlo": [450, 545, 300, "#4a5a9a", 0.34]
+  }
+}

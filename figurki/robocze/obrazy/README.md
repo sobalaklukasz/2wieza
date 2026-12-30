@@ -59,6 +59,12 @@ Krajobraz: drzewa, skały, nagrobki, ziemia i ozdoby aren.
 - Nieużyte: 080_wieza, 097_kaluze, 100_lampy_i_swiatla
 - W grze: 032_bagno_drzewa, 033_bagno_drobiazgi, 034_jaskinia_skaly, 035_jaskinia_drobiazgi, 036_cmentarz_duze, 037_cmentarz_drobiazgi, 038_swiatynia_duze, 039_swiatynia_drobiazgi, 453_galezie_bagno, 454_galezie_jaskinia, 455_galezie_cmentarz, 456_galezie_swiatynia, 630_las_ziemia, 633_las_grzyby, 634_las_latarnia, 635_las_pien, 636_las_staw, 637_las_krag_grzybow, 638_las_dziupla, 639_las_kamienie, 640_las_tron
 
+## `nowe_krainy/`
+
+Cztery namalowane arkusze każdej nowej krainy z trybu testowego: `<id>_potwory`, `<id>_rzeczy`, `<id>_ziemia`, `<id>_mechanika`. Grafiki w `g/<id>/` robi z nich `../grafiki/nowa_kraina.py` (opis: `../grafiki/NOWE_KRAINY_MALOWANIE.md`).
+
+- W grze: kopalnia
+
 ## `efekty/`
 
 Czary, wybuchy i znaki ataków.

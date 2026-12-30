@@ -128,7 +128,7 @@ const Woda = (() => {
   }
   function przygotuj(nr) { // zaraz po podmianie obrazków krainy; poza bagnem sprząta po sobie
     if (nr !== 1) { for (const k of Object.keys(I)) if (/^o_/.test(k)) delete I[k]; sw = null; wo.czysc(); return; } tablice(); for (const n in SRO) delete SRO[n];
-    for (const n of new Set([...ROSNIE, LATARNIA].flatMap(q => q.n))) if (I['l_' + n]) { I['o_' + n] ||= lustro(n); for (let gl = 1; gl <= GLAB; gl++) { const c = I['l_' + n + '_' + gl]; if (c !== I['l_' + n] && !c.mokry) { zmocz(n, gl); c.mokry = 1; } } } I.o_cien ||= kolo(32, [[0, '#02070ce0'], [.6, '#02070c80'], [1, '#02070c00']]);
+    for (const n of new Set([...ROSNIE, LATARNIA].flatMap(q => q.n))) if (I['l_' + n]) { I['o_' + n] ||= lustro(n); const c = I['l_' + n + '_1']; if (c !== I['l_' + n] && !c.mokry) { zmocz(n, 1); c.mokry = 1; } } I.o_cien ||= kolo(32, [[0, '#02070ce0'], [.6, '#02070c80'], [1, '#02070c00']]);
   }
 
   /* ---------- co gdzie stoi: każda rzecz osobno, w całości i w wyznaczonej odległości od brzegu ---------- */
@@ -142,5 +142,5 @@ const Woda = (() => {
         const b = { a: x - w * .46, b: x + w * .46, c: y - h * .94, d: y + 8 }; if (st.some(o => b.a < o.b + 5 && b.b > o.a - 5 && b.c < o.d + 5 && b.d > o.c - 5)) continue; st.push(b); k.oz.push({ n, z: w < 60 ? KRZ : DRZ, w, h, x, y, l, woda: q.s[1] > 0 ? 1 : 0 }); break; } }
     const W = spis(mapa); for (const q of W.kol[0].l.slice(0, 12)) daj(W, q, 0, -9); // brzeg przy samym wejściu jest gotowy od początku
   }
-  return { jest, tu, pliki, przygotuj, sadz, tik, tlo, odbicia, brzeg, znak, wys, _: { spis, kawalek, daj, ostatnia, ROSNIE }, silnik: { brzegi, spis, wys, tablice, sz, los1, gl_, plotno, kolo, odlK, odlL, naPunkt, T, B, DR: () => DR } }; // silnik: z tego korzysta lod.js
+  return { gaszcz: [[['d1', 178], ['d6', 148], ['d2', 158]], [], [['s5', 66], ['s1', 46], ['s2', 46]]], jest, tu, pliki, przygotuj, sadz, tik, tlo, odbicia, brzeg, znak, wys, _: { spis, kawalek, daj, ostatnia, ROSNIE }, silnik: { brzegi, spis, wys, tablice, sz, los1, gl_, plotno, kolo, odlK, odlL, naPunkt, T, B, DR: () => DR } }; // silnik: z tego korzysta lod.js
 })();

@@ -1,0 +1,57 @@
+{
+  "id": "kopalnia",
+  "nazwa": "Stara kopalnia",
+  "klucz": "#00FF00",
+  "potwory": {
+    "rzedy": [["brylka", "kilof"], ["dynamit", "wiertlo"]],
+    "boss": "wiertlo",
+    "skala": 0.565,
+    "br_boss": 195,
+    "pekniecia": {
+      "brylka": { "spod": "utopiec", "cialo": [["nagrobek", 0.3, 0.2, 0.42, 0], ["utopiec", 0.63, 0.62, 0.24, 0]] },
+      "kilof": { "spod": "zbroja", "cialo": [["troll", 0.24, 0.13, 0.2, -30], ["troll_p", 0.5, 0.67, 0.07, 10]] },
+      "dynamit": { "spod": "nagrobek", "cialo": [["gargulec_b", 0.68, 0.215, 0.24, 0], ["zbroja", 0.42, 0.72, 0.32, 0]] },
+      "wiertlo": { "spod": "kroltroli", "cialo": [["gargulec", 0.2, 0.42, 0.2, 0], ["utopiec", 0.62, 0.68, 0.16, 0], ["troll", 0.6, 0.2, 0.18, 10]] }
+    },
+    "pokonany": {
+      "oczy": [[0.41, 0.3, 0.55, 0.38], [0.6, 0.3, 0.74, 0.38]],
+      "przechyl": 5,
+      "osiad": 0.9, "czysta_szmatka": 1,
+      "dodatki": [["plaster", 0.525, 0.262, 0.085, -8], ["szmatka", 0.782, 0.3, 0.225, 0]]
+    }
+  },
+  "rzeczy": {
+    "rzedy": [["wyciag", "stemple", "korzen", "skala"], ["beczki", "lampa", "ruda", "skrzynia"], ["krysztaly", "galezie", "podklady", "kolo"]],
+    "szer": { "wyciag": 168, "stemple": 160, "korzen": 190, "skala": 132, "beczki": 138, "lampa": 98, "ruda": 128, "skrzynia": 114, "krysztaly": 88, "galezie": 124, "podklady": 122, "kolo": 92 },
+    "ciemniej": 0.16,
+    "zgas": { "lampa": 0.5 }
+  },
+  "brama": {
+    "b1": [["ruda", 0.23, 0.42, 60, 0], ["podklady", 0.37, 0.6, 74, 0], ["ruda", 0.56, 0.79, 66, 1], ["kolo", 0.71, 0.9, 50, 0], ["ruda", 0.8, 0.99, 52, 0]],
+    "b2": [["krysztaly", 0.2, 0.4, 52, 0], ["ruda", 0.34, 0.58, 66, 1], ["podklady", 0.55, 0.75, 74, 1], ["ruda", 0.7, 0.9, 62, 0], ["krysztaly", 0.85, 0.99, 38, 1]],
+    "b3": [["ruda", 0.2, 0.95, 58, 0], ["podklady", 0.4, 0.86, 80, 0], ["ruda", 0.6, 0.97, 58, 1], ["podklady", 0.74, 0.84, 72, 1], ["krysztaly", 0.86, 0.97, 40, 0]]
+  },
+  "bruk": { "z": "cmentarz", "kolor": "#6a625c", "moc": 0.85, "jasnosc": 74 },
+  "ziemia": {
+    "na_jednostke": 1.5,
+    "ziemia": { "jasnosc": 36, "kontrast": 1.1, "bok": 640 },
+    "podloga": { "jasnosc": 57, "kontrast": 1.15, "bok": 640 }
+  },
+  "mechanika": {
+    "rzedy": [["wozek_b", "wozek_s", "wozek_w"], ["tunel", "opor", "latarnia", "dziura"], ["tor"]],
+    "szer": { "wozek_b": 118, "wozek_s": 107, "wozek_w": 128, "tunel": 140, "opor": 100, "latarnia": 36, "dziura": 124, "tor": 402 },
+    "tor": { "tor": { "powt": 8, "bierz": 4 } },
+    "ciemniej": { "tor": 0.3, "tunel": 0.12, "opor": 0.12, "dziura": 0.12 }
+  },
+  "rogi": { "kolor": "#3d3a55", "moc": 0.28, "jasnosc": 50, "rozmycie": 1.1, "pg": [0, 0.16, 1, 1], "pd": [0, 0, 0.86, 0.8] },
+  "ladowanie": {
+    "niebo": "#0b0b24",
+    "horyzont": 330,
+    "jasniej": 1.7,
+    "droga": [[450, 500, [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [-2, 4], [-1, 5], [0, 6], [0, 8], [-1, 9], [-2, 8], [1, 9]]]],
+    "tory": [[650, 775, 980, 925, 112]],
+    "tlo": [["korzen", 790, 470, 300, 1, 0.3], ["wyciag", 120, 500, 300, 0, 0.25], ["skala", 330, 400, 150, 1, 0.55], ["stemple", 610, 395, 170, 0, 0.6], ["ruda", 45, 660, 190, 0, 0.1], ["skala", 860, 700, 200, 0, 0.12], ["tunel", 655, 822, 205, 0, 0], ["beczki", 60, 930, 190, 0, 0], ["lampa", 95, 1235, 165, 0, 0], ["krysztaly", 450, 1262, 120, 0, 0.1], ["podklady", 800, 1190, 190, 0, 0], ["galezie", 660, 1270, 170, 1, 0.1]],
+    "postacie": [["wiertlo", 452, 640, 330, 0], ["kilof", 252, 850, 200, 0], ["brylka", 505, 950, 175, 0], ["dynamit", 305, 1130, 130, 0], ["wozek_s", 842, 905, 150, 0]],
+    "swiatlo": [450, 545, 300, "#c98a3a", 0.34]
+  }
+}

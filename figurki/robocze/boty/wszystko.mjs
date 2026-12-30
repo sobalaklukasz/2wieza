@@ -15,6 +15,7 @@ const L = [ // dobrze: co musi być w wyniku; najdłuższe na początku, żeby n
   ...magowie.map(m => foto('egzamin_' + m, 'caly_egzamin.mjs', {KTO: m, LIM: 120}, /"(limit|ok)":1/)), ...['pl', 'en'].map(j => foto('ekrany_' + j, 'ekrany.mjs', {JEZYK: j}, /WSZYSTKO DOBRZE/)), foto('smierc_podroz', 'smierc.mjs', {CO: 'podroz', SEED: 12}, /WSZYSTKO DOBRZE/), foto('smierc_egzamin', 'smierc.mjs', {CO: 'egzamin'}, /WSZYSTKO DOBRZE/), ...['kupcy', 'comba', 'moce', 'dotyk'].map(n => foto(n, n + '.mjs', {}, /WSZYSTKO DOBRZE/)),
   foto('stol', 'stol.mjs', {}, /WSZYSTKO DOBRZE/),
   foto('drobne_egz', 'drobne_egz.mjs', {}, /DROBNE DOBRZE/),
+  ...['probna', ...fs.readdirSync(path.join(K, 'figurki')).filter(q => /^nk_\w+\.js$/.test(q)).map(q => q.slice(3, -3))].map(k => foto('nk_' + k, 'nowe_krainy.mjs', {KTORA: k}, /NOWE KRAINY DOBRZE/, 600)), // tryb testowy „Nowe krainy”: każda kraina od stołu do bossa, a stare tryby bez zmian
   foto('menu', 'menu.mjs', {}, /WSZYSTKO DOBRZE/), foto('nowi', 'nowi.mjs', {}, /WSZYSTKO DOBRZE/), {n: 'wczytanie', a: [f('wczytanie.mjs'), K, path.join(CEL, 'wczytanie_')], env: {}, dobrze: /WCZYTANIE DOBRZE/, czas: 400},
   {n: 'reguly', a: [f('reguly.mjs')], env: {}, dobrze: /REGUŁY DOBRZE/, czas: 30},
   ...fs.readdirSync(path.join(K, 'figurki')).filter(q => q.endsWith('.js')).map(q => ({n: 'pisownia ' + q, a: ['--check', path.join(K, 'figurki', q)], env: {}, dobrze: /^/, czas: 30, cicho: 1}))].filter(t => WZ.test(t.n));

@@ -1,0 +1,67 @@
+{
+  "id": "cyrk",
+  "nazwa": "Nocny cyrk",
+  "klucz": "#00FF00",
+  "bez_zieleni": "brzeg",
+  "potwory": {
+    "rzedy": [["pudelko", "foka"], ["balonik", "dyrektor"]],
+    "boss": "dyrektor",
+    "skala": 0.565,
+    "br_boss": 195,
+    "pekniecia": {
+      "pudelko": { "spod": "zbroja", "cialo": [["gargulec_b", 0.3, 0.56, 0.24, 0], ["zbroja", 0.45, 0.1, 0.24, 0]] },
+      "foka": { "spod": "utopiec", "cialo": [["gargulec", 0.56, 0.69, 0.15, 20], ["troll_p", 0.16, 0.6, 0.09, 0]] },
+      "balonik": { "spod": "nagrobek", "cialo": [["gargulec_b", 0.24, 0.43, 0.3, 0], ["troll", 0.76, 0.08, 0.26, 20]] },
+      "dyrektor": { "spod": "krolzab", "cialo": [["gargulec", 0.56, 0.7, 0.16, 0], ["utopiec", 0.12, 0.44, 0.14, 0], ["troll", 0.86, 0.62, 0.14, 0]] }
+    },
+    "pokonany": {
+      "czysta_szmatka": 1,
+      "oczy": [[0.452, 0.212, 0.536, 0.248], [0.592, 0.217, 0.662, 0.248]],
+      "powieka": 0.5,
+      "przechyl": 5,
+      "osiad": 0.9,
+      "dodatki": [["plaster", 0.385, 0.272, 0.09, -8], ["szmatka", 0.708, 0.2, 0.19, 0]]
+    }
+  },
+  "rzeczy": {
+    "rzedy": [["maszt", "konik", "budka", "obrecz_st"], ["beben", "klatka", "maczugi", "podest"], ["pilka_st", "but", "lina", "gwiazda"]],
+    "szer": { "maszt": 190, "konik": 150, "budka": 124, "obrecz_st": 136, "beben": 118, "klatka": 164, "maczugi": 116, "podest": 122, "pilka_st": 88, "but": 80, "lina": 96, "gwiazda": 82 },
+    "kolor": "#4a463f",
+    "moc": 0.3,
+    "ciemniej": 0.27,
+    "zgas": { "gwiazda": 0.3 }
+  },
+  "brama": {
+    "b1": [["lina", 0.22, 0.42, 58, 0], ["maczugi", 0.37, 0.6, 74, 0], ["lina", 0.57, 0.79, 60, 1], ["pilka_st", 0.7, 0.92, 54, 0], ["gwiazda", 0.84, 0.99, 42, 0]],
+    "b2": [["pilka_st", 0.2, 0.4, 52, 1], ["lina", 0.34, 0.58, 60, 1], ["maczugi", 0.55, 0.76, 74, 1], ["lina", 0.72, 0.9, 56, 0], ["gwiazda", 0.86, 0.99, 38, 1]],
+    "b3": [["lina", 0.2, 0.95, 56, 0], ["maczugi", 0.4, 0.88, 80, 0], ["pilka_st", 0.58, 0.97, 56, 1], ["lina", 0.75, 0.86, 62, 1], ["gwiazda", 0.88, 0.97, 38, 0]]
+  },
+  "bruk": { "z": "cmentarz", "kolor": "#665a4e", "moc": 0.85, "jasnosc": 74 },
+  "ziemia": {
+    "na_jednostke": 1.5,
+    "ziemia": { "jasnosc": 31, "kontrast": 0.9, "jasne": 0.75, "odcien": [1.16, 0.84, 1.2], "bok": 640 },
+    "podloga": { "jasnosc": 51, "kontrast": 0.95, "odcien": [1.17, 0.84, 1.18], "bok": 640 }
+  },
+  "mechanika": {
+    "rogi_luz": 12,
+    "rzedy": [["pudelko_otw", "karuzela"], ["obrecz", "pilka", "strzep1", "strzep2", "dzwonek"], ["bicz"]],
+    "szer": { "karuzela": 270, "obrecz": 74, "pilka": 38, "strzep1": 34, "strzep2": 36, "dzwonek": 27, "bicz": 300 },
+    "tarcza": { "karuzela": { "jasnosc": 62, "kliny": 0.5, "nasycenie": 0.72, "kontrast": 0.8 } },
+    "stany": { "pudelko_otw": { "z": "pudelko", "spod": "zbroja", "cialo": [["gargulec_b", 0.28, 0.73, 0.24, 0]] } },
+    "obwodka": ["pilka"],
+    "przemaluj": { "bicz": [{ "barwa": [34, 200], "x0": 0.93, "na": "#5a4030", "moc": 1 }] },
+    "plasko": ["karuzela", "bicz"],
+    "ciemniej": { "obrecz": 0.1, "pilka": 0.08, "strzep1": 0.05, "strzep2": 0.05, "bicz": 0.05 }
+  },
+  "rogi": { "kolor": "#3d3a55", "moc": 0.34, "jasnosc": 46, "rozmycie": 1.1, "pg": [0, 0.1, 0.9, 1], "pd": [0.13, 0.15, 1, 1] },
+  "ladowanie": {
+    "niebo": "#0b0b24",
+    "horyzont": 330,
+    "jasniej": 1.7,
+    "droga": [[450, 500, [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [-2, 4], [-1, 5], [0, 6], [0, 8], [-1, 9], [-2, 8], [1, 9]]]],
+    "plaskie": [["karuzela", 745, 860, 330, 12, 1.5]],
+    "tlo": [["maszt", 790, 480, 300, 1, 0.3], ["klatka", 125, 495, 235, 0, 0.3], ["budka", 330, 400, 130, 1, 0.55], ["obrecz_st", 610, 400, 140, 0, 0.6], ["beben", 65, 680, 165, 1, 0.1], ["podest", 855, 700, 160, 0, 0.12], ["maczugi", 85, 945, 175, 1, 0], ["obrecz", 95, 1235, 150, 0, 0], ["pilka_st", 450, 1262, 130, 0, 0.1], ["gwiazda", 805, 1180, 130, 0, 0], ["lina", 660, 1270, 150, 1, 0.1]],
+    "postacie": [["dyrektor", 452, 640, 330, 0], ["foka", 160, 800, 180, 0], ["pudelko_otw", 450, 925, 170, 0], ["balonik", 305, 1130, 130, 0], ["konik", 745, 885, 150, 0]],
+    "swiatlo": [450, 545, 300, "#c98a3a", 0.34]
+  }
+}

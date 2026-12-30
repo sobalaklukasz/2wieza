@@ -17,6 +17,7 @@ const Wyglad = (() => {
 
   /* ---------- światło: najjaśniej jest tam, gdzie stoi mag ---------- */
   const ZIEMIA = ['#c4ccda', '#f0f0f0', '#cad7e8', '#eeeef3', '#dedae0'], SCIANY = [[0, .2, .42, .64, .82], [0, .1, .37, .62, .8], [0, .24, .45, .66, .82]], CIEN = [[.2, .62], [.18, .6], [.1, .48], [.18, .6], [.18, .6]]; /* v235: autor „za mocno to poszło, szczególnie w zimowej krainie”, więc przyciemnienie jest o połowę słabsze; CIEN: w połowie drogi i na brzegu ekranu */ // kolejno krainy; ściany tylko tam, gdzie były za jasne
+  const kraj = (nr, { ziemia, cien } = {}) => { ZIEMIA[nr] = ziemia; CIEN[nr] = cien; }; // barwy nowej krainy (nowekr.js)
   const sciany = nr => SCIANY[nr] && { rzeczy: SCIANY[nr], ziemia: [0, .05, .43, .68, .86] }, mag = () => Duo.ja || S.mag;
   function mrok(k) { const m = !k.mur && !k.wy && ZIEMIA[zestaw]; if (!m) return; g.globalCompositeOperation = 'multiply'; g.fillStyle = m; g.fill(HEKS); g.globalCompositeOperation = 'source-over'; }
   function podMagiem() { const m = mag(); if (!m || m.pada) return; g.save(); g.globalCompositeOperation = 'lighter'; blaskP(m.x, m.y, 150, '#ffd9a0', .2); g.restore(); }
@@ -36,5 +37,5 @@ const Wyglad = (() => {
   /* ---------- taca na kości: rama i aksamit półki, tylko bez przegródek ---------- */
   let tac = null; function taca() { if (tac) return tac; const i = laz('sk_polka'); if (!i) return null; const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); for (const y of [178, 318]) k.drawImage(i, 62, 100, 636, 60, 62, y, 636, 60); return tac = c; }
 
-  return { wybuch, zar, swieci, sciany, mrok, podMagiem, swiatlo, moneta, taca };
+  return { wybuch, zar, swieci, kraj, sciany, mrok, podMagiem, swiatlo, moneta, taca };
 })();

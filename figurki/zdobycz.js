@@ -4,7 +4,7 @@
    Miejsce ma wtedy stan „zdobycz”: walki już nie ma, zegar Egzaminu stoi, a zapis jeszcze nie liczy tej areny. p.zdob: 1 = kości leżą, 2 = wziął już tyle, ile może (Kosci.ile: w Podróży dwie, potem trzy, w Egzaminie jedną).
    S.zdob = { p, l: [kości na ziemi] }, S.kubek = kubek, który na chwilę wyskakuje w rogu z wziętą kością. */
 const Zdobycz = (() => {
-  const BOK = 62, BOK_ZL = 70, WZIAC = 54, STANAL = 96, BLISKO = 132, { SA, RR } = Kostka, o1 = t => max(0, min(1, t)), wsp = t => { t = o1(t); return t * t * (3 - 2 * t); }; // bok kości (na telefonie ok. 50 px); jak blisko mag ją bierze i od kiedy ona go widzi
+  const BOK = 62, BOK_ZL = 70, WZIAC = 54, STANAL = 96, BLISKO = 132, ODSKOK = 118, SKOK = .52, { SA, RR } = Kostka, o1 = t => max(0, min(1, t)), wsp = t => { t = o1(t); return t * t * (3 - 2 * t); }; // bok kości (na telefonie ok. 50 px); jak blisko mag ją bierze i od kiedy ona go widzi; ODSKOK: kość, która zatrzymała się bliżej maga, odskakuje dalej, bo inaczej wziąłby ją, zanim obejrzy resztę (autor, 2026-12-30: „niech kostki nagrody nie padają na maga”)
   const ROZPISKA = true; // sześć ścianek wypisanych pod kością: autor je wyłączył, a potem kazał przywrócić (2026-12-30: „na kościach nagrody też powinny się pojawiać możliwe żywioły”)
   const PW = 77, PH = 50, LOT = .6, STOI = 2.1; // ścianki pod kością; ile leci do kubka i jak długo widać kubek
 
@@ -23,22 +23,22 @@ const Zdobycz = (() => {
   }
 
   /* ---------- gdzie kości mają leżeć: na wolnej ziemi, na oczach gracza, nie pod magiem, nie pod interfejsem i nie na sobie ---------- */
-  function miejsca(p, n, mowi) { // mowi: szop zaraz się odezwie i jego dymek zasłoni kawałek areny
+  function miejsca(p, n, mowi, zaj = []) { // mowi: szop zaraz się odezwie i jego dymek zasłoni kawałek areny; zaj: miejsca kości, które już leżą
     const m = S.mag, z = S.szop.skacze || S.szop, { w, h, s } = wid, [kx, ky] = okoWalki(p, m), tx = w / 2 - kx, ty = h / 2 + 26 - ky, gora = ($('zycie').getBoundingClientRect().bottom || 69) / s + 8, gal = 162 / s, zasl = [];
-    for (const k of S.kafle.values()) { const l = k.oz ? [...k.oz] : []; if (k.brama && k.brama.zamk) l.push({ x: k.brama.x, y: k.brama.y, w: k.brama.w, h: k.brama.h }); for (const q of l) if (abs(q.x - m.x) < w && abs(q.y - m.y) < h) { const i = q.h ? 0 : I['l_' + q.n], H = q.h || q.w * i.height / i.width; zasl.push([q.x - q.w * .4, q.x + q.w * .4, q.y + 8 - H * .9, q.y - 6]); } } // drzewa i krzaki rysują się przed wszystkim, co leży wyżej na ekranie
+    for (const k of S.kafle.values()) { const l = k.oz ? k.oz.filter(q => !q.da) : []; if (k.brama && k.brama.zamk) l.push({ x: k.brama.x, y: k.brama.y, w: k.brama.w, h: k.brama.h }); for (const q of l) if (abs(q.x - m.x) < w && abs(q.y - m.y) < h) { const i = q.h ? 0 : I['l_' + q.n], H = q.h || q.w * i.height / i.width; zasl.push([q.x - q.w * .4, q.x + q.w * .4, q.y + 8 - H * .9, q.y - 6]); } } // drzewa i krzaki rysują się przed wszystkim, co leży wyżej na ekranie
     const zakryte = (x0, x1, y0, y1, y) => zasl.some(q => q[3] > y && q[0] < x1 && q[1] > x0 && q[2] < y1 && q[3] > y0), dymek = mowi || S.napisy.some(q => q.f === S.szop);
     const widac = (x, y) => { const X = x + tx, Y = y + ty; return X > 56 && X < w - 56 && Y - 88 > gora && Y + 92 < h - 62 && !(X + 44 > w - gal && Y + 92 > h - gal); };
     const dobre = (x, y, st) => { // st: 0 wszystko ma być idealnie, dalej coraz mniej wymagań
-      if (!wPolanie(p, { x, y }) || odl(m, { x, y }) < [104, 98, 92, 78, 70][st] || !wolno(x, y, 20) || st < 4 && ![[-36, 0], [36, 0], [0, -22], [0, 24]].every(([a, b]) => wolno(x + a * (st < 3 ? 1 : .7), y + b, st < 3 ? 8 : 4))) return false;
+      if (!wPolanie(p, { x, y }) || odl(m, { x, y }) < [156, 144, 132, 114, 92][st] || !wolno(x, y, 20) || st < 4 && ![[-36, 0], [36, 0], [0, -22], [0, 24]].every(([a, b]) => wolno(x + a * (st < 3 ? 1 : .7), y + b, st < 3 ? 8 : 4))) return false;
       if (!widac(x, y) || st < 2 && abs(x - m.x) < 88 && y > m.y - 212 && y < m.y + 98 || st < 4 && zakryte(x - 42, x + 42, y - 84, y + 34, y)) return false; return st > 0 || [[-34, 48], [34, 48], [-34, 86], [34, 86]].every(([a, b]) => wolno(x + a, y + b, 4)) && !zakryte(x - 40, x + 40, y + 34, y + 90, y);
     };
     const osobno = (a, b, st) => { const x = abs(a.x - b.x), y = abs(a.y - b.y); return st < 1 ? x >= 112 || y >= 186 : st < 2 ? x >= 96 || y >= 180 : st < 3 ? x >= 90 || y >= 118 : x >= 84 || y >= 101; };
-    const koszt = q => { const x = q.x - m.x, y = q.y - m.y; return abs(hypot(x, y) - 165) * .45 + (y > 0 ? 16 + y * .08 : 0) /* na dole ekranu bywa kciuk */ + (dymek && abs(q.x - max(kx - w / 2 + 194, min(kx + w / 2 - 194, z.x))) < 232 && q.y - 84 < z.y - 52 && q.y + 90 > z.y - 142 ? 220 : 0) + (odl(q, z) < 62 ? 14 : 0) + (S.kaluze.some(o => hypot(o.x - q.x, (o.y - q.y) * FL) < o.r + 26) ? 24 : 0); };
+    const koszt = q => { const x = q.x - m.x, y = q.y - m.y; return abs(hypot(x, y) - 196) * .45 + (y > 0 ? 16 + y * .08 : 0) /* na dole ekranu bywa kciuk */ + (dymek && abs(q.x - max(kx - w / 2 + 194, min(kx + w / 2 - 194, z.x))) < 232 && q.y - 84 < z.y - 52 && q.y + 90 > z.y - 142 ? 220 : 0) + (odl(q, z) < 62 ? 14 : 0) + (S.kaluze.some(o => hypot(o.x - q.x, (o.y - q.y) * FL) < o.r + 26) ? 24 : 0) + (S.nk && !Nk.kosci(q.x, q.y) ? 90 : 0); }; /* w nowej krainie nie na torach ani na portalu */
     for (let st = 0; st < 5; st++) {
       const l = []; for (let i = 0; i < 700 + 500 * st && l.length < 260; i++) { const x = kx + los(-.5, .5) * w, y = ky + los(-.5, .5) * h; if (dobre(x, y, st)) l.push({ x, y }); } for (const q of l) q.k = koszt(q); let naj = null, ile = 1e9;
-      for (let i = 0; i < 50 && l.length >= n; i++) { const t = l.map(q => [q.k + random() * 50, q]).sort((a, b) => a[0] - b[0]), w_ = []; let k = 0; for (const [, q] of t) if (w_.every(o => osobno(o, q, st))) { w_.push(q); k += q.k; if (w_.length === n) break; } if (w_.length === n && k < ile) { ile = k; naj = w_; } } if (naj) return naj;
+      for (let i = 0; i < 50 && l.length >= n; i++) { const t = l.map(q => [q.k + random() * 50, q]).sort((a, b) => a[0] - b[0]), w_ = []; let k = 0; for (const [, q] of t) if (w_.every(o => osobno(o, q, st)) && zaj.every(o => osobno(o, q, st))) { w_.push(q); k += q.k; if (w_.length === n) break; } if (w_.length === n && k < ile) { ile = k; naj = w_; } } if (naj) return naj;
     }
-    const l = []; for (let q = 0; q < 900 && l.length < n; q++) { const [c, j] = p.pola[floor(random() * p.pola.length)], x = hx(c) + los(-50, 50), y = hy(j) + los(-34, 34), r = 60 + q * .5; if (wolno(x, y, 12) && hypot(x - m.x, y - m.y) < 120 + r && odl(m, { x, y }) > 66 && l.every(o => hypot(o.x - x, o.y - y) > 84 - q * .05)) l.push({ x, y }); } while (l.length < n) l.push({ x: p.sr.x + (l.length - (n - 1) / 2) * 90, y: p.sr.y }); return l; // ostatnia deska ratunku: byle na arenie
+    const l = []; for (let q = 0; q < 900 && l.length < n; q++) { const [c, j] = p.pola[floor(random() * p.pola.length)], x = hx(c) + los(-50, 50), y = hy(j) + los(-34, 34), r = 60 + q * .5; if (wolno(x, y, 12) && hypot(x - m.x, y - m.y) < 150 + r && odl(m, { x, y }) > 100 - q * .04 && [...l, ...zaj].every(o => hypot(o.x - x, o.y - y) > 84 - q * .05)) l.push({ x, y }); } while (l.length < n) l.push({ x: p.sr.x + (l.length - (n - 1) / 2) * 90, y: p.sr.y }); return l; // ostatnia deska ratunku: byle na arenie
   }
 
   /* ---------- koniec areny ---------- */
@@ -48,6 +48,10 @@ const Zdobycz = (() => {
     S.zdob = { p, zl, ile, wz: 0, mowi, bez: 0, l: k.map((d, i) => { const G = gdzie[i], s = d.z ? BOK_ZL : BOK, cel = [G.x, G.y - s / 2 * SA], ok = (x, y) => wolno(x, y + s / 2 * SA, 18) && hypot(x - m.x, (y - m.y) * FL) > 74 && gdzie.every(q => q === G || hypot(x - q.x, (y - q.y) * 1.3) > 78);
       return { d, G, cel, s, r: Kostka.plan([G.x + los(-70, 70), G.y - los(70, 130)], cel, s, ok), t: (zl ? -.75 : -.4) - i * .17, un: 0, nad: 0, po: 0, w: 0, hop: 0, x: G.x, y: G.y, H: 0 }; }) }; pamietaj(p); return true;
   }
+  function dalej_(o, p) { // mag stoi tam, gdzie kość ma leżeć: nowe miejsce, dalej od niego; false, gdy lepszego nie ma
+    const Z = S.zdob, G = miejsca(p, 1, Z.mowi && !Z.rzekl, Z.l.filter(q => q !== o && q.zn === undefined).map(q => q.G))[0]; if (odl(G, S.mag) < odl(o.G, S.mag) + 12) return false; o.G = G; o.cel = [G.x, G.y - o.s / 2 * SA]; return true;
+  }
+  const odskok = (o, p) => { if (odl(o.G, S.mag) >= ODSKOK || (o.ods || 0) > 1 || !dalej_(o, p)) return; o.ods = (o.ods || 0) + 1; o.sus = { t: 0, x: o.x, y: o.y, k: o.cel[0] < o.x ? -1 : 1 }; o.kon = o.po = o.pro = o.un = o.nad = 0; dzw('stuk', 1.1); kurz(o.x, o.y + 18, .8); };
   function pamietaj(p) { // walka jest wygrana już teraz: po odświeżeniu strony mag stoi na tej arenie, wrogów nie ma, a na ziemi leżą te same kości (PDR.zd, czyta to gra.js)
     S.zdob.nr0 = PDR.nr; PDR.nr = p.nr; PDR.zd = kluczM(p); zapisz(); // monety, które jeszcze leżą, też są już w zapisie (Zapis.lezy)
   }
@@ -59,15 +63,17 @@ const Zdobycz = (() => {
     const m = S.mag, Z = S.zdob; if (p.fale.length) { GRZ = ['sk_kosci', 'sk_kubek', ...(p.boss ? ['sk_kosci_zl'] : [])]; GRZ.forEach(laz); } if (S.kubek && (S.kubek.t += dt) > STOI + .42) S.kubek = null; if (!Z) return; let cel = null, d0 = 1e9, lezy = 1;
     for (const o of Z.l) {
       if (o.zn !== undefined) { o.zn += dt; continue; } o.t += dt; if (o.t < 0) { lezy = 0; continue; }
-      if (!o.kon) { lezy = 0; const q = Kostka.lot(o, o.d, (st, x, y) => { kurz(x, y + 18, st < 2 ? 1.3 : .7); if (o.d.z && st < 2) { o.bl = 1; wstrzas(10); trzes = max(trzes, 11); dzw('bum'); kurz(x, y + 20, 3.4); krag({ x, y: y + 20 }, 'blysk', 190, { d: .7 }); } }), f = o1(o.t / o.r.t1); Object.assign(o, { x: q.x, y: q.y, R: q.R, H: q.H + (1 - f * f) * (o.d.z ? 520 : 330), kon: q.kon });
-        if (q.kon) { [o.x, o.y] = o.cel; o.H = 0; o.R = Kostka.Rf(o.d.g); o.pro = odl(o.G, m) < WZIAC ? .9 : 0; if (o.d.z) dzw('dar'); } continue; } // kto stał tam, gdzie kość się zatrzymała, ma chwilę, żeby ją obejrzeć
+      if (o.sus) { lezy = 0; const c = o.sus, f = o1((c.t += dt) / SKOK); o.x = c.x + (o.cel[0] - c.x) * f; o.y = c.y + (o.cel[1] - c.y) * f; o.H = 4 * (o.d.z ? 96 : 74) * f * (1 - f); o.R = Kostka.razy(Kostka.przewrot([c.k, 0], (f - 1) * 2 * PI), Kostka.Rf(o.d.g)); if (f < 1) continue; o.sus = null; o.H = 0; o.kon = 1; o.pro = odl(o.G, m) < WZIAC ? .9 : 0; dzw('stuk', .8); kurz(o.x, o.y + 18, 1); continue; } // odskakuje od maga i po drodze robi jeden przewrót
+      if (!o.kon) { lezy = 0; if (!o.ruszyla) { o.ruszyla = 1; if (odl(o.G, m) < 150 && dalej_(o, p)) { const s = o.s, ok = (x, y) => wolno(x, y + s / 2 * SA, 18) && hypot(x - m.x, (y - m.y) * FL) > 74; o.r = Kostka.plan([o.G.x + los(-70, 70), o.G.y - los(70, 130)], o.cel, s, ok); } } /* mag przeszedł już gdzie indziej */ const q = Kostka.lot(o, o.d, (st, x, y) => { kurz(x, y + 18, st < 2 ? 1.3 : .7); if (o.d.z && st < 2) { o.bl = 1; wstrzas(10); trzes = max(trzes, 11); dzw('bum'); kurz(x, y + 20, 3.4); krag({ x, y: y + 20 }, 'blysk', 190, { d: .7 }); } }), f = o1(o.t / o.r.t1); Object.assign(o, { x: q.x, y: q.y, R: q.R, H: q.H + (1 - f * f) * (o.d.z ? 520 : 330), kon: q.kon });
+        if (q.kon) { [o.x, o.y] = o.cel; o.H = 0; o.R = Kostka.Rf(o.d.g); o.pro = odl(o.G, m) < WZIAC ? .9 : 0; if (o.d.z) dzw('dar'); odskok(o, p); } continue; } // kto stał tam, gdzie kość się zatrzymała, ma chwilę, żeby ją obejrzeć
       o.po += dt; o.R = obrot(o); const d = odl(o.G, m); if (d < d0) { d0 = d; cel = o; }
     }
+    if (lezy && !Z.leza) { Z.leza = 1; for (const o of Z.l) if (o.zn === undefined) odskok(o, p); if (Z.l.some(o => o.sus)) lezy = 0; } // wszystkie już leżą: żadna nie zostaje pod magiem
     if (!podK) { podK = 1; cv.addEventListener('pointerdown', dotykK); } for (const o of Z.l) if (o.sk > 0) o.sk -= dt;
     Z.l = Z.l.filter(o => !(o.zn >= .5)); if (p.zdob === 2 || Z.p !== p) { Z.l = Z.l.filter(o => o.zn !== undefined); if (!Z.l.length) S.zdob = null; return; }
     S.nastKruk = max(S.nastKruk ?? 3, 3); /* kruki nie zasłaniają kości */ if (Z.mowi && !Z.rzekl) S.szop.czeka = max(S.szop.czeka, .5); /* zanim się odezwie, nie biega, bo jego dymek nakryłby kości */ Z.bez = lezy && !m.idzie ? Z.bez + dt : 0; if (lezy && !Z.rzekl) Z.rzekl = mow(Z.zl);
     const q = 1 - exp(-11 * dt); for (const o of Z.l) { if (o.zn !== undefined) continue; const b = o === cel && d0 < BLISKO; o.un += (b - o.un) * q; o.nad += ((b && m.y > o.G.y + 8 && abs(m.x - o.G.x) < 96) - o.nad) * q; if (o.bl) o.bl = max(.5, o.bl - dt * .5); o.hop = o === cel && Z.bez > 4 ? abs(sin(min(1, (Z.bez - 4) % 1.5 / .8) * 2 * PI)) * ((Z.bez - 4) % 1.5 < .4 ? 20 : 9) : 0; } // długo stoi: najbliższa kość podskakuje dwa razy, raz wyżej, raz niżej
-    Z.szedl = lezy && (Z.szedl || m.idzie); /* mag, który podszedł i stanął tuż obok, też chce tę kość; w biegu trzeba na nią wejść */ if (cel && (d0 < WZIAC || d0 < STANAL && Z.szedl && Z.bez > .45)) { cel.w += dt; if (cel.w > cel.pro && !m.pada && tryb === 'gra') wez(cel); } else for (const o of Z.l) o.w = o.pro = 0;
+    Z.szedl = lezy && (Z.szedl || m.idzie); /* mag, który podszedł i stanął tuż obok, też chce tę kość; w biegu trzeba na nią wejść */ if (cel && Z.leza && !Z.l.some(o => o.sus) && (d0 < WZIAC || d0 < STANAL && Z.szedl && Z.bez > .45)) { cel.w += dt; if (cel.w > cel.pro && !m.pada && tryb === 'gra') wez(cel); } else for (const o of Z.l) o.w = o.pro = 0;
   }
   let podK = 0;
   function dotykK(e) { // stuknięta kość odpowiada podskokiem, a mag idzie do niej tylko przy sterowaniu „dotknij, by iść”

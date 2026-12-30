@@ -1,0 +1,70 @@
+{
+  "id": "slodycze",
+  "nazwa": "Kraina słodyczy",
+  "klucz": "#00FF00",
+  "potwory": {
+    "rzedy": [["piernik", "zelek"], ["lizak", "tort"]],
+    "boss": "tort",
+    "skala": 0.565,
+    "skale": { "piernik": 1.06 },
+    "br_boss": 195,
+    "pekniecia": {
+      "piernik": { "spod": "zbroja", "cialo": [["utopiec", 0.33, 0.62, 0.26, 0], ["troll_p", 0.72, 0.47, 0.14, 60]] },
+      "zelek": { "spod": "utopiec", "cialo": [["utopiec_l", 0.17, 0.55, 0.26, -20], ["utopiec", 0.68, 0.68, 0.2, 0]] },
+      "lizak": { "spod": "nagrobek", "cialo": [["gargulec_b", 0.24, 0.42, 0.26, 20], ["troll", 0.58, 0.08, 0.3, 0]] },
+      "piernik_l": { "spod": "troll", "cialo": [["utopiec", 0.42, 0.5, 0.2, 0]] },
+      "piernik_p": { "spod": "nagrobek", "cialo": [["utopiec", 0.56, 0.5, 0.2, 90]] },
+      "tort": { "spod": "krolzab", "cialo": [["gargulec", 0.3, 0.75, 0.17, 0], ["utopiec", 0.7, 0.5, 0.13, 0], ["troll", 0.72, 0.11, 0.16, 10]] }
+    },
+    "pokonany": {
+      "czysta_szmatka": 1,
+      "powieka_z": [0.46, 0.6, 0.6, 0.638],
+      "oczy": [[0.402, 0.291, 0.502, 0.355], [0.523, 0.291, 0.627, 0.355]],
+      "przechyl": 4,
+      "osiad": 0.9,
+      "dodatki": [["plaster", 0.7, 0.2, 0.085, -8], ["szmatka", 0.235, 0.21, 0.2, 0]]
+    }
+  },
+  "rzeczy": {
+    "rzedy": [["laska", "wata", "wafle", "lukrecja"], ["czekolada", "sciana", "landrynki", "babeczka"], ["cukierki", "herbatnik", "nugat", "korzen"]],
+    "szer": { "laska": 128, "wata": 190, "wafle": 160, "lukrecja": 122, "czekolada": 136, "sciana": 152, "landrynki": 128, "babeczka": 118, "cukierki": 88, "herbatnik": 84, "nugat": 90, "korzen": 124 },
+    "kolor": "#3a3448",
+    "moc": 0.18,
+    "ciemniej": 0.3,
+    "zgas": { "landrynki": 0.35 }
+  },
+  "brama": {
+    "b1": [["landrynki", 0.23, 0.42, 62, 0], ["nugat", 0.38, 0.6, 58, 0], ["landrynki", 0.56, 0.78, 66, 1], ["herbatnik", 0.71, 0.9, 50, 0], ["landrynki", 0.82, 0.99, 48, 0]],
+    "b2": [["cukierki", 0.2, 0.4, 50, 0], ["landrynki", 0.35, 0.58, 66, 1], ["nugat", 0.55, 0.76, 58, 1], ["landrynki", 0.7, 0.9, 62, 0], ["cukierki", 0.86, 0.99, 38, 1]],
+    "b3": [["landrynki", 0.2, 0.95, 60, 0], ["nugat", 0.4, 0.88, 56, 0], ["landrynki", 0.6, 0.97, 62, 1], ["herbatnik", 0.77, 0.88, 50, 1], ["cukierki", 0.87, 0.97, 38, 0]]
+  },
+  "bruk": { "z": "cmentarz", "kolor": "#6a5648", "moc": 0.85, "jasnosc": 72 },
+  "ziemia": {
+    "na_jednostke": 1.5,
+    "ziemia": { "jasnosc": 34, "kontrast": 1.05, "bok": 640 },
+    "podloga": { "jasnosc": 56, "kontrast": 1.05, "bok": 640 }
+  },
+  "mechanika": {
+    "rzedy": [["trampolina", "trampolina_w", "trampolina_g"], ["piernik_l", "piernik_p", "swieczka", "swieczka_z"], ["landrynka", "syrop"]],
+    "figury": { "piernik_l": 0.627, "piernik_p": 0.627 },
+    "plasko": ["syrop"],
+    "szer": { "trampolina": 118, "trampolina_w": 118, "trampolina_g": 118, "swieczka": 20, "swieczka_z": 20, "landrynka": 34, "syrop": 150 },
+    "obwodka": ["landrynka"],
+    "przemaluj": {
+      "trampolina": [{ "barwa": [280, 20], "nasyc": [0.1, 0.24], "cale_do": 0.3, "luk": [0.5, 0.42, 0.405, 0.275], "zamknij": 7, "na": "#46679a", "moc": 0.88 }, { "barwa": [335, 21], "nasyc": [0.5, 0.64], "luk": [0.5, 0.42, 0.42, 0.31], "na": "#46679a", "moc": 0.9, "jasniej": 0.75 }],
+      "trampolina_w": [{ "barwa": [280, 20], "nasyc": [0.1, 0.24], "cale_do": 0.33, "luk": [0.5, 0.42, 0.405, 0.28], "zamknij": 7, "na": "#46679a", "moc": 0.88 }, { "barwa": [335, 21], "nasyc": [0.5, 0.64], "luk": [0.5, 0.42, 0.47, 0.34], "na": "#46679a", "moc": 0.9, "jasniej": 0.75 }],
+      "trampolina_g": [{ "barwa": [280, 20], "nasyc": [0.1, 0.24], "cale_do": 0.42, "luk": [0.5, 0.548, 0.405, 0.215], "zamknij": 7, "na": "#46679a", "moc": 0.88 }, { "barwa": [335, 21], "nasyc": [0.5, 0.64], "luk": [0.5, 0.548, 0.42, 0.242], "na": "#46679a", "moc": 0.9, "jasniej": 0.75 }]
+    },
+    "ciemniej": { "syrop": 0.25, "trampolina": 0.08, "trampolina_w": 0.08, "trampolina_g": 0.08, "swieczka": 0.08, "swieczka_z": 0.08 }
+  },
+  "rogi": { "kolor": "#3d3450", "moc": 0.3, "jasnosc": 46, "rozmycie": 1.1, "pg": [0, 0.16, 1, 1], "pd": [0, 0, 0.86, 0.8] },
+  "ladowanie": {
+    "niebo": "#0b0b24",
+    "horyzont": 330,
+    "jasniej": 1.6,
+    "droga": [[450, 500, [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [-2, 4], [-1, 5], [0, 6], [0, 8], [-1, 9], [-2, 8], [1, 9]]]],
+    "tlo": [["wata", 790, 480, 310, 1, 0.3], ["laska", 130, 500, 215, 0, 0.25], ["lukrecja", 320, 405, 150, 1, 0.55], ["wafle", 610, 395, 170, 0, 0.6], ["landrynki", 45, 660, 190, 0, 0.1], ["czekolada", 860, 720, 190, 0, 0.12], ["sciana", 690, 850, 220, 0, 0.05], ["babeczka", 60, 950, 190, 0, 0], ["lukrecja", 90, 1240, 175, 1, 0], ["cukierki", 450, 1262, 130, 0, 0.1], ["nugat", 815, 1190, 160, 0, 0], ["korzen", 660, 1275, 180, 1, 0.1]],
+    "postacie": [["tort", 452, 640, 330, 0], ["piernik", 160, 800, 150, 0], ["zelek", 450, 925, 180, 0], ["lizak", 305, 1130, 135, 0], ["trampolina", 596, 1130, 150, 0]],
+    "swiatlo": [450, 545, 300, "#b06a3a", 0.3]
+  }
+}

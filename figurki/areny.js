@@ -32,7 +32,7 @@ const Areny = (() => {
   const nazwa = (n, i) => 'ar_' + n + '_' + i, ma = n => !!(n && I['l_' + nazwa(n, 0)]), los_ = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
   /* ---------- wczytywanie: tylko te wyglądy, które są na tej mapie ---------- */
-  const ktore = nr => [...new Set([...(wlasnaMapa(PDR) || KRAINY[nr].m).map(p => p.wyg), nr === NIEBO ? 'przepasc' : ''].filter(Boolean))], numery = (n, nr = zestaw) => nr === 2 && !WYG[n].sam ? [0] /* w jaskini drobne rzeczy stawia lod.js */ : [...new Set([0, ...['d', 'n', 'k'].flatMap(t => Object.keys(WYG[n][t] || {}).map(Number))])];
+  const ktore = nr => [...new Set([...(wlasnaMapa(PDR) || krN(nr).m).map(p => p.wyg), nr === NIEBO ? 'przepasc' : ''].filter(Boolean))], numery = (n, nr = zestaw) => nr === 2 && !WYG[n].sam ? [0] /* w jaskini drobne rzeczy stawia lod.js */ : [...new Set([0, ...['d', 'n', 'k'].flatMap(t => Object.keys(WYG[n][t] || {}).map(Number))])];
   const obrazy = (n, nr) => [...numery(n, nr).map(i => nazwa(n, i)), ...new Set([WYG[n].dno, WYG[n].podl, NAK[n], ...(WYG[n].pl || [])].filter(Boolean))], pliki = nr => [...new Set([...ktore(nr).flatMap(n => obrazy(n, nr)), ...Woda.pliki(nr), ...Lod.pliki(nr)])];
   function cien_(im, plywa) { // miękki cień pod rzeczą: dolny kawałek jej kształtu, zmniejszony i rozciągnięty z powrotem
     const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 45; c.height = 22; if (plywa) return c; const h = im.height * .3;
@@ -40,7 +40,7 @@ const Areny = (() => {
   }
   function wloz(nr) { // po zmianie krainy: rzeczy wchodzą między jej drzewa pod nazwami l_ i c_, a niepotrzebne znikają z pamięci
     const l = ktore(nr), po = new Set(pliki(nr)); for (const k of Object.keys(I)) if (/^([lc]_)?ar_/.test(k) && !po.has(k.replace(/^[lc]_/, '').replace(/~[a-z]+/, '').replace(/^(ar_[a-z]+_\d)_\d$/, '$1'))) delete I[k]; for (const k in WZORY) delete WZORY[k];
-    for (const n of l) if (!ma(n)) for (const i of numery(n, nr)) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl <= GLAB; gl++) { const o = !WYG[n].sam && OTO[nr], moc = o ? o.rzeczy[gl] * .8 : [0, 0, .3, .55, .76][gl]; I['l_' + a + '_' + gl] = !i || !moc ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, '#4a3a86', .4, .5), zestaw ? '#04060f' : '#0c0720', moc, gl > 1 && (zestaw || WYG[n].sam) ? .5 : 1); } }
+    for (const n of l) if (!ma(n)) for (const i of numery(n, nr)) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl < 2; gl++) { /* dalsze rzeczy ściemnia skraj.js */ const o = !WYG[n].sam && OTO[nr], moc = o ? o.rzeczy[gl] * .8 : [0, 0, .3, .55, .76][gl]; I['l_' + a + '_' + gl] = !i || !moc ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, '#4a3a86', .4, .5), zestaw ? '#04060f' : '#0c0720', moc, gl > 1 && (zestaw || WYG[n].sam) ? .5 : 1); } }
     Woda.przygotuj(nr); Lod.przygotuj(nr);
   }
 
@@ -85,7 +85,7 @@ const Areny = (() => {
   function trasaStolu(k) { // droga na planszy: rząd wytartych złotych kropek
     if (!k.droga || k.wy !== 'stol' || k.mur) return; g.fillStyle = '#d2ae62'; for (const l of Object.values(wstega(k.c, k.j, k.droga))) for (let i = 1; i < l.length; i += 4) { const [a, b] = l[i]; g.globalAlpha = .2 + .16 * los_(k.c + i, k.j, 8); g.beginPath(); g.ellipse(a, b, 6.5, 4.6, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
   }
-  const RANT = { stol: ['#140c0a', '#3b2820'], sala: ['#140e0c', '#2a201b'], bagno: ['#07120f', '#1d3a30'], lod: ['#050a12', '#1b3446'], przepasc: ['#15100f', '#3a2f2c'] }, rant = k => !k.mur && (RANT[k.wy] || zestaw === NIEBO && RANT.przepasc || Woda.jest() && RANT.bagno || Lod.jest() && RANT.lod) || ['#1b1430', '#3a2f55']; // boki kafli: drewno, muł i kamień zamiast fioletu
+  const RANT = { stol: ['#140c0a', '#3b2820'], sala: ['#140e0c', '#2a201b'], bagno: ['#07120f', '#1d3a30'], lod: ['#050a12', '#1b3446'], przepasc: ['#15100f', '#3a2f2c'] }, rant = k => !k.mur && (RANT[k.wy] || zestaw === NIEBO && RANT.przepasc || Woda.jest() && RANT.bagno || Lod.jest() && Lod.t.bok) || ['#1b1430', '#3a2f55']; // boki kafli: drewno, muł i kamień zamiast fioletu
   const bezLacz = (k, n) => plaski(k) || plaski(n) || podl(k) === 'ar_deska' && podl(n) === 'ar_deska', bezTrawy = k => !!(k.wy && WYG[k.wy].sam);
   const calosc = p => { if (p.obrys) return p.obrys; const s = new Path2D(); for (const k of p.kafle) { const x = hx(k.c), y = hy(k.j); W6.forEach(([a, b], i) => i ? s.lineTo(x + a, y + b) : s.moveTo(x + a, y + b)); s.closePath(); } return p.obrys = s; };
   function nakladki(wi) { // rysunek na całej podłodze areny: szkielet pod lodem, mapa gwiazd, światło księżyca, kałuże

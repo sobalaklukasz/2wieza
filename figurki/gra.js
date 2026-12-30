@@ -58,7 +58,7 @@ const POC = { slime: 'galareta', krolowa: 'galareta', grzyb: 'grzyb', sowa: 'pio
 const goly = n => n.replace(/^[+!*]/, ''); // + to złoty, silniejszy potwór, ! to pierwsze spotkanie: sam na sam z wielką sztuką, * to w Egzaminie wielki i złoty naraz
 /* Autor (2026-12-30): „walki na arenach w przygodzie są 2x za krótkie”. Po falach z listy przychodzą więc jeszcze raz te same: wielki potwór wraca jako gromadka zwykłych, złoty jako dwa, a na końcu jest o jednego więcej. Boss ma dwa razy więcej życia (wrog w gra.js). Monet z areny jest tyle co przedtem. Egzamin i granie dalej mają swoje listy. */
 const DLUZEJ = 2, monF = f => f.reduce((a, n) => a + (/[+!*]/.test(n[0]) ? 3 * M[goly(n)].mon : M[n].mon + (n === 'golem' ? 2 * M.golemik.mon : 0)), 0);
-for (const K of KRAINY) for (const p of K.m) if (p.fale.length && !p.boss) { const f = p.fale, b = p.druga || f.flatMap(l => l[0][0] === '!' ? M[goly(l[0])].hp < 100 ? [Array(3).fill(goly(l[0])), Array(3).fill(goly(l[0]))] : [Array(3).fill(goly(l[0]))] : [l.flatMap(n => Array(n[0] === '+' ? 2 : 1).fill(goly(n)))]); if (!p.druga) b[b.length - 1].push(goly(b[b.length - 1][0])); /* druga: własna druga połowa areny, gdy te same potwory jeszcze raz były za trudne albo za łatwe */ p.fale = Array.from({ length: DLUZEJ }, (_, i) => i ? b : f).flat(); p.monM = monF(f.flat()) / monF(p.fale.flat()); }
+const dluzsza = p => { if (!p.fale.length || p.boss) return; const f = p.fale, b = p.druga || f.flatMap(l => l[0][0] === '!' ? M[goly(l[0])].hp < 100 ? [Array(3).fill(goly(l[0])), Array(3).fill(goly(l[0]))] : [Array(3).fill(goly(l[0]))] : [l.flatMap(n => Array(n[0] === '+' ? 2 : 1).fill(goly(n)))]); if (!p.druga) b[b.length - 1].push(goly(b[b.length - 1][0])); /* druga: własna druga połowa areny, gdy te same potwory jeszcze raz były za trudne albo za łatwe */ p.fale = Array.from({ length: DLUZEJ }, (_, i) => i ? b : f).flat(); p.monM = monF(f.flat()) / monF(p.fale.flat()); }; for (const K of KRAINY) K.m.forEach(dluzsza);
 const DOBIL = { // ostatnie słowo należy do tego, kto dobił maga
   slime: 'Zjadła cię galareta. Deser się odwrócił.', grzyb: 'Zjadł cię grzyb. Zwykle jest odwrotnie.', sowa: 'Sowa chciała się wyspać. Było za głośno.', golem: 'Golem nic nie zauważył. Po prostu szedł.', golemik: 'Mały golem. Duży wstyd.', ropucha: 'Dobiła cię ropucha. Nawet nie przeprosiła.', krolowa: 'Królowa ma dziś bardzo sytą minę.',
   slimak: 'Dogonił cię ślimak. Nie mów nikomu.', komar: 'Komar wypił wszystko. Do dna.', utopiec: 'Topielec miał dziś towarzystwo.', krolzab: 'Król żab połknął i nie pogryzł.', pajak: 'Pająk odłożył cię na później.', nietoperz: 'Nietoperz trafił po ciemku. Ty nie.', troll: 'Troll tylko pytał o drogę.', kroltroli: 'Król rzucał głazami. Jeden był dla ciebie.',
@@ -136,7 +136,7 @@ function ladowanie() {
 function koniecLadowania() { const e = $('ladowanie'); e.classList.add('znika'); setTimeout(() => { if (e.classList.contains('znika')) { e.hidden = $('laduje').hidden = true; logoLad.gra(false); } }, 600); }
 
 /* ---------- dźwięk: stuki, kulki, monety ---------- */
-const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return Zapis.pelno(k, v); } }, usun(k) { try { for (const q of ['', Zapis.KOPIA, Zapis.BRAK]) localStorage.removeItem(k + q); } catch (e) {} } }; // set: czy się zapisało; usun: razem z kopią (zapis.js)
+const store = { cien: null, /* nowe krainy: Map, do której idą wtedy wszystkie zapisy oprócz ustawień (nowekr.js) */ get(k) { if (store.cien && store.cien.has(k)) return store.cien.get(k); try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { if (store.cien && !Nk.WSPOLNE.test(k)) { store.cien.set(k, String(v)); return true; } try { localStorage.setItem(k, v); return true; } catch (e) { return Zapis.pelno(k, v); } }, usun(k) { if (store.cien && !Nk.WSPOLNE.test(k)) { store.cien.set(k, null); return; } try { for (const q of ['', Zapis.KOPIA, Zapis.BRAK]) localStorage.removeItem(k + q); } catch (e) {} } }; // set: czy się zapisało; usun: razem z kopią (zapis.js)
 let gra_dzw = (store.get('fig_dzwiek') ?? store.get('wizSound') ?? '1') !== '0', AC = null, GL = null, szum = null, ostatni = {}, glosnosc = +(store.get('fig_glos') ?? 1); // GL: wspólna głośność wszystkich dźwięków
 function budzik() {
   if (!gra_dzw) return;
@@ -197,8 +197,8 @@ const DZW = {
   bol: () => { ton(240, 80, .2, .2, 'triangle'); szmer(500, 1, .12, .2); }, ratunek: () => { ton(300, 1200, .3, .07, 'triangle'); szmer(4000, .7, .35, .12); }, bum: () => { ton(110, 38, .3, .34); szmer(260, .7, .25, .34); }
 };
 const ODST = { smierc: 1.1, tarcza: .12, trucizna: .15, woda: .12, moneta: .3, pek: .18, rozpad: .22, galareta: .2, rechot: .8, stuk: .08, kafel: .085 }; // najkrótsza przerwa między takimi samymi dźwiękami
-const laduje = w => /^(slime|krolowa|utopiec|slimak|krolzab)$/.test(w.k) ? 'galareta' : 'stuk';
-function dzw(n, k = 1) { if (!gra_dzw || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (t - (ostatni[n] || -1) < (ODST[n] || .045)) return; ostatni[n] = t; DZW[n](k); }
+const laduje = w => w.m.laduje || /^(slime|krolowa|utopiec|slimak|krolzab)$/.test(w.k) ? 'galareta' : 'stuk';
+function dzw(n, k = 1) { if (!DZW[n] || !gra_dzw || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (t - (ostatni[n] || -1) < (ODST[n] || .045)) return; ostatni[n] = t; DZW[n](k); }
 
 /* ---------- stan ---------- */
 let rozdzka = W[Q.get('rozdzka')] ? Q.get('rozdzka') : 'ogien', start = min(5, max(0, (+Q.get('pokoj') || 1) - 1));
@@ -357,8 +357,8 @@ function zalesienie(gleb, zb, mapa) {
     const kr = Areny.lista(KRZ, k.wy); for (let m = 0; m < [0, 6, 5, 2][k.gl] * Areny.gesto(k.wy).krz; m++) { const n = losuj(kr, stoja.filter(q => q.z === KRZ).slice(-6).map(q => q.n)); if (!n) break; const i = I['l_' + n];
       for (let t = 0; t < 20; t++) { const w = kr[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-82, 82), Y = y + los(-55, 62), l = random() < .5 ? 1 : -1; if (stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * (q.ozd ? .44 : q.z === KRZ ? .2 : .1)) || !bez(zb, n, X, Y, w, h, l)) continue; const q = { n, z: KRZ, w, h, x: X, y: Y, l }; k.oz.push(q); stoja.push(q); wszystko.push(q); break; } }
   }
-  if (teren()) teren().sadz(mapa, zb); else if (Areny.OTO[zestaw]) przerzedz(mapa);
-  if (zestaw === 0) Barwy.rozdaj(mapa);
+  if (PDR && PDR.nk) Nk.uklad(mapa); if (teren()) teren().sadz(mapa, zb); else if (Areny.OTO[zestaw]) przerzedz(mapa);
+  if (zestaw === 0) Barwy.rozdaj(mapa); Skraj.sadz(mapa, zb); // dalej od krawędzi coraz gęściej
 }
 function przerzedz(mapa) { // w lesie, na cmentarzu i w świątyni nic nie stoi jedno na drugim: zostaje to, co bliżej krawędzi, a krzaki tylko tam, gdzie jest jeszcze miejsce
   const l = mapa.flatMap(p => p.las).filter(k => Areny.oto(k)).sort((a, b) => a.gl - b.gl), zost = mapa.map(p => p.ozd).filter(Boolean), blisko = k => zost.filter(q => abs(q.x - hx(k.c)) < 480 && abs(q.y - hy(k.j)) < 480);
@@ -376,8 +376,8 @@ function stoi(x, y) { const k = S.kafle.get(poleNa(x, y)); return k && !k.mur &&
 const NORM = [[0, -1], [.866, -.5], [.866, .5], [0, 1], [-.866, .5], [-.866, -.5]];
 function wolno(x, y, r = 20) { // na kaflu i nie w lesie ani nad stołem
   if (S.glazy.length && S.glazy.some(o => hypot(x - o.x, (y - o.y) * FL) < o.r + r * .6)) return false;
-  const k = stoi(x, y); if (!k) return false; const X = x - hx(k.c), Y = (y - hy(k.j)) * 1.27;
-  for (let i = 0; i < 6; i++) if (73.6 - X * NORM[i][0] - Y * NORM[i][1] < r * 1.35) { const n = S.kafle.get(klucz(...obok(k.c, k.j, i))); if (!n || n.mur || n.brama?.zamk || n.stan !== 'lezy') return false; }
+  const k = stoi(x, y); if (!k || k.dol || S.nk && !Nk.wolno(x, y, r)) return false; /* dol: zapadnięty kafel nowej krainy */ const X = x - hx(k.c), Y = (y - hy(k.j)) * 1.27;
+  for (let i = 0; i < 6; i++) if (73.6 - X * NORM[i][0] - Y * NORM[i][1] < r * 1.35) { const n = S.kafle.get(klucz(...obok(k.c, k.j, i))); if (!n || n.mur || n.brama?.zamk || n.dol || n.stan !== 'lezy') return false; }
   return true;
 }
 function doPrzejscia(m, x, y) { // w korytarzu i u jego wejścia: kierunek do tego końca kafla, w którego stronę mniej więcej pcha drążek (i jak daleko przed ścianą zacząć skręcać)
@@ -411,7 +411,7 @@ function nowa(od, pokaz) {
   S.szop = fig('szop', x + 52, y + 14, { r: 22, t: -.75, czeka: 1 });
   if (!pokaz) Duo.sianie(2); if (p.ognisko) S.ogn = null; for (const q of S.mapa) drobiazgi(q, krW());
   poloz(p); if (pokaz) p.stan = 'pokaz';
-  kam.x = x; kam.y = y - 40; if (!pokaz) Duo.sianie(3); if (PDR && !pokaz) przygotuj(); Duo.sianie(0); droga(); if (!pokaz) Duo.nowaMapa();
+  kam.x = x; kam.y = y - 40; if (!pokaz) Duo.sianie(3); if (PDR && !pokaz) { przygotuj(); if (PDR.nk) Nk.plansza(); } Duo.sianie(0); droga(); if (!pokaz) Duo.nowaMapa();
 }
 const skala = f => FIG[f.k][3] * (f.zl ? 1.18 : 1) * (f.sk || 1); // silniejszy potwór to ta sama figurka, tylko większa
 function fig(k, x, y, o) { return { k, x, y, z: 0, a: 0, t: 0, hp: 1, max: 1, r: FIG[k][2] * FIG[k][3], blysk: 0, tr: 9, ar: 0, waga: 1, ...o }; }
@@ -424,7 +424,7 @@ const nadMagiem = (x, y) => Duo.zywi().some(m => abs(x - m.x) < 66 && y > m.y &&
 const wKadrze = (x, G) => abs(x - (G === S.mag ? kam.x : G.x)) <= min(230, wid.w / 2 - 14); // nikt nie zaczyna poza ekranem
 function gdzieSpadnie(p, G, boss, kto) { // na ekranie, daleko od magów i nie na innym potworze; na ciasnej arenie najdalsze z wylosowanych miejsc
   let naj = null; for (let q = 0; q < 200; q++) {
-    const [c, h] = p.pola[floor(random() * p.pola.length)], x = hx(c) + los(-38, 38), y = hy(h) + los(-26, 26); if (!wolno(x, y, boss ? 34 : 20) || q < 150 && (!wKadrze(x, G) || hypot(x - G.x, (y - G.y) * FL) > 430)) continue;
+    const [c, h] = p.pola[floor(random() * p.pola.length)], x = hx(c) + los(-38, 38), y = hy(h) + los(-26, 26); if (!wolno(x, y, boss ? 34 : 20) || S.nk && !Nk.laduje(x, y) || q < 150 && (!wKadrze(x, G) || hypot(x - G.x, (y - G.y) * FL) > 430)) continue;
     const o = odMagow(x, y), tlok = nadMagiem(x, y) || S.wrogowie.some(w => w !== kto && !w.pada && hypot(x - w.x, (y - w.y) * FL) < (boss ? 110 : 60)); if (!tlok && o >= DALEKO + (boss ? 35 : 0)) return { x, y, o }; const l = o - (tlok ? 80 : 0); if (!naj || l > naj.l) naj = { x, y, o, l };
   } return naj || { ...srodek(p), o: 0 };
 }
@@ -443,12 +443,12 @@ function wrog(n, x, y, op, zZiemi) { // zZiemi: wstaje z gruzu albo z kości, wi
 function fala(p) {
   if (!p.fala && S.klatwa) { p.klatwa = S.klatwa; S.klatwa = 0; dzw('klatwa'); }
   if (PDR && PDR.egz) Egz.fala(p); const l = p.fale[p.fala++], s = srodek(p), nB = l.filter(n => M[n]?.boss).length; if (PDR && !PDR.kr && !PDR.egz && !PDR.okno && p.nr === 1 && p.fala === 1 && !PDR.por) napis(S.mag, ['Różdżki strzelają same.', 'Ty uciekaj!'], 3.6);
-  if (PDR && !PDR.okno && !PDR.egz && p.fala === 1 && !PDR.por) { if (PDR.kr === 2 && p.nr === 1) napis(S.mag, ['Uważaj na czerwone pola.', 'Teraz zabierają 2 życia.'], 3.6); if (PDR.kr === 3 && p.nr === 2) napis(S.mag, ['Widma widać z bliska', 'albo w świetle.'], 3.6); }
+  if (PDR && !PDR.okno && !PDR.egz && !PDR.nk && p.fala === 1 && !PDR.por) { if (PDR.kr === 2 && p.nr === 1) napis(S.mag, ['Uważaj na czerwone pola.', 'Teraz zabierają 2 życia.'], 3.6); if (PDR.kr === 3 && p.nr === 2) napis(S.mag, ['Widma widać z bliska', 'albo w świetle.'], 3.6); }
   if (PDR && PDR.egz && PDR.egz.f > 1 && p.fala === 1 && !p.boss && !store.get('fig_pola')) { store.set('fig_pola', '1'); napis(S.mag, ['Uważaj na czerwone pola.', 'Teraz bardziej bolą.'], 3.6); } // od trzeciego biomu Egzaminu; mówi to raz
   if (PDR && PDR.egz && nB && p.fala > 1) { S.mag.nietyk = max(S.mag.nietyk, 1.5); Duo.ev('ni', 1.5); } // chwila oddechu przed następnymi bossami
   l.forEach((n, j) => { // we dwóch: co drugi wróg wychodzi przy drugim magu
     const G = Duo.przy(j) || S.mag, boss = M[n]?.boss, i = j - (nB - 1) / 2; let q = boss ? { x: s.x + i * 135, y: s.y - 90 + abs(i) * 50 } : /^[!*]/.test(n) ? { x: s.x + los(-70, 70), y: s.y + los(-90, 40) } : null;
-    if (!q || odMagow(q.x, q.y) < DALEKO || nadMagiem(q.x, q.y) || !boss && !wolno(q.x, q.y)) q = gdzieSpadnie(p, G, boss); wrog(n, q.x, q.y, ZNAK + j * .13); // boss i wielki potwór wolą środek areny
+    if (!q || odMagow(q.x, q.y) < DALEKO || nadMagiem(q.x, q.y) || !boss && (!wolno(q.x, q.y) || S.nk && !Nk.laduje(q.x, q.y))) q = gdzieSpadnie(p, G, boss); wrog(n, q.x, q.y, ZNAK + j * .13); // boss i wielki potwór wolą środek areny
   });
 }
 
@@ -483,11 +483,11 @@ function rysZamiane(w) {
   if (p > .7 && w.zam.length) { const s = 1.15 - .15 * p; g.globalAlpha = min(1, (p - .7) / .2); g.drawImage(I['moneta' + w.zam[0]], w.x - 14 * s, w.y - 28 * s, 28 * s, 33.3 * s); } g.globalAlpha = 1;
 }
 function traf(w, ile, kier = 1) {
-  if (w.pada || w.nowy > 0) return; w.hp -= PDR ? oslona(w, ile * mnoznik(w)) : ile; if (!(w.blCd > S.t)) { w.blysk = .06; w.blCd = S.t + (PDR ? .34 : .15); } /* krótko i nie za często, żeby figurka nie znikała pod bielą */ bujnij(w, -kier * 15); peka(w); w.tkn = 1;
+  if (w.pada || w.nowy > 0) return; if (S.nk) ile = Nk.trafiony(w, ile, kier); w.hp -= PDR ? oslona(w, ile * mnoznik(w)) : ile; if (!(w.blCd > S.t)) { w.blysk = .06; w.blCd = S.t + (PDR ? .34 : .15); } /* krótko i nie za często, żeby figurka nie znikała pod bielą */ bujnij(w, -kier * 15); peka(w); w.tkn = 1;
   if (w.hp <= 0) zabij(w, kier);
 }
 function zabij(w, kier) {
-  Duo.zgon(w, kier); w.pada = .001; w.pk = kier; w.skacze = null; w.cel = null; w.ukr = 0; w.banka = 0; w.wyn = w.niewid = 1; zamien(w); if (PDR) poSmierci(w, kier); if (w.k === 'golem' && !Duo.gosc) for (const q of [-1, 1]) { wrog('golemik', w.x, w.y, .75, 1); const g = S.wrogowie[S.wrogowie.length - 1]; g.zGruzu = q; }
+  Duo.zgon(w, kier); w.pada = .001; w.pk = kier; w.skacze = null; w.cel = null; w.ukr = 0; w.banka = 0; w.wyn = w.niewid = 1; zamien(w); if (PDR) poSmierci(w, kier); if (S.nk) Nk.zabity(w, kier); if (w.k === 'golem' && !Duo.gosc) for (const q of [-1, 1]) { wrog('golemik', w.x, w.y, .75, 1); const g = S.wrogowie[S.wrogowie.length - 1]; g.zGruzu = q; }
 }
 function zamroz(w, t) { w.lod = max(w.lod, w.m.boss ? t * .35 : t); w.zimno = 0; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = 0; } }
 const CZUB = [[23.4, 43], [-56.8, 53.4], [60.1, 51.4]]; // gdzie względem podstawki jest kryształ każdej z trzech różdżek
@@ -579,10 +579,10 @@ function zetonTrafil(z, w) {
   if ((z.kaczka || 0) < rz('skok') && z.b.k !== 'szop' && z.b.nr !== 9) { let n = null, d = 150; for (const o of S.wrogowie) if (zywy(o) && !z.byl.includes(o)) { const q = odl(o, w); if (q < d) { d = q; n = o; } } if (n) { z.kaczka = (z.kaczka || 0) + 1; z.byl.includes(w) || z.byl.push(w); z.cel = n; z.sila *= .6; z.przebija = 1; z.t = .3; z.kat = atan2(n.y - z.y, n.x - z.x); return; } }
   z.odbity = .001; // po trafieniu pocisk od razu gaśnie, nic nie spada na ziemię
 }
-function kulka(w, kat, v = 135) { if (PDR) v *= tempoW(w) * (1 + egz('kulV') / 100); S.kulki.push({ kto: w, x: w.x, y: w.y, z: 30, vx: cos(kat) * v, vy: sin(kat) * v / 1.25, t: 0, img: 'po_' + (POC[w.k] || 'skala') }); }
+function kulka(w, kat, v = 135) { if (PDR) v *= tempoW(w) * (1 + egz('kulV') / 100); S.kulki.push({ kto: w, x: w.x, y: w.y, z: 30, vx: cos(kat) * v, vy: sin(kat) * v / 1.25, t: 0, img: w.m.poc || 'po_' + (POC[w.k] || 'skala') }); }
 function boli(kier, kula, duzy) { // duzy: zapowiedziany czerwonym polem cios; od jaskini zabiera dwa życia
   if (PDR && (PDR.okno || Zdobycz.trwa())) return; /* test okna ulepszeń; po wygranej arenie leżą już kości */
-  const m = S.mag; if (m.nietyk > 0 || m.pada || S.pokaz || (S.stopDo > S.t || Moce.poDisco() || Duo.stoi() || Duo.disco()) && !kula && !(S.bije && S.bije.k === 'drzewo')) return; if (PDR && !kula) kolceRz(S.bije); if (PDR && magChroniony(kula)) return; const ile = PDR && PDR.egz ? Egz.cios(duzy) : duzy && PDR && PDR.kr > 1 ? 2 : 1; m.hp = max(0, m.hp - ile); Logi.cios(ile, kula, duzy); m.nietyk = max(1.1, rz('niet')); m.blysk = .12; if (PDR) for (const w of S.wrogowie) if (w.pije && !w.pada) { w.hp = min(w.max, w.hp + w.max * w.pije); iskierki(w, ['#d8323a', '#8e1420'], 12); } /* Hrabia leczy się krwią maga */ bujnij(m, -kier * 16); trzes = 5 * ile; dzw('bol');
+  const m = S.mag; if (m.nietyk > 0 || m.nkSkok /* leci w powietrzu */ || m.pada || S.pokaz || (S.stopDo > S.t || Moce.poDisco() || Duo.stoi() || Duo.disco()) && !kula && !(S.bije && S.bije.k === 'drzewo')) return; if (PDR && !kula) kolceRz(S.bije); if (PDR && magChroniony(kula)) return; const ile = PDR && PDR.egz ? Egz.cios(duzy) : duzy && PDR && PDR.kr > 1 ? 2 : 1; m.hp = max(0, m.hp - ile); Logi.cios(ile, kula, duzy); m.nietyk = max(1.1, rz('niet')); m.blysk = .12; if (PDR) for (const w of S.wrogowie) if (w.pije && !w.pada) { w.hp = min(w.max, w.hp + w.max * w.pije); iskierki(w, ['#d8323a', '#8e1420'], 12); } /* Hrabia leczy się krwią maga */ bujnij(m, -kier * 16); trzes = 5 * ile; dzw('bol');
   if (m.hp <= 0 && PDR && ratujeRz()) { zapisz(); return zycie(); }
   if (m.hp <= 0) { S.zab = S.bije && S.bije.k; m.pada = .001; m.pk = kier; if (Duo.kladzie()) return; /* we dwóch mag leży i czeka na drugiego */ S.koniec = .001; $('ratunek').hidden = true; if (PDR && !S.wygrana) PDR.egz ? Egz.smierc() : Dalej.smierc(); } else if (PDR && PDR.egz) zapisz(); // odświeżenie strony nie oddaje życia, tak samo jak wyjście do menu
 }
@@ -606,7 +606,7 @@ function ruchFigurki(w, s, f, e) {
 }
 const CZAS = { skok: .36, zryw: .4, zawis: 1.5, kolysz: .36, zaba: .4 };
 function ruszWroga(w, dt) {
-  const wol = (w.wolny > 0 ? w.wolM || .55 : 1) * (PDR ? tempoW(w) * (w.du && !PDR.kr ? .65 : 1) : 1); S.bije = w; /* pierwszy, wielki potwór w lesie jest wolniejszy */ if (!(w.wolny > 0)) w.wolM = 0;
+  const wol = (w.wolny > 0 ? w.wolM || .55 : 1) * (PDR ? tempoW(w) * (w.du && !PDR.kr ? .65 : 1) : 1) * (S.nk ? Nk.tempo(w) : 1); S.bije = w; /* pierwszy, wielki potwór w lesie jest wolniejszy */ if (!(w.wolny > 0)) w.wolM = 0;
   w.blysk -= dt; w.tr += dt; w.wolny -= dt; w.porazenie -= dt; w.nael -= dt;
   if (w.zGruzu && w.t < 0) { // mały golem wstaje z gruzu dużego i odskakuje na bok
     w.t += dt; if (w.t >= 0) { w.t = .35; let x = w.x, y = w.y; for (const d of [52, 36, 20]) if (wolno(w.x + w.zGruzu * d, w.y + w.zGruzu * 8)) { x = w.x + w.zGruzu * d; y = w.y + w.zGruzu * 8; break; } kurz(w.x, w.y, 1.4); skocz(w, x, y, .42, 34); w.zGruzu = 0; w.nowy = NOWY; } return;
@@ -615,14 +615,14 @@ function ruszWroga(w, dt) {
   if (w.t < .34) { const p = w.t; w.t += dt; if (p < 0 && !w.kukla && !S.pokaz) pilnujSladu(w, p); if (p < .34 && w.t >= .34) { w.t = max(w.t, .341); if (!w.kukla) w.nowy = NOWY; /* równe .34 zostawiało potwora nietykalnym */ bujnij(w, 8); kurz(w.x, w.y, w.waga); dzw(w.m.boss ? 'bum' : laduje(w), w.waga * .8); if (w.m.boss) wstrzas(9); } return; }
   if (w.pada) { w.pada += dt; krokZamiany(w); return; }
   if (PDR && w.m.boss) faza2(w);
-  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { w.hp -= PDR && (w.kam > 0 || w.straz || w.skorupa > 0 || w.skor > 0) ? oslona(w, w.zar || 2.5) : w.zar || 2.5; /* kamień i skała chronią też przed ogniem */ peka(w); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
+  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { const zar = S.nk ? Nk.trafiony(w, w.zar || 2.5, 0) : w.zar || 2.5; w.hp -= PDR && (w.kam > 0 || w.straz || w.skorupa > 0 || w.skor > 0) ? oslona(w, zar) : zar; /* kamień i skała chronią też przed ogniem */ peka(w); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
   if (w.kukla) { const v = 1 - exp(-1.5 * dt); w.hp = w.max; w.x += (w.x0 - w.x) * v; w.y += (w.y0 - w.y) * v; } // kukła przy stole wraca na miejsce, a te z próby zostają tam, gdzie je przesunięto
   if (PDR && stany(w, dt)) return;
   if (w.m.stoi) { w.lod = max(0, w.lod - dt); w.pnacza = max(0, (w.pnacza || 0) - dt); w.z = 0; return; }
   if (w.lod > 0) { w.lod -= dt; return; }
   if (w.pnacza > 0) { w.pnacza -= dt; return; } // pnącza trzymają w miejscu
   if (w.porazenie > 0 || w.trzyma > S.t) return; // trzyma: niesie go czar drugiego maga
-  const ja = S.mag; S.mag = Duo.cel(w) || ja; try { mysliW(w, dt, wol); } finally { S.mag = ja; } // we dwóch S.mag na tę chwilę to ten mag, którego ten wróg goni
+  if (S.nk && Nk.wrog(w, dt)) return; const ja = S.mag; S.mag = Duo.cel(w) || ja; try { mysliW(w, dt, wol); } finally { S.mag = ja; } // we dwóch S.mag na tę chwilę to ten mag, którego ten wróg goni
 }
 /* Cios w miejsce na ziemi: koło { x, y, r } albo pas { x, y, kat, dl, szer }. Każdy telefon sprawdza tylko swojego maga. */
 const wPolu = (G, m) => { if (G.r) return (G.rowno ? hypot(G.x - m.x, G.y - m.y) : odl(G, m)) < G.r; const x = m.x - G.x, y = m.y - G.y, q = x * cos(G.kat) + y * sin(G.kat); return q > 0 && q < G.dl + 10 && abs(x * sin(G.kat) - y * cos(G.kat)) < G.szer + 12; };
@@ -647,7 +647,7 @@ function mysliW(w, dt, wol) {
   } else { w.czeka -= dt * wol; if (w.czeka > 0) return; if (w.m.ruch === 'zryw' && !w.zryw) { w.napiecie = .38; return; } }
   w.zryw = 0;
   if (d > 290 && !S.pokaz) { // daleko: idzie po kaflach, żeby nie utknąć za wyrwą w brzegu polany
-    const pola = S.mapa[S.nr].zbior, a = pola.get(poleNa(w.x, w.y)), b = pola.get(poleNa(m.x, m.y)), t = a && b && trasa(pola, a, b, new Set()); if (t && t.length > 2) kat = atan2(hy(t[1][1]) - w.y, hx(t[1][0]) - w.x);
+    const pola = S.mapa[S.nr].zbior, a = pola.get(poleNa(w.x, w.y)), b = pola.get(poleNa(m.x, m.y)), t = a && b && trasa(pola, a, b, S.nk ? Nk.zakazane() : new Set()); if (t && t.length > 2) kat = atan2(hy(t[1][1]) - w.y, hx(t[1][0]) - w.x);
   }
   let ku = kat; if (w.m.dystans) ku = d < w.m.dystans - 30 ? kat + PI : d > w.m.dystans + 45 ? kat : kat + PI / 2 * (w.waga * 1e3 % 2 ? 1 : random() < .5 ? 1 : -1);
   if (w.m.seria && !(w.seria > 0)) { w.seria = w.m.seria; dzw('rechot'); }
@@ -673,6 +673,7 @@ function krok(dt) {
   if (S.ogn && S.ogn.byl && tryb === 'gra' && !m.pada) { const o = S.ogn, d = odl(m, o), K = PDR && PDR.kosci; if (d > 170) o.byl = 2; o.stoi = o.byl === 2 && d < 95 && !m.idzie ? (o.stoi || 0) + dt : 0; if (o.stoi > .5 && (!K || K.kub.length || K.pol.length || Kosci.otwarteM().filter(Kosci.co).length > 1)) { o.byl = 1; o.stoi = 0; przyOgniu(); } } // można wrócić do ognia: trzeba przy nim stanąć i mieć tam coś do zrobienia, samo przejście obok nic nie otwiera
   if (S.stragan) { const s = S.stragan; const q = s.t; s.t += dt; s.tr += dt; if (q < .34 && s.t >= .34) { bujnij(s, 6); kurz(s.x, s.y, 1.5); dzw('stuk', 1.3); } const o = odl(m, s); if (o > 120) s.byl = 0; else if (o < 88 && s.t > .6 && !s.byl && tryb === 'gra' && !m.pada) { s.byl = 1; otworzSklep(); } }
 
+  if (S.nk) Nk.krok(dt, p); // mechanika nowej krainy
   // mag: rusza się od razu i płynnie
   m.blysk -= dt; m.tr += dt; m.nietyk -= dt; m.ratunek -= dt; m.ts = (m.ts ?? 9) + dt;
   if (m.wsuwa && (m.wsuwa.t -= dt) <= 0) { // kupiony kryształ wskakuje w pustą różdżkę
@@ -682,9 +683,9 @@ function krok(dt) {
   if (m.t < .34) { const q = m.t; m.t += dt; if (m.t >= .34 && q < .34) { bujnij(m, 7); kurz(m.x, m.y, 1); dzw('stuk'); } }
   else if (m.pada) m.pada += dt;
   else {
-    krokIdz(dt); let x = ster.x + (klaw.p ? 1 : 0) - (klaw.l ? 1 : 0), y = ster.y + (klaw.d ? 1 : 0) - (klaw.g ? 1 : 0); if (S.pokaz || S.stoj) x = y = 0; const l = hypot(x, y), spokoj = !S.wrogowie.some(w => !w.pada && !w.kukla) && (p.stan !== 'walka' || p.ognisko || PDR && czekaNaRune(p)); m.tempo = (m.tempo || 1) + ((spokoj ? 1.4 : 1) - (m.tempo || 1)) * min(1, dt * 5); // drogę między walkami pokonuje się szybciej
-    if (l > .12 && !S.pokaz) { const v = 178 * m.tempo * (S.lepi || 1) * (1 + rz('krok') / 100) * (PDR && kap().krok || 1) * min(1, l) / l * dt; krokMaga(m, x, y, v); m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
-    m.z = m.idzie ? abs(sin(m.idzie * 11)) * 7 : 0; if (!S.stoj) m.a = m.idzie ? 4 * sin(m.idzie * 11) : 0;
+    krokIdz(dt); let x = ster.x + (klaw.p ? 1 : 0) - (klaw.l ? 1 : 0), y = ster.y + (klaw.d ? 1 : 0) - (klaw.g ? 1 : 0); if (S.pokaz || S.stoj || m.nkSkok) x = y = 0; const l = hypot(x, y), spokoj = !S.wrogowie.some(w => !w.pada && !w.kukla) && (p.stan !== 'walka' || p.ognisko || PDR && czekaNaRune(p)); m.tempo = (m.tempo || 1) + ((spokoj ? 1.4 : 1) - (m.tempo || 1)) * min(1, dt * 5); // drogę między walkami pokonuje się szybciej
+    if (l > .12 && !S.pokaz) { const v = 178 * m.tempo * (S.lepi || 1) * (S.nk ? S.nk.tempo : 1) * (1 + rz('krok') / 100) * (PDR && kap().krok || 1) * min(1, l) / l * dt; krokMaga(m, x, y, v); m.idzie = (m.idzie || 0) + dt; } else m.idzie = 0;
+    m.z = m.idzie ? abs(sin(m.idzie * 11)) * 7 : 0; if (!S.stoj) m.a = m.idzie ? 4 * sin(m.idzie * 11) : 0; if (m.nkSkok) Nk.lotMaga(dt);
     m.co ??= {}; rozdzki().forEach((n, i) => { if (!n || m.wsuwa && i >= m.wsuwa.n) return; m.co[i] = (m.co[i] ?? .6 + i * .5) - dt; const ry = rytm(), nic = W[n].wiazka && !(PDR && reR(i)); if (m.co[i] <= 0 && (nic /* śmierć rani bez żadnej przerwy */ || !PDR || S.t >= (S.kolej || 0))) { const t = strzel(n, i); m.co[i] = t ? (t > 0 && t !== true ? t : tempoR(n) * (nic ? 1 : ry)) : .06; if (t) Moce.atak(i, nic); if (t && !nic && PDR) { S.kolej = S.t + .32 * skrotT(); Moce.czar(); } if (t && !reR(i) && (rz('skok') && /trucizna|wiatr|swiatlo/.test(n) && (S.kacz = (S.kacz || 0) + 1) % max(2, 5 - rz('skok')) === 0 || random() * 100 < rz('drugi'))) { const c = S.wrogowie.filter(w => zywy(w) && odl(w, m) < 330).sort((a, b) => odl(a, m) - odl(b, m)); if (c[0]) strzel(n, i, c[1] || c[0]); } } });
   }
 
@@ -711,9 +712,9 @@ function krok(dt) {
 
   Duo.przedW(); for (const w of S.wrogowie) {
     if (Duo.gosc && !w.kukla) Duo.ruszW(w, dt); else ruszWroga(w, dt);
-    if (zywy(w) && !w.m.stoi && w.lod <= 0 && w.z < 9 && !(w.kam > 0) && odl(w, m) < (w.r + m.r) * .88) boli(sign(w.x - m.x) || 1);
+    if (zywy(w) && !w.m.stoi && w.lod <= 0 && w.z < 9 && !(w.kam > 0) && !w.wl?.lagodny && !w.at?.lagodny /* nowe krainy: wbity kilof i pędzące Wiertło, które rani tylko swoim znakiem */ && odl(w, m) < (w.r + m.r) * .88) boli(sign(w.x - m.x) || 1);
   }
-  Duo.poW(); S.wrogowie = S.wrogowie.filter(w => !(w.pada > 2));
+  Duo.poW(); S.wrogowie = S.wrogowie.filter(w => !(w.pada > 2)); if (S.nk) Nk.po(dt, p);
 
   // żetony magii
   for (const z of S.zetony) {
@@ -721,14 +722,14 @@ function krok(dt) {
     if (z.odbity) { z.odbity += dt; continue; }
     if (z.cel && zywy(z.cel)) { const k = atan2(z.cel.y - z.y, z.cel.x - z.x); let r = k - z.kat; r = atan2(sin(r), cos(r)); z.kat += max(-9 * dt, min(9 * dt, r)); if (z.b.skoki) z.kat = k; }
     if (z.cel?.ciern && hypot(z.x - z.cel.x, (z.y - z.cel.y) * 1.4) < 36) { spal(z.cel); z.odbity = .001; continue; }
-    z.x += cos(z.kat) * z.v * dt; z.y += sin(z.kat) * z.v * dt; z.z += (26 - z.z) * min(1, dt * 6);
+    z.x += cos(z.kat) * z.v * dt; z.y += sin(z.kat) * z.v * dt; z.z += (26 - z.z) * min(1, dt * 6); if (S.nk && !Nk.kula(z, 1, dt)) { z.odbity = .001; continue; }
     for (const w of S.wrogowie) if (zywy(w) && !z.byl.includes(w) && hypot(z.x - w.x, (z.y - w.y) * 1.4) < w.r + 9) { zetonTrafil(z, w); break; }
     if ((z.t > max(1.1, 370 * (z.b.zas || 1) / z.v) /* czar dolatuje tak daleko, jak mag strzela */ || z.b.kamyki && z.t > z.tT + .34) && !z.odbity) { if (z.b.kamyki) pokrusz(z); /* głaz pęka tuż za ostatnim trafionym, żeby kamyki miały w co wrócić */ z.odbity = .001; }
   }
   S.zetony = S.zetony.filter(z => !(z.odbity > .12)); if (!PDR) { for (const s of S.smugi) s.t += dt; S.smugi = S.smugi.filter(s => s.t < s.d); }
 
   // pociski potworów: lecą równo i gasną po trafieniu albo na końcu lotu, nie spadają na ziemię
-  for (const k of S.kulki) { k.t += dt; k.x += k.vx * dt; k.y += k.vy * dt; k.z = 22 + 8 * exp(-4 * k.t) + 2 * sin(k.t * 7); if (!m.pada && hypot(k.x - m.x, (k.y - m.y) * FL) < m.r * .8 + 6) { k.t = 9; S.bije = k.kto; boli(sign(k.vx) * -1 || 1, 1); } if (!stoi(k.x, k.y)) k.t = max(k.t, 3.1); }
+  for (const k of S.kulki) { k.t += dt; k.x += k.vx * dt; k.y += k.vy * dt; k.z = 22 + 8 * exp(-4 * k.t) + 2 * sin(k.t * 7); if (S.nk && !Nk.kula(k, 0, dt)) k.t = 9; if (!m.pada && !m.nkSkok && k.t < 9 && hypot(k.x - m.x, (k.y - m.y) * FL) < m.r * .8 + 6) { k.t = 9; S.bije = k.kto; boli(sign(k.vx) * -1 || 1, 1); } if (!stoi(k.x, k.y)) k.t = max(k.t, 3.1); }
   S.kulki = S.kulki.filter(k => k.t < 3.4);
 
   for (const q of S.monety) {
@@ -744,7 +745,7 @@ function krok(dt) {
 
   // kruki: co jakiś czas przelatują nad lasem, pojedynczo albo po kilka
   const bitwa = S.wrogowie.some(w => !w.pada && !w.kukla); // w czasie walki niebo jest puste, żeby nic nie zasłaniało potworów
-  if (!bitwa && krW() !== 2 && (S.nastKruk = (S.nastKruk ?? los(3, 7)) - dt) <= 0) { S.nastKruk = los(8, 17); const k = random() < .5 ? 1 : -1, n = random() < .55 ? 1 : random() < .6 ? 2 : 3, y = kam.y + los(-.35, .3) * wid.h, v = los(150, 200), vy = los(-26, 26); for (let i = 0; i < n; i++) S.kruki.push({ x: kam.x - k * (wid.w / 2 + 90 + i * los(50, 80)), y: y + i * los(-46, 46), k, v: v * los(.95, 1.05), vy, t: los(0, 1), w: los(52, 68) }); }
+  if (!bitwa && krW() !== 2 && !(S.nk && !S.nk.kr.kruki) && (S.nastKruk = (S.nastKruk ?? los(3, 7)) - dt) <= 0) { S.nastKruk = los(8, 17); const k = random() < .5 ? 1 : -1, n = random() < .55 ? 1 : random() < .6 ? 2 : 3, y = kam.y + los(-.35, .3) * wid.h, v = los(150, 200), vy = los(-26, 26); for (let i = 0; i < n; i++) S.kruki.push({ x: kam.x - k * (wid.w / 2 + 90 + i * los(50, 80)), y: y + i * los(-46, 46), k, v: v * los(.95, 1.05), vy, t: los(0, 1), w: los(52, 68) }); }
   for (const q of S.kruki) { q.t += dt; q.x += q.k * q.v * (bitwa ? 2.2 : 1) * dt; q.y += q.vy * dt; } S.kruki = S.kruki.filter(q => (q.x - kam.x) * q.k < wid.w / 2 + 320);
 
   // kamera
@@ -824,9 +825,9 @@ function rysFig(f, img) {
   const tan = Moce.taniec(f); if (tan) { a += tan[0]; z += tan[1]; } let lez = 0; if (f.pada) { const q = min(1, f.pada / .3); lez = q; a = f.pk * (88 * q ** 2.2 - (q >= 1 ? 9 * sin(min(1, (f.pada - .3) / .16) * PI) : 0)); x += f.pk * 10 * q; }
   const [bx, by, br] = FIG[f.k], k = skala(f), r = br * k, s = 1 + z / 900, n = f.k === 'mag' ? magObraz() : f.k === 'szop' && !f.st ? szopObraz() : V[(img || paszcza(f) || f.img || f.k) + (f.st ? '_p' + f.st : '')], ob = abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6);
   if (!n) return; /* obrazek potwora z innej krainy jeszcze się wczytuje */ g.globalAlpha = 1; al *= f.niewid ?? 1; const wyn = f.wyn ?? 1; // niewid: duch poza światłem, wyn: ile topielca wystaje z błota
-  g.save(); g.translate(x + ob * r, y - z); if (wyn < 1) { g.beginPath(); g.rect(-400, -700, 800, 700); g.ellipse(0, 0, br * k * 1.3, br * k * .68, 0, 0, 7); g.clip(); g.translate(0, (1 - wyn) * (by + br * .68) * k); } /* zanurza się za przednim brzegiem kałuży, a nie za prostą kreską */ g.rotate(a * PI / 180); g.scale(f.odb ? -s : s, s); if (f.t > .34 && !f.pada && !(f.lod > 0) && !(f.kam > 0) && !RZECZ.test(f.k)) oddech(f, by * k); g.globalAlpha = al;
+  g.save(); g.translate(x + ob * r, y - z); if (wyn < 1) { g.beginPath(); g.rect(-400, -700, 800, 700); g.ellipse(0, 0, br * k * 1.3, br * k * .68, 0, 0, 7); g.clip(); g.translate(0, (1 - wyn) * (by + br * .68) * k); } /* zanurza się za przednim brzegiem kałuży, a nie za prostą kreską */ g.rotate(a * PI / 180); if (f.fik) { const h = by * k / 2; g.translate(0, -h); g.rotate(f.fik); g.translate(0, h); } /* obrót wokół własnego środka (nowe krainy); nie używać bez zgody autora */ g.scale(f.odb ? -s : s, s); if (f.t > .34 && !f.pada && !(f.lod > 0) && !(f.kam > 0) && !RZECZ.test(f.k)) oddech(f, by * k); g.globalAlpha = al;
   const o = f.blysk > 0 ? n.b : f.kam > 0 ? n.k ??= filtr(n.n, '#8c94a3', .66) : f.skor > 0 ? n.s ??= filtr(n.n, '#6d5a45', .38) : f.ozyw ? n.o ??= filtr(n.n, '#46b98a', .42) : n.n; // ozyw: pokonany wróg, który wstał po stronie maga
-  g.drawImage(o, (-bx) * k - ob * r, -by * k, o.width * k, o.height * k); const zar = f.blysk <= 0 ? Wyglad.zar(f) : 0; if (zar > .03) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * zar * .55; g.drawImage(Wyglad.swieci(n), (-bx) * k - ob * r, -by * k, n.n.width * k, n.n.height * k); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; } /* światło wybuchu */ if (f.nietyk > 0 && !f.pada && floor(f.nietyk * 12) % 2 && f.blysk <= 0 && n.b) { g.globalAlpha = al * .42; g.drawImage(n.b, (-bx) * k - ob * r, -by * k, n.b.width * k, n.b.height * k); } // chwilę po ciosie mag rozbłyska, ale nie znika
+  g.drawImage(o, (-bx) * k - ob * r, -by * k, o.width * k, o.height * k); const zar = f.blysk <= 0 ? Wyglad.zar(f) : 0; if (zar > .03) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * zar * .55; g.drawImage(Wyglad.swieci(n), (-bx) * k - ob * r, -by * k, n.n.width * k, n.n.height * k); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; } /* światło wybuchu */ if (f.zarzy > .02) { for (const [m, a] of [['source-over', .4], ['color-dodge', .75]]) { g.globalCompositeOperation = m; g.globalAlpha = al * a * min(1, f.zarzy); g.drawImage(Wyglad.swieci(n), (-bx) * k - ob * r, -by * k, n.n.width * k, n.n.height * k); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; } /* sam się rozżarza (nowe krainy) */ if (f.nietyk > 0 && !f.pada && floor(f.nietyk * 12) % 2 && f.blysk <= 0 && n.b) { g.globalAlpha = al * .42; g.drawImage(n.b, (-bx) * k - ob * r, -by * k, n.b.width * k, n.b.height * k); } // chwilę po ciosie mag rozbłyska, ale nie znika
   g.restore(); g.globalAlpha = 1;
 }
 /* ---------- ogień, drobiazgi i światła na planszy ---------- */
@@ -854,8 +855,8 @@ function maskaOb(k, i, x, y, w, h) { // siatka 12 na 12: gdzie obrazek naprawdę
 /* Światła krainy (grzybki, latarnia, kryształy, świece) rosną tylko w krzakach, tuż za brzegiem polany: dół zasłaniają liście, świecąca część wystaje. Na samej polanie nic takiego nie stoi,
    bo gracze brali to za rzecz do użycia, jak stół z kośćmi (autor, 2026-12-29). Gdzie nie ma dobrego miejsca, tam nie ma ozdoby. */
 function drobiazgi(p, kr) {
-  p.sw = []; if (!SWIAT[kr].length || Areny.ma(p.wyg)) return; const chodzi = S.chodzi ||= new Set(S.mapa.flatMap(q => [...q.kafle, ...q.dalej].map(k => klucz(k.c, k.j)))), ile = p.c > 2 ? 3 : 2;
-  const krzaki = S.mapa.flatMap(q => q.las).filter(k => k.gl < 4 && k.oz).flatMap(k => k.oz).filter(q => !q.gas && abs(q.x - p.sr.x) < 760 && abs(q.y - p.sr.y) < 760), dobre = [];
+  p.sw = []; if (!(SWIAT[kr] || '').length || Areny.ma(p.wyg)) return; const chodzi = S.chodzi ||= new Set(S.mapa.flatMap(q => [...q.kafle, ...q.dalej].map(k => klucz(k.c, k.j)))), ile = p.c > 2 ? 3 : 2;
+  const krzaki = S.mapa.flatMap(q => q.las).filter(k => k.gl < 4 && k.oz).flatMap(k => k.oz).filter(q => !q.gas && !q.gs && abs(q.x - p.sr.x) < 760 && abs(q.y - p.sr.y) < 760), dobre = [];
   for (const k of tasuj(p.las.filter(k => k.gl === 1 && !k.brama))) { if (dobre.length > 24) break;
     for (let t = 0; t < 7; t++) { const n = SWIAT[kr][floor(random() * SWIAT[kr].length)], [i, sx, sy, sw, sh, W_] = ozdOb(n), H = W_ * (sh || i.height) / (sw || i.width), l = random() < .5 ? 1 : -1, x = hx(k.c) + los(-80, 80), y = hy(k.j) + los(-50, 60), m = maskaOb('o' + n, i, sx, sy, sw, sh), sl = SWIECI[n];
       const przed = krzaki.filter(q => q.y - 6 > y && abs(q.x - x) < (q.w + W_) / 2); let sw1 = 0, sw0 = 0, d1 = 0, d0 = 0, zle = 0;
@@ -962,7 +963,7 @@ let ksiezyc_ = null; function blaskKs() { // plama księżycowego światła, nar
   if (ksiezyc_) return ksiezyc_; const c = ksiezyc_ = document.createElement('canvas'), k = c.getContext('2d'), q = k.createRadialGradient(128, 128, 0, 128, 128, 128); c.width = c.height = 256; q.addColorStop(0, '#2b3b46'); q.addColorStop(.35, '#273641d8'); q.addColorStop(.7, '#1f2d3a68'); q.addColorStop(1, '#16223200'); k.fillStyle = q; k.fillRect(0, 0, 256, 256); return c; }
 function laczenia(k) {
   for (let i = 0; i < 3; i++) {
-    const [c, j] = obok(k.c, k.j, i), n = S.kafle.get(klucz(c, j)); if (!n || n.stan !== 'lezy' || k.gl > 1 || n.gl > 1 || Areny.bezLacz(k, n)) continue;
+    const [c, j] = obok(k.c, k.j, i), n = S.kafle.get(klucz(c, j)); if (!n || n.stan !== 'lezy' || k.dol || n.dol || k.gl > 1 || n.gl > 1 || Areny.bezLacz(k, n)) continue;
     let h = Math.imul(k.c + 511, 73856093) ^ Math.imul(k.j + 977, 19349663) ^ Math.imul(i + 3, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); h = (h ^ h >>> 16) >>> 0;
     const [x, y, o, dl] = BOK[i]; g.save(); g.translate(hx(k.c) + x, hy(k.j) + y); g.rotate(o); g.scale(h & 1 ? -1 : 1, h & 2 ? -1 : 1);
     g.globalAlpha = (.6 + (h >> 4 & 7) / 18) * (k.droga >> i & 1 ? .35 : 1); g.drawImage(Lod.fugi() || I.laczenia, 0, (h >>> 8) % 12 * 52, 256, 52, -dl / 2 - 1, -9, dl + 2, 18); g.restore(); if (!Areny.bezTrawy(k) && !Lod.jest()) trawaBoku(k, i, hx(k.c) + x, hy(k.j) + y, o, dl);
@@ -983,7 +984,7 @@ const lot = k => { if (k.stan !== 'spada') return [0, 1, 0]; const f = k.t / .3;
 function malujPodloge(kaf, wi) {
   const wo = teren(); if (wo) wo.odbicia(kaf); Areny.podSpodem(kaf, wi); if (!wo) for (const k of kaf) if (k.stan === 'lezy' && !k.mur && k.wy !== 'przepasc' && wi(hx(k.c), hy(k.j), 100)) pole(hx(k.c) + 7, hy(k.j) + 19, '#04030c80');
   for (const k of kaf) if (!Areny.plaski(k) && wi(hx(k.c), hy(k.j), 100)) {
-    const x = hx(k.c), y = hy(k.j); if (k.stan === 'spada' && k.t < 0) continue; const [z, al, o] = lot(k);
+    const x = hx(k.c), y = hy(k.j); if (k.stan === 'spada' && k.t < 0) continue; const [z, al, o] = lot(k); if (k.dol) continue; /* dziura w nowej krainie: maluje ją Nk.podloga */
     if (z > 4) { g.globalAlpha = al * (wo ? .2 : .5); pole(x + z * .15, y + z * .1, '#04030c'); }
     g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; const [r1, r2] = Areny.rant(k), b = wo ? 11 * (1 - wo.wys(k)) : 11; /* bok kafla znika pod błotem albo skałą */ if (b > 2) { g.translate(0, b); g.fillStyle = r1; g.fill(HEKS); g.translate(0, -2); g.fillStyle = r2; g.fill(HEKS); g.translate(0, 2 - b); }
     if (Areny.swoj(k)) Areny.kafel(k, x, y); else g.drawImage(k.mur ? I['f' + k.gl + '_' + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); Areny.mrok(k); Wyglad.mrok(k);
@@ -991,15 +992,16 @@ function malujPodloge(kaf, wi) {
   }
   for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) { laczenia(k); Areny.trasaStolu(k); }
   if (zestaw === 0) for (const p of S.mapa) if (p.stan !== 'czeka') { const R = p.c > 2 ? 370 : 300; if (!wi(p.sr.x, p.sr.y, R)) continue; if (Areny.bezKs(p)) { p.ksi = 1; continue; } p.ksi = min(1, (p.ksi || 0) + .012); g.globalAlpha = p.ksi * .3; g.globalCompositeOperation = 'screen'; g.drawImage(blaskKs(), p.sr.x - R, p.sr.y - R * .74, R * 2, R * 1.48); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-  if (wo) wo.brzeg(kaf); Areny.nakladki(wi); // pod każdym drzewem i skałą: cień, ściółka i ciemna ziemia, żeby wyrastały z podłoża, a nie leżały na nim
-  for (const k of kaf) if (k.oz && k.gl < 3 && k.stan === 'lezy' && wi(hx(k.c), hy(k.j), k.duzy ? 330 : 100)) for (const q of k.oz) { if (q.woda) continue; const h = q.w * I['l_' + q.n].height / I['l_' + q.n].width; g.save(); g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -h * .3, q.w * 1.5, h * .72); g.restore(); }
+  if (wo) wo.brzeg(kaf); if (S.nk) Nk.podloga(kaf, wi); Areny.nakladki(wi); // pod każdym drzewem i skałą: cień, ściółka i ciemna ziemia, żeby wyrastały z podłoża, a nie leżały na nim
+  for (const k of kaf) if (k.oz && k.gl < 3 && k.stan === 'lezy' && wi(hx(k.c), hy(k.j), k.duzy ? 330 : 100)) for (const q of k.oz) { if (q.woda || q.gs || q.gas) continue; const h = q.w * I['l_' + q.n].height / I['l_' + q.n].width; g.save(); g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -h * .3, q.w * 1.5, h * .72); g.restore(); }
   if (!Lod.jest() /* tam cień bramy robi Lod.brzeg */) for (const k of kaf) if (k.brama?.f > 0 && k.stan === 'lezy') { const q = k.brama; g.save(); g.globalAlpha = q.f; g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -q.h * .3, q.w * 1.5, q.h * .72); g.restore(); }
-  if (Areny.OTO[zestaw] && !wo) for (const k of kaf) { const o = k.mur && k.stan === 'lezy' && !k.brama && Areny.oto(k); if (!o) continue; g.globalAlpha = o.cien * [0, .8, .9, 1, 1][k.gl]; g.drawImage(mrokZa(), hx(k.c) - 128, hy(k.j) - 88, 256, 176); } g.globalAlpha = 1; // za krawędzią ziemia łagodnie ciemnieje
+  if (Areny.OTO[zestaw] && !wo) for (const k of kaf) { const o = k.mur && k.stan === 'lezy' && !k.brama && Areny.oto(k); if (!o) continue; g.globalAlpha = o.cien * [0, .8, .9, 1, 1][k.gl]; g.drawImage(mrokZa(), hx(k.c) - 128, hy(k.j) - 88, 256, 176); } g.globalAlpha = 1; // pod rzeczami przy krawędzi ziemia jest trochę ciemniejsza
+  Skraj.dalekie(kaf, wi);
 }
 let mrokZ = null; function mrokZa() { if (mrokZ) return mrokZ; const c = mrokZ = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), q = k.createRadialGradient(64, 64, 8, 64, 64, 64); q.addColorStop(0, '#04060f'); q.addColorStop(.6, '#04060fb0'); q.addColorStop(1, '#04060f00'); k.fillStyle = q; k.fillRect(0, 0, 128, 128); return c; }
 function znakPodlogi(wi) { // null: coś się właśnie rusza
   if (S.wst && S.wst.op) return null; let n = 0, br = ''; for (const k of S.kafle.values()) { if (k.stan === 'lezy') n++; else if (k.t >= 0) return null; const f = k.brama ? k.brama.f : 0; if (f > 0) { if (f < 1) return null; br += k.c + ',' + k.j + ';'; } }
-  if (zestaw === 0) for (const p of S.mapa) if (p.stan !== 'czeka' && (p.ksi || 0) < 1 && wi(p.sr.x, p.sr.y, 370)) return null; const ar = Areny.znak(wi), wo = teren() ? teren().znak() : 0; return ar === null || wo === null ? null : n + '|' + br + zestaw + '|' + ar + '|' + wo;
+  if (zestaw === 0) for (const p of S.mapa) if (p.stan !== 'czeka' && (p.ksi || 0) < 1 && wi(p.sr.x, p.sr.y, 370)) return null; const ar = Areny.znak(wi), wo = teren() ? teren().znak() : 0, nk = S.nk ? Nk.znak() : 0; return ar === null || wo === null || nk === null ? null : (nk ? nk + '|' : '') + n + '|' + br + zestaw + '|' + ar + '|' + wo;
 }
 function podlogaGotowa(tx, ty, w, h, px, wi) {
   const zn = znakPodlogi(wi); if (zn === null) return false; if (POD.zn === zn && POD.S === S && POD.px === px && POD.ew === w && -tx >= POD.x && -ty >= POD.y && w - tx <= POD.x + POD.w && h - ty <= POD.y + POD.h) return true;
@@ -1022,11 +1024,10 @@ function rysuj() {
   g.save(); g.translate(tx, ty); if (!gotowa) malujPodloge(kaf, wi);
   for (const k of kaf) if (wi(hx(k.c), hy(k.j), k.duzy ? 330 : k.zas || 100)) { // to, co wyrasta z podłogi, układa się między figurkami
     const x = hx(k.c), y = hy(k.j); if (k.stan === 'spada' && k.t < 0) continue; const [z, al] = lot(k);
-    if (k.gl > 1 && !teren()?.tu(k)) lista.push([y + 42, () => { g.globalAlpha = al * .62; g.drawImage(mgla, x - 135, y - 48 - z, 270, 140); g.globalAlpha = 1; }]); // mgła między rzędami drzew
     const b = k.brama; if (b && b.f > 0) lista.push([b.sy, () => { const i = I['l_' + b.n + '_1'], f = 1 - (1 - b.f) ** 2; g.save(); g.globalAlpha = al * min(1, b.f * 2.5); g.translate(b.x, b.y - z); g.scale(b.l * (.7 + .3 * f), f); g.drawImage(i, -b.w / 2, -b.h + 8, b.w, b.h); g.restore(); }]);
-    if (k.oz) k.oz.forEach(q => { const jest = q.gas ? Lod.zostaje(q) : 1; if (!jest) return; const i = I['l_' + q.n + '_' + k.gl], hh = q.w * i.height / i.width; const za = [S.mag, ...S.wrogowie].some(f => f && !f.pada && f.y < q.y - 6 && abs(f.x - q.x) < q.w * .36 + f.r * .5 && q.y - hh + 8 < f.y - f.z - FIG[f.k][1] * skala(f) * .3); q.wid = (q.wid ?? 1) + ((za ? .35 : 1) - (q.wid ?? 1)) * .16; /* drzewo, które zasłania figurkę, robi się przezroczyste */ lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al * q.wid * jest; g.translate(q.x, q.y - z + Areny.unos(q)); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); if (k.gl === 1 || q.duzy) if (k.stan === 'lezy') Areny.blask(q, hh); }]); });
+    if (k.oz) k.oz.forEach(q => { if (q.da) return; /* dalekie są już na podłodze (skraj.js) */ const jest = q.gas ? Lod.zostaje(q) : 1; if (!jest) return; const i = Skraj.obraz(q, k), hh = q.w * i.height / i.width; const za = [S.mag, ...S.wrogowie].some(f => f && !f.pada && f.y < q.y - 6 && abs(f.x - q.x) < q.w * .36 + f.r * .5 && q.y - hh + 8 < f.y - f.z - FIG[f.k][1] * skala(f) * .3); q.wid = (q.wid ?? 1) + ((za ? .35 : 1) - (q.wid ?? 1)) * .16; /* drzewo, które zasłania figurkę, robi się przezroczyste */ lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al * q.wid * jest; g.translate(q.x, q.y - z + Areny.unos(q)); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); if (k.gl === 1 || q.duzy) if (k.stan === 'lezy') Areny.blask(q, hh); }]); });
   }
-  rysTlo(lista, wi); Areny.krople(wi); Wyglad.podMagiem();
+  if (S.nk) Nk.rys(lista, wi); rysTlo(lista, wi); Areny.krople(wi); Wyglad.podMagiem();
   // rzeczy płaskie na planszy
   Moce.podFigurkami(lista); rysCzary(lista); rysKregi(lista); Duo.rys(lista);
   const og = S.ogn && S.ogn.t > 0 ? S.ogn : null; if (og && swieciOg(og) > 0) { const r = 190 + 9 * sin(S.t * 9) + 6 * sin(S.t * 23), q = g.createRadialGradient(og.x, og.y, 8, og.x, og.y, r); q.addColorStop(0, '#ff9b3a66'); q.addColorStop(1, '#ff7a1a00'); g.fillStyle = q; g.globalAlpha = swieciOg(og); g.fillRect(og.x - r, og.y - r, r * 2, r * 2); g.globalAlpha = 1; if (PDR && PDR.kosci) Stolik.cieplo(og); }
@@ -1044,7 +1045,7 @@ function rysuj() {
   for (const k of S.kurz) lista.push([k.y - 1, () => { const f = k.t / .4; g.fillStyle = 'rgba(158,152,182,' + .3 * (1 - f) + ')'; for (let j = 0; j < 8; j++) { const a = j / 8 * 2 * PI + j, r = (20 + 26 * f ** .5) * k.k ** .45; g.beginPath(); g.ellipse(k.x + r * cos(a), k.y + r * .42 * sin(a) - 6 * f, 4 + 4 * f, 3 + 3 * f, 0, 0, 7); g.fill(); } }]);
   rysCelIdz(lista); for (const f of S.wrogowie) lista.push([f.y + .5, () => ikonki(f)]); /* znaki chowają się za tym, kto stoi bliżej */ lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1](); Moce.rysKula(h);
   for (const q of S.kruki) { const f = q.t % 2.6, n = f > 1.5 ? 2 : [1, 2, 3, 2][floor(q.t * 9) % 4], rys = (i, x, y, a) => { g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(q.k, 1); g.drawImage(i, -q.w / 2, -q.w * .44, q.w, q.w * i.height / i.width); g.restore(); }; rys(I['krukc' + n], q.x + 34, q.y + 95, .35); rys(I['kruk' + n], q.x, q.y + 5 * sin(q.t * 5), 1); } // machają kilka razy, potem szybują
-  g.restore(); Areny.nad(w, h); Wyglad.swiatlo(w, h, tx, ty); rama(w, h); g.save(); g.translate(tx, ty); rysNapisy(); g.restore(); /* nad liśćmi przy brzegach ekranu */ if (tryb === 'gra') { pozaEkranem(w, h, tx, ty); Duo.rysKraj(w, h, tx, ty); } if (PDR) Zdobycz.rysKubek(w, h, tx, ty); rysPodpowiedz(w, h, s); rysTytul(w, h); rysuje = 0;
+  if (S.nk) Nk.nad(wi); g.restore(); Areny.nad(w, h); Wyglad.swiatlo(w, h, tx, ty); rama(w, h); if (S.nk) Nk.hud(w, h, tx, ty); g.save(); g.translate(tx, ty); rysNapisy(); g.restore(); /* nad liśćmi przy brzegach ekranu */ if (tryb === 'gra') { pozaEkranem(w, h, tx, ty); Duo.rysKraj(w, h, tx, ty); } if (PDR) Zdobycz.rysKubek(w, h, tx, ty); rysPodpowiedz(w, h, s); rysTytul(w, h); rysuje = 0;
 }
 
 function rysKregi(lista) {
@@ -1071,16 +1072,16 @@ function droga() { // żetony na obrazku: 0 i 1 kafel, 2 i 3 stół z kośćmi, 
   const e = $('droga'), tu = S ? S.od + S.nr : 0; $('zycie').hidden = e.hidden = tryb === 'wybor'; const dluga = MIEJSCA.length > 7; e.style.setProperty('--n', dluga ? 5 : MIEJSCA.length); e.classList.toggle('dluga', dluga); e.classList.remove('bije');
   e.innerHTML = MIEJSCA.map((p, i) => { const byl = S && i < tu, skl = PDR && (p.ognisko || p.kupiec) && Kupcy.jest({ ...p, nr: i }); return `<li class="${skl ? 'skl ' : ''}${S && i === tu ? 'jest' : byl ? 'byl' : ''}" style="--k:${S && i === tu ? 6 : skl ? 7 : (p.boss ? 4 : PDR && p.ognisko ? 2 : 0) + !!byl}"></li>`; }).filter((x, i, l) => { if (!dluga) return 1; const n = tu > l.length - 5 ? 5 : 4, od = max(0, min(l.length - n, tu - 1)); return i >= od && i < od + n || i === l.length - 1; }).join('') /* długa droga: cztery najbliższe miejsca i koniec, za to duże */ + Dalej.znak() + '<li class="pasek_c"><s></s><img src="' + adr('g/eg_klepsydra.webp') + '" alt=""><b></b></li><li class="pasek_b"><i></i><u></u></li>';
 }
-function wybor() { Duo.wMenu(); const zP = PDR; if (PDR && S) zapisz(); PDR = null; MIEJSCA = POKOJE; if (ZES[0]) ustawZestaw(0); Kupcy.schowaj(); /* kończy też przejście ze stołu */ $('oferta').hidden = $('tablica').hidden = $('duch').hidden = true; tryb = 'wybor'; dodatkowe = []; przedmioty = []; ulep = {}; $('sklep').hidden = $('palenisko').hidden = true; $('koniec').hidden = $('ratunek').hidden = $('opcje').hidden = $('opowiesc').hidden = true; $('wybor').hidden = false; if (zP) pokazStart(); palec = null; ster.x = ster.y = 0; if (!ZES[0]) return; /* pierwsze menu jest przed lasem */ nowa(0, true); guziki(); }
+function wybor() { Duo.wMenu(); const zP = PDR; if (PDR && S) zapisz(); PDR = null; Nk.cien(); MIEJSCA = POKOJE; if (ZES[0]) ustawZestaw(0); Kupcy.schowaj(); /* kończy też przejście ze stołu */ $('oferta').hidden = $('tablica').hidden = $('duch').hidden = true; tryb = 'wybor'; dodatkowe = []; przedmioty = []; ulep = {}; $('sklep').hidden = $('palenisko').hidden = true; $('koniec').hidden = $('ratunek').hidden = $('opcje').hidden = $('opowiesc').hidden = true; $('wybor').hidden = false; if (zP) pokazStart(); palec = null; ster.x = ster.y = 0; if (!ZES[0]) return; /* pierwsze menu jest przed lasem */ nowa(0, true); guziki(); }
 function graj(od) { tryb = 'gra'; $('wybor').hidden = $('koniec').hidden = true; $('ratunek').hidden = !!PDR; nowa(od); }
-function pokazKoniec() { tryb = 'koniec'; $('ratunek').hidden = true; palec = null; ster.x = ster.y = 0; $('koniec').hidden = false; $('koniec').querySelector('h2').textContent = S.wygrana ? 'Królowa leży' : 'Mag leży'; $('wynik').hidden = false; $('zebrane').hidden = $('cdn').hidden = true; $('inna').textContent = 'Inna runa'; $('inna').hidden = false; $('koniec').className = S.wygrana ? '' : 'kleska'; $('pokonany').hidden = !S.wygrana; if (S.wygrana) $('pokonany').src = adr('g/krolowa_z.webp'); const zab = S.wygrana ? '' : S.zab; $('zabojca').hidden = !zab; if (zab) $('zabojca').src = adr(`g/${IMG[zab] || zab}.webp`); $('dobil').hidden = S.wygrana; $('dobil').textContent = DOBIL[zab] || 'Różdżki leżą. Mag też.'; $('wynik').querySelector('b').textContent = S.ile; $('jeszcze').textContent = S.wygrana ? 'Od nowa' : 'Jeszcze raz'; if (PDR) koniecPodrozy(); if ($('nowy').hidden) $('jeszcze').focus({ preventScroll: true }); }
+function pokazKoniec() { tryb = 'koniec'; $('ratunek').hidden = true; palec = null; ster.x = ster.y = 0; $('koniec').hidden = false; $('koniec').querySelector('h2').textContent = S.wygrana ? 'Królowa leży' : 'Mag leży'; $('wynik').hidden = false; $('zebrane').hidden = $('cdn').hidden = true; $('inna').textContent = 'Inna runa'; $('inna').hidden = false; $('koniec').className = S.wygrana ? '' : 'kleska'; $('pokonany').hidden = !S.wygrana; if (S.wygrana) $('pokonany').src = adr('g/krolowa_z.webp'); const zab = S.wygrana ? '' : S.zab; $('zabojca').hidden = !zab; if (zab) $('zabojca').src = PDR && PDR.nk && Nk.zabojca(zab) || adr(`g/${IMG[zab] || zab}.webp`); $('dobil').hidden = S.wygrana; $('dobil').textContent = DOBIL[zab] || 'Różdżki leżą. Mag też.'; $('wynik').querySelector('b').textContent = S.ile; $('jeszcze').textContent = S.wygrana ? 'Od nowa' : 'Jeszcze raz'; if (PDR) koniecPodrozy(); if ($('nowy').hidden) $('jeszcze').focus({ preventScroll: true }); }
 $('karty').innerHTML = PIERWSZE.map(k => [k, W[k]]).map(([k, b]) => `<button class="karta" role="radio" data-r="${k}" style="--kol:${b.kol}"><span class="obraz"><img src="${adr(`g/r_${k}.webp`)}" alt=""></span><b>${b.nazwa}</b><em>${b.opis}</em></button>`).join('');
 $('etapy').innerHTML = POKOJE.map((p, i) => `<button role="radio" data-e="${i}" aria-label="Start od miejsca ${i + 1}"><img src="${adr(`g/${p.ik}.webp`)}" alt=""></button>`).join('');
 function zaznacz() { document.querySelectorAll('.karta').forEach(k => k.setAttribute('aria-checked', k.dataset.r === rozdzka)); document.querySelectorAll('#etapy button').forEach(k => k.setAttribute('aria-checked', +k.dataset.e === start)); }
 $('karty').onclick = e => { const k = e.target.closest('.karta'); if (k) { rozdzka = k.dataset.r; if (S) { S.zetony = []; S.mag.co = {}; } zaznacz(); } };
 $('etapy').onclick = e => { const k = e.target.closest('button'); if (k) { start = +k.dataset.e; zaznacz(); } };
 $('graj').onclick = () => { dodatkowe = []; przedmioty = []; ulep = {}; S.ile = POKOJE.slice(0, start).flatMap(p => p.fale.flat()).reduce((a, n) => a + (n[0] === '+' ? 3 * M[n.slice(1)].mon : M[n].mon + (n === 'golem' ? 2 * M.golemik.mon : 0)), 0); graj(start); }; // start dalej: tyle monet, ile zwykle ma się w tym miejscu
-$('jeszcze').onclick = () => { if (PDR) { if (S.nast) podroz(PDR); else if (PDR.dal) Dalej.graj(PDR); else if (S.wygrana) wybor(); /* Przygoda skończona: zostaje tylko menu */ else graj(PDR.nr); return; } if (S.wygrana) { S.ile = 0; dodatkowe = []; przedmioty = []; ulep = {}; } graj(S.wygrana ? 0 : S.od + S.nr); };
+$('jeszcze').onclick = () => { if (PDR) { if (PDR.nk) return Nk.dalej(); if (S.nast) podroz(PDR); else if (PDR.dal) Dalej.graj(PDR); else if (S.wygrana) wybor(); /* Przygoda skończona: zostaje tylko menu */ else graj(PDR.nr); return; } if (S.wygrana) { S.ile = 0; dodatkowe = []; przedmioty = []; ulep = {}; } graj(S.wygrana ? 0 : S.od + S.nr); };
 $('inna').onclick = () => wybor();
 $('ratunek').addEventListener('pointerdown', e => { e.preventDefault(); if (PDR) czar(1); else ratunek(); });
 $('atak').addEventListener('pointerdown', e => { e.preventDefault(); czar(0); });

@@ -26,7 +26,7 @@ const Barwy = (() => {
   /* ---------- kto dostaje barwę: jedno stare drzewo i krzaki, które się z nim stykają, żeby jedna sylwetka miała jeden kolor ---------- */
   const wsp = (a, b) => { const x = min(a.x + a.w * .5, b.x + b.w * .5) - max(a.x - a.w * .5, b.x - b.w * .5), y = min(a.y, b.y) - max(a.y - a.h, b.y - b.h); return x > 0 && y > 0 ? x * y / min(a.w * a.h, b.w * b.h) : 0; }; // jaką częścią mniejsza rzecz zachodzi na większą
   function rozdaj(mapa) {
-    const wsz = mapa.flatMap(p => p.las.flatMap(k => k.oz.filter(q => !q.duzy && !q.ozd).map(q => ({ q, gl: k.gl })))), lisc = n => WICHER.test(n) || /^([dks]\d|g4)/.test(n) && !/^(d5|d9|s7)$/.test(n), d = (a, b) => hypot(a.x - b.x, a.y - b.y); // d5, d9, s7: prawie bez liści
+    const wsz = mapa.flatMap(p => p.las.flatMap(k => k.oz.filter(q => !q.duzy && !q.ozd).map(q => ({ q, gl: k.gl })))), GL = 1 /* dalsze rzędy ściemnia skraj.js */, lisc = n => WICHER.test(n) || /^([dks]\d|g4)/.test(n) && !/^(d5|d9|s7)$/.test(n), d = (a, b) => hypot(a.x - b.x, a.y - b.y); // d5, d9, s7: prawie bez liści
     const st = [], kol_ = f => wsz.filter(e => e.gl < 3 && lisc(e.q.n) && f(e.q)).sort((a, b) => a.gl - b.gl || los1(a.q.x, a.q.y, 1) - los1(b.q.x, b.q.y, 1)), drz = kol_(q => /^d/.test(q.n)), duze = kol_(q => /^s/.test(q.n) && q.w > 78), byle = kol_(q => 1).sort((a, b) => b.q.w * b.q.h - a.q.w * a.q.h),
       naSrodku = (p, q) => abs(q.x - p.sr.x) < 215 && abs(q.y - q.h / 2 - p.sr.y + 60) < 360, // na ekranie telefonu, gdy mag stoi na środku areny
       widac = (p, q) => { const x = q.x - p.sr.x, y = q.y - q.h * .55 - p.sr.y, o = p.ozd; return abs(x) < 225 && y > -375 && y < 320 && !(o && o.y > q.y && abs(q.x - o.x) < o.w * .4 && q.y - q.h * .55 > o.y - o.h * .8); }, // to samo dokładniej: pod górną belką i nie za wielką rzeczą areny
@@ -38,7 +38,7 @@ const Barwy = (() => {
     for (const [s, l] of grupy) { let ile = 0; const gleb = new Map(), sprawdz = (e, o) => { if (gleb.get(o) > 1) return; const v = wsp(o, e.q) * (/^(d|ar)/.test(o.n) ? 2 : 1); if (v > .14 && v > e.ile) { e.ile = v; e.od = o; } }; // krzak bierze barwę tego, z czym najbardziej się styka; barwa idzie najwyżej przez jeden krzak na drugi i kończy się po ILE krzakach, żeby zostało jedno drzewo, a nie czerwona łąka
       for (const o of stoi) if (abs(o.x - s.x) < 560 && abs(o.y - s.y) < 560) { gleb.set(o, 0); for (const e of l) sprawdz(e, o); }
       while (l.length) { let i = 0; for (let j = 1; j < l.length; j++) if (l[j].ile > l[i].ile) i = j; const { q, od } = l[i]; if (!od) break; l.splice(i, 1); if (od.kol && ile++ < ILE) q.kol = od.kol; gleb.set(q, gleb.get(od) + 1); for (const e of l) sprawdz(e, q); } }
-    const rob = {}, uz = new Set(); for (const { q, gl } of wsz) if (q.kol) { obraz(q.n, q.kol, gl, rob); q.n += '~' + q.kol; uz.add('l_' + q.n + '_' + gl); } for (const k in rob) rob[k].width = 0; // telefon od razu odzyskuje pamięć
+    const rob = {}, uz = new Set(); for (const { q } of wsz) if (q.kol) { obraz(q.n, q.kol, GL, rob); q.n += '~' + q.kol; uz.add('l_' + q.n + '_' + GL); } for (const k in rob) rob[k].width = 0; // telefon od razu odzyskuje pamięć
     for (const k in I) if (/^l_.*~.*_\d$/.test(k) && !uz.has(k)) { I[k].width = 0; delete I[k]; } // zostaje tylko to, co stoi na tej mapie
   }
   return { rozdaj };
