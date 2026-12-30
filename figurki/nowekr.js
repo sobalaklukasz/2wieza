@@ -1,7 +1,7 @@
 'use strict';
-/* NOWE KRAINY: osobny tryb testowy (menu, „Nowe krainy”, tylko przy włączonych Testach). Każda kraina to jeden plik nk_<id>.js i obrazki w g/<id>/; wczytują się dopiero, gdy ktoś otworzy listę albo wejdzie do krainy.
+/* NOWE KRAINY. Wypadają na kości krainy w Egzaminie (komisja.js; wtedy PDR.kr to numer od 100, a zapisy, logi, końce i zadania są zwykłe, egzaminowe), a po kolei gra się je w trybie testowym (menu, „Nowe krainy”, tylko przy włączonych Testach; wtedy jest PDR.nk). Każda kraina to jeden plik nk_<id>.js i obrazki w g/<id>/; wczytują się dopiero, gdy ktoś otworzy listę albo wejdzie do krainy.
    Cały opis pliku krainy, haków i pułapek: robocze/NOWE_KRAINY.md. Ten plik tylko je zbiera: numery krain (od 100, żeby nigdy nie trafiły na pięć krain Przygody), potwory, podłogę, haki mechaniki i ekran listy.
-   Nic z tego trybu nie zostaje w grze: zapisy idą do store.cien (gra.js), logi milczą (logi.js), a postęp jednej próby leży osobno pod fig_nk.
+   Nic z trybu testowego nie zostaje w grze: zapisy idą do store.cien (gra.js), logi milczą (logi.js), a postęp jednej próby leży osobno pod fig_nk.
    S.nk jest tylko na planszy nowej krainy, więc w starych trybach żaden hak się nie woła i losy gry są takie same jak bez tego pliku. */
 const Nk = (() => {
   const SPIS = 'kopalnia piaski wulkan slodycze glebina biblioteka cyrk'.split(' '); // krainy w kolejności listy; ta bez pliku nk_<id>.js po prostu jeszcze się nie pokazuje
@@ -32,6 +32,10 @@ const Nk = (() => {
     })().finally(() => { delete TOKU[id]; });
   }
 
+  async function przynies(n, cicho) { // plik krainy o tym numerze, zanim ktokolwiek zapyta o jej potwory; cicho: tylko zawczasu, bez ekranu
+    const id = SPIS[n - PIERWSZA]; if (!id) return null; if (DANE[id] || cicho) return wczytaj(id); const e = $('ladowanie'); wczytuje = 1; e.classList.remove('kraina', 'znika'); e.hidden = false; $('laduje').hidden = false; $('laduje').textContent = 'Wczytuję…'; const K = await wczytaj(id); if (!K) { $('laduje').textContent = 'Nie udało się wczytać krainy. Odśwież stronę.'; e.onclick = () => location.reload(); /* gra z ikony na ekranie telefonu nie ma guzika odświeżania */ } return K;
+  }
+
   /* ---------- obrazki krainy ---------- */
   const RZ = t => [...Object.entries(t.duze || {}), ...Object.entries(t.srednie || {}), ...Object.entries(t.male || {})], pary = o => Object.entries(o || {}).map(([n, w]) => [n, Array.isArray(w) ? w[0] : w]);
   function pliki(K, obr) { // lista dla wczytajKraine: [folder, plik, dokąd, pod jaką nazwą]
@@ -51,7 +55,7 @@ const Nk = (() => {
   function ustawStany(k) { // drugi obrazek tej samej figurki (otwarta paszcza, zamknięta skorupa): podstawka trafia dokładnie w to samo miejsce co w pierwszym, więc przy zmianie nic nie skacze
     const { q, K } = CZYJ[k]; if (!q.stany) return; const F0 = q.fig || FIG[q.img], S0 = q.spod || SPOD[q.img] || [F0[0], F0[1]], st = Object.entries(q.stany).map(([s, f]) => { const [bx, by, br] = f; return [k + '_' + s, bx, by, F0[2] / br]; }), L = Math.ceil(max(0, ...st.map(([, bx, , m]) => bx * m - F0[0]))), T = Math.ceil(max(0, ...st.map(([, , by, m]) => by * m - F0[1])));
     const na = (n, x, y, m) => { const i = I[n], c = plotno(Math.ceil(x + i.width * m), Math.ceil(y + i.height * m)); c.getContext('2d').drawImage(i, x, y, i.width * m, i.height * m); I[n] = c; }; for (const s of ['', '_p1', '_p2']) { na(k + s, L, T, 1); for (const [n, bx, by, m] of st) if (I[n + s]) na(n + s, L + F0[0] - bx * m, T + F0[1] - by * m, m); } FIG[k] = [F0[0] + L, F0[1] + T, ...F0.slice(2)]; SPOD[k] = [S0[0] + L, S0[1] + T, ...S0.slice(2)];
-    const zl = K.m.some(p => p.fale.flat().includes('+' + k)); for (const [n] of st) for (const s of ['', '_p1', '_p2']) { V[n + s] = wersja(I[n + s]); if (zl) V[n + '_zloty' + s] = wersja(I[n + '_zloty' + s] = zloty(I[n + s])); }
+    const zl = [...K.m, ...(PDR && PDR.egz && wlasnaMapa(PDR) || [])].some(p => p.fale.flat().some(n => /^[+*]/.test(n) && goly(n) === k)); for (const [n] of st) for (const s of ['', '_p1', '_p2']) { V[n + s] = wersja(I[n + s]); if (zl) V[n + '_zloty' + s] = wersja(I[n + '_zloty' + s] = zloty(I[n + s])); }
   }
   const obraz = (w, s) => { w.img = w.k + (s ? '_' + s : '') + (w.zl && I[w.k + (s ? '_' + s : '') + '_zloty'] ? '_zloty' : ''); }; // Nk.obraz(w, 'otw') zmienia obrazek figurki, Nk.obraz(w) wraca do zwykłego
   const srKol = i => { const c = plotno(8, 8), k = c.getContext('2d', { willReadFrequently: true }), s = [0, 0, 0]; k.drawImage(i, 0, 0, 8, 8); k.getImageData(0, 0, 8, 8).data.forEach((v, n) => { if (n % 4 < 3) s[n % 4] += v / 64; }); return s; }, razy = (c, m) => c.map(v => Math.round(min(255, v * m))), hex = c => '#' + razy(c, 1).map(v => v.toString(16).padStart(2, '0')).join('');
@@ -97,14 +101,14 @@ const Nk = (() => {
   function uklad(mapa) { // mapa już stoi, a rzeczy za krawędzią jeszcze nie: kraina mówi, gdzie ma zostać puste miejsce
     const K = kraina(krW()), h = K.haki; mapa.wolne = []; if (h.uklad) for (const p of mapa) if (p.fale.length) mapa.wolne.push(...(h.uklad(p, mapa) || []));
   }
-  function plansza() { const K = kraina(krW()); S.nk = { kr: K, h: K.haki, tempo: 1, st: {}, t: 0, p: null, trwa: 0, kafle: new Set(), pad: 0 }; if (K.haki.plansza) K.haki.plansza(S.mapa); const n = nast(K.id); if (n && S.mapa.some(p => p.boss)) wczytaj(n); }
+  function plansza() { const K = kraina(krW()); S.nk = { kr: K, h: K.haki, tempo: 1, st: {}, t: 0, p: null, trwa: 0, kafle: new Set(), pad: 0 }; if (K.haki.plansza) K.haki.plansza(S.mapa); const n = PDR.nk && nast(K.id); if (n && S.mapa.some(p => p.boss)) wczytaj(n); }
   const czasStoi = () => S.stopDo > S.t || !!S.disco, wygrana = p => p.stan !== 'walka' || p.fala >= p.fale.length && !S.wrogowie.some(w => !w.pada);
   const czynna = p => S.nk.trwa && p === S.nk.p && !S.mag.pada && !czasStoi();
   function krok(dt, p) {
     const n = S.nk, h = n.h; n.tempo = tempo(S.mag);
-    if (n.p !== p && p.fale.length && p.stan === 'walka' && !wygrana(p)) { n.p = p; n.trwa = 1; n.t = 0; if (h.start) h.start(p); for (const [m, kto, txt] of n.kr.mowa) if (m === p.nr) mow(kto, txt); }
+    if (n.p !== p && p.fale.length && p.stan === 'walka' && !wygrana(p)) { n.p = p; n.trwa = 1; n.t = 0; if (h.start) h.start(p); for (const [m, kto, txt] of n.kr.mowa) if (PDR.nk ? m === p.nr : m > 4 ? p.boss : !p.boss && store.get('fig_czas') && (PDR.egz.f < 2 || store.get('fig_pola'))) mow(kto, txt); } // w Egzaminie boss stoi na czwartym miejscu, a na zupełnie pierwszej arenie szop tłumaczy klepsydrę, więc o krainie mag mówi na drugiej
     if (n.trwa && wygrana(n.p)) { n.trwa = 0; for (const k of n.kafle) if (k.nkz.f === 'drzy') wolny(k); else if (k.nkz.f === 'dol') wraca(k); if (h.koniec) h.koniec(n.p); }
-    for (const w of S.wrogowie) if (w.wl || w.nkSpada) czaryAtak(w, dt); if (!czasStoi()) { for (const w of S.wrogowie) if (w.nkSkok && !w.pada) leci(w, dt); krokKafli(dt); }
+    for (const w of S.wrogowie) if (w.wl || w.nkSpada) czaryAtak(w, dt); for (const w of S.wrogowie) if (w.nkSkok && !w.pada) leci(w, dt); /* kto już leci, ląduje także wtedy, gdy czas stoi, tak jak skoki starych potworów (czary.js) */ if (!czasStoi()) krokKafli(dt);
     if (h.krok) h.krok(czasStoi() ? 0 : dt, p); /* gdy czas stoi, mechanika też stoi: dt = 0 */ if (czynna(p)) { n.t += dt; if (h.walka) h.walka(dt, p); }
   }
   function po(dt, p) { const n = S.nk; if (n.pad) for (const o of [S.mag, S.szop, ...S.wrogowie]) wyrzuc(o); if (n.h.po && !czasStoi()) n.h.po(dt, p); }
@@ -195,7 +199,8 @@ const Nk = (() => {
   function odbij(k, dt = 1 / 60, r = 0) { // pocisk potwora odbija się od brzegu areny i od dziur; woła się w haku kula, oddaje 1 w chwili odbicia
     const ok = (x, y) => { const q = stoi(x, y); return !!q && !q.dol; }, X = k.x + k.vx * dt + sign(k.vx) * r, Y = k.y + k.vy * dt + sign(k.vy) * r; if (ok(X, Y)) return 0; const a = ok(X, k.y), b = ok(k.x, Y); if (a === b || b) k.vx *= -1; if (a === b || a) k.vy *= -1; return 1;
   }
-  function mow(kto, txt, d = 3.4) { const l = PDR.nk.rzekl, z = [].concat(txt).join(' '); if (l.includes(z)) return; l.push(z); napis(kto === 'szop' ? S.szop : kto === 'mag' || !kto ? S.mag : kto, txt, d); } // każde zdanie najwyżej raz na próbę
+  const rzekl = () => (PDR.nk || PDR.egz).rzekl ||= []; // co już padło w tej grze
+  function mow(kto, txt, d = 3.4) { const l = rzekl(), z = [].concat(txt).join(' '); if (l.includes(z)) return; l.push(z); napis(kto === 'szop' ? S.szop : kto === 'mag' || !kto ? S.mag : kto, txt, d); } // każde zdanie najwyżej raz na próbę
   const znakKola = (x, y, r, d, za) => { const k = { typ: 'uwaga', x, y, r, t: 0, d }; if (za) k.za = za; S.kregi.push(k); return k; }, znakPasa = (x, y, kat, dl, szer, d, za) => { const k = { typ: 'pas', x, y, kat, dl, szer, t: 0, d }; if (za) k.za = za; S.kregi.push(k); return k; }; // znaki czerwoną kredą; za(): własny zegar (99 = zniknij)
   function plasko(i, x, y, w, { kat = 0, al = 1, sp = .58, h = 0, odb = 1 } = {}) { i = typeof i === 'string' ? I[i] : i; if (!i) return; h ||= w * i.height / i.width; g.save(); g.globalAlpha = al; g.translate(x, y); g.scale(1, sp); if (kat) g.rotate(kat); g.scale(odb, 1); g.drawImage(i, -w / 2, -h / 2, w, h); g.restore(); } // obrazek widziany z góry, położony na ziemi
   function pasek(i, x0, y0, x1, y1, w, { al = 1, sp = .68 } = {}) { // powtarzany obrazek (tory, lina) położony na ziemi od punktu do punktu, w dowolną stronę; w: szerokość jednego odcinka
@@ -212,6 +217,6 @@ const Nk = (() => {
     await Promise.all(l.map(async (id, i) => { const K = await wczytaj(id); if (!K || !e.isConnected) return; if (!ile++) L.innerHTML = ''; const b = document.createElement('button'); b.dataset.k = id; b.style.cssText = `--i:${i};grid-row:${i + 1}`; b.innerHTML = `<img src="${zabojca(K.boss)}" alt=""><span><b>${K.nazwa}</b><small>${K.opis}</small></span>`; L.append(b); if (z && z.nk.id === id) e.querySelector('[data-a=graj]').hidden = false; }));
     if (!ile) L.firstChild.textContent = 'Brak internetu. Spróbuj później.';
   }
-  return { SPIS, OD, WSPOLNE, DANE, nr, kraina, dodaj, jest, nast, wczytaj, pliki, figPliki, popekaj, zestaw: zestawN, lad, zabojca, cien, stan, graj: graj_, zapisz: zapisz_, zapis, mapa, koniec, dalej: dalej_, uklad, plansza, krok, po, wolno: wolno_, laduje: laduje_, kosci: kosci_, kula, rzut, tempo, wrog: wrog_, zabity, trafiony, zakazane, lotMaga, podloga, znak, rys(l, wi) { rysKafle(); const f = S.nk.h.rys; if (f) f(l, wi); }, nad(wi) { const f = S.nk.h.nad; if (f) f(wi); }, hud(w, h, tx, ty) { const f = S.nk.h.hud; if (f && tryb !== 'wybor') f(w, h, tx, ty); },
+  return { SPIS, OD, WSPOLNE, DANE, nr, kraina, dodaj, jest, nast, wczytaj, przynies, rzekl, swoj: k => !!CZYJ[k], szef: () => S.wrogowie.find(w => w.k === S.nk.kr.boss && zywy(w)) /* boss tej krainy; w Egzaminie obok niego może stać drugi, ze starej */, pliki, figPliki, stany: k => CZYJ[k] ? stanyF(k) : [], popekaj, zestaw: zestawN, lad, zabojca, cien, stan, graj: graj_, zapisz: zapisz_, zapis, mapa, koniec, dalej: dalej_, uklad, plansza, krok, po, wolno: wolno_, laduje: laduje_, kosci: kosci_, kula, rzut, tempo, wrog: wrog_, zabity, trafiony, zakazane, lotMaga, podloga, znak, rys(l, wi) { rysKafle(); const f = S.nk.h.rys; if (f) f(l, wi); }, nad(wi) { const f = S.nk.h.nad; if (f) f(wi); }, hud(w, h, tx, ty) { const f = S.nk.h.hud; if (f && tryb !== 'wybor') f(w, h, tx, ty); },
     /* do użycia w pliku krainy: */ get st() { return S.nk && S.nk.st; }, get trwa() { return !!(S.nk && S.nk.trwa); }, czynna: () => czynna(S.mapa[S.nr]), czasStoi, wszystko, naZiemi, wszedl, niesie, obroc, teleport, skok, przerwij, wLocie, wolneObok, banka: banka_, zapadnij, wraca, zajety, naKaflu, wewn, latka, rani: rani_, bije, rzuc: rzuc_, odbij, obraz, mow, znakKola, znakPasa, plasko, pasek, krazek, lista };
 })();

@@ -16,6 +16,12 @@ Nk.dodaj((() => {
     if (s.wid < .12) s.kat = s.kc; else { const r = s.kc - s.kat; s.kat += atan2(sin(r), cos(r)) * min(1, dt * 6); } const k = sign(cos(s.kc)) || 1; if ((z || w) && s.strona !== k) { s.lop = dazy(s.lop, 0, dt * 9); if (s.lop < .12) s.strona = k; } else s.lop = dazy(s.lop, z || w ? 1 : 0, dt * (z || w ? 5 : 2.6)); s.obr = dazy(s.obr, s.strona, dt * 11); // wstęga najpierw opada, a dopiero potem unosi się na drugą stronę
     if (s.wid > .01) for (const q of s.smugi) { q.x += cos(s.kat) * q.v * dt; q.y += sin(s.kat) * q.v * dt; }
   }
+  const ZDANIE = ['Gdy wstęgi fruną,', 'zaraz zawieje!'];
+  function mowi(p) { // najwyżej jeden dymek naraz: w Egzaminie na początku walki mówi czasem sama gra (złoty wróg, czerwone pola), wtedy zdanie o wietrze czeka na następne wstęgi
+    const s = Nk.st, d = s.dym; if (d && d.t < d.d - .15 && S.napisy.includes(d) && S.napisy.some(n => n !== d && n.t >= 0)) { d.d = d.t + .15; const l = Nk.rzekl(), i = l.indexOf(ZDANIE.join(' ')); if (d.f === S.mag && d.t < 1.3 && i >= 0) { l.splice(i, 1); s.mowi = s.potem = 1; } } // komu przerwano po chwili, ten powie to jeszcze raz
+    if (!s.mowi || !Nk.trwa || !PDR.nk && !p.fala) return; if (S.napisy.length) { s.potem = 1; return; } if (s.potem && !(s.f === 'znak' && s.t < .4)) return; s.mowi = 0; powiedz('mag', ZDANIE);
+  }
+  function powiedz(kto, txt, d) { const n = S.napisy.length; Nk.mow(kto, txt, d); if (S.napisy.length > n) Nk.st.dym = S.napisy[n]; }
   const podDymkiem = (x, y) => abs(x - S.mag.x) < 130 && y < S.mag.y && y > S.mag.y - 255;
   const zWiatrem = w => { const s = Nk.st, m = S.mag; return s.sila * cos(atan2((w.y - m.y) * 1.25, w.x - m.x) - s.kat); }; // od -1 (pod wiatr) do 1 (z wiatrem), gdy mag celuje w potwora w
 
@@ -53,12 +59,14 @@ Nk.dodaj((() => {
     const c = cos(kat), s = sin(kat), bok = q => { const R = odl(q, S.mag), d = q.wl || q.k === 'kaktus' && R < 420 ? 0 : max(0, min(R - 65, (za + .8) * (q.k === 'mumia' ? 48 : 72))) / (R || 1); return (q.y + (S.mag.y - q.y) * d) * c - (q.x + (S.mag.x - q.x) * d) * s; } /* tam, gdzie potwór wtedy dojdzie */, l = S.wrogowie.filter(w => zywy(w) && !(w.t < .34) && !Nk.wLocie(w) && p.zbior.has(poleNa(w.x, w.y))), M = bok(S.mag), waz = w => (.35 + .65 * min(1, 1.3 * w.hp / w.max)) * (.55 + .45 * min(1, odl(w, S.mag) / 230)); /* ranny i bliski zwykle zginie od czarów, zanim kula dojedzie */ let naj = null;
     for (const a of l) for (const b of l) { const o = (bok(a) + bok(b)) / 2, ile = l.reduce((v, w) => v + max(0, 1 - ((bok(w) - o) / (SZER + 18)) ** 2) * waz(w), 0) - .2 * min(1, abs(o - M) / 300); if (!naj || ile > naj.ile + .01) { const d = o - a.y * c + a.x * s; naj = { x: a.x - s * d, y: a.y + c * d, ile }; } } return naj; // przy równym wyniku woli drogę bliżej maga, bo tę widać
   }
+  const nurkuje = w => !!w.nur && (w.nur.f !== 'gora' || !!w.nur.b || w.wyn < 1), zapowiada = w => !!w.prz || nurkuje(w) || w.skor > 0 && w.skK !== undefined; // goście ze starych krain (w Egzaminie) mają własne znaki: widmo przed przelotem, topielec w swoim błocie, ślimak przed toczeniem. Wiatr ich wtedy nie przesuwa, bo znak zostałby tam, gdzie ich już nie ma
+  function urwij(w) { w.prz = null; w.grN = 0; if (w.skor > 0) { w.skor = 0; w.skK = undefined; S.kregi = S.kregi.filter(k => !(k.typ === 'pas' && k.kto === w)); } } // to samo, co Nk.przerwij, dla gości: potrącony traci zapowiedziany atak razem ze znakiem
   const wysB = o => 20 * abs(sin(o.d / 62)); // podskakuje
   function potraca(o) {
     const x = o.x0 + o.c * o.d, y = o.y0 + o.s * o.d; for (const f of Nk.wszystko({ monety: 0, kosci: 0 })) {
       if (o.byl.has(f) || Nk.wLocie(f)) continue; const dx = f.x - x, dy = f.y - y, wzd = dx * o.c + dy * o.s, bok = dy * o.c - dx * o.s; if (abs(wzd) > 34 || abs(bok) > SZER * o.sk + (f.m && !f.m.boss ? f.r * .8 : 0)) continue; o.byl.add(f); const st = bok < 0 ? -1 : 1, X = f.x + o.c * 64 - o.s * st * 34, Y = f.y + o.s * 64 + o.c * st * 40;
       if (f === S.mag) { if (f.nietyk > 0) continue; Nk.rani('biegacz', { x, y }); if (f.pada) continue; Nk.skok(f, { x: X, y: Y, d: .4, h: 40 }); }
-      else if (f.m) { if (f.nowy > 0) continue; const B = f.m.boss; Nk.st.bez = 1; traf(f, f.max * (B ? .03 : f.du ? .1 : f.zl ? .15 : .25), o.k); Nk.st.bez = 0; if (!f.pada) { if (B || f.m.stoi) bujnij(f, 14 * o.k); else { Nk.skok(f, { x: X, y: Y, d: .5, h: f.du ? 44 : 84 }); f.co = max(f.co || 0, los(.9, 1.5)); } } } // potrącony wróg traci zaczęty atak i chwilę zbiera się do nowego
+      else if (f.m) { if (f.nowy > 0) continue; const B = f.m.boss; Nk.st.bez = 1; traf(f, f.max * (B ? .03 : f.du ? .1 : f.zl ? .15 : .25), o.k); Nk.st.bez = 0; if (!f.pada) { if (B || f.m.stoi || nurkuje(f)) bujnij(f, 14 * o.k); else { urwij(f); Nk.skok(f, { x: X, y: Y, d: .5, h: f.du ? 44 : 84 }); f.co = max(f.co || 0, los(.9, 1.5)); } } } // potrącony wróg traci zaczęty atak i chwilę zbiera się do nowego
       else Nk.skok(f, { x: X, y: Y, d: .45, h: 50 }); dzw('pek', 1.2); kurz(f.x, f.y, 1); pyl({ x, y }, 5, 18, ['#6e6250', '#8f826a']);
     }
   }
@@ -81,7 +89,7 @@ Nk.dodaj((() => {
   /* ---------- potwory ---------- */
   const kierunek = kat => sign(cos(kat)) || 1, niesiony = w => w.banka > 0 || w.wirM > S.t; // wirM: kręci nim czar
   function porwane(dt) { // potwór, którego czar przesunął albo zamknął w bańce, traci zaczęty atak: czerwony znak zostałby tam, gdzie go już nie ma
-    for (const w of S.wrogowie) { const q = w.wl; if (w.m.boss || w.pada) continue; if (!q) { if (/_bez/.test(w.img)) Nk.obraz(w); continue; }
+    for (const w of S.wrogowie) { const q = w.wl; if (w.m.boss) continue; if (!q) { if (/_bez/.test(w.img)) Nk.obraz(w); continue; } if (w.pada) continue;
       if (q.cofa !== undefined) { q.cofa += dt; if (w.k === 'skorpion') q.t = .85 + WBITY + q.cofa; else { q.s = 26 + (q.z0 - 26) * (1 - wsp(q.cofa / .3)); q.hx = w.x + cos(q.kat) * q.s; q.hy = w.y + sin(q.kat) * q.s; } if (q.cofa >= .3) { Nk.przerwij(w); if (w.k === 'skorpion') Nk.obraz(w); w.co = los(1.2, 2); } continue; } // ogon i bandaż jeszcze przez chwilę się chowają
       if (!(w.banka > 0) && hypot(w.x - q.x0, w.y - q.y0) < RUSZ || w.k === 'kaktus' && q.lagodny) continue; if (w.k === 'skorpion' ? q.lagodny : w.k === 'mumia' && q.hx !== undefined) { if (w.k === 'mumia') { q.kat = atan2(q.hy - w.y, q.hx - w.x); q.z0 = min(q.dl, hypot(q.hx - w.x, q.hy - w.y)); q.f = 'zwija'; } q.cofa = 0; q.lagodny = 1; dzw('pek'); } else { Nk.przerwij(w); w.co = los(1, 1.7); } bujnij(w, 9); pyl(w, 3); }
   }
@@ -168,7 +176,7 @@ Nk.dodaj((() => {
     },
     ataki,
     zrodla: { biegacz: { img: 'biegacz', dobil: 'Ten krzak bardzo się spieszył.' } },
-    mowa: [[1, 'mag', ['Gdy wstęgi fruną,', 'zaraz zawieje!']]],
+    mowa: [], // mówi sama: mowi()
     dzwieki: {
       wicher(k = 1) { wiew(170, 640, 220, .8, 3, .075 * k); wiew(520, 1350, 430, 1.5, 2.3, .03 * k, .15); }, lopot(k = 1) { for (let i = 0; i < 4; i++) szmer(360 + 40 * (i % 2), 1.1, .08, .07 * k, .05 + i * .13); }, nadyma(k = 1) { ton(120, 260, .9, .035 * k, 'triangle'); wiew(280, 460, 640, 1, .95, .03 * k); },
       igly(k = 1) { szmer(2600, 2.5, .07, .07 * k); ton(980, 380, .09, .04 * k, 'triangle'); }, piach(k = 1) { wiew(420, 1050, 300, .7, 1.5, .08 * k); }
@@ -181,14 +189,14 @@ Nk.dodaj((() => {
     haki: {
       uklad,
       plansza() { Object.assign(Nk.st, { f: 'cisza', t: 0, kat: 0, kc: 0, burza: 0, sila: 0, moc: 1, wid: 0, lop: 0, strona: 1, obr: 1, co: 3, nr: 0, bez: 0, bieg: [], lapy: [], piach: null, smugi: Array.from({ length: 40 }, (_, i) => ({ x: los1(i) * 4000, y: los1(i + 99) * 4000, v: 430 + 240 * los1(i + 33), dl: 210 + 150 * los1(i + 55), al: .6 + .4 * los1(i + 77) })) }); },
-      start(p) { Object.assign(Nk.st, { co: 1.9, nr: 0, dr: 0, hp: S.mag.hp, k: random() < .5 ? 1 : -1 }); },
+      start(p) { Object.assign(Nk.st, { mowi: (PDR.nk ? p.nr === 1 : !p.boss && !!store.get('fig_czas')) && !Nk.rzekl().includes(ZDANIE.join(' ')), potem: 0, dym: null, co: 1.9, nr: 0, dr: 0, hp: S.mag.hp, k: random() < .5 ? 1 : -1 }); },
       krok(dt) {
-        const s = Nk.st; for (const f of [S.mag, S.szop, ...S.wrogowie]) if (f.nkA && dt) { f.a -= f.nkA; f.nkA = 0; } if (!s.nr && dt) for (const w of S.wrogowie) if (w.t < -.5 && !w.nkD) { w.nkD = 1; if (S.mapa[S.nr].nr === 1 && podDymkiem(w.x, w.y)) { const n = gdzieSpadnie(S.mapa[S.nr], S.mag, 0, w); w.x = n.x; w.y = n.y; } } porwane(dt); // pierwszy kaktus ląduje obok miejsca, w którym mag mówi
-        krokWiatru(dt); tocza(dt); lapy(dt); if (s.piach) { if (!Nk.trwa && s.piach.t < PIACH - .8) s.piach.t = PIACH - .8; if ((s.piach.t += dt) > PIACH) s.piach = null; }
+        const s = Nk.st; for (const f of [S.mag, S.szop, ...S.wrogowie]) if (f.nkA && dt) { if (f.a === f.nkB) f.a -= f.nkA; /* przerwany atak zdążył ją już wyprostować */ f.nkA = 0; } if (!s.nr && dt) for (const w of S.wrogowie) if (w.t < -.5 && !w.nkD) { w.nkD = 1; if (S.mapa[S.nr].nr === 1 && podDymkiem(w.x, w.y)) { const n = gdzieSpadnie(S.mapa[S.nr], S.mag, 0, w); w.x = n.x; w.y = n.y; } } porwane(dt); // pierwszy kaktus ląduje obok miejsca, w którym mag mówi
+        mowi(S.mapa[S.nr]); krokWiatru(dt); tocza(dt); lapy(dt); if (s.piach) { if (!Nk.trwa && s.piach.t < PIACH - .8) s.piach.t = PIACH - .8; if ((s.piach.t += dt) > PIACH) s.piach = null; }
         for (const p of S.mapa) if (p.slupy && p.slT < 1 && p.stan !== 'czeka' && p.kafle.every(k => k.stan === 'lezy')) { p.slT = min(1, p.slT + dt / .6); if (p.slT >= 1) for (const q of p.slupy) kurz(q.x, q.y, .8); } // gdy arena się ułoży, z ziemi wychodzą słupy
       },
       walka(dt, p) {
-        const s = Nk.st, m = S.mag, B = p.boss && S.wrogowie.find(w => w.m.boss && zywy(w)); if (B && m.hp < s.hp && !m.pada && odl(B, m) < 100) { const k = atan2(m.y - B.y, m.x - B.x); Nk.skok(m, { x: B.x + cos(k) * 136, y: B.y + sin(k) * 104, d: .44, h: 46 }); } s.hp = m.hp; // kto dostał tuż przy Sfinksie, ten odlatuje, więc wiatr go do niego nie przyklei
+        const s = Nk.st, m = S.mag, B = p.boss && Nk.szef(); if (B && m.hp < s.hp && !m.pada && odl(B, m) < 100) { const k = atan2(m.y - B.y, m.x - B.x); Nk.skok(m, { x: B.x + cos(k) * 136, y: B.y + sin(k) * 104, d: .44, h: 46 }); } s.hp = m.hp; // kto dostał tuż przy Sfinksie, ten odlatuje, więc wiatr go do niego nie przyklei
         if (p.boss) { if (/cisza|gasnie/.test(s.f) && B && druga(B) && B.faza) { s.burza = 1; zawiej((cos(s.kc) > 0 ? PI : 0) + los(-.4, .4), { znak: .9, wieje: 4.2, moc: .62 }); } return; } // druga faza: wieje bez przerwy, tylko zmienia stronę; wcześniej wiatr budzi sam boss
         if (s.dr && s.f === 'wieje' && s.t > 1.7) { s.dr = 0; const q = celB(p, s.kc, 1); if (q && q.ile > .7) biegacz(p, q.x, q.y, 1); } // gdy pierwszy już przejechał, a jest w co trafić, toczy się drugi
         if (s.f !== 'cisza' || !S.wrogowie.some(zywy) || (s.co -= dt) > 0) return; const n = s.nr++; s.co = [0, 1.3, 1.2, 1.1][p.nr] || 1.3; s.k = -s.k; // wieje przez ponad połowę walki, na zmianę w lewo i w prawo
@@ -196,8 +204,8 @@ Nk.dodaj((() => {
         if (n && l) { biegacz(p, l.q.x, l.q.y, 1.1); s.dr = p.nr > 1 || n > 2 ? 1 : 0; } // wiatr skręca tak, żeby biegacz, który toczy się z drugim i każdym następnym podmuchem, trafił w grupę potworów
       },
       po(dt) {
-        const s = Nk.st; if (s.sila > .01) { const v = PCHA * s.sila * dt, X = cos(s.kat) * v, Y = sin(s.kat) * v * .85; for (const o of Nk.wszystko()) { const k = o === S.mag ? 1 : o.m ? .62 / o.waga : .8; Nk.niesie(o, X * k, Y * k); } }
-        const n = 7 * cos(s.kat) * s.sila; if (abs(n) > .1) for (const f of [S.mag, S.szop, ...S.wrogowie]) if (!f.pada && !(f.t < .34) && !f.fik) { f.nkA = n / (f.waga || 1) ** .8; f.a += f.nkA; } // wszyscy pochylają się z wiatrem
+        const s = Nk.st; if (s.sila > .01) { const v = PCHA * s.sila * dt, X = cos(s.kat) * v, Y = sin(s.kat) * v * .85; for (const o of Nk.wszystko()) { if (zapowiada(o)) continue; const k = o === S.mag ? 1 : o.m ? .62 / o.waga : .8; Nk.niesie(o, X * k, Y * k); } }
+        const n = 7 * cos(s.kat) * s.sila; if (abs(n) > .1) for (const f of [S.mag, S.szop, ...S.wrogowie]) if (!f.pada && !(f.t < .34) && !f.fik) { f.nkA = n / (f.waga || 1) ** .8; f.nkB = f.a += f.nkA; } // wszyscy pochylają się z wiatrem
       },
       ladowanie: (x, y) => !((S.napisy.some(n => n.f === S.mag) || S.mapa[S.nr].nr === 1 && !Nk.st.nr) && podDymkiem(x, y)), // gdy mag mówi albo zaraz powie pierwsze zdanie, nikt nie spada pod jego dymek
       zabity(w) { if (/_bez/.test(w.img)) Nk.obraz(w); }, // skorpion znów ma ogon, gdy zamienia się w monetę
@@ -207,7 +215,7 @@ Nk.dodaj((() => {
         if (q.img === 'nk_igla') { q.igla = 1; q.img = 'nk_nic'; I.nk_nic ||= Object.assign(document.createElement('canvas'), { width: 2, height: 2 }); } const v = NIESIE * s.sila; q.wx = q.vx + cos(s.kat) * v; q.wy = q.vy + sin(s.kat) * v / 1.25; q.x += (q.wx - q.vx) * dt; q.y += (q.wy - q.vy) * dt; // igły rysuje ta kraina, bo pocisk z gry kręci się w kółko, a igła ma lecieć ostrzem do przodu
       },
       trafiony(w, ile) {
-        const s = Nk.st, q = w.wl; if (!s.bez && s.sila > .2) { const c = zWiatrem(w); if (c > .3) { ile *= 1 + .6 * c; if (S.t > (w.nkZ || 0)) { w.nkZ = S.t + .3; pyl(w, 3); } if (c > .6 && !S.napisy.length && S.szop.y > S.mag.y + 15) Nk.mow('szop', 'Z wiatrem czary biją mocniej!', 2.4); /* tylko gdy szop stoi niżej niż mag, bo wtedy dymek go nie zasłania */ } else if (c < -.3) ile *= 1 + .2 * c; }
+        const s = Nk.st, q = w.wl; if (!s.bez && s.sila > .2) { const c = zWiatrem(w); if (c > .3) { ile *= 1 + .6 * c; if (S.t > (w.nkZ || 0)) { w.nkZ = S.t + .3; pyl(w, 3); } if (c > .6 && !S.napisy.length && S.szop.y > S.mag.y + 15) powiedz('szop', 'Z wiatrem czary biją mocniej!', 2.4); /* tylko gdy szop stoi niżej niż mag, bo wtedy dymek go nie zasłania */ } else if (c < -.3) ile *= 1 + .2 * c; }
         if (q && q.lagodny && !w.m.boss) return ile * (w.k === 'skorpion' ? zBoku(w, q) ? 2 : 1.25 : 1.5); if (w.k === 'skorpion' && !s.bez) { if (S.t > (w.nkI || 0)) { w.nkI = S.t + .45; pyl(w, 3, 22, ['#e8dcc0', '#a89a80']); } return ile * .7; } return ile; // skorpion z przodu zasłania się szczypcami
       },
       rys(lista, wi) {

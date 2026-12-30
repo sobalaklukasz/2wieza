@@ -39,7 +39,7 @@ if not L: sys.exit('Nie ma żadnych zapisów.')
 
 czas = lambda s: f'{int(s) // 60}:{int(s) % 60:02d}'; godz = lambda t: datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M:%S')
 KR = ['Las', 'Bagno', 'Jaskinia', 'Cmentarz', 'Świątynia']
-def gdzie(r): return {'podroz': KR[r.get('kr', 0)], 'egzamin': f"egzamin {r.get('egz')}", 'wyzwanie': f"wyzwanie {r.get('egz')}", 'duo': f"we dwóch {r.get('egz')}", 'dalej': f"kraina {r.get('dal')}"}.get(r.get('tryb'), '?') + f" {r.get('nr')}"
+def gdzie(r): return {'podroz': KR[min(4, r.get('kr', 0))], 'egzamin': f"egzamin {r.get('egz')}", 'wyzwanie': f"wyzwanie {r.get('egz')}", 'duo': f"we dwóch {r.get('egz')}", 'dalej': f"kraina {r.get('dal')}"}.get(r.get('tryb'), '?') + f" {r.get('nr')}"
 def uk(r, z=''): return '/'.join(str(x or '-') for x in J(r.get('rozdz' + z), [])) + ' | ' + '/'.join(str(x or '-') for x in J(r.get('runy' + z), [])) + ''.join(' «' + c + '»' for c in dict.fromkeys(x for x in J(r.get('comba' + z), []) if x))
 
 if a.lejek:  # droga nowego gracza: do którego kroku doszedł każdy z graczy

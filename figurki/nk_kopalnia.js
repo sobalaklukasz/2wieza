@@ -1,4 +1,4 @@
-/* Nowa kraina „Stara kopalnia” (tryb testowy, silnik: nowekr.js, opis pól i haków: robocze/NOWE_KRAINY.md). To także wzór dla następnych krain.
+/* Nowa kraina „Stara kopalnia” (wypada w Egzaminie i jest w trybie testowym, silnik: nowekr.js, opis pól i haków: robocze/NOWE_KRAINY.md). To także wzór dla następnych krain.
    Mechanika: przez arenę biegną tory, a co kilka sekund przelatuje nimi wózek i potrąca każdego, maga i potwory. Tory i tunele leżą w p.tory (układa je hak uklad), jadące wózki w Nk.st.w, dynamity po śmierci w Nk.st.bomby. */
 Nk.dodaj((() => {
   const SP = .68, W = 49.65, JEDZIE = 610, SZER = 32, SZERP = 50, NA = 44, TUN = 215, WYLOT = 16; // SP: o ile spłaszczone są leżące tory, W: długość jednego podkładu, JEDZIE: szybkość wózka, SZER i SZERP: pół szerokości miejsca, w którym potrąca maga i potwory, NA: jak blisko środka torów potwór stoi na nich, TUN: szerokość tunelu, WYLOT: o ile wylot jest obok jego środka
@@ -48,11 +48,13 @@ Nk.dodaj((() => {
     g.restore();
   }
   const trzyma = w => Nk.st.w.some(o => { if (!o.ok || o.c < .2 || odToru(o.t, w.x, w.y) > NA) return false; const s = przy(o.t, w.x)[2]; return o.s < (o.k > 0 ? s : o.t.dl - s) + 40; }); // potwór wszedł na tory, które drżą: trzęsie się razem z nimi i nie zejdzie, dopóki wózek go nie minie. Tak gracz może zwabić go pod wózek
+  /* Goście ze starych krain (Egzamin) mają własne ataki poza w.wl. zajety: teraz tory go nie zatrzymają, bo Widmo leci swoim pasem, Topielec siedzi w błocie, a Ślimak i Gargulec schowali się w skorupie. zrzuc: zanim wózek go wyrzuci, kończy lot (inaczej po upadku wracał na swój pas) i zamyka błoto, które zostałoby samo */
+  const zajety = w => w.wl || w.prz || w.ukr || w.wyn < .95 || w.skor > 0 || w.kam > 0, zrzuc = w => { if (w.prz) { w.prz = null; w.pzCd = 2; } if (w.nur && w.nur.b) w.nur.b = zamknijB(w.nur.b); };
   function potraca(o, q) { // q: to samo miejsce na torze dla wszystkich w tej klatce
     for (const f of Nk.wszystko({ monety: 0, kosci: 0 })) {
-      if (o.byl.has(f) || Nk.wLocie(f)) continue; const dx = f.x - q.x, dy = f.y - q.y, wzd = dx * cos(q.kat) + dy * sin(q.kat), bok = dy * cos(q.kat) - dx * sin(q.kat); if (abs(wzd) > 46 || abs(bok) > (f.m ? SZERP : SZER)) continue; o.byl.add(f); const st = bok < 0 ? -1 : 1, B = f.m && f.m.boss;
+      if (o.byl.has(f) || Nk.wLocie(f) || f.m && f.z > 70 /* wielki skok: wózek przejeżdża pod nim */) continue; const dx = f.x - q.x, dy = f.y - q.y, wzd = dx * cos(q.kat) + dy * sin(q.kat), bok = dy * cos(q.kat) - dx * sin(q.kat); if (abs(wzd) > 46 || abs(bok) > (f.m ? SZERP : SZER)) continue; o.byl.add(f); const st = bok < 0 ? -1 : 1, B = f.m && f.m.boss;
       if (f === S.mag) { if (f.nietyk > 0) continue; Nk.rani('wozek', { x: q.x, y: q.y, duzy: 1 }); if (f.pada) continue; Nk.skok(f, { x: f.x + o.k * 46, y: q.y + st * 74, d: .46, h: 54 }); }
-      else if (f.m) { if (f.nowy > 0) continue; traf(f, f.max * (B ? .03 : f.du ? .2 : .5), o.k); iskry(f, 9, ['#ffb84a', '#ffe9a0', '#8a7a70']); if (!f.pada) { if (B) bujnij(f, 16 * o.k); else Nk.skok(f, { x: f.x + o.k * 90, y: q.y + st * 86, d: .6, h: f.du ? 60 : 110, prz: f.du ? 11 : 26, po: q => zapal(q) }); } if (!B) Nk.mow('szop', 'Wózek bije też potwory!', 3); }
+      else if (f.m) { if (f.nowy > 0) continue; traf(f, f.max * (B ? .03 : f.du ? .2 : .5), o.k); iskry(f, 9, ['#ffb84a', '#ffe9a0', '#8a7a70']); if (!f.pada) { if (B || f.wyn < .95 /* tkwi w ziemi, więc nie poleci */) bujnij(f, 16 * o.k); else { zrzuc(f); Nk.skok(f, { x: f.x + o.k * 90, y: q.y + st * 86, d: .6, h: f.du ? 60 : 110, prz: f.du ? 11 : 26, po: q => zapal(q) }); } } if (!B && !S.napisy.length /* najpierw niech wybrzmi to, co już ktoś mówi */) Nk.mow('szop', 'Wózek bije też potwory!', 3); }
       else Nk.skok(f, { x: f.x + o.k * 40, y: q.y + st * 66, d: .5, h: 60, prz: 26 });
       dzw('bum'); trzes = max(trzes, 6); kurz(f.x, f.y, 1.5);
     }
@@ -78,10 +80,11 @@ Nk.dodaj((() => {
   const iskry = (f, ile, kol = ['#ff8a2a', '#ffd060']) => { for (let i = 0; i < ile; i++) S.okruchy.push({ x: f.x + los(-18, 18), y: f.y + los(-4, 6), z: los(8, 46), vx: los(-26, 26), vy: los(-8, 8), vz: los(50, 130), o: 0, vo: los(-9, 9), r: los(.9, 1.7), kol: kol[i % kol.length], t: .55 }); }; // drobne, szybko gasną
 
   /* ---------- potwory ---------- */
+  const wielk = w => (w.sk || 1) * (w.zl ? 1.18 : 1); // ile razy większy jest olbrzym albo złoty: tyle samo rośnie jego pas i odległość dzioba od podstawki
   const kierunek = kat => sign(cos(kat)) || 1, dokad = (w, kat, l) => { for (const dl of l) { let ok = 1; for (let s = 20; s <= dl && ok; s += 20) ok = wolno(w.x + cos(kat) * s, w.y + sin(kat) * s); if (ok) return dl; } return 0; }; // najdłuższa prosta droga, na której nie ma brzegu
   const PR = .95, bryla = { // rozżarza się, a potem pędzi po zaznaczonym pasie i kołysze się z boku na bok. PR: ile się szykuje; to czas krainy, na ekranie 1,45 raza krótszy
     zachowaj(w, dt, wol, d, kat) {
-      const q = w.wl; if (!q) { w.zarzy = max(0, (w.zarzy || 0) - dt * 1.4); w.co = (w.co ?? los(1.2, 2.4)) - dt * wol; if (w.co > 0 || d > 270 || d < 40) return false; const dl = dokad(w, kat, [min(d + 90, 270), 170, 110]); if (!dl) return false; const n = w.wl = { t: 0, x: w.x, y: w.y, kat, dl, n: Math.round(dl / 90) || 1 }; Nk.znakPasa(w.x, w.y, kat, dl + 16, 24, PR, () => w.wl === n ? n.t : 99); dzw('ogien'); return true; }
+      const q = w.wl; if (!q) { w.zarzy = max(0, (w.zarzy || 0) - dt * 1.4); w.co = (w.co ?? los(1.2, 2.4)) - dt * wol; if (w.co > 0 || d > 270 || d < 40) return false; const dl = dokad(w, kat, [min(d + 90, 270), 170, 110]); if (!dl) return false; const n = w.wl = { t: 0, x: w.x, y: w.y, kat, dl, n: Math.round(dl / 90) || 1 }; Nk.znakPasa(w.x, w.y, kat, dl + 16, 24 * wielk(w), PR, () => w.wl === n ? n.t : 99); dzw('ogien'); return true; }
       const k = kierunek(q.kat), t0 = q.t; q.t += dt * wol; if (q.t < PR) { const f = q.t / PR; w.zarzy = min(1, f * 1.5); w.a = -9 * k * min(1, f * 2.4) + 1.6 * f * sin(S.t * 62); if (floor(q.t / .12) > floor(t0 / .12)) iskry(w, 1); return true; }
       const f = min(1, (q.t - PR) / .5), e = 1 - (1 - f) ** 1.8; if (t0 < PR) dzw('zryw', 1.2); w.x = q.x + cos(q.kat) * q.dl * e; w.y = q.y + sin(q.kat) * q.dl * e; w.a = 24 * k * sin(e * PI * 2 * q.n); w.z = 9 * abs(sin(e * PI * 2 * q.n)); if (floor(q.t / .05) > floor(t0 / .05)) { kurz(w.x, w.y, .6); iskry(w, 2); }
       if (odl(w, S.mag) < w.r + S.mag.r * .8) trafPole({ x: w.x, y: w.y, r: 60 }, w); if (f >= 1) { Nk.przerwij(w); w.zarzy = 1; w.z = 0; bujnij(w, 9); dzw('stuk'); w.co = los(4.4, 6); w.czeka = .9; } return true;
@@ -89,12 +92,12 @@ Nk.dodaj((() => {
   };
   const DZIOB = 45, WBITY = 62, kilof = { // skacze z zamachem i wbija dziób w środek znaku; wtedy nic nie robi, a czary biją go mocniej. DZIOB: jak daleko od podstawki uderza dziób, WBITY: o ile stopni pochyla się wbity (dziób dotyka wtedy ziemi)
     zachowaj(w, dt, wol, d, kat) {
-      const q = w.wl, m = S.mag; if (!q) { w.co = (w.co ?? los(1, 2)) - dt * wol; if (w.co > 0 || d > 300) return false; let x = m.x + (m.sx ?? ster.x) * 22, y = m.y + (m.sy ?? ster.y) * 18; const l = hypot(x - w.x, y - w.y), z = min(1, 230 / (l || 1)); x = w.x + (x - w.x) * z; y = w.y + (y - w.y) * z; const k = sign(x - w.x) || 1; if (!wolno(x, y) || !wolno(x - k * DZIOB, y)) return false; const n = w.wl = { t: 0, x0: w.x, y0: w.y, x: x - k * DZIOB, y, k }; Nk.znakKola(x, y, 44, 1.2, () => w.wl === n && !n.lagodny ? n.t : 99); dzw('zryw', .8); return true; }
+      const q = w.wl, m = S.mag; if (!q) { w.co = (w.co ?? los(1, 2)) - dt * wol; if (w.co > 0 || d > 300) return false; let x = m.x + (m.sx ?? ster.x) * 22, y = m.y + (m.sy ?? ster.y) * 18; const l = hypot(x - w.x, y - w.y), z = min(1, 230 / (l || 1)); x = w.x + (x - w.x) * z; y = w.y + (y - w.y) * z; const k = sign(x - w.x) || 1, dz = DZIOB * wielk(w); if (!wolno(x, y) || !wolno(x - k * dz, y)) return false; const n = w.wl = { t: 0, x0: w.x, y0: w.y, x: x - k * dz, y, k, dz }; Nk.znakKola(x, y, 44, 1.2, () => w.wl === n && !n.lagodny ? n.t : 99); dzw('zryw', .8); return true; }
       const t0 = q.t; q.t += dt * wol; if (q.t < .42) { w.a = -14 * q.k * wsp(q.t / .3); return true; }
       if (q.t < 1.2) { const f = (q.t - .42) / .78; w.x = q.x0 + (q.x - q.x0) * f; w.y = q.y0 + (q.y - q.y0) * f; w.z = 130 * 4 * f * (1 - f); w.a = q.k * (-14 - 12 * wsp(f / .55) + (WBITY + 26) * wsp((f - .6) / .4)); return true; } // odchyla się do tyłu, a tuż nad ziemią bierze zamach
-      if (!q.lagodny) { q.lagodny = 1; w.x = q.x; w.y = q.y; w.z = 0; w.a = WBITY * q.k; const x = q.x + q.k * DZIOB; dzw('bum'); dzw('kuje', .7); wstrzas(4); kurz(x, w.y, 1.6); S.kregi.push({ typ: 'slad', x, y: w.y, r: 44, t: 0, d: 2.4 }); trafPole({ x, y: w.y, r: 56 }, w); if (w.pada) return true; }
+      if (!q.lagodny) { q.lagodny = 1; w.x = q.x; w.y = q.y; w.z = 0; w.a = WBITY * q.k; const x = q.x + q.k * q.dz; dzw('bum'); dzw('kuje', .7); wstrzas(4); kurz(x, w.y, 1.6); S.kregi.push({ typ: 'slad', x, y: w.y, r: 44, t: 0, d: 2.4 }); trafPole({ x, y: w.y, r: 56 }, w); if (w.pada) return true; }
       if (q.t < 3.3) { const u = (q.t - 1.2) % .7; w.a = q.k * (WBITY - 13 * abs(sin(u * 15)) * exp(-u * 5)); return true; } // szarpie się, bo nie może wyciągnąć dzioba
-      const f = min(1, (q.t - 3.3) / .4); if (t0 < 3.3) { dzw('pek', 1.4); kurz(w.x + q.k * DZIOB, w.y, 1.1); } w.a = q.k * WBITY * (1 - wsp(f)); w.z = 22 * 4 * f * (1 - f); if (f >= 1) { Nk.przerwij(w); w.z = 0; bujnij(w, 8); dzw('stuk'); w.co = los(2, 3); w.czeka = .3; } return true;
+      const f = min(1, (q.t - 3.3) / .4); if (t0 < 3.3) { dzw('pek', 1.4); kurz(w.x + q.k * q.dz, w.y, 1.1); } w.a = q.k * WBITY * (1 - wsp(f)); w.z = 22 * 4 * f * (1 - f); if (f >= 1) { Nk.przerwij(w); w.z = 0; bujnij(w, 8); dzw('stuk'); w.co = los(2, 3); w.czeka = .3; } return true;
     }
   };
   const dynamit = { // podbiega, zatrzymuje się z zapalonym lontem i wybucha
@@ -103,7 +106,8 @@ Nk.dodaj((() => {
       const t0 = q.t, f = min(1, q.t / q.d); q.t += dt * min(1, wol); /* bez przyspieszenia krainy: znak ma być widać co najmniej .6 s */ w.zarzy = f * f * (.6 + .4 * sin(q.t * (18 + 26 * f))); w.a = 3.4 * f * sin(q.t * 46); if (floor(q.t / .1) > floor(t0 / .1)) dzw('pek', .7); if (q.t >= q.d) { w.wyb = 1; const { x, y } = w; wybuch(x, y, prom(w)); if (!w.pada) traf(w, w.max * 99, 1); } return true;
     }
   };
-  const lont = w => { const [bx, by, , s] = FIG.dynamit, k = s * (w.sk || 1) * (w.zl ? 1.18 : 1), e = w.wl ? 1 - .3 * min(1, w.wl.t / w.wl.d) : 1; return [w.x + (139 - bx) * k * e, w.y - w.z - (by - 24) * k * (.86 + .14 * e)]; }; // czubek lontu na obrazku; gdy się pali, iskra schodzi po nim w dół
+  const MOJE = { brylka: bryla, kilof, dynamit }; // kto ma atak w w.wl
+  const lont = w => { const [bx, by, , s] = FIG.dynamit, k = s * wielk(w), e = w.wl ? 1 - .3 * min(1, w.wl.t / w.wl.d) : 1; return [w.x + (139 - bx) * k * e, w.y - w.z - (by - 24) * k * (.86 + .14 * e)]; }; // czubek lontu na obrazku; gdy się pali, iskra schodzi po nim w dół
   function rysIskra(x, y, s = 1) { const r = (9 + 3 * sin(S.t * 41)) * s; g.save(); g.globalCompositeOperation = 'lighter'; blaskP(x, y, 24 * s, '#ff8a2a', .9, 1); const i = laz('blysk'); if (i) { g.translate(x, y); g.rotate(S.t * 9); g.drawImage(i, -r, -r, 2 * r, 2 * r); } g.restore(); }
 
   /* ---------- boss ---------- */
@@ -146,7 +150,7 @@ Nk.dodaj((() => {
       brylka: { nazwa: 'Bryłka', fig: [103.5, 156.9, 82.5, .32], spod: [104, 189], kol: '#4a4452', dobil: 'Bryłka miała gorący dzień.', m: { ruch: 'skok', mon: 3, hp: 48, krok: 42, czeka: .35, h: 16, waga: 1.1 }, ...bryla },
       kilof: { nazwa: 'Kilof', fig: [115.5, 205.3, 65.5, .32], spod: [116, 234], kol: '#8a6a44', dobil: 'Kilof pomylił cię z kamieniem.', m: { ruch: 'skok', mon: 3, hp: 60, krok: 46, czeka: .3, h: 24, waga: 1.2 }, ...kilof },
       dynamit: { nazwa: 'Dynamit', fig: [76.5, 279, 72.5, .32], spod: [76, 310], kol: '#a8402a', dobil: 'Dynamit chciał się tylko przytulić.', m: { ruch: 'kolysz', mon: 3, hp: 46, krok: 40, czeka: .06, h: 6, waga: .9 }, ...dynamit },
-      wiertlo: { nazwa: 'Stare Wiertło', fig: [202, 262.8, 197, .3], spod: [202, 316], kol: '#8a6a34', dobil: 'Wiertło szukało węgla, a znalazło ciebie.', poc: '/po_skala', m: { ruch: 'kolysz', mon: 55, hp: 19000, krok: 24, czeka: .2, h: 5, waga: 3.4, promien: 84, boss: 1, co: 1.9, ataki: ['szarza', 'wozki', 'kopie'] }, zachowaj: (w, dt, wol, d) => boss(w, dt, wol, d) || d < 150, /* podchodzi, ale sama na maga nie wjeżdża */ faza2: { zly: 1, atak: 'grad', mow: 'Wiertło się rozgrzało!' } }
+      wiertlo: { nazwa: 'Stare Wiertło', fig: [202, 262.8, 197, .3], spod: [202, 316], kol: '#8a6a34', dobil: 'Wiertło szukało węgla, a znalazło ciebie.', poc: '/po_skala', m: { ruch: 'kolysz', mon: 55, hp: 19000, krok: 24, czeka: .2, h: 5, waga: 3.4, promien: 84, boss: 1, co: 1.9, ataki: ['szarza', 'wozki', 'kopie'] }, zachowaj: (w, dt, wol, d) => { if (!w.at && w.wyn < 1) w.wyn = min(1, w.wyn + dt * 3); /* druga faza przerwała wkopywanie: wychodzi z ziemi do końca */ return boss(w, dt, wol, d) || d < 150; }, /* podchodzi, ale sama na maga nie wjeżdża */ faza2: { zly: 1, atak: 'grad', mow: 'Wiertło się rozgrzało!' } }
     },
     ataki,
     zrodla: { wozek: { img: 'wozek_s', dobil: 'Ten wózek nie miał hamulców.' } },
@@ -162,18 +166,18 @@ Nk.dodaj((() => {
       start(p) { Object.assign(Nk.st, { co: p.nr === 1 ? 3 : 2.4, nr: floor(random() * 2), byly: 0 }); },
       koniec() { for (const b of Nk.st.bomby) kurz(b.x, b.y, 1); Nk.st.bomby = []; },
       krok(dt) {
-        const s = Nk.st; jada(dt); for (const p of S.mapa) if (p.tory && p.torT < 1 && p.stan !== 'czeka' && p.kafle.every(k => k.stan === 'lezy')) { p.torT = min(1, p.torT + dt / .7); if (p.torT >= 1) dzw('kuje', .6); } // gdy arena się ułoży, z ziemi wychodzą tunele, a z nich tory
+        const s = Nk.st; jada(dt); if (Nk.trwa) s.bomby = s.bomby.filter(b => { b.t += dt; if (b.t < b.d) return true; wybuch(b.x, b.y, b.r); return false; }); /* tyka także wtedy, gdy mag już leży */ for (const p of S.mapa) if (p.tory && p.torT < 1 && p.stan !== 'czeka' && p.kafle.every(k => k.stan === 'lezy')) { p.torT = min(1, p.torT + dt / .7); if (p.torT >= 1) dzw('kuje', .6); } // gdy arena się ułoży, z ziemi wychodzą tunele, a z nich tory
         s.dziury = s.dziury.filter(o => (o.t += dt) < o.d + .3); if (s.para && (s.para.t += dt) > 1.2) s.para = null;
       },
       walka(dt, p) {
-        const s = Nk.st; s.bomby = s.bomby.filter(b => { b.t += dt; if (b.t < b.d) return true; wybuch(b.x, b.y, b.r); return false; });
+        const s = Nk.st;
         s.hp = S.mag.hp; if (p.boss || !p.tory || !S.wrogowie.some(zywy) || (s.co -= dt) > 0) return; // na arenie bossa wózki puszcza on sam
         const m = S.mag, ile = p.tory.map(t => { const strona = m.y - przy(t, max(t.x0, min(t.x1, m.x)))[1]; return S.wrogowie.reduce((a, w) => { if (!zywy(w)) return a; const d = odToru(t, w.x, w.y); return a + (d < NA || d < 130 && (w.y - przy(t, w.x)[1]) * strona < 0 ? w.hp / w.max : 0); }, 0); }), n = max(...ile); // ile zdrowych potworów stoi na torach albo zaraz przez nie przejdzie, bo mag jest po drugiej stronie
         if (n < (s.co > -.6 ? 1.5 : .5) && s.co > (s.byly || p.nr > 1 ? -2.5 : -7)) return; // wózek czeka chwilę na lepszy moment, a pierwszy w tej krainie czeka na wielką Bryłkę, żeby gracz zobaczył, co robi z potworami
         const nr = n ? ile.indexOf(n) : s.nr; s.nr = nr + 1; s.byly++; s.co = [0, 4.4, 4, 3.8][p.nr] || 4; wozek(p, nr, random() < .5 ? 1 : -1, s.byly < 2 ? 1.3 : 1.1);
       },
-      wrog(w) { const d = !(w.m.boss || w.wl || w.skacze || w.z > 4) && trzyma(w); if (d) { w.drzy = 1; w.a = 4 * sin(S.t * 55 + w.waga * 40); } else if (w.drzy) w.drzy = w.a = 0; return d; },
-      po(dt, p) { const m = S.mag, B = p.boss && S.wrogowie.find(w => w.m.boss && zywy(w)); if (B && !B.ukr && m.hp < Nk.st.hp && !m.pada && odl(B, m) < 100) { Nk.st.hp = m.hp; odrzuc(B); } },
+      wrog(w, dt) { if (w.wl && S.mag.pada && MOJE[w.k]) { MOJE[w.k].zachowaj(w, dt, 1.45, 1e3, 0); return true; } /* mag już leży: kończy zaczęty atak, zamiast zawisnąć w powietrzu */ const d = !(w.m.boss || zajety(w) || w.skacze || w.z > 4) && trzyma(w); if (d) { w.drzy = 1; w.a = 4 * sin(S.t * 55 + w.waga * 40); } else if (w.drzy) w.drzy = w.a = 0; return d; },
+      po(dt, p) { const m = S.mag, B = p.boss && Nk.szef(); if (B && !B.ukr && m.hp < Nk.st.hp && !m.pada && odl(B, m) < 100) { Nk.st.hp = m.hp; odrzuc(B); } },
       ladowanie: (x, y) => obokTorow(S.mapa[S.nr], x, y) > 42,
       trafiony: (w, ile) => w.wl && w.wl.lagodny ? ile * 1.6 : ile,
       zabity(w) { if (w.k !== 'dynamit' || w.wyb || !Nk.trwa) return; const b = { x: w.x, y: w.y, r: prom(w), t: 0, d: .62, l: lont(w) }; Nk.st.bomby.push(b); Nk.znakKola(b.x, b.y, b.r, b.d, () => Nk.st && Nk.st.bomby.includes(b) ? b.t : 99); }, // pokonany z daleka też wybucha, zanim wypadnie z niego moneta

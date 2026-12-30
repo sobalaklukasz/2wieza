@@ -3,7 +3,7 @@
    Nk.st: pow: ile zostało powietrza (1 do 0), b: bąble, pb: drobne bąbelki, m: macki bossa, at: kałuże atramentu. */
 Nk.dodaj((() => {
   const ZAPAS = 14, MALO = 4 / ZAPAS, DUSI = 2.5, RB = 21, WYS = 30, PLYNIE = 40, ROSNIE = .8; // ZAPAS: na ile sekund starcza powietrza, MALO: od kiedy wszystko drży, DUSI: co ile sekund ubywa życia, RB: promień bąbla, WYS: jak wysoko nad podłogą płynie, PLYNIE: jak szybko, ROSNIE: ile sekund rośnie na szczelinie
-  const wsp = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); }, druga = w => w.hp < w.max / 2, bossTu = () => S.wrogowie.find(w => w.m.boss && zywy(w)), poWalce = () => { const p = S.mapa[S.nr]; return p.fala >= p.fale.length && !S.wrogowie.some(w => !w.pada); };
+  const wsp = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); }, druga = w => w.hp < w.max / 2, bossTu = () => Nk.szef(), poWalce = () => { const p = S.mapa[S.nr]; return p.fala >= p.fale.length && !S.wrogowie.some(w => !w.pada); };
 
   /* ---------- szczeliny i bąble ---------- */
   function uklad(p) { // szczeliny leżą niżej niż środek areny, więc bąble płyną przez nią całą; z daleka od bramy
@@ -17,12 +17,12 @@ Nk.dodaj((() => {
   const puchnie = w => w.k === 'najezka' && w.wl && w.wl.nad;
   function plyna(dt, p) { // wszystkie bąble na planszy
     const s = Nk.st, m = S.mag; for (const b of s.b) {
-      b.t += dt; if (b.t < ROSNIE) { if (b.v) { b.x = b.v.x; b.y = b.v.y; } if (!Nk.trwa) peknij(b, 1); continue; }
-      if (!Nk.trwa) { if (dt) peknij(b, 1); continue; } // arena wygrana: bąble pękają, zanim wypadną kości
+      if (b.do && !zywy(b.do)) b.do = null; // Kapitan padł w trakcie wsysania, a drugi boss walczy dalej: bąble znowu płyną same
+      b.t += dt; if (b.t < ROSNIE) { if (b.v) { b.x = b.v.x; b.y = b.v.y; } continue; }
       if (b.do) { const w = b.do, k = atan2(w.y - b.y, w.x - b.x); b.vv = min(230, (b.vv || 45) + 130 * dt); b.x += cos(k) * b.vv * dt; b.y += sin(k) * b.vv * dt * .8; } else { b.y -= PLYNIE * min(1, (b.t - ROSNIE) * 2) * dt; b.x += 11 * sin(b.t * 1.5 + b.f) * dt; if (!stoi(b.x, b.y - 8)) { peknij(b); continue; } }
       if (Nk.naZiemi(m) && odl(m, b) < 36) { b.nie = 1; oddech(b); continue; }
       for (const w of S.wrogowie) {
-        if (!zywy(w) || w.kukla || !Nk.naZiemi(w) || odl(w, b) > w.r * .7 + (b.do === w ? 44 : 24)) continue; if (w.m.boss) { if (b.do === w) { b.nie = 1; babelki(w.x, w.y - 30, 6, 20, 30); s.lyk++; } else peknij(b); break; }
+        if (!zywy(w) || w.kukla || !Nk.naZiemi(w) || !w.wl && w.wyn < .95 /* topielec w połowie w błocie: w bańce wisiałaby sama głowa */ || odl(w, b) > w.r * .7 + (b.do === w ? 44 : 24)) continue; if (w.m.boss) { if (b.do === w) { b.nie = 1; babelki(w.x, w.y - 30, 6, 20, 30); s.lyk++; } else peknij(b); break; }
         if (puchnie(w)) { peknij(b); iskierki({ x: b.x, y: b.y - WYS }, ['#bfe6ff'], 3); break; } if (w.bCd > S.t) continue; // napuszona najeżka przebija bąbel kolcami
         if (Nk.banka(w, w.du ? 2.2 : 3, max(10, w.max * .08))) { b.nie = 1; s.zlap++; if (w.k === 'najezka') Nk.obraz(w); dzw('woda'); dzw('nk_babel', 1.1); babelki(w.x, w.y, 6, 20, 20); break; }
       }
@@ -48,20 +48,20 @@ Nk.dodaj((() => {
     return !(B && abs(B.x - x) < w + 42 && B.y > y0 - 60 && B.y - 92 < y1) && !S.kregi.some(k => k.typ === 'uwaga' ? na(k.x, k.y, k.r) : k.typ === 'pas' && [0, .25, .5, .75, 1].some(f => na(k.x + cos(k.kat) * k.dl * f, k.y + sin(k.kat) * k.dl * f, k.szer))) && !S.wrogowie.some(w => w.t < .34 && !w.pada && na(w.x, w.y, 40));
   }
   function slowa(dt) { // wszystko mówi mag, bo dymek nad kapeluszem nigdy nie zasłania jego ani paska powietrza; jedno zdanie naraz, a gdy odezwie się ktoś inny, mag milknie i dokończy później
-    const s = Nk.st, B = bossTu(), l = PDR.nk.rzekl; if (s.dym && S.napisy.includes(s.dym) && S.napisy.some(n => n !== s.dym && n.t >= 0)) { s.dym.d = min(s.dym.d, s.dym.t + .15); if (s.dym.t < 1.3) PDR.nk.rzekl = l.filter(z => z !== s.zdanie); }
+    const s = Nk.st, B = bossTu(), l = Nk.rzekl(); if (s.dym && S.napisy.includes(s.dym) && S.napisy.some(n => n !== s.dym && n.t >= 0)) { s.dym.d = min(s.dym.d, s.dym.t + (s.dym.t < .3 ? 0 : .15)); /* odezwali się naraz: dymek maga nawet nie mignie */ if (s.dym.t < 1.3 && l.includes(s.zdanie)) l.splice(l.indexOf(s.zdanie), 1); }
     if (S.napisy.some(n => n.t > -.6)) { s.cisza = .4; return; } if ((s.cisza -= dt) > 0) return;
-    for (const [kiedy, t] of [[s.pow < .5 && s.pow > .1, ['Kończy mi się powietrze.', 'Muszę złapać bąbel!']], [B && s.krztusi > 1.3, ['Nie zjadł bąbla i się krztusi!']], [B && s.f2 > S.nk.t, ['Kapitan zatkał szczelinę!']], [s.wdech && S.wrogowie.some(w => w.banka > 1.6 && !w.bankaB), ['Bąbel łapie też potwory!']]]) if (kiedy && !l.includes(t.join(' '))) { if (wolneSlowo(t, s.f2 > S.nk.t + 5 && B)) { Nk.mow('mag', t, 2.6); s.dym = S.napisy[S.napisy.length - 1]; s.zdanie = t.join(' '); } return; }
+    for (const [kiedy, t] of [[s.pow < .5 && s.pow > .1, ['Kończy mi się powietrze.', 'Muszę złapać bąbel!']], [B && s.krztusi > 1.3, ['Nie zjadł bąbla i się krztusi!']], [B && s.f2 > S.nk.t, [ZATKAL]], [s.wdech && S.wrogowie.some(w => w.banka > 1.6 && !w.bankaB), ['Bąbel łapie też potwory!']]]) if (kiedy && !l.includes(t.join(' '))) { if (wolneSlowo(t, s.f2 > S.nk.t + 5 && B)) { Nk.mow('mag', t, 2.6); s.dym = S.napisy[S.napisy.length - 1]; s.zdanie = t.join(' '); } return; }
   }
   function podDymkiem() { // czy dymek szopa leży na pasku powietrza
     const m = S.mag; return S.napisy.some(n => { const f = n.f, h = n.txt[1] ? 70 : 39; if (f !== S.szop || n.t < 0) return false; g.save(); g.font = `800 23px ${CZCION}`; let w = g.measureText(n.txt[0]).width; if (n.txt[1]) { g.font = '600 17px Texturina,Georgia,serif'; w = max(w, g.measureText(n.txt[1]).width); } g.restore(); w += (n.txt[1] ? 22 + 2 * DS.l * h / DS.wys : 12 + 224 * h / DS.wys);
       const lim = wid.w / 2 - w / 2 - 6, x = max(kam.x - lim, min(kam.x + lim, f.x)), y = n.dol ? f.y + 26 + h : f.y - f.z - FIG[f.k][1] * FIG[f.k][3] * (f.sk || 1) - 18; return abs(x - m.x + 4) < w / 2 + 34 && y > m.y + 13 && y - h < m.y + 33; });
   }
-  const faza = w => { const s = Nk.st; if (w.faza && !s.f2) { s.f2 = S.nk.t + 9; S.napisy = S.napisy.filter(n => n.f !== S.szop); } }; // o zatkanej szczelinie też mówi mag (slowa), a nie szop, którego dymek leżał na magu
+  const ZATKAL = 'Kapitan zatkał szczelinę!', faza = w => { const s = Nk.st; if (w.k === 'osmiornica' && w.faza && !s.f2) { s.f2 = S.nk.t + 9; S.napisy = S.napisy.filter(n => n.f !== S.szop || n.txt[0] !== tl(ZATKAL)); } }; // o zatkanej szczelinie też mówi mag (slowa), a nie szop, którego dymek leżał na magu
 
   /* ---------- potwory ---------- */
   const cel = (w, d, kat) => { const r = d / hypot(cos(kat), sin(kat) * FL); return { x: w.x + cos(kat) * r, y: w.y + sin(kat) * r }; }, dokad = (w, kat, l) => { for (const dl of l) { let ok = 1; for (let s = 20; s <= dl && ok; s += 20) ok = wolno(w.x + cos(kat) * s, w.y + sin(kat) * s); if (ok) return dl; } return 0; }; // cel: kogo goni (maga albo przynętę), dokad: najdłuższa prosta droga bez brzegu
   function pilnuj(dt) { // znak leży zawsze tam, gdzie padnie cios: idzie za lekko popchniętym potworem, a gdy wir albo fala go porwie, atak przepada razem ze znakiem
-    for (const w of S.wrogowie) { const q = w.wl; if (!q || q.ox === undefined || w.pada) continue; const d = hypot(w.x - q.ox, w.y - q.oy); if (!d) continue;
+    for (const w of S.wrogowie) { const q = w.wl; if (!q && !w.pada && w.k === 'najezka' && /_nad/.test(w.img)) Nk.obraz(w); /* przerwał jej ktoś inny, np. bańka z różdżki wody: już nie wybuchnie, więc nie jest też napuszona */ if (!q || q.ox === undefined || w.pada) continue; const d = hypot(w.x - q.ox, w.y - q.oy); if (!d) continue;
       if (q.leci ? d > 22 : d > 150 * dt && (q.por = (q.por || 0) + d) > 22) { Nk.przerwij(w); w.z = w.pra = 0; w.co = los(.8, 1.5); if (w.k === 'najezka') Nk.obraz(w); if (w.k === 'meduza') { w.fz = 1.05; w.nr = 0; } continue; }
       if (!q.leci) { q.x = q.ox = q.zn.x = w.x; q.y = q.oy = q.zn.y = w.y; } }
   }
@@ -174,7 +174,7 @@ Nk.dodaj((() => {
       krab: { nazwa: 'Krab', fig: [142.3, 130.7, 103.7, .32], spod: [142, 179], kol: '#b06a44', dobil: 'Krab chciał ci tylko podać szczypce.', m: { ruch: 'kolysz', mon: 3, hp: 32, krok: 136, czeka: .2, h: 4, waga: 1.1 }, ...krab },
       najezka: { nazwa: 'Najeżka', fig: [104, 151.2, 96, .32], spod: [104, 199], stany: { nad: [117.5, 209.2, 95.5, 1] }, kol: '#c09a4a', dobil: 'Najeżka nie lubi się przytulać.', m: { ruch: 'skok', mon: 3, hp: 52, krok: 34, czeka: .5, h: 12, waga: 1 }, ...najezka },
       meduza: { nazwa: 'Meduza', fig: [105.5, 189.7, 100.5, .32], spod: [106, 239], kol: '#a86ab0', dobil: 'Meduza pogłaskała cię prądem.', m: { ruch: 'zawis', mon: 3, hp: 46, krok: 96, czeka: .3, h: 10, waga: .8 }, ...meduza },
-      osmiornica: { nazwa: 'Kapitan Ośmiornica', fig: [198.5, 243.9, 195, .3], spod: [198, 310], kol: '#8a3a52', dobil: 'Kapitan ma osiem ramion, a ty dwie ręce.', m: { ruch: 'kolysz', mon: 55, hp: 19500, krok: 22, czeka: .3, h: 5, waga: 3.4, promien: 84, boss: 1, co: 2, ataki: ['macki', 'wsysa', 'atrament'] }, zachowaj: (w, dt, wol, d) => boss(w, dt, wol, d) || d < 150, faza2: { zly: 1, atak: 'rzad', mow: 'Kapitan zatkał szczelinę!' } }
+      osmiornica: { nazwa: 'Kapitan Ośmiornica', fig: [198.5, 243.9, 195, .3], spod: [198, 310], kol: '#8a3a52', dobil: 'Kapitan ma osiem ramion, a ty dwie ręce.', m: { ruch: 'kolysz', mon: 55, hp: 19500, krok: 22, czeka: .3, h: 5, waga: 3.4, promien: 84, boss: 1, co: 2, ataki: ['macki', 'wsysa', 'atrament'] }, zachowaj: (w, dt, wol, d) => boss(w, dt, wol, d) || d < 150, faza2: { zly: 1, atak: 'rzad', mow: ZATKAL } }
     },
     ataki,
     zrodla: { woda: { img: 'helm', dobil: 'Zabrakło ci powietrza.' } },
@@ -192,11 +192,11 @@ Nk.dodaj((() => {
     },
     haki: {
       uklad,
-      plansza() { obrazkiWody(); const c = I.nk_pusty = document.createElement('canvas'); c.width = c.height = 2; { const k = I.nk_kleks = document.createElement('canvas'), z = k.getContext('2d'), i = I.nk_atrament; k.width = k.height = 120; z.drawImage(odcien(i, '#8a7ad0', .5), 24, 32, 72, 72 * i.height / i.width); } Object.assign(Nk.st, { pow: 1, cel: 0, bl: 0, wid: 0, dusi: 0, b: [], pb: [], m: [], at: [], pr: [], co: 0, nr: 0, lyk: 0, krztusi: 0, jedna: 0, wedr: 0, zlap: 0, wdech: 0, bezT: 0, hp: 0, dym: null, zdanie: '', cisza: 0, f2: 0, gora: 0 }); },
+      plansza() { obrazkiWody(); laz('banka'); /* pierścień pierwszego bąbla ma być od razu */ const c = I.nk_pusty = document.createElement('canvas'); c.width = c.height = 2; { const k = I.nk_kleks = document.createElement('canvas'), z = k.getContext('2d'), i = I.nk_atrament; k.width = k.height = 120; z.drawImage(odcien(i, '#8a7ad0', .5), 24, 32, 72, 72 * i.height / i.width); } Object.assign(Nk.st, { pow: 1, cel: 0, bl: 0, wid: 0, dusi: 0, b: [], pb: [], m: [], at: [], pr: [], co: 0, nr: 0, lyk: 0, krztusi: 0, jedna: 0, wedr: 0, zlap: 0, wdech: 0, bezT: 0, hp: 0, dym: null, zdanie: '', cisza: 0, f2: 0, gora: 0 }); },
       start(p) { const s = Nk.st; s.pow = 1; s.cel = 0; s.co = p.nr === 1 ? .6 : 1.4; s.nr = floor(random() * 2); s.jedna = 0; for (const v of p.szcz) { v.zatk = 0; v.do = null; } },
       koniec() { Nk.st.cel = 1; Nk.st.krztusi = 0; },
       krok(dt, p) {
-        const s = Nk.st; if (dt) { plyna(dt, p); macki(dt); pilnuj(dt); s.at = s.at.filter(o => (o.t += dt * (Nk.trwa ? 1 : 4)) < o.d); s.pr = s.pr.filter(o => (o.t += dt) < .46); s.bl = max(0, s.bl - dt * 2.4); }
+        const s = Nk.st; if (!Nk.trwa && s.b.length) { for (const b of s.b) if (!b.nie) peknij(b, 1); s.b = []; } /* arena skończona: bąble pękają, zanim wypadną kości, także gdy disco Neonidasa zatrzymało czas */ if (dt) { plyna(dt, p); macki(dt); pilnuj(dt); s.at = s.at.filter(o => (o.t += dt * (Nk.trwa ? 1 : 4)) < o.d); s.pr = s.pr.filter(o => (o.t += dt) < .46); s.bl = max(0, s.bl - dt * 2.4); }
         s.pb = s.pb.filter(o => { o.t += dt; o.z += o.v * dt; o.x += 10 * cos(o.t * 6 + o.f) * dt; return o.t < o.d; }); if (!Nk.trwa && s.cel) s.pow = min(1, s.pow + dt * 2); s.wid += ((Nk.trwa && !S.mag.pada ? 1 : 0) - s.wid) * min(1, dt * 5); s.gora += ((podDymkiem() ? 1 : 0) - s.gora) * min(1, dt * 10);
         for (const q of S.mapa) if (q.szcz && q.stan !== 'czeka' && q.kafle.every(k => k.stan === 'lezy')) for (const v of q.szcz) { v.e = max(0, min(1, v.e + (v.zatk ? -dt : dt) / .5)); if (v.e >= 1 && dt && (v.pb = (v.pb ?? los(0, 1)) - dt) < 0) { v.pb = los(.5, 1.1); babelki(v.x, v.y - 6, 1, 14, 2); } }
       },
@@ -204,7 +204,7 @@ Nk.dodaj((() => {
       tempo: o => Nk.st.at.some(q => q.t > .15 && q.t < q.d - .4 && odl(q, o) < q.r * .86) && !(o.m && o.m.boss) ? .62 : 1,
       ladowanie: (x, y) => !(S.mapa[S.nr].szcz || []).some(v => hypot(v.x - x, (v.y - y) * FL) < 60),
       trafiony(w, ile) {
-        if (w.banka > 0 && !w.bankaB) return ile * 1.7; if (w.m.boss) return Nk.st.krztusi > 0 ? ile * 1.6 : ile; const mk = w.wl && w.wl.lagodny; if (w.k !== 'krab') return mk ? ile * 1.5 : ile; if (mk) return ile * 1.7;
+        if (w.banka > 0 && !w.bankaB) return ile * 1.7; if (w.m.boss) return w.k === 'osmiornica' && Nk.st.krztusi > 0 ? ile * 1.6 : ile; /* krztusi się tylko Kapitan, a nie drugi boss z Egzaminu */ const mk = w.wl && w.wl.lagodny; if (w.k !== 'krab') return mk ? ile * 1.5 : ile; if (mk) return ile * 1.7;
         if (!(w.taCd > S.t)) { w.taCd = S.t + .4; dzw('tarcza', .7); const k = sign(S.mag.x - w.x) || 1; for (let i = 0; i < 3; i++) S.okruchy.push({ x: w.x + k * 14, y: w.y + 4, z: 24, vx: k * los(30, 80), vy: los(-20, 20), vz: los(40, 90), o: 0, vo: los(-8, 8), r: los(1, 1.8), kol: '#e6d3b0', t: .6 }); } return ile * .4; // szczypce z przodu działają jak tarcza
       },
       wrog(w) { if (w.m.boss) faza(w); },

@@ -161,6 +161,7 @@ g/eg_klaps.webp 39f622d0
 g/eg_klepsydra.webp d1b08578
 g/eg_komisja.webp a9d8ffe9
 g/eg_krainy.webp a3aed7a8
+g/eg_krainy12.webp 4128341a
 g/eg_oceny.webp 085cc924
 g/eg_przerzut.webp cef68b22
 g/eg_puste.webp f1c7e17f
@@ -1260,7 +1261,7 @@ g/glebina/osmiornica_z.webp e8100580
 g/glebina/podloga.webp b171a597
 g/glebina/r_ld.webp 86e97a24
 g/glebina/r_lg.webp 32f807bc
-g/glebina/r_pd.webp 1f66e29c
+g/glebina/r_pd.webp 20c20cc5
 g/glebina/r_pg.webp 2f009cbf
 g/glebina/szczelina.webp 5ed47c10
 g/glebina/ziemia.webp 2027d611
@@ -1648,10 +1649,10 @@ muz/7.m4a df1cfa6b
 muz/8.m4a 0694341e
 muz/9.m4a 4177823d
 muz/disco.m4a 36c35d33
-nk_biblioteka.js 9d438060
-nk_cyrk.js 290f7112
-nk_glebina.js fe353fe8
-nk_kopalnia.js 32f070f7
-nk_piaski.js ada374dd
-nk_slodycze.js cb0ce770
-nk_wulkan.js efa5435a`.split('\n').map(l => l.split(' ')));
+nk_biblioteka.js 26844951
+nk_cyrk.js de2148fd
+nk_glebina.js bbb1c512
+nk_kopalnia.js 2acd0220
+nk_piaski.js b56443ed
+nk_slodycze.js fb70535c
+nk_wulkan.js 9cbf6c64`.split('\n').map(l => l.split(' ')));

@@ -2,6 +2,7 @@
 /* Egzamin przed komisją. Bieg to dziesięć egzaminów, a ich liczba daje ocenę od 1 do 6+ (OCENY), która idzie do rankingu. Po dziesiątym jest świadectwo i można grać dalej bez końca (E.bk): każdy następny egzamin ma te same kości i coraz więcej życia.
    Jeden egzamin: komisja rzuca kośćmi (kraina, potwory, boss, rodzaj walki), gracz raz za darmo przerzuca dowolne z nich, układa kości przy stole, zarabia na dwóch arenach na czas, idzie do kupca i na bossa.
    Na każdym następnym dochodzi jedna rzecz (NOWOSCI): kość potworów, bossów albo walki, złote ścianki, a na dwóch ostatnich najgorsze klątwy.
+   Kraina wypada jedna z dwunastu: pięć z Przygody i siedem nowych (KRAJE_N, numery od 100 jak w nowekr.js). Nowa przychodzi z całą swoją mechaniką, muzyką, trzema potworami (na trzech pierwszych kościach) i bossem (na pierwszej). Jej potwory i boss żyją tylko u siebie: kto przerzuci taką kość, dostaje gościa ze starej krainy, a kto przerzuci samą krainę, temu razem z nią przerzucą się te kości. We dwóch wypada tylko pięć starych krain, bo mechaniki nowych każdy telefon liczyłby inaczej.
    Każda kość potworów ma na ściankach potwory z innej krainy, więc pięć pierwszych daje po jednym wrogu z każdej, a dalsze losują kolejne krainy. Ten sam potwór nie wypada dwa razy. Co wypadło, to przychodzi: układów jak w pokerze nie ma (autor je usunął).
    Tu są zasady, mapa i zegar areny, a ekrany są w egzamin.js. Wyzwanie dnia nie używa tego pliku i ma stare zasady. Ładuje się przed egzamin.js. */
 const ILE_EGZ = 10, CZAS_A = 40; // ile egzaminów jest w biegu i ile sekund trwa arena
@@ -19,6 +20,15 @@ const KRAJE = [ // cecha krainy: zaleta, wada, efekty (ta sama kolejność co KR
   { plus: ['40% więcej monet', '40% more coins'], minus: ['Wrogowie mają 25% więcej życia', 'Enemies have 25% more health'], ef: { mon: 40, hp: 25, bossHp: 25 } },
   { plus: ['Czary biją o 25% mocniej', 'Spells hit 25% harder'], minus: ['Po arenie nie wraca życie', 'No healing after an arena'], ef: { sila: 25, bezlecz: 1 } },
   { plus: ['Czarujesz o 25% szybciej', 'You cast 25% faster'], minus: ['Pociski wrogów lecą o 40% szybciej', 'Enemy shots fly 40% faster'], ef: { tempo: 20, kulV: 40 } }
+];
+const KRAJE_N = [ // nowe krainy w kolejności Nk.SPIS; cechą każdej jest jej mechanika, więc nie mają innych efektów. Nazwy, potwory i bossowie stoją tu drugi raz (pilnuje tego test nk_egzamin.mjs), bo rzut pokazuje się, zanim przyjdzie plik krainy
+  { id: 'kopalnia', n: ['Stara kopalnia', 'Old mine'], pot: ['brylka', 'kilof', 'dynamit'], boss: 'wiertlo', plus: ['Wózek rozjeżdża wrogów', 'The mine cart runs enemies over'], minus: ['Ciebie też może potrącić', 'It can hit you too'] },
+  { id: 'piaski', n: ['Gorące piaski', 'Hot sands'], pot: ['kaktus', 'skorpion', 'mumia'], boss: 'sfinks', plus: ['Wiatr spycha wrogów', 'The wind pushes enemies'], minus: ['Ciebie i twoje czary też', 'You and your spells too'] },
+  { id: 'wulkan', n: ['Ogniste pola', 'Fiery fields'], pot: ['ognik', 'zolw', 'salamandra'], boss: 'piecuch', plus: ['Wrogowie wpadają do lawy', 'Enemies fall into the lava'], minus: ['Ty też możesz wpaść', 'You can fall in too'] },
+  { id: 'slodycze', n: ['Kraina słodyczy', 'Land of Sweets'], pot: ['piernik', 'zelek', 'lizak'], boss: 'tort', plus: ['Skaczesz z galaretki wrogom na głowy', 'Jelly launches you onto enemies’ heads'], minus: ['Wrogowie też na niej skaczą', 'Enemies bounce on it too'] },
+  { id: 'glebina', n: ['Dno morza', 'Bottom of the sea'], pot: ['krab', 'najezka', 'meduza'], boss: 'osmiornica', plus: ['Bąble dają powietrze i łapią wrogów', 'Bubbles give you air and trap enemies'], minus: ['Pod wodą kończy ci się powietrze', 'You run out of air under water'] },
+  { id: 'biblioteka', n: ['Zaczarowana biblioteka', 'Enchanted library'], pot: ['ksiega', 'kalamarz', 'ptak'], boss: 'mol', plus: ['Wejdź w księgę, wyjdziesz drugą', 'Enter one book, leave by the other'], minus: ['Wrogowie też tak chodzą', 'Enemies can do it too'] },
+  { id: 'cyrk', n: ['Nocny cyrk', 'Night circus'], pot: ['pudelko', 'foka', 'balonik'], boss: 'dyrektor', plus: ['Karuzela szarpie i wrogowie się chwieją', 'The carousel jerks and enemies stagger'], minus: ['Ciebie też wozi', 'It carries you too'] }
 ];
 const RODZAJE = [ // rodzaj walki na obu arenach; kolejność jak na obrazku eg_rodzaje
   { n: ['Horda', 'Horde'], t: ['2 razy więcej wrogów, ale słabszych', 'Twice as many enemies, but weaker'], ef: {} },
@@ -38,41 +48,54 @@ const Kom = (() => {
   const klatwa = (k, n) => k === 4 && n === 3 ? SZAL_E : k === 4 && n === 1 ? BOSSY_E : KLATWY[k][n]; // dwie najgorsze klątwy mają tu inne liczby niż w wyzwaniu
   const rodzaj = (R, inny) => wez([0, 1, 2, 3, 4, 5].filter(q => inny === undefined || q !== inny && !(LICZBA.includes(q) && LICZBA.includes(inny))), R), nowaKl = (E, k, R) => { const l = KLATWY[k].map((_, i) => i).filter(i => !E.kl.some(([a, b]) => a === k && b === i)); return [k, wez(l, R)]; };
 
+  /* ---------- kraina z kości: 0-4 z Przygody, od 100 nowe; na obrazku ścianek i wśród bossów nowe idą zaraz za starymi ---------- */
+  const nowa = kr => kr > 99 ? KRAJE_N[kr - 100] : null, kraj = kr => { const K = nowa(kr); return K ? { nazwa: K.n[0], plus: K.plus, minus: K.minus, ef: {} } : { nazwa: KRAINY[kr].nazwa, ...KRAJE[kr] }; }, miejsceK = kr => kr > 99 ? kr - 95 : kr, boss = i => i > 4 ? KRAJE_N[i - 5].boss : BOSS_E[i];
+  const obr = k => { const K = KRAJE_N.find(q => q.boss === k || q.pot.includes(k)); return K ? K.id + '/' + k : IMG[k] || k; }; // obrazek figurki na ściankę
+  const wolnoTu = (k, kr) => { const K = nowa(kr); return PULA_E.some(p => p[k]) || !!K && K.pot.includes(k); }, bossTu = (i, kr) => i < 5 || i === miejsceK(kr); // potwory i boss nowej krainy żyją tylko u siebie
+  const sciankiKr = z => { const n = miejsceK(z.kr); return z.kr > 99 || !PDR.egz.duo ? [0, 5, 10, 3, 8, 1].map(q => (n + q) % 12) : [0, 1, 2, 3, 4].map(q => (n + q) % 5).concat((n + 2) % 5); }, sciankiB = (z, i) => { const l = [0, 1, 2, 3, 4]; return z.kr > 99 && !i ? [miejsceK(z.kr), ...l] : [...l, (z.bo[i] + 2) % 5]; }; // co jest na pozostałych ściankach
+
   /* ---------- rzut komisji ---------- */
+  const losKr = (E, R) => { const i = floor(R() * (E.duo ? 5 : 5 + KRAJE_N.length)); return i > 4 ? i + 95 : i; };
   function scianki(kr, zlote, R) { // sześć ścianek kości jednej krainy: każdy jej potwór, a najczęstsi po dwa razy; od piątego egzaminu dwie są złote
     const p = PULA_E[kr], l = Object.keys(p).sort((a, b) => p[b] - p[a]), s = tas([...l, ...l].slice(0, 6), R); if (zlote) for (const i of [0, 1]) s[i] = '+' + s[i]; return s;
   }
-  const potwor = (z, i) => z.sc[i][z.wr[i]], pada = (z, i, R) => { const sa = z.wr.map((_, n) => goly(potwor(z, n))), l = [0, 1, 2, 3, 4, 5], w = l.filter(n => !sa.includes(goly(z.sc[i][n]))); return wez(w.length ? w : l, R); }; // co wypada na kości i: nikt, kto już leży na stole
+  function sciankiN(K, kr, zlote, R) { // kość nowej krainy: jej trzy potwory i trzej goście
+    const p = PULA_E[kr], g_ = Object.keys(p).sort((a, b) => p[b] - p[a]), s = tas([...K.pot, ...[...g_, ...g_].slice(0, 3)], R); if (zlote) for (const i of [0, 1]) s[i] = '+' + s[i]; return s;
+  }
+  const SWOJE = 3, potwor = (z, i) => z.sc[i][z.wr[i]], swoj = (z, i, R) => { const K = nowa(z.kr), sa = z.wr.map((_, n) => n < i && goly(potwor(z, n))); return wez([0, 1, 2, 3, 4, 5].filter(n => { const k = goly(z.sc[i][n]); return K.pot.includes(k) && !sa.includes(k); }), R); }; // na trzech pierwszych kościach wypadają od razu wszystkie trzy potwory krainy
+  const pada = (z, i, R) => { const sa = z.wr.map((w, n) => w < 0 ? '' : goly(potwor(z, n))), l = [0, 1, 2, 3, 4, 5], w = l.filter(n => !sa.includes(goly(z.sc[i][n]))); return wez(w.length ? w : l, R); }; // co wypada na kości i: nikt, kto już leży na stole
   const dawny = z => { if (typeof z.sc[0] === 'string') z.sc = z.wr.map(() => z.sc); }; // zapis sprzed v214: wszystkie kości miały te same ścianki
   function rzuc(s) {
-    const E = s.egz, R = los(E, 'rzut'), n = kosci(E.f), co = NOWOSCI[E.f], z = { sc: [...tas([0, 1, 2, 3, 4], R), ...tas([0, 1, 2, 3, 4], R)].slice(0, n.w).map(kr => scianki(kr, ileN(E.f, 'zlote'), R)), wr: [] }; for (let i = 0; i < n.w; i++) z.wr.push(pada(z, i, R));
-    const ro = [rodzaj(R)]; if (n.r > 1) ro.push(rodzaj(R, ro[0])); E.rz = { ...z, kr: floor(R() * 5), bo: Array.from({ length: n.b }, () => floor(R() * 5)), ro, kl: 0 };
+    const E = s.egz, R = los(E, 'rzut'), n = kosci(E.f), co = NOWOSCI[E.f], kr = losKr(E, R), K = nowa(kr), zl = ileN(E.f, 'zlote'), z = { kr, sc: [...tas([0, 1, 2, 3, 4], R), ...tas([0, 1, 2, 3, 4], R)].slice(0, n.w).map((q, i) => K && i < SWOJE ? sciankiN(K, q, zl, R) : scianki(q, zl, R)), wr: [] }; for (let i = 0; i < n.w; i++) z.wr.push(K && i < SWOJE ? swoj(z, i, R) : pada(z, i, R));
+    const ro = [rodzaj(R)]; if (n.r > 1) ro.push(rodzaj(R, ro[0])); E.rz = { ...z, bo: Array.from({ length: n.b }, (_, i) => K && !i ? miejsceK(kr) : floor(R() * 5)), ro, kl: 0 };
     if (/latwa|najgorsza/.test(co || '')) { E.kl.push(nowaKl(E, co === 'latwa' ? 12 : 4, R)); E.rz.kl = 1; } s.kr = E.rz.kr;
   }
-  function przerzuc(s, l) { // l: które kości, np. ['kr', 'w0', 'b1', 'r0', 'kl']; raz na egzamin
-    const E = s.egz, z = E.rz, R = los(E, 'przerzut'); if (E.prz || !l.length) return; E.prz = 1; for (const q of l) { const i = +q[1]; if (q === 'kr') z.kr = floor(R() * 5); else if (q === 'kl') { const [k] = E.kl.pop(); E.kl.push(nowaKl(E, k, R)); } else if (q[0] === 'w') z.wr[i] = pada(z, i, R); else if (q[0] === 'b') z.bo[i] = floor(R() * 5); }
-    const r = l.filter(q => q[0] === 'r').map(q => +q[1]); if (r.length > 1) { z.ro[0] = rodzaj(R); z.ro[1] = rodzaj(R, z.ro[0]); } else if (r.length) z.ro[r[0]] = rodzaj(R, z.ro[1 - r[0]]); s.kr = z.kr;
+  function przerzuc(s, l) { // l: które kości, np. ['kr', 'w0', 'b1', 'r0', 'kl']; raz na egzamin. Oddaje te, które naprawdę lecą: z nową krainą zmieniają się jej potwory i boss
+    const E = s.egz, z = E.rz, R = los(E, 'przerzut'); if (E.prz || !l.length) return []; E.prz = 1; const razem = new Set();
+    if (l.includes('kr')) { const b = z.kr; z.kr = losKr(E, R); if (z.kr !== b && (b > 99 || z.kr > 99)) { const K = nowa(z.kr), st = tas([0, 1, 2].map(i => max(0, PULA_E.findIndex(p => z.sc[i].every(k => p[goly(k)] || !PULA_E.some(q => q[goly(k)]))))), R) /* stare krainy tych kości zostają (z nowej: kraina gości), bo trzecia kość z tej samej nie miałaby już kogo dać */, zl = ileN(E.f, 'zlote'); for (let i = 0; i < SWOJE; i++) { razem.add('w' + i); z.wr[i] = -1; z.sc[i] = K ? sciankiN(K, st[i], zl, R) : scianki(st[i], zl, R); } for (let i = 0; i < SWOJE; i++) z.wr[i] = K ? swoj(z, i, R) : pada(z, i, R); razem.add('b0'); z.bo[0] = K ? miejsceK(z.kr) : floor(R() * 5); } }
+    for (const q of l) { const i = +q[1]; if (q === 'kr' || razem.has(q)) continue; else if (q === 'kl') { const [k] = E.kl.pop(); E.kl.push(nowaKl(E, k, R)); } else if (q[0] === 'w') z.wr[i] = pada(z, i, R); else if (q[0] === 'b') z.bo[i] = floor(R() * 5); }
+    const r = l.filter(q => q[0] === 'r').map(q => +q[1]); if (r.length > 1) { z.ro[0] = rodzaj(R); z.ro[1] = rodzaj(R, z.ro[0]); } else if (r.length) z.ro[r[0]] = rodzaj(R, z.ro[1 - r[0]]); s.kr = z.kr; return [...new Set([...l, ...razem])];
   }
 
   /* ---------- kolejny egzamin i poprawka ---------- */
   function poziom(s) { const E = s.egz; delete E.kop; delete E.rz; Object.assign(E, { ok: 0, wid: 0, prz: 0, obl: 0, nast: 0 }); s.nr = 0; E.kop = JSON.stringify(s); rzuc(s); } // kop: jak było przed tym egzaminem, do poprawki
-  function poprawka(s) { const E = s.egz, k = Kosci.stary(JSON.parse(E.kop)); Object.assign(k.egz, { sw: 0, pop: (E.pop || 0) + 1, pr: (E.pr || 0) + 1, zs: Math.random().toString(36).slice(2), hp: null, zab: E.zab, czas: E.czas }); poziom(k); return k; } // ten sam egzamin od nowa, z nowym rzutem
+  function poprawka(s) { const E = s.egz, k = Kosci.stary(JSON.parse(E.kop)); Object.assign(k.egz, { sw: 0, pop: (E.pop || 0) + 1, pr: (E.pr || 0) + 1, zs: Math.random().toString(36).slice(2), hp: null, zab: E.zab, czas: E.czas, rzekl: E.rzekl }); poziom(k); return k; } // ten sam egzamin od nowa, z nowym rzutem
   const zdane = E => E.f + (E.nast ? 1 : 0);
 
   /* ---------- mapa: stół, dwie areny na czas, kupiec, boss ---------- */
   function mapa(s, ef) {
     const E = s.egz, z = E.rz, R = los(E, 'mapa'), ros = ROSNIE_K[E.f] || 16 + KROK_K * (E.f - 9), ma_ = n => z.ro.includes(n), zyc = 1 + (ef.hp || 0) / 100, kal = z.kr === 1 ? 2 : 0; let l = z.wr.map((_, i) => potwor(z, i)); for (let i = ef.wrog || 0; i > 0; i--) l.push(goly(potwor(z, floor(R() * z.wr.length))));
     if (ma_(0)) l = [...l, ...l]; if (ef.ile) l = l.flatMap(k => Array(Math.round(1 + ef.ile / 100)).fill(k)); if (ma_(5)) l = l.map(n => (/^[+*]/.test(n) ? '*' : '!') + goly(n)); const naraz = ma_(5) ? 1 : ma_(1) ? max(2, Math.ceil(l.length / 2)) : NARAZ, k = (ma_(0) ? .5 : 1) * (ma_(1) ? 2 : 1);
-    const wyg = [E.f % 2 ? 'burza' : 'pien', 'bagno', 'smok', 'cmentarz', E.f % 2 ? 'przepasc' : 'gwiazdy'][z.kr], wyg2 = ma_(0) ? 'oboz' : E.f % 2 ? 'stol' : ''; // pierwsza arena wygląda jak kraina z kości, druga jak obóz (Horda), co drugi egzamin jak stół do gry, a boss jest zawsze w sali komisji
+    const nk = z.kr > 99, wyg = nk ? '' /* arena nowej krainy jest zajęta przez jej mechanikę, a jej boss walczy u siebie */ : [E.f % 2 ? 'burza' : 'pien', 'bagno', 'smok', 'cmentarz', E.f % 2 ? 'przepasc' : 'gwiazdy'][z.kr], wyg2 = nk ? '' : ma_(0) ? 'oboz' : E.f % 2 ? 'stol' : ''; // pierwsza arena wygląda jak kraina z kości, druga jak obóz (Horda), co drugi egzamin jak stół do gry, a boss jest zawsze w sali komisji
     const arena = wyg => { const fale = [], cz = Math.ceil(l.length / naraz), n = Math.ceil(l.length / cz); while (fale.length < 90) { const t = tas(l, R); for (let i = 0; i < t.length; i += n) fale.push(t.slice(i, i + n)); } return { c: 3, j: 5, wyg, fale, zapis: 1, czasA: CZAS_A, naraz: n, hpM: ZYCIE_P * ros * zyc * k, monM: k, kaluze: kal }; };
-    const bs = z.bo.map(i => BOSS_E[i]); for (let i = ef.bossy || 0; i > 0; i--) bs.push(wez(BOSS_E, R)); const n = bs.length, zycB = ZYCIE_B * ros * (1 + (ef.bossHp || 0) / 100) * (n > 2 ? .42 : n > 1 ? .6 : 1);
-    return [{ c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 }, arena(wyg), arena(wyg2), { c: 2, j: 4, fale: [], kupiec: 1, zapis: 1 }, { c: 3, j: 6, wyg: 'sala', fale: [bs], boss: 1, zapis: 1, nB: n, hpB: Object.fromEntries(bs.map(q => [q, zycB / M[q].hp])), hpM: ZYCIE_P * ros * zyc * .5, monM: 34 / bs.reduce((a, q) => a + M[q].mon, 0), kaluze: kal }];
+    const bs = z.bo.map(boss), Mb = q => M[q] || { hp: 1, mon: 1 }; /* pliku nowej krainy może jeszcze nie być; na planszę bez niego nikt nie wejdzie (podroz.js) */ for (let i = ef.bossy || 0; i > 0; i--) bs.push(wez(BOSS_E, R)); const n = bs.length, zycB = ZYCIE_B * ros * (1 + (ef.bossHp || 0) / 100) * (n > 2 ? .42 : n > 1 ? .6 : 1);
+    return [{ c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 }, arena(wyg), arena(wyg2), { c: 2, j: 4, fale: [], kupiec: 1, zapis: 1 }, { c: 3, j: 6, wyg: nk ? '' : 'sala', fale: [bs], boss: 1, zapis: 1, nB: n, hpB: Object.fromEntries(bs.map(q => [q, zycB / Mb(q).hp])), hpM: ZYCIE_P * ros * zyc * .5, monM: 34 / bs.reduce((a, q) => a + Mb(q).mon, 0), kaluze: kal }];
   }
 
   /* ---------- arena na czas: wrogowie dochodzą, aż skończy się czas ---------- */
   function koniecCzasu() { // wrogowie znikają bez monet; woła to także gość, gdy gospodarz da znać
-    const m = S.mag; S.wrogowie = S.wrogowie.filter(w => w.t >= 0 || w.kukla); /* kto jeszcze nie spadł, już nie spadnie */ for (const w of S.wrogowie) if (!w.pada && !w.kukla) { w.t = max(w.t, .341); Object.assign(w, { pada: .001, pk: 1, skacze: null, cel: null, ukr: 0, banka: 0, wyn: 1, niewid: 1, st: 2, a: 0, zam: [], wydal: 1 }); kurz(w.x, w.y, 1.4); }
-      S.kulki = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga'); m.nietyk = max(m.nietyk, 2.5); dzw('dar'); napis(S.szop, 'Koniec czasu!', 2);
+    const m = S.mag; S.wrogowie = S.wrogowie.filter(w => w.t >= 0 || w.kukla); /* kto jeszcze nie spadł, już nie spadnie */ for (const w of S.wrogowie) if (!w.pada && !w.kukla) { w.t = max(w.t, .341); Object.assign(w, { pada: .001, pk: 1, skacze: null, cel: null, ukr: 0, banka: 0, wyn: 1, niewid: 1, st: 2, a: 0, zam: [], wydal: 1, nkSkok: null, nkSpada: null }); if (S.nk) Nk.przerwij(w); kurz(w.x, w.y, 1.4); }
+      S.kulki = []; S.rzuty = []; S.kregi = S.kregi.filter(k => k.typ !== 'uwaga' && k.typ !== 'pas'); m.nietyk = max(m.nietyk, 2.5); dzw('dar'); napis(S.szop, 'Koniec czasu!', 2);
   }
   const SLADY = [.35, .62]; // przy jakiej części wrogów, którzy zostali, widać już następnych
   function krokA(dt, p) {
@@ -87,5 +110,5 @@ const Kom = (() => {
     const p = PDR && S && S.mapa && S.mapa[S.nr], e = $('droga'), li = e.querySelector('.pasek_c'), jest_ = !!(li && p && p.czasA && p.stan === 'walka' && p.fala); e.classList.toggle('czas', jest_); if (!jest_) { byl = ''; return; } const t = max(0, p.zost), n = Math.ceil(t), id = n + '/' + Math.round(t * 8); if (id === byl) return; byl = id; li.style.setProperty('--t', t / p.czasA); li.querySelector('b').textContent = n; li.classList.toggle('malo', n < 6);
   }
   const naArenie = () => { const p = S && S.mapa && S.mapa[S.nr]; return !!(p && p.czasA); };
-  return { jest, kosci, rzuc, przerzuc, potwor, dawny, poziom, poprawka, zdane, mapa, krokA, koniecCzasu, zegar, naArenie, klatwa };
+  return { jest, kosci, kraj, nowa, miejsceK, boss, obr, wolnoTu, bossTu, sciankiKr, sciankiB, rzuc, przerzuc, potwor, dawny, poziom, poprawka, zdane, mapa, krokA, koniecCzasu, zegar, naArenie, klatwa };
 })();

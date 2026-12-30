@@ -17,13 +17,17 @@ Nk.dodaj((() => {
 
   /* ---------- skok ---------- */
   const okruchy = (x, y, kol, ile, v = 1) => { for (let i = 0; i < ile; i++) { const a = i / ile * 2 * PI + random(); S.okruchy.push({ x: x + cos(a) * 20, y: y + sin(a) * 12, z: 6, vx: cos(a) * 95 * v, vy: sin(a) * 52 * v, vz: los(50, 140) * v, o: 0, vo: los(-8, 8), r: los(1.6, 3), kol: kol[i % kol.length], t: .3 }); } };
-  function oglusz(w, d) { if (w.m.boss || w.pada || Nk.wLocie(w)) return; Nk.przerwij(w); w.skacze = w.cel = null; w.z = w.a = 0; w.wl = { t: 0, d, lagodny: 1, ogl: 1 }; } // lagodny: przez ten czas nie rani dotykiem
+  function przerwijS(w) { // potwór ze starej krainy porzuca to, co zaczął: bez tego widmo po lądowaniu wracało jednym skokiem na swój dawny pas, a topielec zostawiał otwarte bagno pod galaretką
+    if (w.prz) { w.prz = null; w.z = w.a = 0; w.pzCd = los(2, 3.4); } const n = w.nur; if (n && (n.f === 'tonie' || n.f === 'gora' && n.b)) { n.b = zamknijB(n.b); n.f = 'gora'; n.t = max(n.t, 1.2); w.wyn = 1; } w.ruch = null;
+  }
+  function oglusz(w, d) { if (w.m.boss || w.pada || Nk.wLocie(w)) return; Nk.przerwij(w); przerwijS(w); w.skacze = w.cel = null; w.z = w.a = 0; w.wl = { t: 0, d, lagodny: 1, ogl: 1 }; } // lagodny: przez ten czas nie rani dotykiem
   function spada(o, x, y, r, ile) { // ktoś spadł: miażdży i rozpycha tych, którzy tam stali
     dzw('bum', .8); wstrzas(o === S.mag ? 5 : 3); trzes = max(trzes, o === S.mag ? 5 : 3); kurz(x, y, 2); Nk.st.fale.push({ x, y, r, t: 0 }); okruchy(x, y, CUKIER, 9); let n = 0;
     for (const w of [...S.wrogowie]) if (w !== o && zywy(w) && !w.kukla && !Nk.wLocie(w) && odl(w, { x, y }) < r) { n++; Nk.bije({ x: w.x, y: w.y, r: 1 }, 'skok', { mag: 0, ile }); if (w.pada || w.m.boss) continue; const k = w.x === x && w.y === y ? los(0, 6) : atan2(w.y - y, w.x - x); pchnij(w, k, 74); oglusz(w, .9); } return n;
   }
+  const powiedz = (kto, txt, d) => { if (!S.napisy.length) Nk.mow(kto, txt, d); }; // nigdy dwa dymki naraz: gdy ktoś już mówi, powie to przy następnej okazji
   function ladujeMag(m) {
-    const { x, y } = m, n = spada(m, x, y, 98, .25), B = S.wrogowie.find(w => w.k === 'tort' && zywy(w)); m.nietyk = max(m.nietyk, .8); if (n && !B) Nk.mow('mag', 'Ląduj na potworach!', 2.6);
+    const { x, y } = m, n = spada(m, x, y, 98, .25), B = S.wrogowie.find(w => w.k === 'tort' && zywy(w)); m.nietyk = max(m.nietyk, .8); if (n && !S.mapa[S.nr].boss) powiedz('mag', 'Ląduj na potworach!', 2.6);
     if (B && !Nk.wLocie(B) && odl(B, m) < 190) { gas(B); Nk.st.gas = { w: B, t: .16 }; if (odl(B, m) < 112) { const k = m.x === B.x && m.y === B.y ? 1.5 : atan2((m.y - B.y) * FL, m.x - B.x); Nk.skok(m, { x: B.x + cos(k) * 142, y: B.y + sin(k) * 96, d: .42, h: 54 }); m.nietyk = max(m.nietyk, 1.1); dzw('nk_hop', .7); } } // odbija się od tortu
   }
   function ladujeW(w) { if (w.pada) return; spada(w, w.x, w.y, 78, .25); traf(w, w.max * .12, 1); oglusz(w, 1.5); }
@@ -31,15 +35,16 @@ Nk.dodaj((() => {
     if (o === S.mag) return Nk.skok(o, { ...t.cel, d: LOT, h: 180, po: ladujeMag }); if (o.k === 'zelek' && o.zc) { const n = o.zc; return Nk.skok(o, { x: n.x, y: n.y, d: n.d - UGINA, h: 220, po: plask }); } return Nk.skok(o, { ...t.cel, d: LOT, h: o.du ? 120 : 160, po: ladujeW });
   }
   const pusc = t => { const o = t.kto; t.kto = null; if (o && o.naTr === t) o.naTr = null; }, zmien = (t, f) => { pusc(t); t.f = f; t.t = 0; }; // każda zmiana puszcza tego, kto się na galaretce uginał, więc nikt na niej nie utknie
-  const siedzi = o => !!o.naTr && o.naTr.kto === o, hopNa = t => S.wrogowie.some(w => !w.pada && w.at && w.at.tr === t && w.at.f === 1) || !!Nk.st.hop && Nk.st.hop.a.tr === t, moze = o => Nk.naZiemi(o) && !siedzi(o) && !o.wKuli && !o.lata && !(o.m && (o.m.boss || o.m.stoi || o.kukla || o.zGruzu || o.nowy > 0));
+  const siedzi = o => !!o.naTr && o.naTr.kto === o, hopNa = t => S.wrogowie.some(w => !w.pada && w.at && w.at.tr === t && w.at.f === 1) || !!Nk.st.hop && Nk.st.hop.a.tr === t, moze = o => Nk.naZiemi(o) && !siedzi(o) && !o.wKuli && !o.lata && !(o.m && (o.m.boss || o.m.stoi || o.kukla || o.zGruzu || o.nowy > 0 || o.prz || o.wyn < 1)); // widmo w przelocie mija ją górą, a topielec w bagnie dołem
+  const naNiej = (t, bez) => S.wrogowie.find(w => w !== bez && w.m.boss && !w.pada && !w.ukr && !Nk.wLocie(w) && w.t > .34 && odT(t, w) < 74); // boss, także ten ze starej krainy, który na niej stoi
   function krokT(t, dt, p) {
     const c0 = t.t, m = S.mag, gra = Nk.trwa && p === S.nk.p; t.t += dt;
     if (!gra && t.f !== 'spi' && t.f !== 'sprezyna' && t.f !== 'ugina') zmien(t, 'spi'); // po walce i przed nią śpi: jest wklęsła i nikogo nie wyrzuca
     if (t.f === 'spi') { if (gra && t.t > .25 + t.nr * .22) zmien(t, 'budzi'); }
     else if (t.f === 'budzi') { if (c0 < .16 && t.t >= .16) dzw('galareta', .5); if (t.t > .42) zmien(t, 'gotowa'); }
     else if (t.f === 'gotowa') {
-      const B = p.boss && S.wrogowie.find(w => w.k === 'tort' && !w.pada && !Nk.wLocie(w) && w.t > .34 && odT(t, w) < 74); if (B) return zmien(t, 'odpoczywa'); // boss ją przygniótł
-      const o = [m, ...S.wrogowie].filter(o => moze(o) && odT(t, o) < R).sort((a, b) => odT(t, a) - odT(t, b))[0]; if (o) { zmien(t, 'ugina'); t.kto = o; o.naTr = t; if (o.m) { o.skacze = o.cel = null; if (o.k === 'zelek') celuj(o); else Nk.przerwij(o); } dzw('galareta', .8); }
+      const B = p.boss && naNiej(t); if (B) return zmien(t, 'odpoczywa'); // boss ją przygniótł
+      const o = [m, ...S.wrogowie].filter(o => moze(o) && odT(t, o) < R).sort((a, b) => odT(t, a) - odT(t, b))[0]; if (o) { zmien(t, 'ugina'); t.kto = o; o.naTr = t; if (o.m) { o.skacze = o.cel = null; if (o.k === 'zelek') celuj(o); else { Nk.przerwij(o); przerwijS(o); } } dzw('galareta', .8); }
 
     }
     else if (t.f === 'ugina') {
@@ -47,7 +52,7 @@ Nk.dodaj((() => {
       if (u >= 1) { zmien(t, 'sprezyna'); if (o && !o.pada) { leciZ(o, t); dzw('nk_hop'); okruchy(t.x, t.y - 14, CUKIER, 6, .7); if (o === m) t.lot = 1; } }
     }
     else if (t.f === 'zajeta') { if (t.t > 1.2 && !hopNa(t)) zmien(t, 'odpoczywa'); } // boss już na nią skacze: nikogo innego nie weźmie
-    else if (t.f === 'sprezyna') { if (t.t > .8) zmien(t, 'odpoczywa'); } else if (t.f === 'odpoczywa') { if (t.t > ODP && !S.wrogowie.some(w => w.k === 'tort' && !w.pada && !Nk.wLocie(w) && odT(t, w) < 74)) zmien(t, 'budzi'); }
+    else if (t.f === 'sprezyna') { if (t.t > .8) zmien(t, 'odpoczywa'); } else if (t.f === 'odpoczywa') { if (t.t > ODP && !naNiej(t)) zmien(t, 'budzi'); }
     if (t.lot && !Nk.wLocie(m)) t.lot = 0; const d = odT(t, m), idzie = d < 172 && (t.d0 ?? d) - d > 50 * dt; t.d0 = d; t.ku = idzie ? .5 : (t.ku || 0) - dt; const z = t.lot || gra && !m.pada && (t.f === 'gotowa' || t.f === 'ugina' && t.kto === m) && Nk.naZiemi(m) && (d < 76 || t.ku > 0); /* drogę widać, gdy mag idzie w stronę galaretki; gdy obok niej stoi, jest spokój */ t.zn = max(0, min(1, t.zn + (z ? 5 : -4) * dt));
   }
 
@@ -87,9 +92,10 @@ Nk.dodaj((() => {
       if (odl(w, S.mag) < w.r + S.mag.r * .8) trafPole({ x: w.x, y: w.y, r: 60 }, w); if (s >= q.dl) { odpocznij(w, 1.4); bujnij(w, 12 * k); dzw('stuk'); w.co = los(3, 4.4); } return true;
     }
   };
+  const zloc = k => { FIG[k + '_zloty'] ||= FIG[k]; for (const s of ['', '_p1', '_p2']) V[k + '_zloty' + s] ||= wersja(I[k + '_zloty' + s] = zloty(I[k + s])); }; // połówek nie ma w spisie potworów areny, więc gra sama ich nie złoci
   function peka2(w) { // pół życia mniej: rozłamuje się na dwie połówki
     const { x, y } = w, hp = w.max * .22, sk = w.sk > 1 ? 1.25 : 1; Nk.przerwij(w); w.pada = 3; w.wydal = 1; dzw('pek', 1.6); dzw('rozpad', 1.2); okruchy(x, y - 4, OKRUCHY, 10, .8); trzes = max(trzes, 2);
-    for (const [k, q] of [['piernik_l', -1], ['piernik_p', 1]]) { wrog(k, x, y, 0, 1); const f = S.wrogowie[S.wrogowie.length - 1], d = [54, 36, 18, 0].find(d => wolno(x + q * d, y + q * 7)) || 0; f.t = .35; f.nowy = NOWY; skocz(f, x + q * d, d ? y + q * 7 : y, .42, 36); f.hp = f.max = hp; f.sk = sk; f.r = FIG[k][2] * FIG[k][3] * sk; f.waga *= sk; if (w.du) f.mnM = 3; }
+    for (const [k, q] of [['piernik_l', -1], ['piernik_p', 1]]) { if (w.zl) zloc(k); wrog((w.zl ? '+' : '') + k, x, y, 0, 1); const f = S.wrogowie[S.wrogowie.length - 1], d = [54, 36, 18, 0].find(d => wolno(x + q * d, y + q * 7)) || 0; f.t = .35; f.nowy = NOWY; skocz(f, x + q * d, d ? y + q * 7 : y, .42, 36); f.hp = f.max = hp; f.sk = sk; f.r = FIG[k][2] * skala(f); f.waga *= sk; if (w.du) f.mnM = w.mnM || 3; /* w Egzaminie wielki piernik płaci za całą swoją wielkość, także w połówkach */ }
   }
   const polowka = q => ({ // skacze na jednej nodze: lewa zachodzi maga z lewej, prawa z prawej
     zachowaj(w, dt, wol, d, kat) {
@@ -136,7 +142,7 @@ Nk.dodaj((() => {
     const [bx, by, br] = FIG.tort, k = skala(w), s = 1 + z / 900, ob = (abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6)) * br * k; return { z, a, bx, by, k, s, ob };
   }
   function punktT(w, [px, py]) { const { z, a, bx, by, k, s, ob } = ukladT(w), c = cos(a * PI / 180), n = sin(a * PI / 180), x = ((px - bx) * k - ob) * s, y = (py - by) * k * s; return { x: w.x + ob + x * c - y * n, y: w.y - z + x * n + y * c }; }
-  function gas(w) { const n = KOLEJ.find(i => w.sw[i].p); if (n === undefined) return; const q = w.sw[n]; q.p = 0; q.t = 0; w.swL = 0; Nk.st.dym.push({ ...punktT(w, [SW[n][0], SW[n][1] - 95]), t: 0 }); dzw('gasnie', .8); bujnij(w, 9); if (!pala(w)) { w.swT = druga(w) ? 5.5 : 8.5; w.atCd = max(w.atCd || 0, 1.2); Nk.mow('mag', ['Świeczki zgasły!', 'Teraz mocno go boli!'], 2.8); } }
+  function gas(w) { const n = KOLEJ.find(i => w.sw[i].p); if (n === undefined) return; const q = w.sw[n]; q.p = 0; q.t = 0; w.swL = 0; Nk.st.dym.push({ ...punktT(w, [SW[n][0], SW[n][1] - 95]), t: 0 }); dzw('gasnie', .8); bujnij(w, 9); if (!pala(w)) { w.swT = druga(w) ? 5.5 : 8.5; w.atCd = max(w.atCd || 0, 1.2); powiedz('mag', ['Świeczki zgasły!', 'Teraz mocno go boli!'], 2.8); } }
   function krokSw(w, dt) {
     for (const q of w.sw) q.t += dt; if (pala(w) || w.zap) { if (w.zap && (w.zapT -= dt) <= 0) { const n = KOLEJ.find(i => !w.sw[i].p); if (n === undefined) { w.zap = 0; return; } w.sw[n] = { p: 1, t: 0 }; w.zapT = .2; dzw('ogien', .5); const c = punktT(w, [SW[n][0], SW[n][1] - 95]); for (let i = 0; i < 4; i++) S.okruchy.push({ x: c.x, y: w.y + 1, z: w.y - c.y, vx: los(-40, 40), vy: 0, vz: los(30, 90), o: 0, vo: 0, r: los(.8, 1.5), kol: '#ffd060', t: .6 }); } return; }
     if ((w.swT -= dt) <= 0 && !Nk.wLocie(w)) { w.zap = 1; w.zapT = 0; bujnij(w, 10); }
@@ -203,16 +209,19 @@ Nk.dodaj((() => {
     },
     ataki,
     dzwieki: { hop(k) { ton(150, 520, .2, .1 * k, 'triangle'); ton(300, 760, .13, .035 * k, 'sine', .03); wiew(400, 1500, 600, .9, .3, .07 * k); } },
-    mowa: [[1, 'mag', ['Wejdź na galaretkę,', 'a polecisz!']], [5, 'szop', ['Świeczki go chronią.', 'Spadnij obok i zgaś je!']]],
     ang: {
       'Kraina słodyczy': 'Land of Sweets', 'Galaretki wyrzucają cię wysoko w górę.': 'Jellies throw you high into the air.', 'Tort zjedzony': 'The cake is eaten',
       'Piernik': 'Gingerbread', 'Lewa połówka': 'Left half', 'Prawa połówka': 'Right half', 'Żelek': 'Gummy', 'Lizak': 'Lollipop', 'Król Tort': 'King Cake',
       'Piernik biegł i nie umiał skręcić.': 'The gingerbread ran and could not turn.', 'Lewa połówka szukała prawej.': 'The left half was looking for the right one.', 'Prawa połówka szukała lewej.': 'The right half was looking for the left one.', 'Żelek wylądował prosto na tobie.': 'The gummy landed right on you.', 'Lizakowi zakręciło się w głowie.': 'The lollipop got dizzy.', 'Król Tort nie lubi się dzielić.': 'King Cake does not like to share.',
-      'Wejdź na galaretkę,': 'Step on a jelly', 'a polecisz!': 'and you will fly!', 'Ląduj na potworach!': 'Land on the monsters!', 'Świeczki go chronią.': 'The candles protect him.', 'Spadnij obok i zgaś je!': 'Land near him to put them out!', 'Świeczki zgasły!': 'The candles are out!', 'Teraz mocno go boli!': 'Now hit him hard!', 'Król Tort się zagotował!': 'King Cake is boiling mad!'
+      'Wejdź na galaretkę,': 'Step on a jelly', 'a polecisz!': 'and you will fly!', 'Ląduj na potworach!': 'Land on the monsters!', 'Świeczki chronią tort.': 'The candles protect the cake.', 'Spadnij obok i zgaś je!': 'Land nearby to put them out!', 'Świeczki zgasły!': 'The candles are out!', 'Teraz mocno go boli!': 'Now hit him hard!', 'Król Tort się zagotował!': 'King Cake is boiling mad!'
     },
     haki: {
       uklad,
       plansza() { Object.assign(Nk.st, { c: 0, fale: [], kal: [], dym: [], lop: null, hop: null, gas: null }); },
+      start(p) { Nk.st.mowi = p.boss || (PDR.nk ? p.nr === 1 : !!store.get('fig_czas')); }, // na zupełnie pierwszej arenie Egzaminu szop tłumaczy klepsydrę, więc o galaretce mag mówi na drugiej
+      walka(dt, p) { // pole „mowa” tu nie wystarcza: imię bossa i rada o czerwonych polach padają w tej samej chwili i kasowały te dymki, zanim było je widać
+        if (!Nk.st.mowi || S.napisy.length || !p.boss && !p.fala) return; /* rada o czerwonych polach i o złotym potworze padają razem z pierwszą falą i mają pierwszeństwo */ if (!p.boss) { Nk.st.mowi = 0; return Nk.mow('mag', ['Wejdź na galaretkę,', 'a polecisz!']); } const B = S.wrogowie.find(w => w.k === 'tort' && zywy(w)); if (B && B.sw && pala(B)) { Nk.st.mowi = 0; Nk.mow('szop', ['Świeczki chronią tort.', 'Spadnij obok i zgaś je!']); }
+      },
       koniec() { for (const k of Nk.st.kal) k.t = max(k.t, k.d - .5); },
       krok(dt) { if (Nk.czasStoi() && siedzi(S.mag)) { zmien(S.mag.naTr, 'gotowa'); S.mag.z = 0; } /* gdy czas staje, galaretka też stoi, więc puszcza maga */ if (dt > 0) for (const r of S.rzuty) if (r.lekki && r.t >= 0 && r.t + dt >= r.d) trafPole({ x: r.x, y: r.y, r: r.r + 14 }, r.kto); /* mała rzecz z góry zabiera jedno życie, nie dwa */ for (const p of S.mapa) if (p.tr && p.trT < 1 && p.stan !== 'czeka' && p.kafle.every(k => k.stan === 'lezy')) { p.trT = min(1, p.trT + dt / .45); if (p.trT >= 1) dzw('galareta', .5); } }, // gdy arena się ułoży, z ziemi wychodzą galaretki
       po(dt, p) {
@@ -223,13 +232,13 @@ Nk.dodaj((() => {
           if (!w.pada && !w.m.boss) { if (w.skacze && !w.skacze.duzy && w.porazenie > 0 && S.fale.length) { w.skacze = null; w.z = w.a = 0; } /* fala go niesie, więc nie wraca do starego skoku */ const c = plan(w); if (c && (w.wKuli || w.lata || hypot(w.x - c[0], w.y - c[1]) > 30)) { Nk.przerwij(w); w.z = w.a = 0; w.co = .4; } } // czar odciągnął go od pasa: zaczyna od nowa, z nowym znakiem
           if (w.k === 'piernik' && !w.pada && !Nk.wLocie(w) && !siedzi(w) && w.t > .34 && Nk.trwa && !w.wst && w.hp <= w.max / 2 + .01) peka2(w);
         }
-        if (s.hop) s.hop.a.c = min(.849, s.hop.a.c + dt); if (B) { B.sw ||= [0, 0, 0, 0].map(() => ({ p: 1, t: 9 })); if (B.t > .34) krokSw(B, dt); if (s.gas && (s.gas.t -= dt) <= 0) { gas(B); s.gas = null; } }
+        if (s.hop && s.hop.w.pada) s.hop = null; /* padł w locie, a drugi boss walczy dalej: galaretka wraca do gry */ if (s.hop) s.hop.a.c = min(.849, s.hop.a.c + dt); if (B) { B.sw ||= [0, 0, 0, 0].map(() => ({ p: 1, t: 9 })); if (B.t > .34) krokSw(B, dt); if (s.gas && (s.gas.t -= dt) <= 0) { gas(B); s.gas = null; } }
         s.fale = s.fale.filter(f => (f.t += dt) < .45); s.dym = s.dym.filter(f => (f.t += dt) < 1); s.kal = s.kal.filter(k => (k.t += dt) < k.d); if (s.lop) { const L = s.lop; if (L.k) L.t += dt; else if (L.w.pada || L.w.at !== L.a) { L.k = 1; L.t = .4; } if (L.k && L.t > .8) s.lop = null; }
         for (const t of p.tr || []) { for (const q of S.monety) if (q.t > .5 && odT(t, q) < 64) { const k = atan2(q.y - t.y, q.x - t.x); q.x += cos(k) * 130 * dt; q.y += sin(k) * 90 * dt; } /* moneta zsuwa się na podłogę */ const z = S.szop; if (Nk.naZiemi(z) && !z.skacze && odT(t, z) < 46) { const k = atan2(z.y - t.y, z.x - t.x), c = Nk.wolneObok(t.x + cos(k) * 84, t.y + sin(k) * 60, 12); z.skacze = { x0: z.x, y0: z.y, x: c.x, y: c.y, t: 0, d: .34, h: 44 }; } }
       },
       tempo(o) { if (siedzi(o)) return 0; if (o.m && o.m.boss || Nk.wLocie(o)) return 1; for (const k of Nk.st.kal) if (k.t < k.d - .4 && hypot(o.x - k.x, (o.y - k.y) * 1.8) < 66) return o.m ? .6 : .5; return 1; },
       wrog(w, dt) { if (siedzi(w)) return true; const q = w.wl; if (!q || !q.ogl && !q.sap) return false; q.t += dt; w.a = q.ogl ? 9 * sin(q.t * 5.5) * min(1, (q.d - q.t) * 2) : 2.5 * sin(q.t * 9); if (q.t >= q.d) { Nk.przerwij(w); w.czeka = .3; } return true; },
-      trafiony(w, ile) { if (w.wl && w.wl.lagodny) ile *= 1.5; if (w.k === 'tort') return oslonaT(w, ile); if (w.k === 'piernik' && !w.wst && Nk.trwa) { const r = w.hp - w.max / 2; if (r <= .02) return 0; ile = min(ile, r / (mnoznik(w) || 1)); } return ile; }, // piernik nigdy nie pada w całości: najpierw pęka na pół
+      trafiony(w, ile) { if (w.wl && w.wl.lagodny) ile *= 1.5; if (w.k === 'tort') return oslonaT(w, ile); if (w.k === 'piernik' && !w.wst && Nk.trwa) { if (oslona(w, ile * (mnoznik(w) || 1)) < w.hp - w.max / 2) return ile; w.hp = w.max / 2; return 0; } return ile; }, // piernik nigdy nie pada w całości: cios, który sięga połowy życia, zatrzymuje się na niej i piernik pęka na pół. Liczy się to, co przejdzie przez pancerz z kości walki; przedtem piernik w pancerzu zostawał tuż nad połową i nic go nie ruszało
       ladowanie: (x, y) => tutaj().every(t => odT(t, { x, y }) > 80),
       kosci: (x, y) => tutaj().every(t => abs(x - t.x) > 92 || t.y - y < -46 || t.y - y > 126), // pod kością wisi lista jej ścian, galaretka nie może jej zasłonić
       rys(lista, wi) {

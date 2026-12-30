@@ -1,6 +1,11 @@
-# Nowe krainy: jak zrobić jedną (tryb testowy)
+# Nowe krainy: jak zrobić jedną
 
-Siedem dodatkowych krain (autor, 2026-12-30) jest **tylko** w trybie „Nowe krainy”: menu, włączone Testy, szeroki guzik nad skrótami. Przygoda, Egzamin, wyzwanie dnia, gra we dwóch, magowie, rekordy i logi nic o nich nie wiedzą.
+Siedem dodatkowych krain (autor, 2026-12-30) gra się w dwóch miejscach:
+
+- **w Egzaminie** (od v251): kraina wypada na kości komisji. Jest `PDR.egz`, nie ma `PDR.nk`, a `PDR.kr` to numer od 100. Plansza ma pięć miejsc: 0 stół, 1 i 2 areny na czas, 3 kupiec, 4 boss. Obok potworów krainy chodzą stare, potwory bywają złote, wielkie, w pancerzach i wracają, a od czwartego egzaminu obok bossa krainy stoi drugi, stary. **Szukając bossa w pliku krainy, brać `Nk.szef()`**, nigdy pierwszego z `m.boss`. Co już padło w dymkach, pamięta `Nk.rzekl()`. Gdy czas areny się skończy, wszystkie potwory znikają naraz (`Kom.koniecCzasu`), więc `koniec(p)` musi posprzątać także w połowie ataku. Nazwa, potwory, boss oraz zaleta i wada na ekranie rzutu stoją w `KRAJE_N` w `komisja.js`, bo rzut pokazuje się, zanim przyjdzie plik krainy (zgodności pilnuje `boty/nk_egzamin.mjs`). Ścianka kości: `g/eg_krainy12.webp`;
+- **w trybie testowym „Nowe krainy”**: menu, włączone Testy, szeroki guzik nad skrótami. Jest `PDR.nk`, sześć miejsc, boss na piątym.
+
+Przygoda, wyzwanie dnia i gra we dwóch nic o nich nie wiedzą.
 
 - **Jedna kraina = jeden plik `figurki/nk_<id>.js` + folder obrazków `figurki/g/<id>/`.** Żadnego wspólnego pliku się przy tym nie rusza. Oba wczytują się dopiero, gdy ktoś otworzy listę albo wejdzie do krainy.
 - Silnik trybu to `nowekr.js` (`Nk`). Nazwy i kolejność krain: `SPIS` w pierwszej linijce modułu: `kopalnia piaski wulkan slodycze glebina biblioteka cyrk`. Kraina bez pliku po prostu się nie pokazuje. Lista otwiera się od razu z napisem „Wczytuję…”, a każda kraina pojawia się na swoim miejscu, gdy przyjdzie jej plik; bez sieci jest „Brak internetu. Spróbuj później.” Tak samo mówi „Dalej” na ekranie końca, a kto w tym czasie wróci do menu, zostaje w menu.
@@ -80,7 +85,7 @@ Nazwa obrazka: `'x'` to `g/<id>/x.webp`, `'lod/x'` to `g/lod/x.webp`, `'/x'` to 
 | `potwory` | patrz niżej; klucz musi być nowy w całej grze (sprawdza to `Nk.dodaj`). Obrazki wszystkich wczytują się same, także tych, których woła dopiero kod (połówki, pomocnicy) |
 | `ataki` | `nazwa(w, a, dt)`, ataki bossa; w `m.ataki` i `faza2.atak` ta sama krótka nazwa. Stare ataki też działają: `tup grad pas wachlarz spirala zegar oblawa zamiec krzyz sluga` (`sluga` woła potwory z `m.slugi`) |
 | `zrodla` | czym rani mechanika: `{ nazwa: { img, dobil } }`; `img` i `dobil` widać na ekranie śmierci |
-| `mowa` | `[miejsce, 'mag' lub 'szop', ['linijka', 'druga']]`: raz na próbę, gdy zaczyna się walka na tym miejscu (0-5) |
+| `mowa` | `[miejsce, 'mag' lub 'szop', ['linijka', 'druga']]`: raz na próbę, gdy zaczyna się walka na tym miejscu (0-5). W Egzaminie: linijki z miejsca 5 u bossa, pozostałe na arenie (ale nie na zupełnie pierwszej w życiu, bo tam szop tłumaczy klepsydrę), każda raz na cały egzamin |
 | `dzwieki` | `{ nazwa(k) {...} }` jak w `DZW` w `gra.js`; woła się `dzw('nk_nazwa')` |
 | `ang` | angielski do **każdego** napisu z tego pliku (nazwy potworów bez wykrzyknika) |
 | `haki` | mechanika, patrz niżej |

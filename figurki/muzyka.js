@@ -5,7 +5,7 @@ const Muzyka = (() => {
   const wyb = k => (k === 'sklep' ? '1' : store.get('fig_muz_areny') ?? '5,6,7,8,9').split(',').map(Number).filter(n => UTWORY[n - 1]);
   function ktory() { // 0 = cisza
     if (!gra_dzw || !S || wczytuje || !$('start').hidden || tryb === 'wybor') return 0; if (tryb === 'kram') return wyb('sklep')[0] || 0;
-    const l = wyb('areny'), wl = l.length && S.nk && UTWORY.find(u => u.kraina === PDR.nk.id); if (wl) return wl.n; // nowa kraina ma swój utwór
+    const l = wyb('areny'), wl = l.length && S.nk && UTWORY.find(u => u.kraina === S.nk.kr.id); if (wl) return wl.n; // nowa kraina ma swój utwór
     return l.length ? l[krW() % l.length] : 0; // kilka utworów: każda kraina dostaje następny
   }
   const poziom = () => D.s && Moce.disco() ? 0 : GLOS * (tryb === 'pauza' || tryb === 'koniec' ? .45 : tryb === 'gra' || tryb === 'kram' ? 1 : .7);

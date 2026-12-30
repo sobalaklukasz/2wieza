@@ -13,7 +13,7 @@ Nk.dodaj((() => {
     k.o ??= { x: k.x, y: k.y, n: max(1, Math.round((k.dl - 6) / (k.szer * GROT))), d: k.dl - 6 }; const o = k.o, D = o.d / o.n, a = max(0, min(o.n - 1, floor(s / D))), b = przed ? max(a + 1, min(o.n, Math.ceil((s + przed) / D))) : o.n; k.x = o.x + cos(k.kat) * a * D; k.y = o.y + sin(k.kat) * a * D; k.dl = (b - a) * D + 6;
   }
   function pilnuj() { // kogo cyklon, fala albo podmuch odciągnie od jego znaku, ten zaczyna atak od nowa
-    for (const w of S.wrogowie) { if (w.pada) continue; if (w.k === 'pudelko') w.wl ||= { lagodny: 1 }; const q = w.wl; if (q && q.zn && hypot(w.x - q.zn.x, (w.y - q.zn.y) * FL) > 20) { luz(w); w.z = 0; w.co = 1; } }
+    for (const w of S.wrogowie) { if (w.pada) continue; if (w.k === 'pudelko' && !w.nkSpada /* zamrożone w podskoku najpierw spada na ziemię */) w.wl ||= { lagodny: 1 }; const q = w.wl; if (q && q.zn && hypot(w.x - q.zn.x, (w.y - q.zn.y) * FL) > 20) { luz(w); w.z = 0; w.co = 1; } }
   }
 
   /* ---------- karuzela ---------- */
@@ -25,17 +25,17 @@ Nk.dodaj((() => {
   const na = (k, q, o = 0) => hypot(q.x - k.x, (q.y - k.y) * FL) < k.r + o, naKole = q => Nk.st.k && na(Nk.st.k, q);
   const predkosc = () => { const s = Nk.st; return s.dk * s.moc * (s.szybko > 0 ? 1.65 : 1); };
   function wiez(o, k, a) { // kto szykuje atak, jedzie razem ze swoim znakiem na ziemi, a tuż przed ciosem zapiera się i stoi
-    const q = o.m && o.wl; if (!q || !q.zn) { if (q) o.wl = null; Nk.obroc(o, k.x, k.y, a); if (q) o.wl = q; return; } if (q.stoi || Nk.wLocie(o)) return; const X = o.x - k.x, Y = (o.y - k.y) * FL, c = cos(a), s = sin(a), x = k.x + X * c - Y * s, y = k.y + (X * s + Y * c) / FL; if (!wolno(x, y)) return; q.zn.x += x - o.x; q.zn.y += y - o.y; o.x = x; o.y = y;
+    if (o.prz || o.skK !== undefined) return; /* widmo przed przelotem i ślimak przed pierwszym toczeniem trzymają się swojego czerwonego pasa */ const q = o.m && o.wl; if (!q || !q.zn) { if (q) o.wl = null; Nk.obroc(o, k.x, k.y, a); if (q) o.wl = q; if (o.nur && o.nur.b) { o.nur.b.x = o.x; o.nur.b.y = o.y; } /* błoto topielca jedzie razem z nim */ return; } if (q.stoi || Nk.wLocie(o)) return; const X = o.x - k.x, Y = (o.y - k.y) * FL, c = cos(a), s = sin(a), x = k.x + X * c - Y * s, y = k.y + (X * s + Y * c) / FL; if (!wolno(x, y)) return; q.zn.x += x - o.x; q.zn.y += y - o.y; o.x = x; o.y = y;
   }
   function kreci(dt) {
-    const s = Nk.st, k = s.k; if (!k) return; if (!Nk.trwa) s.faza = 'staje';
+    const s = Nk.st, k = s.k; if (!k) return; if (!Nk.trwa) { s.faza = 'staje'; if (s.dz) s.dz.t = max(s.dz.t, s.dz.d); /* po walce dzwonek od razu odjeżdża */ }
     if (s.faza === 'jedzie') { s.v += (predkosc() - s.v) * min(1, dt * 2); if ((s.co -= dt) <= 0) dzwoni(); }
     else if (s.faza === 'dzwoni') { const t0 = s.t; s.t += dt; for (const t of [.02, .34, .66]) if (t0 < t && s.t >= t) dzw('nk_dzwonek'); s.v = s.v0 * (1 - wsp((s.t - .3) / (s.dT - .3))); if (s.t >= s.dT) szarpie(); }
     else s.v *= exp(-2.6 * dt); // wygrana: koło staje łagodnie
     if (s.szybko > 0) s.szybko -= dt; if (s.dz) { s.dz.t += dt; let h = 0; for (const f of [S.mag, ...S.wrogowie]) if (!f.pada && f.t > .34 && abs(f.x - k.x) < 34 + f.r) h = max(h, k.y - f.y + f.z + FIG[f.k][1] * FIG[f.k][3] * (f.sk || 1) + 8 - 112 + 26); k.wyz = (k.wyz || 0) + (h - (k.wyz || 0)) * min(1, dt * 9); } if (s.dz && s.dz.t > s.dz.d + .35) s.dz = null;
     if (s.szarp > 0) { s.szarp -= dt; for (const w of S.wrogowie) if (!s.byl.has(w) && zywy(w) && Nk.naZiemi(w) && na(k, w)) { s.byl.add(w); chwiej(w); if (!w.m.boss) { const X = w.x - k.x, Y = (w.y - k.y) * FL; pchnij(w, atan2(X * -s.dk / FL, Y * s.dk), 46 * hypot(X, Y) / k.r); } } }
     k.bieg = (k.bieg || 0) + s.v * dt * 4.4; if (abs(s.v) < .004) return; const a = s.v * dt; k.kat += a; for (const o of Nk.wszystko()) if (na(k, o.G || o)) wiez(o, k, a); for (const d of S.duszki) if (d.zyje > 0 && !(d.z > 9) && na(k, d)) Nk.obroc(d, k.x, k.y, a); // pomocnicy też jadą
-    for (const l of [S.kregi, S.kaluze]) for (const q of l) if ((l === S.kaluze || q.typ === 'slad') && na(k, q)) { const X = q.x - k.x, Y = (q.y - k.y) * FL; q.x = k.x + X * cos(a) - Y * sin(a); q.y = k.y + (X * sin(a) + Y * cos(a)) / FL; } // ślady i kałuże na deskach jadą razem z nimi
+    for (const l of [S.kregi, S.kaluze, S.sieci]) for (const q of l) if ((l === S.kaluze || q.typ === 'slad' || l === S.sieci && q.t >= 0) && na(k, q)) { const X = q.x - k.x, Y = (q.y - k.y) * FL; q.x = k.x + X * cos(a) - Y * sin(a); q.y = k.y + (X * sin(a) + Y * cos(a)) / FL; } // ślady, kałuże i sieci pająka na deskach jadą razem z nimi
   }
   function dzwoni(d = DZW_T) { const s = Nk.st; s.faza = 'dzwoni'; s.t = 0; s.dT = d; s.v0 = s.v; s.dz = { t: 0, d }; if (s.razy) powiedz('Karuzela zaraz zawróci!', 2); }
   function szarpie() {
@@ -43,8 +43,9 @@ Nk.dodaj((() => {
     if (na(k, m) && !m.idzie) bujnij(m, 22); if (na(k, S.szop)) bujnij(S.szop, 14); for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI + k.kat; kurz(k.x + cos(a) * k.r, k.y + sin(a) * k.r / FL, .5); }
   }
   function chwiej(w, d = CHW) { // potwór traci równowagę: przerywa to, co robił, i przez chwilę jest bezbronny
-    const s = Nk.st; if (w.m.boss) { if (s.odp > S.t) return; s.odp = S.t + 6.5; w.chw = { t: 0, d: d * .75 }; } else { luz(w); w.skacze = w.cel = null; w.z = 0; w.chw = { t: 0, d }; if (w.k === 'pudelko' && !(w.otw > 0)) otworz(w); }
-    powiedz('Zachwiał się! Bij go!');
+    if (w.kam > 0 || w.skor > 0 || w.prz && w.prz.leci || w.at && w.at.n0 === 'znik') return; // kamienny gargulec, ślimak w skorupie, widmo w przelocie i znikający hrabia nie tracą równowagi
+    if (w.m.boss) { if (w.odp > S.t) return; w.odp = S.t + 6.5; w.chw = { t: 0, d: d * .75, z: w.z }; } else { luz(w); w.skacze = w.cel = w.prz = null; w.z = 0; w.chw = { t: 0, d }; if (w.k === 'pudelko' && !(w.otw > 0)) otworz(w); }
+    if (!w.straz && !(w.skorupa > 0)) powiedz('Zachwiał się! Bij go!');
   }
 
   /* ---------- potwory ---------- */
@@ -64,7 +65,7 @@ Nk.dodaj((() => {
       q.t += dt * wol; w.a = -7 * strona(q.kat) * wsp(q.t / .5) + 1.5 * sin(q.t * 12); if (!q.stoi) q.zn.dl = doBrzegu(q.zn.x, q.zn.y, q.kat); if (q.t > 1 - STOI) zaprzyj(w); if (q.t < 1) return true; pilka(w, q.kat, q.zn); luz(w); bujnij(w, 14 * strona(q.kat)); w.klask = 1; w.co = los(.7, 1.4); return true;
     }
   };
-  function pilka(w, kat, zn, v = 230) { // pierwszy pas jest ten z celowania; pas po odbiciu pokazuje się w chwili rzutu, czyli długo przed piłką
+  function pilka(w, kat, zn, v = 230 * (1 + egz('kulV') / 100)) { // pierwszy pas jest ten z celowania; pas po odbiciu pokazuje się w chwili rzutu, czyli długo przed piłką
     kulka(w, kat, 1); const k = S.kulki[S.kulki.length - 1], f = 1 / hypot(cos(kat), sin(kat) * 1.25), p = k.pil = { o: 0, t: 0, d: 0, s: 0, byl: new Set(), zn, x: zn.x, y: zn.y, vx: cos(kat) * v * f, vy: sin(kat) * v * f }; dzw('nk_pilka');
     const q = { x: p.x, y: p.y, vx: p.vx, vy: p.vy }; let t = 0; while (t < 3 && !Nk.odbij(q, 1 / 60, 6)) { q.x += q.vx / 60; q.y += q.vy / 60; t += 1 / 60; } p.d = t; const jest = () => Nk.trwa && S.kulki.includes(k); zn.za = () => jest() && !p.o ? .82 : 99; k.x = p.x; k.y = p.y; k.vx = k.vy = 0;
     if (t > .7) { const K = atan2(q.vy, q.vx), dl = min(DRUGI, doBrzegu(q.x, q.y, K)); if (dl > 60) { p.q = q; p.d2 = (dl - 8) / hypot(q.vx, q.vy); p.zn2 = Nk.znakPasa(q.x, q.y, K, dl, 15, t, () => jest() ? min(p.o ? 9 : p.s, t * .82) : 99); } }
@@ -89,15 +90,15 @@ Nk.dodaj((() => {
   function peknij(w, kier) { // pęka: podmuch odpycha wszystkich, a z dużego zostają dwa małe
     const s = Nk.st, m = S.mag, r = RB * (w.maly ? .62 : w.du ? 1.3 : 1), y0 = w.y - w.z - 46 * (w.sk || 1); w.sk = .001; w.r = .1; S.kregi.push({ typ: 'wiatr', x: w.x, y: w.y, r: r * .8, t: 0, d: .5 }); dzw('nk_pek'); trzes = max(trzes, w.maly ? 1 : 3);
     for (const [i, n] of [[-1, 'strzep1'], [1, 'strzep2']]) s.strz.push({ n, x: w.x + i * 8, y: w.y, z: w.y - y0, vx: i * los(50, 95), vz: los(90, 150), o: 0, vo: i * los(3, 6), t: 0, sk: w.maly ? .55 : w.du ? 1.4 : 1 });
-    for (const o of S.wrogowie) if (o !== w && zywy(o) && odl(o, w) < r + o.r * .5) { const k = atan2(o.y - w.y, o.x - w.x); pchnij(o, k, w.maly ? 40 : 90); if (!w.maly && !o.m.boss) chwiej(o, .7); }
+    for (const o of S.wrogowie) if (o !== w && zywy(o) && odl(o, w) < r + o.r * .5) { const k = atan2(o.y - w.y, o.x - w.x); pchnij(o, k, w.maly ? 40 : 90); if (!w.maly && !o.m.boss && Nk.naZiemi(o)) chwiej(o, .7); }
     if (odl(m, w) < r && !m.pada && !Nk.wLocie(m)) s.pch = { k: atan2(m.y - w.y, m.x - w.x), t: 0, ile: w.maly ? 34 : 84 };
-    if (!w.maly) for (const q of w.du ? [-1, 0, 1] : [-1, 1]) { wrog('balonik', w.x, w.y, .3, 1); const g = S.wrogowie[S.wrogowie.length - 1]; g.zGruzu = q || .2; g.maly = 1; g.sk = .66; g.r *= .66; g.hp = g.max *= .3; g.m = { ...g.m, krok: g.m.krok * 1.35, mon: 0 }; g.waga = .5; }
+    if (!w.maly) for (const q of w.du ? [-1, 0, 1] : [-1, 1]) { wrog('balonik', w.x, w.y, .3, 1); const g = S.wrogowie[S.wrogowie.length - 1]; g.zGruzu = q || .2; g.maly = g.wst = 1; /* wst: mały już nie wraca (Nieumarli), wraca tylko ten duży */ g.sk = .66; g.r *= .66; g.hp = g.max *= .3; g.m = { ...g.m, krok: g.m.krok * 1.35, mon: 0 }; g.waga = .5; }
   }
 
   /* ---------- boss: bicz, obręcze, karuzela i baloniki ---------- */
   const LAPA = [-42, -51], skad = w => ({ x: w.x - 42, y: w.y + 5 }); // gdzie na figurce jest łapa z biczem i miejsce na ziemi, z którego bije
   function strzel_(w, G) { // bicz trafia w cały zaznaczony pas; potwory po drodze też
-    Nk.st.bicze.push({ w, G, t: 0, d: .42 }); dzw('nk_bat'); trzes = max(trzes, 4); for (let i = 1; i < 6; i++) kurz(G.x + cos(G.kat) * G.dl * i / 5.2, G.y + sin(G.kat) * G.dl * i / 5.2, .45); S.kregi.push({ typ: 'blysk', x: G.x + cos(G.kat) * G.dl, y: G.y + sin(G.kat) * G.dl, r: 24, t: 0, d: .25 }); trafPole(G, w, G.lzej ? 0 : 1); for (const o of [...S.wrogowie]) if (o !== w && zywy(o) && wPolu(G, o)) traf(o, o.max * .3, strona(G.kat)); bujnij(w, -12 * strona(G.kat));
+    Nk.st.bicze.push({ w, G, t: 0, d: .42 }); dzw('nk_bat'); trzes = max(trzes, 4); for (let i = 1; i < 6; i++) kurz(G.x + cos(G.kat) * G.dl * i / 5.2, G.y + sin(G.kat) * G.dl * i / 5.2, .45); S.kregi.push({ typ: 'blysk', x: G.x + cos(G.kat) * G.dl, y: G.y + sin(G.kat) * G.dl, r: 24, t: 0, d: .25 }); trafPole(G, w, G.lzej ? 0 : 1); for (const o of [...S.wrogowie]) if (o !== w && zywy(o) && wPolu(G, o)) traf(o, o.max * (o.m.boss ? .03 : .3), strona(G.kat)); bujnij(w, -12 * strona(G.kat));
   }
   function obrecz(x, gora, za) { // obręcz toczy się przez całą arenę; pali tylko jej brzeg, środkiem można przejść
     const p = S.mapa[S.nr], k = gora ? 1 : -1; let a = p.sr.y, b = a; for (; stoi(x, a - 10) && a > p.sr.y - 420; a -= 10); for (; stoi(x, b + 10) && b < p.sr.y + 420; b += 10); const dl = b - a; if (dl < 200) return false; const o = { x, y0: gora ? a : b, k, dl, za, t: 0, s: 0, byl: new Set() }; Nk.st.obr.push(o);
@@ -105,7 +106,7 @@ Nk.dodaj((() => {
   }
   const rzucObrecz = (x, gora, za) => { const p = S.mapa[S.nr], z = sign(p.sr.x - x) || 1; for (let i = 0; i < 5; i++) if (obrecz(x + z * i * 45, gora, za)) return; }; // przy samym brzegu pas przesuwa się do środka areny
   function tocza(dt) {
-    const s = Nk.st, m = S.mag, gasna = !Nk.trwa || !S.wrogowie.some(w => w.m.boss && !w.pada); /* bez dyrektora obręcze od razu gasną */ s.obr = s.obr.filter(o => { o.t += dt; if (gasna) o.kon ||= .001; if (o.kon) { o.kon += dt; return o.kon < .35; } if (o.t < o.za) return true; const s0 = o.s; o.s = (o.t - o.za) * OBR_V; if (s0 <= 0) dzw('ogien'); o.y = o.y0 + o.k * o.s; for (const q of o.zn) okno(q, o.s - 22, PRZED + 22); if (o.s >= o.dl) { o.kon = .001; kurz(o.x, o.y, 1); return true; }
+    const s = Nk.st, m = S.mag, gasna = !Nk.trwa || !S.wrogowie.some(w => w.k === 'dyrektor' && !w.pada); /* bez dyrektora obręcze od razu gasną, także gdy obok żyje drugi boss */ s.obr = s.obr.filter(o => { o.t += dt; if (gasna) o.kon ||= .001; if (o.kon) { o.kon += dt; return o.kon < .35; } if (o.t < o.za) return true; const s0 = o.s; o.s = (o.t - o.za) * OBR_V; if (s0 <= 0) dzw('ogien'); o.y = o.y0 + o.k * o.s; for (const q of o.zn) okno(q, o.s - 22, PRZED + 22); if (o.s >= o.dl) { o.kon = .001; kurz(o.x, o.y, 1); return true; }
       const traf_ = f => { const q = (f.y - o.y0) * o.k; return q > -8 && q < o.dl + 6 /* za końcem śladów już nie pali */ && abs(q - o.s) < 20 && abs(abs(f.x - o.x) - OFF) < 22; }; if (!o.byl.has(m) && !Nk.wLocie(m) && traf_(m)) { o.byl.add(m); Nk.rani('obrecz', { x: o.x, y: o.y }); } for (const w of [...S.wrogowie]) if (zywy(w) && !w.m.boss && !o.byl.has(w) && traf_(w)) { o.byl.add(w); podpal(w, 2, 6); traf(w, w.max * .3, 1); } return true; });
   }
   const ataki = {
@@ -181,16 +182,16 @@ Nk.dodaj((() => {
     },
     haki: {
       uklad,
-      plansza() { Object.assign(Nk.st, { k: null, v: 0, v0: 0, dk: 1, moc: .55, co: CO, coIle: CO, faza: 'stoi', t: 0, dT: DZW_T, szybko: 0, szarp: 0, byl: new Set(), razy: 0, odp: 0, dz: null, obr: [], strz: [], bicze: [], pch: null, tw: 0 }); },
-      start(p) { const s = Nk.st; s.k = p.kar; s.dk = random() < .5 ? 1 : -1; s.moc = [0, .5, .58, .62, 0, .6][p.nr] || .58; s.coIle = p.nr === 1 ? 7.5 : CO; s.razy = 0; s.v = 0; dzwoni(1.1); },
+      plansza() { Object.assign(Nk.st, { k: null, v: 0, v0: 0, dk: 1, moc: .55, co: CO, coIle: CO, faza: 'stoi', t: 0, dT: DZW_T, szybko: 0, szarp: 0, byl: new Set(), razy: 0, dz: null, obr: [], strz: [], bicze: [], pch: null, tw: 0 }); },
+      start(p) { const s = Nk.st; s.k = p.kar; s.dk = random() < .5 ? 1 : -1; s.moc = p.boss ? .6 : [0, .5, .58, .62][p.nr] || .58; s.coIle = p.nr === 1 ? 7.5 : CO; s.razy = 0; s.v = 0; dzwoni(1.1); },
       krok(dt) {
         const s = Nk.st; for (const p of S.mapa) if (p.kar && p.kar.t < 1 && p.stan !== 'czeka' && p.kafle.every(k => k.stan === 'lezy')) { p.kar.t = min(1, p.kar.t + dt / .85); if (p.kar.t >= 1) dzw('kuje', .6); }
         tocza(dt); s.bicze = s.bicze.filter(b => (b.t += dt) < b.d && !b.w.pada); s.strz = s.strz.filter(q => { q.t += dt; q.vz -= 260 * dt; q.z = max(0, q.z + max(q.vz, -70) * dt); q.vx *= exp(-1.6 * dt); q.x += (q.vx + (q.z ? 26 * sin(q.t * 6 + q.vo) : 0)) * dt; if (q.z) q.o += q.vo * dt; return q.t < 1.5; });
         if (s.pch) { const q = s.pch, u = min(1, q.t / .28); q.t += dt; const v = min(1, q.t / .28), e = (wsp(v * .5 + .5) - wsp(u * .5 + .5)) * 2 * q.ile; Nk.niesie(S.mag, cos(q.k) * e, sin(q.k) * e * .75); if (v >= 1) s.pch = null; }
       },
-      walka(dt, p) { pilnuj(); const s = Nk.st, m = S.mag, B = p.boss && S.wrogowie.find(w => w.m.boss && zywy(w)); if (B && m.hp < s.hp && !m.pada && !Nk.wLocie(m) && odl(B, m) < 92) odrzuc(B); s.hp = m.hp; if (B && druga(B) && s.coIle > 3) { s.coIle = 3; s.co = min(s.co, 2); } },
+      walka(dt, p) { pilnuj(); const s = Nk.st, m = S.mag, B = p.boss && Nk.szef(); if (B && m.hp < s.hp && !m.pada && !Nk.wLocie(m) && odl(B, m) < 92) odrzuc(B); s.hp = m.hp; if (p.boss) { const c = B && druga(B) ? 3 : CO; if (c < s.coIle) s.co = min(s.co, 2); s.coIle = c; } }, // karuzela szaleje tylko, póki dyrektor stoi
       po(dt) { kreci(dt); },
-      wrog(w, dt) { const c = w.chw; if (!c) return false; c.t += dt; if (c.t >= c.d) { w.chw = null; w.a = 0; return false; } if (w.k === 'pudelko' && w.otw > 0) { w.otw = max(w.otw - dt, 1); w.z = c.t < .34 ? 30 * sin(c.t / .34 * PI) : 0; } w.a = 15 * sin(c.t * 10.5) * (1 - c.t / c.d) ** .6; return true; },
+      wrog(w, dt) { const c = w.chw; if (!c) return false; c.t += dt; if (c.t >= c.d) { w.chw = null; w.a = 0; return false; } if (w.k === 'pudelko' && w.otw > 0) { w.otw = max(w.otw - dt, 1); w.z = c.t < .34 ? 30 * sin(c.t / .34 * PI) : 0; } if (c.z) w.z = c.z * max(1 - c.t / .14, 1 - (c.d - c.t) / .14, 0); /* boss zatrzymany w podskoku staje na ziemi, a potem kończy atak */ w.a = 15 * sin(c.t * 10.5) * (1 - c.t / c.d) ** .6; return true; },
       trafiony(w, ile) { if (w.k === 'pudelko' && !(w.otw > 0)) { const s = Nk.st; if (S.t > s.tw) { s.tw = S.t + .3; dzw('tarcza'); } powiedz('Bij, gdy się otworzy!'); return ile * .35; } if (!w.chw) return ile; if (!(w.zlIsk > S.t)) { w.zlIsk = S.t + .3; iskierki(w, ['#ffd48a', '#ffab4a'], 3); } return ile * (w.m.boss ? 2 : 2.5); }, // zachwiany potwór obrywa dużo mocniej
       zabity(w, kier) { if (w.chw && !w.maly && !w.m.boss) w.zam.push(1); /* pokonany, gdy się chwieje: moneta więcej */ if (w.k === 'balonik') peknij(w, kier); },
       kula(k, moja, dt) { return moja || !k.pil || lotPilki(k, dt); },
