@@ -23,7 +23,7 @@ if (!baza) {
 if (!baza.endsWith('/')) baza += '/';
 
 /* ---------- to, co ramka dostaje przed pierwszym skryptem gry ---------- */
-const wstrzyk = `(() => {
+const wstrzyk = `try { localStorage.fig_jezyk ||= 'pl'; } catch {} /* testy są po polsku */ (() => {
   const N = window.name, G = window.parent; if (N !== 'A' && N !== 'B') return;
   let a = ${SEED} + (N === 'B' ? 1000 : 0); window.__ziarno = n => { a = n; }; // inne ziarno w każdej ramce: z jednakowym gry zgadzałyby się nawet wtedy, gdy łącze czegoś nie przekaże
   Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -57,7 +57,7 @@ function ramka(n) { document.getElementById(n)?.remove(); const f = document.cre
 
 /* ---------- Chrome ---------- */
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'duo-')), host = new URL(baza).hostname;
-const ch = spawn(env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--mute-audio', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync',
+const ch = spawn(env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--mute-audio', '--no-first-run', '--no-proxy-server', '--enable-features=NetworkServiceInProcess2', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync',
   '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-features=WebRtcHideLocalIpsWithMdns', // bez mDNS, bo nazwy .local też nie dałyby się rozwiązać
   `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost${/^(127\.0\.0\.1|localhost)$/.test(host) ? '' : ', EXCLUDE ' + host}`,
   `--window-size=${W * 2},${H}`, `--user-data-dir=${prof}`, '--remote-debugging-port=0', 'about:blank'], { stdio: 'ignore', windowsHide: true });

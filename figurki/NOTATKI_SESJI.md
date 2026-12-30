@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-30, na stronie jest **v238**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-30, na stronie jest **v239**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -43,18 +43,9 @@ Stan na 2026-12-30, na stronie jest **v238**. Dokument jest dla kolejnej sesji n
   | cmentarz (v236) | 7:49 | 58% | 12% | 5% | 25% |
 
   Ani razu nie zginął; tylko Hrabia zabrał mu naprawdę dużo (z 10 do 3). Czaru ze środka nie użył w jaskini ani razu przed bossem, choć guzik był i działa (sprawdzone): podpowiedź szopa pokazała się już w lesie, zanim czar przeniesiono, a pokazuje się raz. Dla porównania, ile gry to walka: Brotato ok. 60–85% (jedyny policzony z zegara fal), Archero ok. 60–85%, Survivor.io i podobne ok. 75–90%, Hades ok. połowy, Backpack Battles ok. 15–30% (wszystkie poza Brotato i Hadesem to szacunki; nikt tego nie publikuje).
-- **cel trudności całej Przygody** (autor, 2026-12-30: „boss na cmentarzu to poziom trudności, jaki chcemy osiągnąć w całej przygodzie, zapisz, ale jeszcze nie balansuj”). **Nie ruszać liczb, dopóki autor nie powie, że zaczynamy.** Wzór to Hrabia (miejsce 309) z v238: `hp 13000, krok 84, czeka .5, promien 72, co 1.25`, ataki `znik, wachlarz, znik, sluga, spirala`, druga faza w `FAZA2`. Pomiar bota z tego dnia (`robocze/boty/trudnosc.mjs`, średnio trafień na przejście, 4 przejścia, bot nieśmiertelny, każda kraina zaczynana od zwykłego zestawu, więc to wskazówka, a nie wyrok):
-
-  | miejsce | średni gracz | słaby gracz |
-  |---|---|---|
-  | **Hrabia, cmentarz (wzór)** | **4,0** | **6,8** |
-  | Królowa galaret, las | 3,5 | 7,8 |
-  | Król żab, bagno | 1,5 | 3,8 |
-  | Król trolli, jaskinia | 0 | 1,0 |
-  | Kolos, świątynia | 2,3 | 8,0 |
-  | zwykłe areny | 0–2, najwyżej 4,5 (las, miejsce 5) | 0–3,3, najwyżej 8,3 (bagno, miejsce 106) |
-
-  Do ustalenia z autorem na początku balansu: czy tak trudna ma być każda arena, czy każdy boss.
+- **cel trudności całej Przygody**: Hrabia (miejsce 309) z v238 (autor, 2026-12-30: „boss na cmentarzu to poziom trudności, jaki chcemy osiągnąć w całej przygodzie”). Balans zaczął się tego samego dnia na jego słowo; wynik i sposób pracy: rozdział 1f.
+- **teren lasu, bagna i jaskini**: makiety w `robocze/makiety/teren_las2.jpg`, `teren_bagno2.jpg`, `teren_zima2.jpg`; czekają na wybór autora (moje typy: las L1d, bagno B3a, jaskinia J1).
+- **pień na leśnej arenie** (`ar_pien_0`): świecące okna i drzwi oraz miska wyglądają, jakby dało się tam wejść; propozycja: zgasić okna, przyciemnić drzwi, zabrać miskę.
 
 Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 
@@ -127,6 +118,45 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
   - Z1 `odst .86, cien .4`; Z2 `odst 1.05, cien .45`, d8 d7 d2, niskie k2 s3; Z3 `odst 1.1, cien .6`, d1 d3 d6, niskie s1 s5, ziemia `[0,.5,.8,.92,.96]`.
 - v237 (autor, 2026-12-30): „nie lubię, jak szczególnie duże grafiki, typu oko cyklonu, pojawiają się jako jedna grafika, nawet bez animacji wejścia, i potem znikają”. **Każdy duży efekt ma wejście, ruch i zejście**: tabela `RUCHY` w `klatki.js` (skąd się bierze, co robi, dopóki trwa, i jak odchodzi). Klatki powstają z malowanego obrazka: poziome pasy ruszają się osobno (ogień, para, woda, chmury), a lód i skała pękają na krzywe odłamki. Skończona reakcja trafia do `S.gasna`: tylko się dorysowuje, nic już nie robi, więc walka się nie zmieniła. Nowy duży obrazek bez wpisu w `RUCHY` dostaje zwykłe wejście i zejście, ale lepiej mu coś dobrać. Do obejrzenia klatka po klatce: `zjawa(...)`, potem `krokReakcji(dt)` i `rysuj()` przy `pauza=true`.
 - v236 (autor, 2026-12-30): w Podróży przed stołem bierze się **dwie kości, a od jaskini trzy** (`Kosci.ile`; boss: złota i reszta zwykłych, złotej nie da się przegapić), w Egzaminie dalej jedną. **Możliwe żywioły kości znowu widać** (sześć ścianek pod kością: `ROZPISKA`), także na stole, gdy decyduje się o przerzucie. Głowice różdżek w zębach i w prawej dłoni patrzą **na zewnątrz**, nie do maga (`robocze/grafiki/glowice_kierunek.py`).
+
+## 1e. Wielki przegląd (v239, autor 2026-12-30: „zacznij implementować plan zmian, rób według tego, co polecane; pamiętaj o balansie”)
+
+- **Szop prowadzi** (`przewodnik` w `gra.js`): po walce, gdy na polanie nic już nie leży, szop siada przed magiem po stronie wyjścia i podskakuje. Powód: dwóch „nowych graczy” (agent `nowy-gracz`) gubiło się po każdej wygranej, jeden chciał zamknąć grę. Test `prowadzi.mjs`: mag idzie tylko za szopem i trafia z każdej areny. Pierwsze trzy razy w życiu mówi też „Tędy!” (`fig_tedy`), bo następny nowy gracz same podskoki zrozumiał dopiero za drugim razem. Gdy blisko stoi kupiec, u którego mag jeszcze nie był, szop prowadzi najpierw do niego.
+- **Kość na arenie** bierze się w biegu z 54 jednostek, a gdy mag podszedł i stanął, już z 96 (`STANAL` w `zdobycz.js`): nowy gracz trzy razy stał tuż przy kości i nic się nie działo.
+- **Szop zapowiada potwora** („Galareta!”) dopiero, gdy mag skończy mówić, bo jego dymek zasłaniał pierwszą radę.
+- **Zapis się nie gubi** (`zapis.js`, wczytuje się przed `podroz.js`): kopia o jedno miejsce starsza (`<klucz>_kopia`), zepsuty zapis idzie na bok (`<klucz>_zly`), popsute pola są naprawiane. Bez zapisu i kopii gra pyta „Zapis się zepsuł. Zacząć od nowa?”, nigdy nie zaczyna po cichu.
+- **Dwa miejsca powrotu w Podróży**: `PDR.nr` po porażce i `PDR.tu = {nr, hp, ile, lad}` po przerwie, czyli początek tego samego miejsca z tym samym życiem i monetami. Wyjście do menu to też przerwa (mój wybór), więc nie daje pełnego życia ani drugiej wypłaty.
+- **Lekcje**: czar najwyżej raz na arenę aż do pierwszego rzutu (`fig_czar1`), kości dopiero, gdy wszystkie są w kubku, zasady kupca przed pierwszą grą u niego (`fig_gry`), potem pod małym „?” (gra wtedy stoi). „Skasuj postęp” kasuje też lekcje; zostaje `fig_wstep`.
+- **Wstęp**: kto go zna, pomija go jednym dotknięciem; nowy gracz dotknięciem przyspiesza.
+- **Język**: pierwsze uruchomienie bierze język telefonu; kto grał wcześniej bez wyboru, zostaje przy polskim. Testy ustawiają polski.
+- **Strona**: tytuł WIZZZRD, opis i obraz pod linkiem (`g/og_wizzzrd.jpg`, pełny adres strony testowej: przy wydaniu zmienić w `index.html`), ikona na ekran początkowy (`manifest.webmanifest`), telefon bokiem zatrzymuje grę (`bokiem.js`, przed `logo.js`). Obrazki robi `robocze/grafiki/strona_g.py`.
+- **Pliki w telefonie**: każdy plik ma w adresie skrót swojej treści (`wersje.js`, robi go `robocze/wersje.py` z `pub.sh`); w js adres obrazka zawsze przez `adr('g/nazwa.webp')`. GitHub Pages przy każdym wydaniu daje nową datę wszystkim plikom, więc trzyma je w telefonie `sw.js`. Wydanie ze zmianą jednego pliku: 0,07 MB zamiast 10,8 MB. Numer wydania: `<meta name="wydanie">`, w kodzie `WYDANIE`.
+- **Menu nie czeka na resztę**: `MENU` w `gra.js`, dalej `las`, `dociagnij`, `grzejMale`. Przy 300 kB/s menu po 5 s zamiast 16 s.
+- **Menu**: mały guzik „Wyzwanie dnia” z głową maga, pieczęć po wygranej, bez serii i kar. Egzamin: przy głowie maga jego najlepsza ocena.
+- **Naprawione po drodze**: Grom, Zaraza i Zaćmienie nigdy nie pokazywały nazwy; postać zasłaniała guziki „Sam” i „Ze znajomym”; lista drzew i skał zależała od kolejności plików z sieci.
+- **Testy**: `wszystko.mjs` ma też `prowadzi`, `droga`, `zapisy`, `kupcy`, `comba`, `smierc`, `dotyk`, `ekrany` (pl i en). `porownaj.mjs PRZED PO` robi zdjęcia 22 stanów obok siebie. `logi.py --lejek` liczy, dokąd dochodzą gracze. `TEST_Z_LUDZMI.md`: lista dla autora i jak patrzeć na grające dzieci. Każdy test kasuje po sobie profil przeglądarki (ok. 30 MB); nowy test też musi, bo 2026-12-30 takie resztki zapełniły autorowi dysk.
+
+**Trzy paczki zmian naraz w osobnych kopiach**: scalać przez gałęzie gita od wspólnej wersji, a potem puścić wszystkie testy, bo dwie paczki mogą wybrać tę samą nazwę globalną.
+
+**Poprawki po krytykach (cztery paczki)**
+
+- Stół: użyty stół otwiera się znowu dopiero, gdy mag postoi przy nim pół sekundy i ma tam coś do zrobienia (`S.ogn.stoi`); powrót nie wkłada nowego żywiołu do pustej różdżki. Dwie takie same różdżki łączą się, mocniejszy zostaje w tej, na którą spadł. „Na pewno?” pyta dalej tylko o puste miejsce, gdy na półce coś leży. Lekcje: `fig_zamr` (zamiana żywiołu w różdżce), `#sr_lapa` (łapa przy pierwszym czarze).
+- Kość na ziemi po stuknięciu podskakuje; mag idzie do niej tylko przy „Dotknij, by iść”.
+- Moce (`moce.mjs` pilnuje, że robią to, co obiecują): wspólna przerwa trzech różdżek (`S.kolej`) skraca się z szybkością ataku (`skrotT`), duszek natury też (`szybDuszka`); Kołczan, Kaczka i Trzecie oko przy ośmiu combach ze `strzal` dają prawdziwy drugi strzał (`krytR`, `dolozR`, `drugiR`; gdy `q.dw`, nie wolno przesuwać liczników combo); szerokość obrazka comba ustawia `zR(...)`, bo Korona go powiększa; śmierć w czarze na środku to jedno serce na rzut (`Srodek.lek`); Łzę feniksa pamięta zapis (`PDR.wskrz` = numer krainy + 1).
+- Egzamin i kupcy: monety leżące na ziemi liczy `Zapis.lezy` w `zapisz()`, więc nikt inny nie może ich dodawać; wyzwanie z wczoraj można dokończyć (`ktoreD()`); `egz.sw` = świadectwo jeszcze czeka; szop u kreta trzyma rzeczy do 26 od liny (`SRODEK`), po przemalowaniu `ps_szoplina` zmierzyć łapy od nowa; licznik żetonów jest jeden, bez „/12”.
+- Trzy zapisy Podróży: `fig_podroz`, `fig_podroz_final` (ostatnia skończona), `fig_dalej_bieg` („Gram dalej”). Nie kasują się nawzajem. „Gram dalej” w menu i na końcu gry to zawsze `Dalej.zMenu()`, które wraca do trwającego biegu; `Dalej.graj()` zaczyna nowy i kasuje stary.
+- Wczytywanie: strażnik `figStraz` w `index.html` pobiera od nowa plik, który nie przyszedł albo jest stary, i raz odświeża grę; potem napis i „Jeszcze raz”. Nie dodawać `integrity`. Pierwsza linia `jezyk.js` ratuje strony z v238 i musi zostać pierwsza; nie zmieniać nazwy `poLadowaniu`. Test `wczytanie.mjs`.
+- „Testy” w opcjach widać z `?test`, na telefonie, który już ich używał, albo po pięciu szybkich dotknięciach słowa „Sterowanie”.
+- Pytanie „Wyjść do menu?” to słowa autora, nic nie dopisywać. Potworów nie przemalowywać.
+
+## 1f. Balans Przygody (zaczęty 2026-12-30)
+
+- **Cel**: każdy boss tak trudny jak Hrabia, zwykłe areny jak areny cmentarza (to drugie to mój wybór). Skill `figurki-balance` na komputerze autora opisuje całą pracę, narzędzie to `robocze/boty/balans.mjs`: cztery rodzaje graczy (dziecko, średni, autor, mistrz) grają całe Przygody i naprawdę giną.
+- **Gdzie liczby**: `TRUDNE` w `krainy.js` (`miejsce` i `boss`: `zycie`, `tempo`, `co`) oraz `druga` przy miejscu w `KRAINY`, czyli własna druga połowa areny zamiast powtórki tych samych potworów. Szybkość potwora (kraina razy miejsce) trzymać poniżej 1,8.
+- **Wynik v239** (nowe losowania, średnia graczy „średni” i „autor”, Hrabia = 100%, błąd około 15): Królowa galaret 139 → 98, Król żab 120 → 97, Król trolli 74 → 88, Kolos 105 → 102. Całe krainy dla „autora” (ile żyć zabierają): las 1,3, bagno 1,3, jaskinia 1,6, cmentarz 2,1, świątynia 1,6.
+- **Czego nie domknięto**: Król trolli dla „autora” jest dalej lżejszy (62%), dla dziecka cięższy; jaskinia 203 i świątynia 403 i 407 są dalej lekkie; golem w lesie (7) dla dziecka ciężki.
+- Mierzyć zawsze na nowych losowaniach (`--od`), bo na tych samych liczby wychodzą za ładne. 24 przejścia na gracza dają błąd około 15 punktów przy bossach.
+- Dziecko, średni i mistrz są wymyśleni, tylko „autor” jest dopasowany do zapisów autora. Hrabia zabrał autorowi 70% życia w 70 s, a botowi „autor” około 60% w 50 s.
 
 ## 2. Jak pracować z autorem
 
@@ -254,6 +284,11 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `podroz.js` | przebieg Podróży, zapis, żywioły, skróty testowe |
 | `krainy.js` | krainy, fale, lekcje przy stołach, trudność `TRUD` i `TEMPO`, zakończenie |
 | `czary.js` | czary, ataki potworów i bossów, druga faza `FAZA2`, wir `rysWir` |
+| `zapis.js` | kopie i naprawa zapisów, powrót po przerwie, guziki „Podróż” i „Egzamin” |
+| `adres.js`, `wersje.js`, `sw.js` | adresy plików ze skrótem treści, tabela skrótów (nie ruszać ręcznie), pliki trzymane w telefonie |
+| `srodek.js` | czar na środku stołu i jego guzik |
+| `bokiem.js` | ekran „Obróć telefon” |
+| `logi.js` | zapisy z gry do bazy autora (opis: `robocze/LOGI.md`) |
 | `klatki.js` | wejście, ruch i zejście dużych efektów (combo, czary z run, czar na środku) |
 | `reakcje.js` | 20 comb, ich opisy i wyrównanie siły `WYR` |
 | `przejscie.js` | krąg światła przy wejściu do stołu i sklepu oraz przy wyjściu |
@@ -277,7 +312,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `muzyka.js`, `muz_lista.js`, `muzyka.html` | muzyka i strona do jej słuchania |
 | `logo.js`, `kafle.js`, `wejscie.js` | logo, kafle, przycisk „Figurki (test)” nad starą grą |
 
-Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `fig_egz2` (Egzamin), `fig_egzd` (wyzwanie dnia), `fig_rank2` i `fig_rankd` (rankingi), dawne i nieużywane: `fig_egz` (kasowany), `fig_rank`, `fig_egz_z`, `fig_test` (osobny zapis Podróży z menu testów).
+Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_podroz_final` (ostatnia skończona), `fig_dalej_bieg` („Gram dalej”), `fig_ksiega` (księga comb), `fig_egz2` (Egzamin), `fig_egzd` (wyzwanie dnia), `fig_rank2` i `fig_rankd` (rankingi), dawne i nieużywane: `fig_egz` (kasowany), `fig_rank`, `fig_egz_z`, `fig_test` (osobny zapis Podróży z menu testów).
 
 **Pułapki**
 
@@ -285,7 +320,8 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 - Safari: nie używać `ctx.filter`, nie zagnieżdżać `filter` w CSS.
 - Położenia elementu nie trzymać w `@keyframes`: przy systemowym „Ogranicz ruch” animacja znika i element się przesuwa. Animacje będące odpowiedzią na dotyk zostają włączone także wtedy.
 - Każdy nowy napis wymaga angielskiego: w `jezyk.js`, a w Egzaminie w parze `['polski', 'English']`.
-- Numer `v=217` przy plikach to wersja pamięci podręcznej, przy publikacji zmienia się wszędzie naraz.
+- `?v=` przy plikach to skrót ich treści; pisze go `robocze/wersje.py`, nigdy ręcznie. Po zmianie js w kopii do testów można go puścić samemu.
+- Wszystkie pliki js mają jedną wspólną przestrzeń nazw: przed dodaniem nazwy na górze pliku poszukać jej w `*.js`.
 - Nowym grafikom dawać nowe nazwy, a stare usuwać dopiero wersję później: ktoś może mieć otwartą starszą grę.
 - Cienie figurek biorą środek i dół podstawki z tabeli `SPOD` w `gra.js`. Po przemalowaniu figurki zmierzyć ją od nowa: `robocze/grafiki/spod.py`.
 - Podłoga jest malowana raz na osobnym płótnie (`malujPodloge`, `podlogaGotowa`); po zmianie wyglądu ziemi trzeba ją odświeżyć.
@@ -294,22 +330,11 @@ Zapisy w przeglądarce: `fig_podroz` (Podróż), `fig_ksiega` (księga comb), `f
 
 ## 6. Publikacja
 
-Gotowy skrypt: `bash figurki/robocze/pub.sh 217 218 "krótki opis"` (Git Bash, z głównego katalogu repo). Robi to samo co poniższy wzór:
+`bash figurki/robocze/pub.sh 238 239 "krótki opis"` (Git Bash, z głównego katalogu repo). Skrypt nadaje plikom adresy ze skrótem treści (`wersje.py`), puszcza wszystkie testy, wysyła i czeka, aż strona pokaże nowy numer. `BEZ_TESTOW=1` tylko zaraz po dobrych testach.
 
-```bash
-#!/bin/bash
-# pub.sh STARA NOWA "opis"
-cd figurki || exit 1
-sed -i 's/\r$//' *.js index.html muzyka.html styl.css
-sed -i "s/v=$1/v=$2/g" *.js index.html muzyka.html styl.css
-cd .. && git add figurki
-git commit -q -m "Figurki: $3" && git push -q origin gh-pages
-for i in $(seq 1 60); do
-  sleep 6
-  curl -s "https://sobalaklukasz.github.io/2wieza/figurki/?x=$RANDOM" | grep -q "v=$2" && { echo "na żywo v$2"; break; }
-done
-```
-
+- Numer musi być większy niż na stronie i niż każdy wcześniejszy. **Cofnięcie zmian** to dawna treść pod nowym, większym numerem.
+- Słowo STOP znaczy, że coś się nie udało. Po nieudanym wysłaniu zmiany są już zapisane w gicie: naprawić i zrobić `git push origin gh-pages`.
+- Wyłączenie magazynu plików w telefonie: gotowe dwie linie są w komentarzu `sw.js`.
 - Przed zmianami zrobić `git pull`, bo praca będzie szła z dwóch komputerów.
 - Podgląd lokalny: `python -m http.server 8151 --bind 127.0.0.1` w głównym katalogu, potem `http://127.0.0.1:8151/figurki/index.html?test`.
 - Na bardzo długich liniach w plikach JS najbezpieczniej podmieniać tekst małym skryptem, który sprawdza, że szukany fragment występuje dokładnie raz (`robocze/lat.py`).

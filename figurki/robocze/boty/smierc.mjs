@@ -1,0 +1,39 @@
+// śmierć naprawdę: cała Podróż śmiertelnym, nieuważnym botem (pełne życie potworów), po każdej śmierci powrót palcem przez "Do stołu" albo "Jeszcze raz";
+// potem oblany Egzamin, Poprawka i druga porażka. CO=podroz albo CO=egzamin wybiera jedno z dwóch.
+import fs from 'node:fs'; import palec, { sedzia } from './palec.mjs';
+export default async ({ ev, foto, zz, c }) => {
+  const T = palec(c), ok = sedzia(), CO = process.env.CO || 'podroz|egzamin', bot = fs.readFileSync(new URL('./cala_podroz.js', import.meta.url), 'utf8') + ';window.kto_=0;1';
+  const czek = async (w, n = 100) => { for (let i = 0; i < n; i++) { if (await ev(w).catch(() => 0)) return 1; await zz(100); } return 0; };
+  const stuk = async s => { if (!await czek(`(()=>{const e=document.querySelector('${s}');if(!e||e.disabled)return 0;const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.width>0&&!!t&&e.contains(t)})()`)) return ok(0, `nie da się dotknąć ${s}`); const [x, y] = await ev(`(()=>{const r=document.querySelector('${s}').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`); await T.stuk(x, y); return 1; };
+  const bieg = async o => { await ev(`window.__w=null;bieg(null,0,${JSON.stringify({ niesm: 0, doSmierci: 1, slepy: .85, co: 22, limWalki: 900, ...o })}).then(r=>window.__w=r,e=>window.__w={wyj:String(e.stack||e).slice(0,400)});1`); let r = null; for (let i = 0; i < 900 && !r; i++) { await zz(200); r = await ev(`window.__w&&{smierc:__w.smierc,ok:__w.ok,limit:__w.limit,t:__w.t,zle:__w.wyj||(__w.utknal!==undefined?'stoi w '+__w.utknal:0)||__w.bledy}`); } return r || { zle: 'brak wyniku' }; };
+  const stan = () => ev(`(()=>{const d=JSON.stringify,z=czytaj_();return{tryb,ile:S.ile,prz:d([...przedmioty].sort()),uk:d([PDR.r,PDR.m,PDR.mie,PDR.roz,PDR.ob,PDR.kosci.pol,PDR.kosci.kub.length]),przed:window.przed_,por:PDR.por||0,kr:PDR.kr,nr:PDR.nr,ksi:PDR.ksiega.length,lat:latwiej(),hp:S.mag.hp,max:S.mag.max,h2:$('koniec').querySelector('h2').textContent,kon:$('koniec').hidden,guz:$('jeszcze').textContent,cdn:$('cdn').hidden?'':$('cdn').textContent,stol:!!KRAINA[PDR.nr]?.ognisko,z}})()`);
+  const czytaj_ = `window.czytaj_=()=>{const z=JSON.parse(store.get('fig_podroz')||'null');return z&&{ile:z.ile,prz:JSON.stringify([...z.prz].sort()),por:z.por||0,nr:z.nr,kr:z.kr}};{const k=krok;krok=dt=>{if(tryb==='gra'&&!S.mag.pada)window.przed_=[S.ile,JSON.stringify([...przedmioty].sort())];k(dt)}}1`; // przed_: co mag miał tuż przed śmiercią
+  await ev(bot + ';' + czytaj_);
+
+  if (/podroz/.test(CO)) {
+    await ev(`(async()=>{store.usun('fig_podroz');await podroz(nowaPdr());pauza=true})()`); let smierci = 0, r, odsw = 0;
+    for (;;) {
+      r = await bieg({ lim: smierci ? 9000 : 45 }); if (r.zle || r.ok) break;
+      if (r.limit) { if (await ev('PDR.kr>2&&S.wrogowie.some(w=>!w.pada)')) await ev('S.mag.hp=1'); continue; } // gdyby bot nauczył się przeżywać, od Cmentarza dostaje jedno życie
+      const a = await stan(); smierci++;
+      ok(a.tryb === 'koniec' && !a.kon && a.h2 === 'Mag leży', `śmierć ${smierci} w miejscu ${r.smierc}: ekran "${a.h2}"`); if (smierci === 1) ok(a.lat === 1 && a.por === 1, `potwory miały pełne życie, licznik porażek ${a.por}`); ok(a.por > 0, `licznik porażek ${a.por}`);
+      ok(a.guz === (a.stol ? 'Do stołu' : 'Jeszcze raz') && (!a.ile || a.cdn === 'Monety i ulepszenia zostają'), `przycisk "${a.guz}", napis "${a.cdn}"`); ok(a.ile >= a.przed[0] && a.prz === a.przed[1], `śmierć nic nie zabiera (monety ${a.przed[0]} i ${a.ile})`); ok(a.z.ile === a.ile && a.z.prz === a.prz && a.z.por === a.por, `zapis zna monety (${a.z.ile}), rzeczy i porażki`); if (process.env.OBRAZY) await foto('smierc' + smierci);
+      await ev('pauza=false;window.S0_=S;1'); await zz(400); if (!await stuk('#jeszcze') || !await czek(`S!==S0_&&tryb==='gra'`)) { ok(0, 'przycisk nie zaczyna od nowa'); break; } await ev('pauza=true');
+      const b = await stan(); ok(b.kon && b.ile >= a.ile /* moneta, która już leciała, jeszcze dolatuje */ && b.prz === a.prz && b.uk === a.uk && b.ksi === a.ksi, `po powrocie zostają monety (${a.ile} i ${b.ile}), rzeczy, czary i kości`); ok(b.hp === b.max, `pełne życie ${b.hp}/${b.max}`); ok(b.por === a.por && b.kr === a.kr && b.nr === a.nr && b.kr * 100 + b.nr <= r.smierc, `wraca do miejsca ${b.kr * 100 + b.nr}, licznik ${b.por}`);
+      if (!odsw++) { await c('Page.reload'); await zz(1500); if (!await czek(`typeof dociagniete!=='undefined'&&!!dociagniete&&!$('start').hidden`, 300)) { ok(0, 'gra nie wstała po odświeżeniu'); break; } await ev(bot + ';' + czytaj_); await stuk('#podroz'); await czek(`!!S&&!!PDR&&tryb==='gra'&&$('start').hidden&&!wczytuje`); await ev('pauza=true'); const d = await stan(); ok(d.ile >= a.ile && d.prz === a.prz && d.uk === a.uk && d.por === a.por && d.kr === a.kr && d.nr === a.nr, `po odświeżeniu strony to samo (monety ${d.ile}, porażki ${d.por})`); }
+    }
+    ok(!r.zle, `bot idzie dalej ${r.zle ? JSON.stringify(r.zle).slice(0, 300) : ''}`); ok(smierci > 0, `śmierci ${smierci}`); ok(r.ok, 'po śmierciach i tak kończy całą Podróż'); ok(await ev(`store.get('fig_egzamin')==='1'`), 'skończona Podróż otwiera Egzamin');
+  }
+
+  if (/egzamin/.test(CO)) {
+    const egz = () => ev(`(()=>{const E=PDR.egz,d=JSON.stringify;return{ek:$('egz').className,hid:$('egz').hidden,f:E.f,pop:E.pop||0,obl:E.obl||0,rz:d(E.rz),ile:PDR.ile,prz:d(PDR.prz),uk:d([PDR.r,PDR.m,PDR.mie]),kop:E.kop,rank:JSON.parse(store.get('fig_rank2')||'[]').length}})()`);
+    await ev(`(()=>{store.set('fig_egzamin','1');$('koniec').hidden=true;const s=Egz.nowy({p:'kichot',l:0,w:null,z:'t1'});s.egz.nast=1;Egz.nastepny(s);PDR=s;Egz.zapisz();$('start').hidden=false;$('egz').hidden=true;pauza=false})()`); const n0 = await ev(`JSON.parse(store.get('fig_rank2')||'[]').length`);
+    await ev(`$('start').hidden=true;Egz.wroc();1`); const padnij = async () => { if (!await stuk('#egz [data-a="graj"]') || !await czek(`!!S&&S.egz===PDR.egz&&tryb==='gra'&&$('egz').hidden&&!wczytuje`, 200)) return ok(0, 'Egzamin nie rusza'); await ev('pauza=true');
+      for (let i = 0; i < 60; i++) { const r = await bieg({ lim: 6 }); if (r.zle) return ok(0, 'Egzamin: ' + JSON.stringify(r.zle).slice(0, 300)); if (r.smierc !== undefined) return 1; if (await ev(`tryb==='koniec'||!$('egz').hidden`)) return ok(0, 'Egzamin: mag nie zginął'); await ev(`if(S.wrogowie.some(w=>!w.pada))S.mag.hp=1;1`); } return ok(0, 'Egzamin: mag nie ginie'); };
+    ok(await czek(`$('egz').className.includes('e_rzut')`), 'Egzamin zaczyna się od rzutu komisji'); await zz(500); const a0 = await egz();
+    if (await padnij()) { await ev('pauza=false'); ok(await czek(`$('egz').className.includes('e_oblany')&&!$('egz').hidden`), 'Egzamin oblany'); const a = await egz(); ok(a.obl === 1 && !a.pop && a.rank === n0, 'pierwsza porażka nie idzie jeszcze do rankingu'); if (process.env.OBRAZY) await foto('oblany'); await zz(500);
+      await stuk('#egz [data-a="popraw"]'); ok(await czek(`$('egz').className.includes('e_rzut')`), 'Poprawka: komisja rzuca jeszcze raz'); const b = await egz(), k = JSON.parse(a.kop); ok(b.pop === 1 && !b.obl && b.f === a.f && b.rz !== a0.rz, `ten sam egzamin ${b.f + 1}, inny rzut`); ok(b.ile === k.ile && b.prz === JSON.stringify(k.prz) && b.uk === JSON.stringify([k.r, k.m, k.mie]), `monety (${b.ile}), rzeczy i czary jak przed egzaminem`);
+      await zz(500); if (await padnij()) { await ev('pauza=false'); ok(await czek(`$('egz').className.includes('e_koniec')&&!$('egz').hidden`), 'druga porażka: świadectwo'); const d = await egz(); ok(d.rank === n0 + 1, 'wynik w rankingu'); ok(!await ev(`!!document.querySelector('#egz [data-a="popraw"]')`), 'drugiej poprawki nie ma'); if (process.env.OBRAZY) await foto('swiadectwo'); } }
+  }
+  ok(await ev('!bledy.length'), 'bez błędów skryptu ' + await ev('bledy.join(" | ")')); ok.koniec('śmierć i powrót');
+};

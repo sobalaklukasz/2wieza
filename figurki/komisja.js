@@ -56,7 +56,7 @@ const Kom = (() => {
 
   /* ---------- kolejny egzamin i poprawka ---------- */
   function poziom(s) { const E = s.egz; delete E.kop; delete E.rz; Object.assign(E, { ok: 0, wid: 0, prz: 0, obl: 0, nast: 0 }); s.nr = 0; E.kop = JSON.stringify(s); rzuc(s); } // kop: jak było przed tym egzaminem, do poprawki
-  function poprawka(s) { const E = s.egz, k = Kosci.stary(JSON.parse(E.kop)); Object.assign(k.egz, { pop: (E.pop || 0) + 1, pr: (E.pr || 0) + 1, zs: Math.random().toString(36).slice(2), hp: null, zab: E.zab, czas: E.czas }); poziom(k); return k; } // ten sam egzamin od nowa, z nowym rzutem
+  function poprawka(s) { const E = s.egz, k = Kosci.stary(JSON.parse(E.kop)); Object.assign(k.egz, { sw: 0, pop: (E.pop || 0) + 1, pr: (E.pr || 0) + 1, zs: Math.random().toString(36).slice(2), hp: null, zab: E.zab, czas: E.czas }); poziom(k); return k; } // ten sam egzamin od nowa, z nowym rzutem
   const zdane = E => E.f + (E.nast ? 1 : 0);
 
   /* ---------- mapa: stół, dwie areny na czas, kupiec, boss ---------- */

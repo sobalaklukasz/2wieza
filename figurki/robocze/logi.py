@@ -2,6 +2,7 @@
 #   python logi.py KOD            prosto z bazy; KOD gracza (12 znaków) jest w Opcjach na stronie testowej
 #   python logi.py KOD --v1       to samo z wydanej wersji
 #   python logi.py plik.json      plik z konsoli Firebase („Export JSON”) albo z boty/logi_test.mjs, wszyscy gracze
+#   python logi.py KOD KOD2 KOD3 --lejek   (albo plik.json --lejek) ilu graczy doszło do którego miejsca, na czym każdy skończył i ile razy ginął
 #   ... [--dni 7] [--testy] [--tor] [--zapisz plik.json]    --testy: także miejsca z menu testów; --tor: gdzie stał mag, co pół sekundy
 import argparse, collections, datetime, json, os, re, statistics as st, sys, urllib.error, urllib.request
 sys.stdout.reconfigure(encoding='utf-8')
@@ -26,8 +27,8 @@ def J(v, inne):
     except (TypeError, ValueError): return inne
 
 
-ap = argparse.ArgumentParser(); ap.add_argument('skad'); ap.add_argument('--v1', action='store_true'); ap.add_argument('--dni', type=float); ap.add_argument('--testy', action='store_true'); ap.add_argument('--tor', action='store_true'); ap.add_argument('--zapisz'); a = ap.parse_args()
-dane = z_bazy(a.skad, 'v1' if a.v1 else 't1') if re.fullmatch(r'[a-z0-9]{12}', a.skad) else json.load(open(a.skad, encoding='utf-8'))
+ap = argparse.ArgumentParser(); ap.add_argument('skad', nargs='+'); ap.add_argument('--lejek', action='store_true'); ap.add_argument('--v1', action='store_true'); ap.add_argument('--dni', type=float); ap.add_argument('--testy', action='store_true'); ap.add_argument('--tor', action='store_true'); ap.add_argument('--zapisz'); a = ap.parse_args()
+dane = {x: z_bazy(x, 'v1' if a.v1 else 't1') if re.fullmatch(r'[a-z0-9]{12}', x) else json.load(open(x, encoding='utf-8')) for x in a.skad}
 if a.zapisz: json.dump(dane, open(a.zapisz, 'w', encoding='utf-8'), ensure_ascii=False)
 bez = {}
 for r in zapisy(dane): bez.setdefault((r['p'], r['s'], r['n']), r)  # ten sam zapis potrafi dojść dwa razy
@@ -41,11 +42,22 @@ KR = ['Las', 'Bagno', 'Jaskinia', 'Cmentarz', 'Świątynia']
 def gdzie(r): return {'podroz': KR[r.get('kr', 0)], 'egzamin': f"egzamin {r.get('egz')}", 'wyzwanie': f"wyzwanie {r.get('egz')}", 'duo': f"we dwóch {r.get('egz')}", 'dalej': f"kraina {r.get('dal')}"}.get(r.get('tryb'), '?') + f" {r.get('nr')}"
 def uk(r, z=''): return '/'.join(str(x or '-') for x in J(r.get('rozdz' + z), [])) + ' | ' + '/'.join(str(x or '-') for x in J(r.get('runy' + z), [])) + ''.join(' «' + c + '»' for c in dict.fromkeys(x for x in J(r.get('comba' + z), []) if x))
 
+if a.lejek:  # droga nowego gracza: do którego kroku doszedł każdy z graczy
+    pod = lambda r, e: r['e'] == e and r.get('tryb') == 'podroz'; boss = lambda k: lambda r: pod(r, 'arena') and r.get('boss') and r.get('kr') == k and r['wynik'] == 'wygrana'
+    KROKI = [('włączył grę', lambda r: True), ('wszedł do Podróży', lambda r: pod(r, 'bieg')), ('wziął pierwszy ogień', lambda r: r['e'] == 'wstep'), ('wygrał pierwszą walkę', lambda r: pod(r, 'arena') and r['wynik'] == 'wygrana'), ('skończył pierwszy stół', lambda r: r['e'] == 'stol'),
+             ('połączył dwa żywioły', lambda r: r['e'] == 'stol' and r.get('lacz')), ('był u kupca', lambda r: r['e'] == 'kram'), ('kupił rzecz', lambda r: r['e'] == 'kram' and J(r.get('kupil'), [])), ('rzucił czar', lambda r: r['e'] == 'arena' and r.get('czary')), *[(f'pokonał bossa: {KR[k]}', boss(k)) for k in range(5)], ('grał w Egzaminie', lambda r: r['e'] == 'arena' and r.get('tryb') in ('egzamin', 'wyzwanie', 'duo'))]
+    GR = {p: [r for r in L if r['p'] == p] for p in dict.fromkeys(r['p'] for r in L)}; print(f'\nGraczy {len(GR)}')
+    for n, f in KROKI: q = sum(any(f(r) for r in G) for G in GR.values()); print(f"  {n:26} {q:3} {'#' * round(30 * q / len(GR))}")
+    for i, (p, G) in enumerate(GR.items(), 1):
+        A = [r for r in G if r['e'] == 'arena']; w = [r for r in G if r['e'] == 'wizyta']; m = [r for r in G if r.get('tryb')]; sm = collections.Counter(gdzie(r) for r in A if r['wynik'] == 'smierc')
+        print(f"gracz {i}: włączał {sum(r['e'] == 'start' for r in G)} razy, na ekranie {czas(sum(r.get('sek', 0) for r in w))}, doszedł: {gdzie(m[-1]) if m else 'tylko menu'}, ostatni ekran: {w[-1].get('na') if w else '?'}, wygrane {sum(r['wynik'] == 'wygrana' for r in A)}, zginął {sum(sm.values())}" + (' (' + ', '.join(f'{k}: {n}' for k, n in sm.most_common(4)) + ')' if sm else '') + ''.join(f' !! gra zniknęła na ekranie {r["pad"]}' for r in G if r.get('pad')))
+    sys.exit()
+
 for p in dict.fromkeys(r['p'] for r in L):
     G = [r for r in L if r['p'] == p]; print(f'\n=== GRACZ {p}: {len(G)} zapisów, {godz(G[0]["at"])} – {godz(G[-1]["at"])}')
     for r in G:
         e, t = r['e'], godz(r['at'])
-        if e == 'start': print(f"\n{t} WŁĄCZA GRĘ ({r.get('ile')}. raz) v{r['v']} {r.get('tel')} {r.get('ekran')} ster {r.get('ster')} dźwięk {r.get('dzwiek')} wczytanie {r.get('wczyt')} s" + (f" !! poprzednio gra zniknęła na ekranie {r['pad']}" if r.get('pad') else ''))
+        if e == 'start': print(f"\n{t} WŁĄCZA GRĘ ({r.get('ile')}. raz) v{r['v']} {r.get('tel')} {r.get('ekran')} ster {r.get('ster')} dźwięk {r.get('dzwiek')} wczytanie {r.get('wczyt')} s, z sieci {r.get('pliki', '?')} plików {r.get('mb', '?')} MB{' (schowana)' if r.get('ukryta') else ''}" + (f" !! poprzednio gra zniknęła na ekranie {r['pad']}" if r.get('pad') else ''))
         elif e == 'bieg': print(f"{t} > {gdzie(r)} mag {r.get('mag')} monety {r.get('mon')} [{uk(r)}] rzeczy {' '.join(J(r.get('rzeczy'), [])) or '-'}")
         elif e == 'wstep': print(f"{t}   wstęp {r.get('sek')} s")
         elif e == 'arena':

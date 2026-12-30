@@ -5,7 +5,7 @@
    Siła każdego czaru zależy od poziomu jego runy. Ładuje się sam, tylko w walce (PDR.lad: 0 pusty, 1 gotowy), i zostaje naładowany na następną arenę.
    Tu są zasady, celowanie, rysunek środka i guzik w walce. Stół (stol.js) rysuje rynny i samo okno na środku. S.srod = { po: [czary, które polecą za chwilę], kl: [klątwy], sk: [skały z trzęsienia] }. */
 const Srodek = (() => {
-  const CZAS = 12, ZASIEG = 460, POZIOM = [1, 1.5, 2.2];
+  const CZAS = 12, ZASIEG = 460, BLISKO = 300 /* od kiedy szop podpowiada czar */, POZIOM = [1, 1.5, 2.2];
   // ile bije jeden czar: [w zwykłych wrogów, w bossa]; dobrane pomiarem, żeby jeden rzut każdego żywiołu był wart mniej więcej tyle samo, a czary, które zatrzymują wrogów, trochę mniej (robocze/boty/czary_srodka.mjs)
   const MOC = { ogien: [1.1, 2.2], piorun: [2.3, 2.5], natura: [1.6, 1.05], zimno: [4.1, 9], woda: [2.4, 6.2], trucizna: [1.2, 5], swiatlo: [1.8, 1.1], smierc: [2.5, .5], kamien: [1.6, 7], wiatr: [1.05, 4] };
   const JESZCZE = { ogien: .38, piorun: .38, natura: 0, zimno: .5, woda: .48, trucizna: .7, swiatlo: 0, smierc: .4, kamien: .8, wiatr: 1 }; // gdy wrogów jest mniej niż czarów, lecą jeden po drugim w to samo miejsce, co tyle sekund
@@ -58,9 +58,14 @@ const Srodek = (() => {
   let ost = '', byl = 1, dotkn = 0;
   const lad = () => PDR.lad ?? 1, czas = () => CZAS * (1 - min(60, rz('tempo')) / 200); // szybsze różdżki trochę skracają ładowanie
   function guzik() { // co klatkę, razem z innymi przyciskami walki
-    const e = $('srodek'); if (!e.pod) { e.pod = 1; e.addEventListener('pointerdown', z => { z.preventDefault(); rzuc(); }); } const u = PDR && (tryb === 'gra' || Przej.wchodzi) && S && !S.koniec && !S.pokaz ? uklad() : null; if (e.hidden === !!u) e.hidden = !u; if (!u) { ost = ''; return; } const q = lad(), go = q >= 1, id = u.id + '|' + floor(q * 60);
-    e.classList.toggle('gotowy', go); e.classList.toggle('mozna', go && S.wrogowie.some(zywy)); if (go && byl < 1 && tryb === 'gra') { dzw('kulka', 1.5); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } byl = q;
+    const e = $('srodek'); if (!e.pod) { e.pod = 1; e.addEventListener('pointerdown', z => { z.preventDefault(); rzuc(); }); } const u = PDR && (tryb === 'gra' || Przej.wchodzi) && S && !S.koniec && !S.pokaz ? uklad() : null; if (e.hidden === !!u) e.hidden = !u; if (!u) { ost = ''; lapaCzaru(e, u); return; } const q = lad(), go = q >= 1, id = u.id + '|' + floor(q * 60);
+    e.classList.toggle('gotowy', go); e.classList.toggle('mozna', go && S.wrogowie.some(zywy)); if (go && byl < 1 && tryb === 'gra') { dzw('kulka', 1.5); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } byl = q; lapaCzaru(e, u);
     if (ost === id) return; const c = e.querySelector('canvas'), dp = min(3, devicePixelRatio || 1); wczytaj(u); if (c.height !== 100 * dp) c.width = c.height = 100 * dp; const k = c.getContext('2d'); k.setTransform(dp, 0, 0, dp, 0, 0); k.clearRect(0, 0, 100, 100); if (rysuj(k, u, 50, 50, 94, go ? 1 : q, dp)) ost = id; const t = tl(nazwa(u)); if (e.getAttribute('aria-label') !== t) e.setAttribute('aria-label', t);
+  }
+  let lapaCz = null;
+  function lapaCzaru(e, u) { // pierwszy czar: łapa szopa stuka w guzik, dopóki gracz go nie rzuci
+    const p = S && S.mapa && S.mapa[S.nr], on = !!u && !PDR.egz && !!p && !!p.czar1 && e.classList.contains('mozna') && !store.get('fig_czar1'); if (!on && !lapaCz) return;
+    if (!lapaCz) { lapaCz = new Image(); lapaCz.id = 'sr_lapa'; lapaCz.alt = ''; lapaCz.src = adr('g/lapa.webp'); e.after(lapaCz); void lapaCz.offsetWidth; } if (lapaCz.on !== on) { lapaCz.on = on; lapaCz.classList.toggle('uczy', on); }
   }
   const wys = () => { const e = $('srodek'); return e.hidden ? 0 : 104; }; // ile miejsca zajmuje w lewym dolnym rogu
 
@@ -68,8 +73,9 @@ const Srodek = (() => {
   const moc = (k, l) => (1 + .55 * KR()) * POZIOM[min(2, l)] * (1 + (rz('sila') + warunki()) / 100) * (kap().sila || 1) * (PDR.egz && PDR.egz.p === 'bulgot' ? 1 : mocE(-1, k, null)); // Bulgot osłabia tylko swoje różdżki
   const st_ = () => S.srod ||= { po: [], kl: [], sk: [] };
   function bron(u, s) { const dodU = {}; for (const q of u.dod) dodU[q.k] = 1.5 * (1 + .4 * q.l); return { k: u.k, srod: 1, sila: 24 * s, dod: u.dod.map(q => q.k), dodU, boss: MOC[u.k][1] / MOC[u.k][0], rytm: 1, byl: new Map() }; }
-  function dokladaj(w, b) { if ((b.byl.get(w) ?? -9) > S.t - 1.2) return; b.byl.set(w, S.t); dodatki(w, b); } // efekt innych run: przy czarach, które trwają, najwyżej raz na chwilę
-  function traf_(w, ile, b, kier = 1) { traf(w, ile * naB(w, b), kier); if (!w.pada) dokladaj(w, b); }
+  function lek(b) { if (!b || !b.lek || b.lek.byl || S.mag.pada || S.mag.hp >= S.mag.max) return; b.lek.byl = 1; lecz(1); } // dolewka śmierci: gdy czar kogoś trafi, wraca jedno serce, raz na cały rzut, także wtedy, gdy trafiony od razu ginie
+  function dokladaj(w, b) { lek(b); if ((b.byl.get(w) ?? -9) > S.t - 1.2) return; b.byl.set(w, S.t); dodatki(w, b); } // efekt innych run: przy czarach, które trwają, najwyżej raz na chwilę
+  function traf_(w, ile, b, kier = 1) { lek(b); traf(w, ile * naB(w, b), kier); if (!w.pada) dokladaj(w, b); }
   const naB = (w, b) => b && b.srod && w.m.boss ? b.boss : 1;
   const LINIA = { zimno: (c, w) => { const d = odl(w, S.mag); return d < 300 && abs(roznica(atan2(w.y - S.mag.y, w.x - S.mag.x), c.kat)) < .36 + min(.5, w.r / max(20, d)); }, woda: (c, w) => { const m = S.mag, x = w.x - m.x, y = w.y - m.y; return x * cos(c.kat) + y * sin(c.kat) > -20 && abs(x * sin(c.kat) - y * cos(c.kat)) < 66 + w.r * .5; } }, roznica = (a, b) => atan2(sin(a - b), cos(a - b)), R_ = { ogien: 104, trucizna: 118, wiatr: 135, swiatlo: 46 };
   function cele(k, n) { // każdy czar dostaje innego wroga albo inne miejsce; j: który raz z rzędu to samo miejsce, gdy innych już nie ma
@@ -96,8 +102,9 @@ const Srodek = (() => {
   function rzuc() { // jedno dotknięcie rzuca cały czar
     const m = S && S.mag, u = PDR && uklad(); if (!u || tryb !== 'gra' || !m || m.pada || m.t < .34 || pauza || S.stoj || S.pokaz || S.koniec) return 0; if (lad() < 1) return 0; if (bezCzaru()) return nie(); const l = cele(u.k, u.n);
     if (!l) { const br = S.mapa.find(p => p.bSk && p.bSk.zamk && kluczSk(p) === u.k && p.stan !== 'czeka' && odl({ x: p.bSk.x, y: p.bSk.sy }, m) < 260); if (!br) return nie(); spal({ x: br.bSk.x, y: br.bSk.sy, ciern: br }); } // zamkniętą bramę otwiera czar jej żywiołu
-    PDR.lad = 0; m.ts = 0; bujnij(m, 9); trzes = max(trzes, 3); Moce.atak(9); Moce.czar(); const e = $('srodek'); e.classList.add('wcisk'); setTimeout(() => e.classList.remove('wcisk'), 140); if (!l) return 1; m.ks = sign((l[0].w ? l[0].w.x : l[0].x) - m.x) || 1;
-    l.forEach((c, i) => { const s = moc(u.k, u.pr[i].l), b = bron(u, s), po = c.j * JESZCZE[u.k] + (c.j ? 0 : i * .14); st_().po.push({ t: po, u, c, s: s * MOC[u.k][0], b, i }); }); krok(0); return 1;
+    for (const n of S.napisy) if (n.f === S.szop && n.txt[0] === tl('Masz czar!')) n.d = min(n.d, n.t + .15); // dymek znika razem z łapą
+    PDR.lad = 0; store.set('fig_czar1', '1'); /* dopiero rzut znaczy, że gracz to umie */ m.ts = 0; bujnij(m, 9); trzes = max(trzes, 3); Moce.atak(9); Moce.czar(); const e = $('srodek'); e.classList.add('wcisk'); setTimeout(() => e.classList.remove('wcisk'), 140); if (!l) return 1; m.ks = sign((l[0].w ? l[0].w.x : l[0].x) - m.x) || 1;
+    const le = u.dod.some(q => q.k === 'smierc') ? {} : null; l.forEach((c, i) => { const s = moc(u.k, u.pr[i].l), b = Object.assign(bron(u, s), { lek: le }), po = c.j * JESZCZE[u.k] + (c.j ? 0 : i * .14); st_().po.push({ t: po, u, c, s: s * MOC[u.k][0], b, i }); }); krok(0); return 1;
   }
   const nie = () => { const e = $('srodek'); if (S.t < dotkn) return 0; dotkn = S.t + .4; e.classList.remove('nie'); void e.offsetWidth; e.classList.add('nie'); dzw('stuk', .7); return 0; }; // nie ma w kogo rzucić
   function odpal(q) { // cel mógł się ruszyć albo zginąć, zanim przyszła kolej na ten czar
@@ -106,7 +113,7 @@ const Srodek = (() => {
 
   /* ---------- krok i rysowanie na arenie ---------- */
   function krok(dt) {
-    if (!PDR) return; const p = S.mapa[S.nr], w_ = p && p.stan === 'walka' && !p.ognisko; if (w_ && !PDR.egz && lad() >= 1 && tryb === 'gra' && !store.get('fig_srodek1') && S.wrogowie.some(zywy) && uklad() && !S.napisy.some(q => q.f === S.szop)) { store.set('fig_srodek1', '1'); napis(S.szop, ['Masz czar!', 'Stuknij go na dole.'], 4.4); dzw('szop'); } /* raz na zawsze */ const ku = !w_ && S.wrogowie.some(w => w.kukla && zywy(w)); if (dt && lad() < 1 && (w_ || ku) && !S.stoj) PDR.lad = min(1, lad() + dt / czas() * (ku ? 4 : 1)); /* przy kukłach ładuje się szybko, bo to tylko próba */ const s = S.srod; if (!s) return;
+    if (!PDR) return; const p = S.mapa[S.nr], w_ = p && p.stan === 'walka' && !p.ognisko; if (w_ && !PDR.egz && lad() >= 1 && tryb === 'gra' && !p.czar1 && !store.get('fig_czar1') && S.wrogowie.some(w => zywy(w) && odl(w, S.mag) < BLISKO) && uklad() && !S.napisy.some(q => q.f === S.szop)) { p.czar1 = 1; napis(S.szop, 'Masz czar!', 4.4); dzw('szop'); } /* najwyżej raz na arenę i tylko dopóki gracz ani razu nie rzucił czaru */ const ku = !w_ && S.wrogowie.some(w => w.kukla && zywy(w)); if (dt && lad() < 1 && (w_ || ku) && !S.stoj) PDR.lad = min(1, lad() + dt / czas() * (ku ? 4 : 1)); /* przy kukłach ładuje się szybko, bo to tylko próba */ const s = S.srod; if (!s) return;
     if (s.po.length) { for (const q of s.po) q.t -= dt; const l = s.po.filter(q => q.t <= 0); s.po = s.po.filter(q => q.t > 0); for (const q of l) odpal(q); }
     for (const k of s.kl) { k.t += dt; if (k.w.pada || !S.wrogowie.includes(k.w)) { const n = S.wrogowie.find(o => zywy(o) && o.klat > S.t && !s.kl.some(q => q.w === o)); if (!n) { k.nie = 1; continue; } k.w = n; k.t = max(k.t, .3); } if ((k.co -= dt) <= 0) { k.co = 1; rani(k.w, k.sila * naB(k.w, k.b)); k.bl = .3; if (!k.w.pada) dokladaj(k.w, k.b); } k.bl = max(0, (k.bl || 0) - dt); } s.kl = s.kl.filter(k => !k.nie && k.t < k.d); // klątwa co sekundę gryzie, a po śmierci wroga przechodzi na następnego
     for (const q of s.sk) { const p = q.t; q.t += dt; if (p < 0 && q.t >= 0) { kurz(q.x, q.y + 4, q.w ? 1.6 : 1); const w = q.w; if (w && zywy(w)) { q.x = w.x; q.y = w.y; w.porazenie = max(w.porazenie, w.m.boss ? .5 : 2); if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = w.a = 0; } traf_(w, q.sila, q.b, sign(w.x - S.mag.x) || 1); } } } s.sk = s.sk.filter(q => q.t < q.d);
@@ -121,5 +128,5 @@ const Srodek = (() => {
   function slup(s, dt) { // słup z tego czaru: każdy goni innego wroga, a gdy wróg jest jeden, krążą wokół niego
     const zaj = new Set(S.slupy.filter(o => o !== s && o.bron).map(o => o.cel)); let c = null, d = 1e9, ws = 0; for (const w of S.wrogowie) if (zywy(w)) { const o = odl(w, s) + (zaj.has(w) ? 900 : 0); if (o < d) { d = o; c = w; } } s.cel = c; if (!c || odl(c, s) > 500) return; ws = zaj.has(c) ? 24 : 0; const x = c.x + cos(s.ob + S.t * 2) * ws, y = c.y + sin(s.ob + S.t * 2) * ws * .6, o = hypot(x - s.x, y - s.y); if (o > 3) { const v = min(o, 210 * dt); s.x += (x - s.x) / o * v; s.y += (y - s.y) / o * v; }
   }
-  return { jest, uklad, zmien, nazwa, co, rysuj, wczytaj, guzik, wys, rzuc, krok, rys, slup, wir, traf: traf_, dokladaj, naB, lad, _: { MOC, cele, moc } };
+  return { jest, uklad, zmien, nazwa, co, rysuj, wczytaj, guzik, wys, rzuc, krok, rys, slup, wir, traf: traf_, dokladaj, lek, naB, lad, _: { MOC, cele, moc } };
 })();

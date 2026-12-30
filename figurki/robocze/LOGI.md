@@ -11,7 +11,7 @@ Autor, 2026-12-29: „Zrób, żeby dane z tej wersji gry były wrzucane do logó
 
 ## Czytanie
 
-`python robocze/logi.py KOD` pokazuje bieg po biegu, arena po arenie, a na końcu podsumowanie. Więcej w nagłówku pliku.
+`python robocze/logi.py KOD` pokazuje bieg po biegu, arena po arenie, a na końcu podsumowanie. Więcej w nagłówku pliku. `python robocze/logi.py KOD KOD2 … --lejek`: ilu graczy doszło do którego kroku i na czym skończyli (do testu z dziećmi).
 
 ## Zapisy (pole `e`)
 
@@ -19,7 +19,7 @@ Każdy ma `p` (kod), `s` (uruchomienie), `n` (numer), `at` (czas telefonu), `v` 
 
 | `e` | kiedy | co jest w środku |
 |---|---|---|
-| `start` | włączenie gry | które to uruchomienie, ekran, telefon, język, sterowanie, dźwięk, czas wczytania, `pad`: na jakim ekranie poprzednio zniknęła bez pożegnania |
+| `start` | włączenie gry | które to uruchomienie, ekran, telefon, język, sterowanie, dźwięk, `wczyt`: po ilu sekundach menu, `pliki` i `mb`: ile do tej chwili poszło z sieci, `ukryta`: strona była w tym czasie schowana, `pad`: na jakim ekranie poprzednio zniknęła bez pożegnania |
 | `bieg` | wejście na planszę | tryb, mag, kraina, miejsce, monety, układ, półka, rzeczy |
 | `wstep` | mag podniósł pierwszy ogień | ile trwał wstęp |
 | `arena` | koniec walki | wynik (`wygrana`, `smierc`, `menu`, `urwana`), czas, życie, monety, wrogowie, układ, comba, `ciosy` [czas, kto, ile, dotyk/pole/pocisk], czary ze środka, ile czar czekał gotowy, ruch, płynność, `tor`: co pół sekundy czas, miejsce, życie, ilu wrogów, jak blisko |
@@ -27,7 +27,7 @@ Każdy ma `p` (kod), `s` (uruchomienie), `n` (numer), `at` (czas telefonu), `v` 
 | `stol` | odejście od stołu | układ przed (pola z `0`) i po, co wypadło, przerzuty, łączenia, przestawienia, czas |
 | `kram` | wyjście od kupca | oferta, gry, monety, żetony, co kupił, czas |
 | `koniec` | ekran końca | wynik, kto zabił, monety |
-| `wizyta` | odłożenie telefonu | sekundy i dotknięcia na każdym ekranie, błędy |
+| `wizyta` | odłożenie telefonu | sekundy i dotknięcia na każdym ekranie, `pliki` i `mb` z sieci od włączenia, błędy |
 | `blad` | błąd gry | treść i ekran |
 
 ## Sprawdzanie

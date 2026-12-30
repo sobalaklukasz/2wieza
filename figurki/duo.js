@@ -260,7 +260,7 @@ const Duo = (() => {
   }
 
   /* ---------- pokój: kod, dwie postacie i wspólny start ---------- */
-  const wersja_ = () => (/v=(\d+)/.exec((document.querySelector('script[src*="duo.js"]') || {}).src || '') || [])[1] || '0';
+  const wersja_ = () => WYDANIE;
   let ja_ = { p: '', g: 0 }, on_ = null, blad = '';
   Siec.poStanie = (s, powod) => { if (s === 'gra') { on_ = null; blad = ''; ostatnia = performance.now(); wyslijL(); } if (s === 'brak') { const gral = trwa; on_ = null; blad = powod; ja_.g = 0; if (gral) sam(); } Egz.duo.stan(s, powod); };
   Siec.poWiad = odbierz;

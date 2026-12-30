@@ -4,7 +4,7 @@
    Miejsce ma wtedy stan „zdobycz”: walki już nie ma, zegar Egzaminu stoi, a zapis jeszcze nie liczy tej areny. p.zdob: 1 = kości leżą, 2 = wziął już tyle, ile może (Kosci.ile: w Podróży dwie, potem trzy, w Egzaminie jedną).
    S.zdob = { p, l: [kości na ziemi] }, S.kubek = kubek, który na chwilę wyskakuje w rogu z wziętą kością. */
 const Zdobycz = (() => {
-  const BOK = 62, BOK_ZL = 70, WZIAC = 54, BLISKO = 132, { SA, RR } = Kostka, o1 = t => max(0, min(1, t)), wsp = t => { t = o1(t); return t * t * (3 - 2 * t); }; // bok kości (na telefonie ok. 50 px); jak blisko mag ją bierze i od kiedy ona go widzi
+  const BOK = 62, BOK_ZL = 70, WZIAC = 54, STANAL = 96, BLISKO = 132, { SA, RR } = Kostka, o1 = t => max(0, min(1, t)), wsp = t => { t = o1(t); return t * t * (3 - 2 * t); }; // bok kości (na telefonie ok. 50 px); jak blisko mag ją bierze i od kiedy ona go widzi
   const ROZPISKA = true; // sześć ścianek wypisanych pod kością: autor je wyłączył, a potem kazał przywrócić (2026-12-30: „na kościach nagrody też powinny się pojawiać możliwe żywioły”)
   const PW = 77, PH = 50, LOT = .6, STOI = 2.1; // ścianki pod kością; ile leci do kubka i jak długo widać kubek
 
@@ -49,11 +49,11 @@ const Zdobycz = (() => {
       return { d, G, cel, s, r: Kostka.plan([G.x + los(-70, 70), G.y - los(70, 130)], cel, s, ok), t: (zl ? -.75 : -.4) - i * .17, un: 0, nad: 0, po: 0, w: 0, hop: 0, x: G.x, y: G.y, H: 0 }; }) }; pamietaj(p); return true;
   }
   function pamietaj(p) { // walka jest wygrana już teraz: po odświeżeniu strony mag stoi na tej arenie, wrogów nie ma, a na ziemi leżą te same kości (PDR.zd, czyta to gra.js)
-    const i = S.ile, z = S.zar, reszta = S.monety.reduce((a, q) => a + (q.zab ? 0 : q.ile), 0); S.zdob.nr0 = PDR.nr; PDR.nr = p.nr; PDR.zd = kluczM(p); S.ile += reszta; S.zar = (z || 0) + reszta; zapisz(); S.ile = i; S.zar = z; // monety, które jeszcze leżą, też są już w zapisie
+    S.zdob.nr0 = PDR.nr; PDR.nr = p.nr; PDR.zd = kluczM(p); zapisz(); // monety, które jeszcze leżą, też są już w zapisie (Zapis.lezy)
   }
   const trwa = () => !!(S.zdob && S.zdob.p.zdob === 1); // wygranej areny nic już nie odbierze: do wzięcia kości mag nie dostaje ciosów
-  function mow(zl) { // szop mówi to raz na zawsze i tylko w Podróży
-    const n = zl ? 'fig_kosc2' : 'fig_kosc1'; if (PDR.egz || store.get(n)) return 1; if (S.napisy.some(q => q.f === S.mag)) return 0; /* najpierw niech dokończy mag */ store.set(n, '1'); napis(S.szop, zl ? ['Złota kość!', 'Żywioł z niej jest mocniejszy.'] : [Kosci.ile() > 2 ? 'Weź trzy kości!' : 'Weź dwie kości!', 'Rzucisz nimi przy stole.'], 4.4); S.szop.czeka = max(S.szop.czeka, 3); dzw('szop'); return 1;
+  function mow(zl) { // szop mówi to najwyżej raz na arenę, tylko w Podróży i tylko dopóki gracz ani razu nie wziął takich kości
+    const n = zl ? 'fig_kosc2' : 'fig_kosc1'; if (PDR.egz || store.get(n)) return 1; if (S.napisy.some(q => q.f === S.mag)) return 0; /* najpierw niech dokończy mag */ napis(S.szop, zl ? ['Złota kość!', 'Żywioł z niej jest mocniejszy.'] : [Kosci.ile() > 2 ? 'Weź trzy kości!' : 'Weź dwie kości!', 'Rzucisz nimi przy stole.'], 4.4); S.szop.czeka = max(S.szop.czeka, 3); dzw('szop'); return 1;
   }
   function krok(dt, p) {
     const m = S.mag, Z = S.zdob; if (p.fale.length) for (const n of ['sk_kosci', 'sk_kubek', ...(p.boss ? ['sk_kosci_zl'] : [])]) laz(n); if (S.kubek && (S.kubek.t += dt) > STOI + .42) S.kubek = null; if (!Z) return; let cel = null, d0 = 1e9, lezy = 1;
@@ -63,18 +63,25 @@ const Zdobycz = (() => {
         if (q.kon) { [o.x, o.y] = o.cel; o.H = 0; o.R = Kostka.Rf(o.d.g); o.pro = odl(o.G, m) < WZIAC ? .9 : 0; if (o.d.z) dzw('dar'); } continue; } // kto stał tam, gdzie kość się zatrzymała, ma chwilę, żeby ją obejrzeć
       o.po += dt; o.R = obrot(o); const d = odl(o.G, m); if (d < d0) { d0 = d; cel = o; }
     }
+    if (!podK) { podK = 1; cv.addEventListener('pointerdown', dotykK); } for (const o of Z.l) if (o.sk > 0) o.sk -= dt;
     Z.l = Z.l.filter(o => !(o.zn >= .5)); if (p.zdob === 2 || Z.p !== p) { Z.l = Z.l.filter(o => o.zn !== undefined); if (!Z.l.length) S.zdob = null; return; }
     S.nastKruk = max(S.nastKruk ?? 3, 3); /* kruki nie zasłaniają kości */ if (Z.mowi && !Z.rzekl) S.szop.czeka = max(S.szop.czeka, .5); /* zanim się odezwie, nie biega, bo jego dymek nakryłby kości */ Z.bez = lezy && !m.idzie ? Z.bez + dt : 0; if (lezy && !Z.rzekl) Z.rzekl = mow(Z.zl);
     const q = 1 - exp(-11 * dt); for (const o of Z.l) { if (o.zn !== undefined) continue; const b = o === cel && d0 < BLISKO; o.un += (b - o.un) * q; o.nad += ((b && m.y > o.G.y + 8 && abs(m.x - o.G.x) < 96) - o.nad) * q; if (o.bl) o.bl = max(.5, o.bl - dt * .5); o.hop = o === cel && Z.bez > 4 ? abs(sin(min(1, (Z.bez - 4) % 1.5 / .8) * 2 * PI)) * ((Z.bez - 4) % 1.5 < .4 ? 20 : 9) : 0; } // długo stoi: najbliższa kość podskakuje dwa razy, raz wyżej, raz niżej
-    if (cel && d0 < WZIAC) { cel.w += dt; if (cel.w > cel.pro && !m.pada && tryb === 'gra') wez(cel); } else for (const o of Z.l) o.w = o.pro = 0;
+    Z.szedl = lezy && (Z.szedl || m.idzie); /* mag, który podszedł i stanął tuż obok, też chce tę kość; w biegu trzeba na nią wejść */ if (cel && (d0 < WZIAC || d0 < STANAL && Z.szedl && Z.bez > .45)) { cel.w += dt; if (cel.w > cel.pro && !m.pada && tryb === 'gra') wez(cel); } else for (const o of Z.l) o.w = o.pro = 0;
+  }
+  let podK = 0;
+  function dotykK(e) { // stuknięta kość odpowiada podskokiem, a mag idzie do niej tylko przy sterowaniu „dotknij, by iść”
+    const Z = S && S.zdob; if (!Z || tryb !== 'gra' || !trwa()) return; const x = e.clientX / wid.s - wid.w / 2 + kam.x, y = e.clientY / wid.s - wid.h / 2 - 26 + kam.y; let c = null, d = 1e9;
+    for (const o of Z.l) { if (o.zn !== undefined || !o.kon) continue; const Y = o.y - wys(o) * SA, q = abs(x - o.x); if (q < 48 && y > Y - 48 && y < o.G.y + 84 && q < d) { d = q; c = o; } } if (!c) return;
+    c.sk = .5; dzw('kostki'); if (sterTyp === 'idz' && !S.stoj) S.idz = { x: c.G.x, y: c.G.y, tr: sciezka(S.mag, c.G), t: 0, kiedy: performance.now(), stoi: 0 };
   }
   function wez(o) { // od razu do kubka i do zapisu, a lot do kubka to już tylko obrazek
-    const Z = S.zdob, p = Z.p; if (p.zdob !== 1) return; const k0 = S.kubek; S.kubek = { t: 0, juz: !!k0 && k0.t < STOI, /* kubek jeszcze stoi, więc nie wjeżdża drugi raz */ d: o.d, R: o.R, x: o.x, y: o.y - (o.H + wys(o)) * SA, s: o.s, l: PDR.kosci.kub.slice(-4) }; Kosci.wez(o.d, p); Z.wz++; const zos = Z.ile - Z.wz, zla = Z.l.find(q => q !== o && q.d.z && q.zn === undefined);
-    Z.l = Z.l.filter(q => q !== o); for (const q of Z.l) if (q.zn === undefined && (zos < 1 || zos === 1 && zla && q !== zla)) { q.zn = 0; kurz(q.G.x, q.G.y, 1.4); } /* złotej kości nie da się przegapić: gdy została jedna do wzięcia, zostaje właśnie ona */ dzw('kulka'); bujnij(S.mag, 7); krag({ x: o.G.x, y: o.G.y }, 'blysk', 90, { d: .4 }); if (Z.zl) { if (!Z.rzekl) mow(1); } else for (const n of S.napisy) if (n.f === S.szop && Z.rzekl) n.d = min(n.d, n.t + .15); if (zos > 0 && Z.l.some(q => q.zn === undefined)) return; Z.ile = Z.wz; p.zdob = 2; PDR.nr = Z.nr0; delete PDR.zd; dalej(p);
+    const Z = S.zdob, p = Z.p; if (p.zdob !== 1) return; const k0 = S.kubek; S.kubek = { t: 0, juz: !!k0 && k0.t < STOI, /* kubek jeszcze stoi, więc nie wjeżdża drugi raz */ d: o.d, R: o.R, x: o.x, y: o.y - (o.H + wys(o)) * SA, s: o.s, l: PDR.kosci.kub.slice(-4) }; Kosci.wez(o.d, p); Z.wz++; Z.szedl = 0; const zos = Z.ile - Z.wz, zla = Z.l.find(q => q !== o && q.d.z && q.zn === undefined);
+    Z.l = Z.l.filter(q => q !== o); for (const q of Z.l) if (q.zn === undefined && (zos < 1 || zos === 1 && zla && q !== zla)) { q.zn = 0; kurz(q.G.x, q.G.y, 1.4); } /* złotej kości nie da się przegapić: gdy została jedna do wzięcia, zostaje właśnie ona */ dzw('kulka'); bujnij(S.mag, 7); krag({ x: o.G.x, y: o.G.y }, 'blysk', 90, { d: .4 }); if (Z.zl) { if (!Z.rzekl) Z.rzekl = mow(1); } else for (const n of S.napisy) if (n.f === S.szop && Z.rzekl) n.d = min(n.d, n.t + .15); if (zos > 0 && Z.l.some(q => q.zn === undefined)) return; Z.ile = Z.wz; p.zdob = 2; if (!PDR.egz && (Z.rzekl || !Z.zl)) store.set(Z.zl ? 'fig_kosc2' : 'fig_kosc1', '1'); /* wziął wszystkie, więc już to umie */ PDR.nr = Z.nr0; delete PDR.zd; dalej(p);
   }
   // leżąca kość pokazywała na wierzchu jeden żywioł i gracz brał ją dla niego (autor: „niech lewitują i się obracają w każdej płaszczyźnie”), więc wisi i koziołkuje, aż pokaże każdą ściankę
   const obrot = o => { const t = o.po * o.po / (o.po + .5), z = o.G.x % 1 - .5; return Kostka.razy(Kostka.przewrot([1, 0], t * (1.15 + .2 * z)), Kostka.razy(Kostka.przewrot([0, 1], t * (.8 - .2 * z)), Kostka.razy(Kostka.Rz(t * .55), Kostka.Rf(o.d.g)))); };
-  const wys = o => wsp(o.po / .7) * (17 + 5 * sin(o.po * 2.1)) + 14 * o.un + 42 * o.nad + 2.5 * o.un * sin(S.t * 3.4) + (o.hop || 0); // gdy mag stoi przed kością, ona wznosi się nad jego kapelusz
+  const wys = o => wsp(o.po / .7) * (17 + 5 * sin(o.po * 2.1)) + 14 * o.un + 42 * o.nad + 2.5 * o.un * sin(S.t * 3.4) + (o.hop || 0) + (o.sk > .2 ? 34 * sin(PI * (.5 - o.sk) / .3) : o.sk > 0 ? 12 * sin(PI * o.sk / .2) : 0); // gdy mag stoi przed kością, ona wznosi się nad jego kapelusz
 
   /* ---------- rysowanie ---------- */
   function rys(lista) {

@@ -1,6 +1,6 @@
 import http.server, os, functools, re
 OUT=os.path.dirname(os.path.abspath(__file__)); REPO=os.environ.get('GRA') or os.path.abspath(os.path.join(OUT,'..','..','..'))
-PRE="<script>{const q=new URLSearchParams(location.search);let a=(+q.get('seed')||1)*2654435761>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}window.onerror=(m,u,l,c)=>fetch('/err.txt',{method:'POST',body:m+' '+u+' '+l+':'+c})</script>"
+PRE="<script>try{localStorage.fig_jezyk||='pl'}catch{}{const q=new URLSearchParams(location.search);let a=(+q.get('seed')||1)*2654435761>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}window.onerror=(m,u,l,c)=>fetch('/err.txt',{method:'POST',body:m+' '+u+' '+l+':'+c})</script>"
 class H(http.server.SimpleHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def s_(s,d,t):

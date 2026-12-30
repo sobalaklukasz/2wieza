@@ -18,7 +18,8 @@ Namalowane obrazy na zapas, z podglądem w każdym folderze: [`obrazy/README.md`
 
 ## Na wierzchu
 
-- `pub.sh`: publikacja nowej wersji gry: testy naraz, wysłanie, czekanie na stronę i porównanie plików. Puszczać w tle
+- `pub.sh`: publikacja nowej wersji gry (numer większy niż na stronie i niż każdy dawny; każdy kłopot kończy się słowem STOP i błędem): testy naraz, wysłanie, czekanie na stronę i porównanie plików. Puszczać w tle
+- `wersje.py NUMER`: adresy ze skrótem treści, tabela `../wersje.js` i numer wydania; robi to `pub.sh`
 - `zywo.py`: czy strona ma te same pliki co repo
 - `lat.py`: funkcje do bezpiecznego podmieniania fragmentów kodu
 
@@ -46,7 +47,16 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - `serwer.py` (port 8161) i `run.py`: gra uruchamiana w Chrome bez okna, z botem `bot.js` (różdżki i bossowie) albo `egz.js` (cały Egzamin). `python run.py zadania.json LIMIT_SEKUND ILE_NARAZ`, przykłady zadań robią `plan1.py` i `plan2.py`.
 - **`wszystko.mjs`**: wszystkie testy gry naraz, po 8, na kopii gry; sam wzór nazw puszcza część, np. `node wszystko.mjs . "kraina|duo"`
 - `nowa_gra.mjs`: nowy gracz od menu przez wstęp aż za pierwszy stół, z rysowaniem w prawdziwym czasie; puszczać przed każdą publikacją
+- `droga.mjs`: pierwsze kroki gracza: pomijanie wstępu, lekcja czaru i kości, zasady u kupców, kasowanie postępu, koniec Podróży
+- `wczytanie.mjs`: js albo css nie przyszedł, przyszedł stary albo stara jest strona: jedno samoczynne odświeżenie, potem guzik, nigdy pętla (strażnik w `index.html`)
+- `menu.mjs`: menu i opcje bez `?test`, koniec Podróży, skończona Podróż obok nowej i „Gram dalej”, karta schowana w czasie wczytywania
+- `zapisy.mjs`: zepsute i dawne zapisy, pełna pamięć telefonu oraz przerwa w różnych miejscach Podróży (`../../zapis.js`)
+- `drobne_egz.mjs`: drobne rzeczy z Egzaminu i od kupców, które już raz się zepsuły: chwyt szopa, za drogie rzeczy, ocena wybranej postaci, monety z ziemi w zapisie, wyzwanie po północy, świadectwo po odświeżeniu
+- `kupcy.mjs`, `comba.mjs`, `smierc.mjs`, `dotyk.mjs`, `ekrany.mjs`: siedem gier kupców palcem do końca, 20 comb z rysowaniem, śmierć i powrót, dwa palce i przeciąganie, okna po polsku i angielsku. Palce daje `palec.mjs`, `OBRAZY=1` zapisuje zdjęcia
+- `moce.mjs`: czy moce robią to, co obiecują (szybkość ataku, Kołczan, Kaczka, Trzecie oko i Korona przy combach, dolewka śmierci, Pożar lasu na bossie, Łza feniksa po odświeżeniu)
+- **`porownaj.mjs PRZED [PO] [wzór nazw]`**: zdjęcia 22 stałych stanów (`obrazy.mjs`) dwóch wersji i arkusz „przed | po” tych, które się różnią; tylko pokazuje. Obie wersje fotografować na tym samym komputerze
 - `logi_test.mjs`, `reguly.mjs`: zapisy z gry na udawanej bazie z prawdziwymi regułami (`../LOGI.md`)
+- `balans.mjs` (z `balans.js`): miernik trudności całej Przygody; cztery rodzaje graczy, którzy naprawdę giną, strata życia na każdym miejscu, porównanie dwóch pomiarów i próby liczb bez ruszania plików; dźwignie są w `TRUDNE` w `krainy.js`
 - `duo.mjs`, `dwa_boty.mjs` (z `dwa_boty.js`): dwie połączone gry naraz, do Egzaminu we dwóch, opis w `KOOPERACJA.md`
 - `an.py`, `kom.py`, `tab.py`, `poddps.py`: zestawienia wyników. `wyr.py` przelicza `WYR` i **zapisuje je w `reakcje.js`**.
 - `gry.js`, `kamp.js`, `kk.js`, `kociol.js`: boty do minigier i kampanii, wklejane w konsolę gry z `?test`

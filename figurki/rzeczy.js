@@ -49,7 +49,7 @@ function trafRzeczy(w) { // przy każdym bezpośrednim trafieniu
 }
 function kolceRz(w) { const v = rz('kolce'); if (!v || !w || !zywy(w) || odl(w, S.mag) > 130) return; traf(w, v * mocRz(), sign(w.x - S.mag.x) || 1); pchnij(w, atan2(w.y - S.mag.y, w.x - S.mag.x), 40); }
 function ratujeRz() { // raz po każdym starcie mag nie umiera
-  const v = rz('ratuje'), m = S.mag; const E = PDR.egz; if (!v || S.wskrz || E && E.wskrz === E.f + 1) return false; S.wskrz = 1; if (E) E.wskrz = E.f + 1; /* raz na biom, także po odświeżeniu strony */ m.hp = min(m.max, v > 7 ? m.max : v); m.nietyk = 3; S.kulki = []; krag(m, 'rea', 150, { a: '#ff9a3c', b: '#fff0b0', d: .7 }); iskierki(m, ['#ffb84a', '#ff7a2c', '#fff0b0'], 22); dzw('dar'); dzw('wybuch'); return true;
+  const v = rz('ratuje'), m = S.mag; const E = PDR.egz, D = E || PDR, kr = (E ? E.f : PDR.dal ? PDR.dal.n : PDR.kr) + 1; if (!v || S.wskrz || D.wskrz === kr) return false; S.wskrz = 1; D.wskrz = kr; /* raz na biom albo krainę, także po odświeżeniu strony; po porażce znowu działa (Dalej.smierc) */ m.hp = min(m.max, v > 7 ? m.max : v); m.nietyk = 3; S.kulki = []; krag(m, 'rea', 150, { a: '#ff9a3c', b: '#fff0b0', d: .7 }); iskierki(m, ['#ffb84a', '#ff7a2c', '#fff0b0'], 22); dzw('dar'); dzw('wybuch'); return true;
 }
 function rzPoWalce() {
   for (let i = rz('powal'); i > 0; i--) lecz(1); const k = rz('kocyk'); if (k && (PDR.kocN = (PDR.kocN || 0) + 1) % k === 0) lecz(1);

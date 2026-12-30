@@ -7,8 +7,8 @@
 const Logi = (() => {
   const BAZA = 'https://wizzzrd-307f0-default-rtdb.europe-west1.firebasedatabase.app/fig', NAJ = 400, NAJ_B = 600000, TEKST = 2900; // ile zapisów i ile znaków może czekać, żeby zostało miejsce na zapis gry
   const h = location.hostname, lt = /[?&]logtest=(\d+)/.exec(location.search), U = lt && /^(localhost|127\.0\.0\.1)$/.test(h) ? `http://127.0.0.1:${lt[1]}/fig` : /\.github\.io$/.test(h) && !navigator.webdriver && !/Headless/.test(navigator.userAgent) && !/[?&]nolog/.test(location.search) ? BAZA : '';
-  const WER = lt || /^\/2wieza\//.test(location.pathname) ? 't1' : 'v1', NR = (/v=(\d+)/.exec(document.currentScript && document.currentScript.src || '') || [0, '?'])[1]; // t1: strona testowa, v1: wydana
-  if (!U) { const n = () => {}; return { on: 0, kod: () => '', start: n, bieg: n, wstep: n, krok: n, klatka: n, cios: n, stol: n, kram: n, licz: n, koniec: n }; }
+  const WER = lt || /^\/2wieza\//.test(location.pathname) ? 't1' : 'v1', NR = WYDANIE; // t1: strona testowa, v1: wydana
+  if (!U) { const n = () => {}; return { on: 0, kod: () => '', start: n, bieg: n, wstep: n, krok: n, klatka: n, cios: n, stol: n, kram: n, licz: n, koniec: n, blad: n, zwolnij: n }; }
 
   /* ---------- pamięć i wysyłanie ---------- */
   const daj = k => { try { return localStorage.getItem('fig_log_' + k); } catch (e) { return null; } }, zap = (k, v) => { try { v === null ? localStorage.removeItem('fig_log_' + k) : localStorage.setItem('fig_log_' + k, v); return 1; } catch (e) { return 0; } }, czyt = k => { try { return JSON.parse(daj(k) || 'null'); } catch (e) { return null; } };
@@ -72,7 +72,7 @@ const Logi = (() => {
     if (wszedl) { L = {}; K = { od: performance.now(), o: { e: 'kram', ...gdzie(), nr: miejsce(), kto: st.id, oferta: J(st.pol.filter(Boolean)), mon0: S.ile, zet0: PDR.zet || 0, gry0: st.gry } }; return; }
     if (!K) return; const k = K; K = null; dodaj({ ...k.o, mon1: S.ile, zet1: PDR.zet || 0, gier: k.o.gry0 - st.gry, kupil: L.kup ? J(L.kup) : undefined, rzeczy: J(przedmioty), sek: Math.round((performance.now() - k.od) / 1000) });
   }
-  function bieg() { if (PDR.okno) return; B = performance.now(); Z = null; dodaj({ e: 'bieg', ...gdzie(), nr: PDR.nr, mon: PDR.ile, por: PDR.por || undefined, ...uklad(), polka: PDR.kosci ? polka(PDR.kosci.pol) : undefined, rzeczy: przedmioty.length ? J(przedmioty) : undefined }); }
+  function bieg() { if (PDR.okno) return; B = performance.now(); Z = null; dodaj({ e: 'bieg', ...gdzie(), nr: PDR.tu ? PDR.tu.nr : PDR.nr, mon: PDR.ile, por: PDR.por || undefined, ...uklad(), polka: PDR.kosci ? polka(PDR.kosci.pol) : undefined, rzeczy: przedmioty.length ? J(przedmioty) : undefined }); }
   function wstep() { dodaj({ e: 'wstep', sek: Math.round((performance.now() - B) / 1000) }); } // ile minęło od „Podróż” do podniesienia ognia
   function koniec() { if (PDR) dodaj({ e: 'koniec', ...gdzie(), nr: miejsce(), wynik: S.wygrana ? 'wygrana' : 'smierc', kto: S.wygrana ? undefined : S.zab, mon: S.ile, zar: S.zar || undefined, sek: Math.round((performance.now() - B) / 1000) }); }
 
@@ -80,18 +80,18 @@ const Logi = (() => {
   let E = {}, D = {}, ost = '', kiedy = performance.now(), bledy = 0, blad = ''; const widac = () => !document.hidden;
   function start() {
     const u = navigator.userAgent, a = czyt('a'), pad = daj('h'), od = +daj('od') || teraz(), ile = (+daj('ile') || 0) + 1, s = czytaj(); zap('ile', ile); if (a) { zap('a', null); Q.push(a); }
-    dodaj({ e: 'start', pierwszy: pierwszy ? true : undefined, ile, dni: Math.floor((teraz() - od) / 86400), ekran: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, tel: /iPhone|iPad|iPod/.test(u) || /Mac/.test(u) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(u) ? 'android' : 'pc', jezyk, ster: sterTyp, dzwiek: gra_dzw ? Math.round(glosnosc * 100) : 0, wczyt: r1(performance.now() / 1000), kr: s ? s.kr : undefined, nr: s ? s.nr : undefined, testy: pokazTesty() ? true : undefined, pad: pad || undefined }); // pad: poprzednim razem gra skończyła się bez pożegnania na tym ekranie
+    dodaj({ e: 'start', pierwszy: pierwszy ? true : undefined, ile, dni: Math.floor((teraz() - od) / 86400), ekran: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, tel: /iPhone|iPad|iPod/.test(u) || /Mac/.test(u) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(u) ? 'android' : 'pc', jezyk, ster: sterTyp, dzwiek: gra_dzw ? Math.round(glosnosc * 100) : 0, wczyt: r1(performance.now() / 1000), ...zSieci(), ukryta: bylaWTle || undefined, kr: s ? s.kr : undefined, nr: s ? s.nr : undefined, testy: pokazTesty() ? true : undefined, pad: pad || undefined }); // pad: poprzednim razem gra skończyła się bez pożegnania na tym ekranie
     ost = ekran(); setInterval(tyk, 1000); setInterval(wyslij, 5000);
   }
   function mierz() { const t = performance.now(); if (widac() && ost) E[ost] = (E[ost] || 0) + (t - kiedy) / 1000; kiedy = t; ost = ekran(); }
   let ty = 0; function tyk() { try { mierz(); if (A && (A.S !== S || !PDR)) koniecA('menu'); if (widac() && !(++ty % 4)) { zap('h', ost); if (A) zap('a', JSON.stringify(opisA())); } } catch (e) {} }
   const opisA = () => { const o = pola({ p: P, s: SES, n: 90000 + nr, at: teraz(), v: NR, ...zloz('urwana') }); return o; }; // walka w toku: gdy telefon zamknie stronę, zapis wyjdzie przy następnym uruchomieniu
-  function znika() { mierz(); const s = {}; let i = 0; for (const k in E) { const v = Math.round(E[k]); if (v) { s[k] = v; i += v; } } E = {}; if (A) zap('a', JSON.stringify(opisA())); zap('h', null); if (i > 1 || bledy) { Q.push(opis({ e: 'wizyta', sek: i, ekrany: J(s), dotyki: J(D), na: ost, bledy: bledy || undefined, blad: blad || undefined })); D = {}; bledy = 0; blad = ''; pilnuj(); } if (!zajete) for (const q of Q.slice(0, 10)) post(q, 1).then(r => { if (r.ok) wyjmij(q); }).catch(() => {}); }
+  function znika() { mierz(); const s = {}; let i = 0; for (const k in E) { const v = Math.round(E[k]); if (v) { s[k] = v; i += v; } } E = {}; if (A) zap('a', JSON.stringify(opisA())); zap('h', null); if (i > 1 || bledy) { Q.push(opis({ e: 'wizyta', sek: i, ...zSieci(), ekrany: J(s), dotyki: J(D), na: ost, bledy: bledy || undefined, blad: blad || undefined })); D = {}; bledy = 0; blad = ''; pilnuj(); } if (!zajete) for (const q of Q.slice(0, 10)) post(q, 1).then(r => { if (r.ok) wyjmij(q); }).catch(() => {}); }
   document.addEventListener('visibilitychange', () => { try { if (document.hidden) znika(); else kiedy = performance.now(); } catch (e) {} });
   document.addEventListener('pointerdown', () => { if (ost) D[ost] = (D[ost] || 0) + 1; }, true);
   const zly = (t, g = '') => { try { t = String(t).replace(/https?:\S*\//g, '').slice(0, 280); if (!bledy++) { blad = t; } if (bledy < 4) dodaj({ e: 'blad', tekst: t, gdzie: g, na: ekran() }); } catch (e) {} };
   addEventListener('error', e => { if (e.message) zly(e.message, (e.filename || '').split('/').pop().split('?')[0] + ':' + e.lineno); }); addEventListener('unhandledrejection', e => zly(e.reason && (e.reason.stack || e.reason.message) || e.reason));
 
   const cicho = f => (...a) => { try { return f(...a); } catch (e) { if (lt) console.error('LOGI', e); } }; // zapisy nigdy nie mogą zepsuć gry
-  return { on: 1, kod: () => WER === 't1' ? P : '', start: cicho(start), bieg: cicho(bieg), wstep: cicho(wstep), krok: cicho(krok), klatka: cicho(klatka), cios: cicho(cios), stol: cicho(stol), kram: cicho(kram), licz: cicho(licz), koniec: cicho(koniec), _: { get q() { return Q; }, znika, wyslij } };
+  return { on: 1, kod: () => WER === 't1' ? P : '', start: cicho(start), bieg: cicho(bieg), wstep: cicho(wstep), krok: cicho(krok), klatka: cicho(klatka), cios: cicho(cios), stol: cicho(stol), kram: cicho(kram), licz: cicho(licz), koniec: cicho(koniec), blad: cicho(zly), zwolnij: () => { Q.length = 0; } /* brakuje miejsca na zapis gry */, _: { get q() { return Q; }, znika, wyslij } };
 })();

@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="wydanie" content="gra.js?v=239">
 <title>WIZZZRD: muzyka</title>
 <meta name="theme-color" content="#0d0a1e">
 <style>
-@font-face{font-family:Texturina;font-weight:600 800;font-display:block;src:url(f/texturina-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+2020,U+20A0-20AB}
-@font-face{font-family:Texturina;font-weight:600 800;font-display:block;src:url(f/texturina-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212}
+@font-face{font-family:Texturina;font-weight:600 800;font-display:block;src:url(f/texturina-latin-ext.woff2?v=558f4409) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+2020,U+20A0-20AB}
+@font-face{font-family:Texturina;font-weight:600 800;font-display:block;src:url(f/texturina-latin.woff2?v=2f3eb76d) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:#0d0a1e;color:#e9dcc0;font:600 17px/1.3 Texturina,Georgia,serif;font-variant-numeric:lining-nums;-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0d0a1e url(g/ui_tlo.webp) center bottom/cover}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0d0a1e url(g/ui_tlo.webp?v=03540894) center bottom/cover}
 main{width:min(100%,460px);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 12px calc(150px + env(safe-area-inset-bottom))}
 h1{font-size:36px;line-height:1.1;font-weight:800;color:#ffd77c;text-align:center;text-shadow:0 3px 0 #2a1709,0 6px 14px #000}
 main>p{margin:8px auto 0;max-width:340px;text-align:center;text-wrap:balance}
 h2{margin:26px 0 8px;font-size:26px;font-weight:800;color:#ffd77c;text-align:center;text-shadow:0 2px 0 #2a1709,0 4px 10px #000}
 h2 small{display:block;margin-top:2px;font-size:16px;font-weight:600;color:#e9dcc0;text-shadow:none}
-article{position:relative;display:grid;grid-template-columns:76px 1fr 88px;align-items:center;gap:0 10px;min-height:138px;margin-bottom:8px;padding:18px 22px 21px 17px;background:url(g/ui_torba.webp) center/100% 100%;filter:drop-shadow(0 6px 5px #0009)}
+article{position:relative;display:grid;grid-template-columns:76px 1fr 88px;align-items:center;gap:0 10px;min-height:138px;margin-bottom:8px;padding:18px 22px 21px 17px;background:url(g/ui_torba.webp?v=36dfe34b) center/100% 100%;filter:drop-shadow(0 6px 5px #0009)}
 .fig{height:92px;display:flex;align-items:flex-end;justify-content:center}
 .fig img{max-width:82px;max-height:92px;filter:drop-shadow(0 4px 3px #0008)}
 .gra .fig img{animation:hop var(--b) ease-in-out infinite alternate}
@@ -30,13 +31,13 @@ button{font:inherit;border:0;padding:0;background:none;color:inherit;cursor:poin
 .graj{width:55px;height:55px;filter:brightness(.82);transition:transform .12s}
 .graj img{width:100%;display:block}
 .gra .graj{filter:brightness(1.15) drop-shadow(0 0 9px #ffcf6a)}
-.wez{width:88px;height:35px;font-size:15.5px;font-weight:800;background:url(g/plyta_drewno_m.webp) center/100% 100%;color:#f3e6ca;text-shadow:0 2px 3px #000}
-.wez[aria-pressed=true]{background-image:url(g/plyta_zloto_m.webp);color:#2a1709;text-shadow:0 1px 0 #ffe9ab88}
+.wez{width:88px;height:35px;font-size:15.5px;font-weight:800;background:url(g/plyta_drewno_m.webp?v=61084dd3) center/100% 100%;color:#f3e6ca;text-shadow:0 2px 3px #000}
+.wez[aria-pressed=true]{background-image:url(g/plyta_zloto_m.webp?v=987ccf55);color:#2a1709;text-shadow:0 1px 0 #ffe9ab88}
 button:active{transform:scale(.95)}
 button:focus-visible{outline:3px solid #ffd77c;outline-offset:2px;border-radius:8px}
 footer{position:fixed;inset:auto 0 0;padding:30px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;background:linear-gradient(#0d0a1e00,#0d0a1ef5 20%,#0d0a1e)}
 footer b{color:#ffd77c;font-weight:800}
-footer a{display:flex;align-items:center;justify-content:center;width:min(82vw,300px);height:56px;font-size:21px;font-weight:800;text-decoration:none;color:#2a1709;text-shadow:0 1px 0 #ffe9ab88;background:url(g/plyta_zloto_m.webp) center/100% 100%}
+footer a{display:flex;align-items:center;justify-content:center;width:min(82vw,300px);height:56px;font-size:21px;font-weight:800;text-decoration:none;color:#2a1709;text-shadow:0 1px 0 #ffe9ab88;background:url(g/plyta_zloto_m.webp?v=987ccf55) center/100% 100%}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.gra .fig img{animation:none}}
 </style>
@@ -50,17 +51,19 @@ footer a{display:flex;align-items:center;justify-content:center;width:min(82vw,3
 </main>
 <footer id="dol" hidden><span id="co"></span><a href="./?test">Zagraj z tą muzyką</a></footer>
 <audio id="a" preload="none" playsinline></audio>
-<script src="muz_lista.js?v=238"></script>
+<script src="wersje.js?v=1f6e7da7"></script>
+<script src="adres.js?v=3921a79c"></script>
+<script src="muz_lista.js?v=944be868"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), a = $('a'), K = { get: k => { try { return localStorage.getItem('fig_muz_' + k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem('fig_muz_' + k, v); } catch (e) {} } };
 const wyb = { sklep: [], areny: [] }; for (const k in wyb) wyb[k] = K.get(k).split(',').map(Number).filter(Boolean); let gra = 0;
 for (const u of UTWORY) {
   const e = document.createElement('article'); e.id = 'u' + u.n; e.style.setProperty('--b', 60 / u.bpm + 's');
-  e.innerHTML = `<div class="fig"><img src="g/${u.fig}.webp" alt=""></div><div><h3>${u.n}. ${u.nazwa}</h3><p>${u.opis}</p><div class="pasek"><i></i></div></div><div class="obok"><button class="graj" aria-label="Posłuchaj: ${u.nazwa}"><img src="g/ik_glos.webp" alt=""></button><button class="wez"></button></div>`;
+  e.innerHTML = `<div class="fig"><img src="${adr(`g/${u.fig}.webp`)}" alt=""></div><div><h3>${u.n}. ${u.nazwa}</h3><p>${u.opis}</p><div class="pasek"><i></i></div></div><div class="obok"><button class="graj" aria-label="Posłuchaj: ${u.nazwa}"><img src="${adr('g/ik_glos.webp')}" alt=""></button><button class="wez"></button></div>`;
   e.querySelector('.graj').onclick = () => sluchaj(u.n); e.querySelector('.wez').onclick = () => { const l = wyb[u.gdzie], i = l.indexOf(u.n); if (i >= 0) l.splice(i, 1); else { if (u.gdzie === 'sklep') l.length = 0; l.push(u.n); l.sort((x, y) => x - y); } K.set(u.gdzie, l.join()); rysuj(); }; $(u.gdzie).append(e);
 }
-function sluchaj(n) { if (gra === n) { a.pause(); gra = 0; } else { gra = n; a.src = `muz/${n}.m4a?v=238`; a.play().catch(() => { gra = 0; rysuj(); }); } rysuj(); }
+function sluchaj(n) { if (gra === n) { a.pause(); gra = 0; } else { gra = n; a.src = adr(`muz/${n}.m4a`); a.play().catch(() => { gra = 0; rysuj(); }); } rysuj(); }
 a.onended = () => { a.currentTime = 1; a.play(); }; // plik kończy się 0,75 s za końcem pętli, a pętla zaczyna się w 0,25 s
 a.ontimeupdate = () => { const u = UTWORY[gra - 1]; if (u) $('u' + gra).querySelector('.pasek i').style.width = Math.min(100, Math.max(0, a.currentTime - .25) % u.dl / u.dl * 100) + '%'; };
 a.onpause = () => { if (!a.ended && gra && a.currentTime > 0 && !a.seeking) { gra = 0; rysuj(); } };
