@@ -100,7 +100,7 @@ h1{font-size:28px}h2{font-size:38.5px}
 #start .tytul,#ladowanie .tytul{top:var(--lt)}
 .plyta{position:relative;width:min(74vw,290px);aspect-ratio:3.900;padding:0 0 2px;font-size:30.5px;font-weight:700;background:center/100% 100% no-repeat;filter:drop-shadow(0 7px 7px #000a);transition:transform .1s}
 .plyta.zloto{background-image:url(g/plyta_zloto.webp?v=3df28ba9);color:#2a1709;text-shadow:0 1px 0 #ffe9ab88}
-.plyta.drewno{width:min(62vw,240px);font-size:23.5px;background-image:url(g/plyta_drewno.webp?v=cdacd02e);text-shadow:0 2px 3px #000}#do_egz.zloto{font-size:26px}#start .plyta{white-space:nowrap}#start .plyta.drewno{font-size:min(22.5px,5.75vw)}@media(max-width:340px){#start #do_egz.zloto{font-size:23px}}
+.plyta.drewno{width:min(62vw,240px);font-size:23.5px;background-image:url(g/plyta_drewno.webp?v=cdacd02e);text-shadow:0 2px 3px #000}#start .plyta{white-space:nowrap}
 .plyta:active{transform:translateY(3px) scale(.985)}
 /* światła obrazu menu5: świeca na stole i różdżka w zębach maga */
 .blask.ogien{left:35.400%;top:38.200%;width:50%;aspect-ratio:1;background:radial-gradient(closest-side,#ff9a3a80,#ff8a2a33 45%,#ff8a2a00);animation-duration:1.100s}.blask.piorun{left:23%;top:36.700%;width:22%;aspect-ratio:1;background:radial-gradient(closest-side,#ffb03a80,#ff9a2a00);animation-duration:1.700s}
@@ -350,7 +350,7 @@ h1{font-size:28px}h2{font-size:38.5px}
 #wybierz.dar .towar{filter:drop-shadow(0 0 5px var(--rz)) drop-shadow(0 0 2px var(--rz)) drop-shadow(0 7px 6px #000a)}#wybierz.dar .towar[aria-checked=true]{filter:drop-shadow(0 0 3px #fff0b0) drop-shadow(0 0 15px #ffd36a) drop-shadow(0 7px 6px #000a)}
 
 #o_dol{gap:18px;align-items:center}#o_deska #o_testy,#o_deska #o_reset{min-height:44px;display:inline-flex;align-items:center}#o_deska #o_testy[hidden],#o_deska #o_reset[hidden]{display:none}
-@media (max-height:600px){#start{padding-bottom:calc(14px + env(safe-area-inset-bottom));gap:8px}}
+
 /* menu: przyciski i zębatka malowane jak scena pod nimi; w grze zostają dotychczasowe */
 .plyta.zloto.mal{background-image:url(g/plyta_zloto_m.webp?v=987ccf55)}.plyta.drewno.mal{background-image:url(g/plyta_drewno_m.webp?v=61084dd3)}
 #opcje_ik .w_menu,body:has(#start:not([hidden])) #opcje_ik .w_grze{display:none}body:has(#start:not([hidden])) #opcje_ik .w_menu{display:block}
@@ -535,6 +535,12 @@ h1{font-size:28px}h2{font-size:38.5px}
 #nowe_kr img{position:absolute;left:calc(8*var(--u));bottom:9%;width:calc(80*var(--u));height:96%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 calc(4*var(--u)) calc(3*var(--u)) #000a);pointer-events:none}#nowe_kr b{display:block;font:800 calc(22*var(--u))/1.05 var(--tyt);color:#5a1f0c}#nowe_kr small{display:block;font-size:calc(16.5*var(--u));font-weight:600;line-height:1.05;text-wrap:balance}
 #nowe_kr .nk_d{align-self:stretch;display:flex;justify-content:space-between;padding:0 calc(14*var(--u))}#nowe_kr .nk_d .plyta{width:calc(166*var(--u));min-width:0;height:calc(52*var(--u));min-height:0;padding:0 calc(8*var(--u)) calc(3*var(--u));font-size:calc(21*var(--u));white-space:nowrap}
 /* wyzwanie dnia w menu: stoi z lewej strony ostatniego guzika i nie zabiera miejsca */
-#dzien_m{position:relative;z-index:1;height:0;width:min(96vw,384px);margin-top:-12px}#dzien{position:absolute;left:-6px;bottom:-8px;width:70px;padding:0;transition:transform .1s;filter:drop-shadow(0 4px 4px #000a)}#dzien:active{transform:scale(.94)}#dzien .glowa{width:62px;margin:0 auto}#dzien span{display:block;font-size:14px;font-weight:700;line-height:1;color:#ffe9b8;text-shadow:0 1px 2px #000,0 0 5px #000,0 0 5px #000}#dzien u{display:none;position:absolute;right:-4px;top:32px;width:30px;height:30px;background:url(g/pieczec.webp?v=231faa9d) center/contain no-repeat;transform:rotate(12deg)}#dzien.zdane u{display:block}
-@media (max-width:400px){#dzien{left:-1px}#dzien span{font-size:13px}#start:has(#dzien_m:not([hidden]))>.plyta.drewno{width:56vw;font-size:min(21.5px,5.6vw)}}
-@media (max-height:600px){#dzien_m{margin-top:-8px}}@media (prefers-reduced-motion:reduce){#bokiem img{animation:none}}
+/* menu, makieta C1: duża złota tabliczka, pod nią małe drewniane; wszystko pod obrazkiem, żeby go nie zasłaniać */
+#start{--m:min(1.4px,.2564vw,.143dvh);flex-flow:row wrap;justify-content:center;align-content:flex-end;gap:calc(8*var(--m)) calc(10*var(--m));padding:0 0 calc(clamp(12px,7.500dvh,80px) + env(safe-area-inset-bottom))}#start:has(.plyta.drewno:not([hidden])){padding-bottom:calc(clamp(10px,2.800dvh,40px) + env(safe-area-inset-bottom))}
+#start::after{height:max(200px,26dvh);background:linear-gradient(#0b081800,#0b0818 55%)}
+#start .plyta{aspect-ratio:auto;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1}#start .plyta::before{content:"";position:absolute;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px #000a)}#start .plyta[hidden]{display:none}
+#start .plyta.zloto{width:calc(300*var(--m));height:calc(74*var(--m));margin:0 calc(50% - 150*var(--m));padding:0 calc(12*var(--m)) calc(3*var(--m)) calc(78*var(--m));font-size:calc(31*var(--m))}#start .plyta.zloto::before{left:calc(4*var(--m));top:calc(-3*var(--m));width:calc(74*var(--m));height:calc(74*var(--m))}#start .plyta.zloto.dlugi{font-size:calc(22.5*var(--m))}
+#start .plyta.drewno{width:calc(166*var(--m));height:calc(50*var(--m));padding:0 calc(10*var(--m)) calc(2*var(--m)) calc(50*var(--m));font-size:calc(19*var(--m))}#start .plyta.drewno::before{left:calc(4*var(--m));top:calc(2*var(--m));width:calc(44*var(--m));height:calc(44*var(--m))}#start .plyta.drewno.dlugi{white-space:normal;font-size:calc(16.5*var(--m))}
+#podroz::before{background-image:url(g/ognisko.webp?v=ee4fad7b)!important}#egzamin::before,#do_egz::before{background-image:url(g/pieczec.webp?v=231faa9d)!important}#dzien::before{background-image:url(g/eg_klepsydra.webp?v=d1b08578)!important}
+#dzien_m:not([hidden]){display:contents}#dzien{z-index:1}#dzien u{display:none;position:absolute;right:calc(-5*var(--m));top:calc(-8*var(--m));width:calc(28*var(--m));height:calc(28*var(--m));background:url(g/pieczec.webp?v=231faa9d) center/contain no-repeat;transform:rotate(12deg)}#dzien.zdane u{display:block}#miejsca{flex:none}
+@media (prefers-reduced-motion:reduce){#bokiem img{animation:none}}
