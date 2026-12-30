@@ -54,6 +54,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - `nowi.mjs`: magowie odblokowywani po jednym: zamknięci w wyborze, okno „Nowy mag!”, szybkie drugie stuknięcie, przeplatane egzaminy liczone raz, kasowanie postępu
 - `zapisy.mjs`: zepsute i dawne zapisy, pełna pamięć telefonu oraz przerwa w różnych miejscach Podróży (`../../zapis.js`)
 - `drobne_egz.mjs`: drobne rzeczy z Egzaminu i od kupców, które już raz się zepsuły: chwyt szopa, za drogie rzeczy, ocena wybranej postaci, monety z ziemi w zapisie, wyzwanie po północy, świadectwo po odświeżeniu
+- `start_egz.mjs`: początek Egzaminu: jedna pełna różdżka i trzy różne kości, karta postaci mówi prawdę, odświeżenie w każdym miejscu przed pierwszą areną niczego nie zmienia, „Ułóż” z księgi rusza samo combo, Bulgot, klątwa trzeciej różdżki, poprawka, dawny zapis i wyzwanie dnia po staremu
 - `kupcy.mjs`, `comba.mjs`, `smierc.mjs`, `dotyk.mjs`, `ekrany.mjs`: siedem gier kupców palcem do końca, 20 comb z rysowaniem, śmierć i powrót, dwa palce i przeciąganie, okna po polsku i angielsku. Palce daje `palec.mjs`, `OBRAZY=1` zapisuje zdjęcia
 - `moce.mjs`: czy moce robią to, co obiecują (szybkość ataku, Kołczan, Kaczka, Trzecie oko i Korona przy combach, dolewka śmierci, Pożar lasu na bossie, Łza feniksa po odświeżeniu)
 - **`porownaj.mjs PRZED [PO] [wzór nazw]`**: zdjęcia 22 stałych stanów (`obrazy.mjs`) dwóch wersji i arkusz „przed | po” tych, które się różnią; tylko pokazuje. Obie wersje fotografować na tym samym komputerze

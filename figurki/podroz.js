@@ -39,12 +39,13 @@ const latwiej = () => PDR && !PDR.egz ? max(.5, 1 - .12 * floor(PDR.por / 2)) : 
 
 /* ---------- ustawienie rzeczy na planszy ---------- */
 function przygotuj() {
-  Kosci.uzbroj(); Kosci.cofnij(kluczM(S.mapa[0])); // kości z aren, które gra się jeszcze raz, wracają na ziemię; tędy wchodzi się i z menu, i po porażce
+  const przed = PDR.egz && PDR.egz.r1 && S.mapa[0].ognisko && !zgaszone(S.mapa[0]) && (PDR.kosci.kub.length || Kosci.wszystkie().length); // w Egzaminie różdżki zapełnia tylko gracz: stół jest przed nim i nie wypuści go z samymi pustymi
+  if (!przed) Kosci.uzbroj(); Kosci.cofnij(kluczM(S.mapa[0])); // kości z aren, które gra się jeszcze raz, wracają na ziemię; tędy wchodzi się i z menu, i po porażce
   for (const p of S.mapa) {
     if (p.wieza) postawWieze(p); rozstaw(p); if (p.ognisko) postawKowadlo(p);
     if (p.skr) { const o = PDR.skrz.includes(kluczM(p)); S.rzeczy.push(fig(o ? 'skrzynia_o' : 'skrzynia', p.skr.x, p.skr.y + 6, { p, t: -.9 })); S.glazy.push({ x: p.skr.x, y: p.skr.y + 6, r: 30 }); if (o) p.bSk.zamk = p.bSk.f = 0; }
   }
-  if ((PDR.nr || PDR.kr) && pustaR()) wypelnijR(+pustaR()[1]); // zapis z czasów, gdy nowa różdżka czekała pusta
+  if (!przed && (PDR.nr || PDR.kr) && pustaR()) wypelnijR(+pustaR()[1]); // zapis z czasów, gdy nowa różdżka czekała pusta
 }
 function postawKowadlo(p) { if (PDR.kosci) return; // kowadło do ulepszeń stoi tuż przy ogniu, z dala od drogi, runy i gości
   const ox = p.sr.x, oy = p.sr.y - 20, naj = [[84, 6], [-84, 6], [80, -20], [-80, -20], [76, 28], [-76, 28]].map(([a, b], i) => { const x = ox + a, y = oy + b, d = q => hypot(q.x - x, (q.y - y) * 1.3), na = [[0, 0], [24, 0], [-24, 0], [0, 12]].every(q => p.zbior.has(poleNa(x + q[0], y + q[1]))); return { x, y, w: (na ? 0 : -999) + min(110, d(p.we)) + min(110, d(p.wy)) + S.rzeczy.filter(o => o.gosc && o.p === p).reduce((s, o) => s + min(0, d(o) - 112) * 3, 0) - i }; }).sort((a, b) => b.w - a.w)[0];
