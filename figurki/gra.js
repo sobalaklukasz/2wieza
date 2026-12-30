@@ -487,7 +487,7 @@ function traf(w, ile, kier = 1) {
   if (w.hp <= 0) zabij(w, kier);
 }
 function zabij(w, kier) {
-  Duo.zgon(w, kier); w.pada = .001; w.pk = kier; w.skacze = null; w.cel = null; w.ukr = 0; w.banka = 0; w.wyn = w.niewid = 1; zamien(w); if (PDR) poSmierci(w, kier); if (S.nk) Nk.zabity(w, kier); if (w.k === 'golem' && !Duo.gosc) for (const q of [-1, 1]) { wrog('golemik', w.x, w.y, .75, 1); const g = S.wrogowie[S.wrogowie.length - 1]; g.zGruzu = q; }
+  if (PDR && w.m.boss) Nowi.padl(); Duo.zgon(w, kier); w.pada = .001; w.pk = kier; w.skacze = null; w.cel = null; w.ukr = 0; w.banka = 0; w.wyn = w.niewid = 1; zamien(w); if (PDR) poSmierci(w, kier); if (S.nk) Nk.zabity(w, kier); if (w.k === 'golem' && !Duo.gosc) for (const q of [-1, 1]) { wrog('golemik', w.x, w.y, .75, 1); const g = S.wrogowie[S.wrogowie.length - 1]; g.zGruzu = q; }
 }
 function zamroz(w, t) { w.lod = max(w.lod, w.m.boss ? t * .35 : t); w.zimno = 0; if (w.skacze && !w.skacze.duzy) { w.skacze = null; w.z = 0; } }
 const CZUB = [[23.4, 43], [-56.8, 53.4], [60.1, 51.4]]; // gdzie względem podstawki jest kryształ każdej z trzech różdżek
@@ -708,7 +708,7 @@ function krok(dt) {
     else if (p.czasA) Kom.krokA(dt, p);
     else if (!S.wrogowie.some(w => !w.pada && !w.kukla)) { p.przerwa -= dt; if (p.przerwa <= (p.fala < p.fale.length ? ZNAK : 0) /* ślady widać już w przerwie */ && !Duo.leza()) { if (p.fala < p.fale.length) { fala(p); p.przerwa = .7; } else dalej(p); } }
   }
-  if (PDR && PDR.egz) Egz.krok(dt, p); if (S.koniec) { S.koniec += dt; if (!S.koniec) S.koniec = .001; if (S.koniec > 1.5 && tryb === 'gra') pokazKoniec(); }
+  if (PDR && PDR.egz) Egz.krok(dt, p); if (S.koniec) { S.koniec += dt; if (!S.koniec) S.koniec = .001; Nowi.monety(); /* także te z ostatniej chwili: koniec wyzwania i poprawki nie zapisuje gry */ if (S.koniec > 1.5 && tryb === 'gra') pokazKoniec(); }
 
   Duo.przedW(); for (const w of S.wrogowie) {
     if (Duo.gosc && !w.kukla) Duo.ruszW(w, dt); else ruszWroga(w, dt);
@@ -754,6 +754,7 @@ function krok(dt) {
 }
 function przyOgniu() { if (PDR) przyOgniuPdr(); else otworzOgien(); }
 function dalej(p) {
+  Nowi.wygrana(p); // zadania magów (nowi.js)
   if (PDR && p.boss && !PDR.kr && !PDR.egz && PDR.roz < 2) { if (!p.dar) { p.dar = 'r1'; polozRozdzke(p); PDR.zd = kluczM(p); zapisz(); /* boss już nie wróci, także po odświeżeniu strony */ } return; } // po królowej na polanę spada druga różdżka; droga otwiera się po jej podniesieniu
   Duo.koniecW(p); if (PDR && Zdobycz.czeka(p)) return; // najpierw mag bierze jedną kość (zdobycz.js)
   p.stan = 'gotowe';
@@ -1177,7 +1178,7 @@ function kasa() { // ile monet ma mag; sakiewka podskakuje, gdy coś do niej wpa
 
 /* ---------- pętla ---------- */
 let bylo = 0;
-function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) / 1000 || 0); Logi.klatka(t - bylo); bylo = t; Duo.tik(dt); if (pauza || Duo.milczy || wczytuje || !dociagniete || !$('start').hidden || !$('egz').hidden) return; // menu główne i ekrany Egzaminu to osobne obrazy, gra pod nimi odpoczywa (inaczej słychać spod nich walkę)
+function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) / 1000 || 0); Logi.klatka(t - bylo); bylo = t; Duo.tik(dt); Nowi.tik(dt); if (pauza || Duo.milczy || wczytuje || !dociagniete || !$('start').hidden || !$('egz').hidden) return; // menu główne i ekrany Egzaminu to osobne obrazy, gra pod nimi odpoczywa (inaczej słychać spod nich walkę)
   kasa(); zycieBossa(); Kom.zegar(); guziki(); rysGalke(); document.body.classList.toggle('wstep', !!(S.wst && S.wst.op)); document.body.classList.toggle('w_drodze', !!PDR && (tryb === 'gra' || Przej.wchodzi)); if (tryb === 'kram' || tryb === 'sklep' || tryb === 'oferta' || tryb === 'ognisko' || tryb === 'tablica' || tryb === 'stolik' || tryb === 'rozdzka' || tryb === 'pauza' && !Duo.biegnie()) { if (tryb === 'sklep' || tryb === 'pauza' || tryb === 'rozdzka') rysuj(); else if (Przej.plansza) { S.t += dt; if (S.ogn) S.ogn.t += dt; for (const o of S.rzeczy) if (o.tr !== undefined) o.tr += dt; rysuj(); } /* pozostałe ekrany zasłaniają planszę w całości, tylko przy otwieraniu widać ją jeszcze chwilę */ if (PDR) zycie(); return; } while (dt > 0) { krok(min(dt, .017)); dt -= .017; } rysuj(); if (tryb !== 'wybor') zycie(); }
 const poLadowaniu = ladowanie();
 const czcionki = document.fonts && document.fonts.load ? Promise.race([Promise.all(['600', '700', '800'].map(w => document.fonts.load(w + ' 18px Texturina', 'Podróż ąęłż'))).catch(() => {}), new Promise(r => setTimeout(r, 4000))]) : 0; // bez czcionki gra też ruszy

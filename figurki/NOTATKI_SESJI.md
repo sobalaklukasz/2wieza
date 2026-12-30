@@ -78,8 +78,34 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - Połączenie dotyczy też tego, co już leży w gnieździe: mocniejszy żywioł zawsze wraca do gniazda, więc łączenie nie zostawia dziury. Ruch palca krótszy niż 26 punktów to stuknięcie, a nie łączenie.
 - Rzuty w Podróży idą z ziarna biegu (`PDR.kosci.z`), tak jak w Egzaminie, więc odświeżenie strony nie daje nowego rzutu.
 - **Przygoda ma koniec (autor, 2026-12-30, v241):** po Kolosie nie ma kości, monet ani „Gram dalej”, na ekranie końca zostaje „Do menu” (i „Egzamin otwarty!”). W menu Przygoda ma jeden guzik: „Przygoda” albo „Wróć do przygody”, a Egzamin przy zaczętym ma dwa: „Wróć do egzaminu” i „Egzamin” (autor: gracz może chcieć przerwać i zacząć nowy; gra pyta „Na pewno?”); „Wyzwanie dnia” zostaje. W tekstach dla gracza tryb nazywa się Przygoda, w kodzie i notatkach nadal Podróż.
-- **Magowie odblokowywani po jednym (autor, 2026-12-30, v241, `nowi.js`):** na start jest Kichot, pięciu następnych (w kolejności z `POSTACIE`) daje pięciu bossów Przygody, a ośmiu ostatnich zdane egzaminy: co trzeci zdany egzamin nowy mag, licząc wszystkie razem. Zamknięty to ciemna figurka z kłódką i jedno zdanie, co zrobić. Po odblokowaniu okno „Nowy mag!”. Przełącznik „Testy” otwiera wszystkich. Kto grał w Egzamin wcześniej, ma wszystkich, ale kto miał odsłonięte „Testy”, zaczyna z szóstką. Wyzwanie dnia można zagrać zamkniętym magiem. „Skasuj postęp Przygody” zabiera magów z Przygody. Zapis `fig_magowie`.
-- Po zamknięciu okna „Nowy mag!” dotyk jest głuchy przez 400 ms (`glucho` w `nowi.js`), bo drugie stuknięcie zaczynało egzamin pod spodem. `r` w zapisie `fig_magowie` pamięta 20 ostatnich egzaminów, bo między dwoma podejściami do swojego można zagrać ze znajomym (v242).
+- **Magowie za zadania (autor, 2026-12-30, v247, `nowi.js`):** „Niech do odblokowania postaci wymagane jest przejście innymi postaciami, albo zrobienie konkretnych combo itp”. Każdy oprócz Kichota ma jedno zadanie, liczone od pierwszej gry, więc magowie przychodzą w dowolnej kolejności:
+
+  | mag | zadanie (tak widzi je gracz) |
+  |---|---|
+  | Kichot | od początku |
+  | Drzemisława | Pokonaj bossa lasu w Przygodzie |
+  | Blefomir | Zdaj egzamin Kichotem |
+  | Mogiłka | Zrób combo Trujący tuman |
+  | Pechosław | Pokonaj bossa, mając 1 życie |
+  | Zmarzlina | Pokonaj bossa Lodowej jaskini w Przygodzie |
+  | Głazimir | Zdaj egzamin Drzemisławą |
+  | Lunetta | Zdaj egzamin Zmarzliną |
+  | Bulgot | Zrób 8 różnych comb (widać 3/8) |
+  | Dukata | Uzbieraj 300 monet naraz (widać najlepszy wynik) |
+  | Żarosław | Zrób combo Pożar lasu |
+  | Sztormir | Zrób combo Oko cyklonu |
+  | Neonidas | Zdaj egzamin 5 magami (widać 2/5) |
+  | Rąbisław | Zrób combo Wściekłe pieńki |
+
+  - Wszystkie comba z zadań ułoży sam Kichot (umie ich dziesięć), więc nikt nie utknie; `robocze/boty/nowi.mjs` sprawdza to z prawdziwych danych gry. Po zmianie żywiołów Kichota (`BRAK`) albo comb trzeba puścić ten test.
+  - „Zrobić combo” znaczy: różdżka z tym combem była w rękach maga w walce, którą wygrał. Losowe combo Bulgota i areny z klątwą bez comb się nie liczą. „Mając 1 życie”: boss pada, gdy mag ma jedno życie; przy kilku bossach decyduje ostatni.
+  - Drzemisława i Zmarzlina mają w zdaniu „w Przygodzie”, bo te same krainy i bossowie wypadają też w Egzaminie, a tam się nie liczą. Zwykły gracz ich zamkniętych nie zobaczy, bo Egzamin otwiera się dopiero po całej Przygodzie; widać je po „Skasuj postęp Przygody”.
+  - Liczą się Przygoda, Egzamin i wyzwanie dnia (z wyzwania comba, ostatnie życie i monety, ale nie zdany egzamin), także we dwóch, każdemu za jego maga. Miejsca z „Testów” i „Nowe krainy” nie liczą się wcale.
+  - 300 monet: bot, który nie wydaje, ma tyle pod koniec jaskini (cała Przygoda daje ok. 690), a w Egzaminie pod koniec pierwszego albo w drugim. Kto wydaje wszystko u kupców Przygody, tam ich nie uzbiera (policzone z cen, nie zmierzone). Liczą się też monety z ostatniej chwili, po ostatnim bossie i przy śmierci: od ostatniego ciosu do ekranu końca pilnuje ich `krok` w `gra.js`, bo wyzwanie dnia i poprawka kończą się bez zapisu gry.
+  - Okno „Nowy mag!” czeka na spokojną chwilę (`spokojnie` w `nowi.js`): menu, ekrany końca, a w grze droga między miejscami, po stole i po wzięciu nagrody; gra wtedy stoi. Nigdy w walce, nigdy nad innym oknem, nigdy we dwóch.
+  - Zapis `fig_magowie2`. Stary `fig_magowie` zostaje nietknięty i jest czytany raz: kto miał maga, ten go ma (`d`), a znane comba z księgi i zdane egzaminy z rankingu liczą się od razu. „Skasuj postęp Przygody” zabiera tylko Drzemisławę i Zmarzlinę.
+- **Zastąpione przez zadania z v247 (poprzednia zasada).** Magowie odblokowywani po jednym (autor, 2026-12-30, v241-v246): na start był Kichot, pięciu następnych (w kolejności z `POSTACIE`) daje pięciu bossów Przygody, a ośmiu ostatnich zdane egzaminy: co trzeci zdany egzamin nowy mag, licząc wszystkie razem. Zamknięty to ciemna figurka z kłódką i jedno zdanie, co zrobić. Po odblokowaniu okno „Nowy mag!”. Przełącznik „Testy” otwiera wszystkich. Kto grał w Egzamin wcześniej, ma wszystkich, ale kto miał odsłonięte „Testy”, zaczyna z szóstką. Wyzwanie dnia można zagrać zamkniętym magiem. „Skasuj postęp Przygody” zabiera magów z Przygody. Zapis `fig_magowie`.
+- Po zamknięciu okna „Nowy mag!” dotyk jest głuchy przez 400 ms (`glucho` w `nowi.js`), bo drugie stuknięcie zaczynało egzamin pod spodem. (W starym zapisie `fig_magowie` pole `r` pamiętało ostatnie egzaminy; od v245 niepotrzebne.)
 - Opis Kichota to tylko „Żadnych sztuczek”; zdanie o kichaniu autor kazał usunąć (2026-12-30).
 - **Granie bez końca (od v241 wyłączone, kod `dalej.js` zostaje):** po ostatnim bossie Podróży główny guzik to był „Gram dalej” (`dalej.js`, `PDR.dal`). Krainy idą w kółko od szóstej, każda ma 7 miejsc: stół, trzy areny, kupiec, stół, boss; co trzecia (8, 11, 14…) ma dwóch bossów. Śmierć kończy bieg, zostaje rekord, a skończona Podróż leży dalej w zapisie. **Egzamin** po dziesiątym daje świadectwo z „Gram dalej”: ocena 6+ jest już w rankingu, a bieg trwa (`egz.bk`), i poprawia swój wpis zamiast dodawać drugi.
 - Rzeczy na stół: od v221 są trzy, zobacz rozdział 1b.
@@ -328,7 +354,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `kosci.js` | zasady kości i półki bez rysowania: `BRAK`, `zywiolyP`, kości do wyboru, złota kość, układ najmocniejszy tylko do testów (`najmocniej`), układanie comba (`uloz`), przeróbka starych zapisów (`stary`) |
 | `kostka.js` | rysowanie kości z żywiołami, ich toczenie i otwieranie oraz żywioł w oprawie według siły (`zywiol`) |
 | `zdobycz.js` | kości leżące na arenie po walce i złota kość od bossa |
-| `nowi.js` | magowie odblokowywani po jednym i okno „Nowy mag!” |
+| `nowi.js` | zadania, za które przychodzą magowie (`ZADANIA`), i okno „Nowy mag!” |
 | `nowekr.js` | tryb testowy „Nowe krainy” (`Nk`): lista krain, wczytywanie krainy dopiero przy wejściu, podłoga i ziemia z jej obrazków, haki mechaniki i pomoce dla plików krain. Zapisy tego trybu idą do cienia (`store.cien`), logi milczą |
 | `nk_<id>.js`, `g/<id>/` | jedna nowa kraina: potwory, fale, mechanika i napisy w jednym pliku, obrazki w jednym folderze. Opis: `robocze/NOWE_KRAINY.md`, malowanie: `robocze/grafiki/NOWE_KRAINY_MALOWANIE.md` |
 | `dalej.js` | granie bez końca po ostatnim bossie Podróży (wyłączone od v241) |
