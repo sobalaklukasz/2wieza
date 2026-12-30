@@ -11,6 +11,7 @@ const Woda = (() => {
   const jest = () => zestaw === 1 && !!I.ar_zalew, pliki = nr => nr === 1 ? PLIKI_W : [], tu = k => jest() && k.mur && !Areny.bezTrawy(k); // tu: w tym polu jest woda, a nie kafel (w sali komisji i na stole dookoła zostaje ich własna podłoga)
   const los1 = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
   const gl_ = (a, b, x) => { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }, plotno = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const kolo = (r, kol) => { const c = plotno(2 * r, 2 * r), k = c.getContext('2d'), q = k.createRadialGradient(r, r, 0, r, r, r); kol.forEach(([a, b]) => q.addColorStop(a, b)); k.fillStyle = q; k.fillRect(0, 0, 2 * r, 2 * r); return c; };
   let szum = null, DR = null, TB = null; // tablice losowe, robione raz przy ładowaniu krainy
   function sz(x, y) { // gładki szum 0–1, powtarza się dopiero co 256 oczek
     const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v), i = a & 255, j = (b & 255) << 8, i2 = a + 1 & 255, j2 = (b + 1 & 255) << 8;
@@ -18,11 +19,14 @@ const Woda = (() => {
   }
   const ch = (x, y) => .55 * sz(x * .8 + y * .6, y * .8 - x * .6) + .3 * sz(x * 1.1 - y * 1.6 + 31, x * 1.6 + y * 1.1) + .15 * sz(x * 3.9 + 7, y * 3.7 + x); // chmurki bez kwadratów
   const szer = (x, y, d1, d2) => min(54, 5 + 32 * gl_(.34, .68, .75 * sz(x / 64 + 3, y / 52 + 9) + .25 * sz(x / 29 + 60, y / 24)) + 16 * gl_(.24, .76, sz(x / 36 + 17, y / 31 + 3)) + 8 * sz(x / 17 + 9, y / 14) + 30 * gl_(40, 6, d2 - d1) * gl_(80, 60, d2)); // jak szerokie jest błoto: raz tuż za kaflem, raz szerokim językiem; w kątach między dwoma kaflami (d1, d2: odległość od najbliższego i od drugiego) szersze, żeby zatoki nie były prostokątne
-  function tablice() {
-    if (szum) return; szum = new Float32Array(65536); for (let i = 0; i < 65536; i++) szum[i] = los1(i & 255, i >> 8, 77);
+  function losowe() {
+    szum = new Float32Array(65536); for (let i = 0; i < 65536; i++) szum[i] = los1(i & 255, i >> 8, 77);
     DR = new Uint8Array(65536 * 6); [[32, 40], [50, 56], [19, 24], [28, 38], [16, 34]].forEach(([nx, ny], n) => { // drobny szum, który powtarza się dokładnie co 256 punktów
       for (let j = 0; j < 256; j++) { const y = j * ny / 256, b = y | 0, v = y - b, q = v * v * (3 - 2 * v), b2 = (b + 1) % ny; for (let i = 0; i < 256; i++) { const x = i * nx / 256, a = x | 0, u = x - a, p = u * u * (3 - 2 * u), a2 = (a + 1) % nx; DR[(j << 8 | i) * 6 + n] = 255 * ((los1(a, b, n) * (1 - p) + los1(a2, b, n) * p) * (1 - q) + (los1(a, b2, n) * (1 - p) + los1(a2, b2, n) * p) * q); } } });
     for (let i = 0; i < 65536; i++) DR[i * 6 + 5] = 255 * los1(i & 255, i >> 8, 3);
+  }
+  function tablice() { // szum potrzebny jest też w jaskini, ziarno błota tylko na bagnie
+    if (!szum) losowe(); if (TB || !I.ar_bloto) return;
     const c = plotno(366, 307), k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(I.ar_bloto, 0, 0, 366, 307); const d = k.getImageData(0, 0, 366, 307).data; TB = new Float32Array(366 * 307); let s = 0; for (let i = 0; i < TB.length; i++) s += TB[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; s /= TB.length; for (let i = 0; i < TB.length; i++) TB[i] /= s; // ziarno błota z obrazka
   }
 
@@ -62,40 +66,53 @@ const Woda = (() => {
           if (A > .004) { const o = (j * BP + i) * 4; P[o] = R / A; P[o + 1] = G / A; P[o + 2] = Q / A; P[o + 3] = A * 255; } } } }
     if (a1 < 0) return null; const c = plotno((a1 - a0 + 1) * C, (b1 - b0 + 1) * C); c.getContext('2d').putImageData(obr, -a0 * C, -b0 * C); c.x = a0 * C; c.y = b0 * C; return c; // tylko ta część, w której coś jest
   }
+  const ostatnia = () => { let s = -1; S.mapa.forEach((p, i) => { if (p.stan !== 'czeka') s = i; }); return s; };
   const znakK = (q, s) => { let m = -1; for (const e of q.l) if (e.nr <= s && e.nr > m) m = e.nr; return m; }; // od której areny zależy ten kawałek, gdy leżą już areny do s włącznie
+  const S16 = 16; // ile jednostek ma punkt obrazka głębi
+  const naPunkt = (i, sx, sy, a, b, x, y, w, h) => { const m = g.getTransform(), x0 = round(m.a * x + m.e), y0 = round(m.d * y + m.f), x1 = round(m.a * (x + w) + m.e), y1 = round(m.d * (y + h) + m.f); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(i, sx, sy, a, b, x0, y0, x1 - x0, y1 - y0); g.restore(); }; // kawałki stykają się co do punktu ekranu, bez szpar
+  /* ---------- silnik wspólny dla wody i dla lodowej jaskini (lod.js) ----------
+     jest: czy ta kraina jest na ekranie; kawalek: maluje jeden kawałek brzegu; DAL: kolor, którym mnoży się najdalsza ziemia; swiatlo: obrazek światła wokół jednego kafla; tekstura: nazwa obrazka, który powtarza się dookoła */
+  function brzegi(jest, kawalek, DAL, swiatlo, tekstura) {
   function daj(W, q, s, t = S.t) { const z = znakK(q, s); return z < 0 ? { c: null, t: -9 } : q.g[z] ||= { c: kawalek(W, q, z), t }; } // t: kiedy powstał, bo świeży kawałek też wchodzi łagodnie
 
   /* ---------- co klatkę ---------- */
-  const ostatnia = () => { let s = -1; S.mapa.forEach((p, i) => { if (p.stan !== 'czeka') s = i; }); return s; }, spada = () => { const W = spis(S.mapa); return W.got < ostatnia(); };
+  const spada = () => { const W = spis(S.mapa); return W.got < ostatnia(); };
   let licz = 0; function tik() { // liczy brzeg na zapas i pilnuje, czy nowa arena już cała leży
     if (!jest()) return; const W = spis(S.mapa), s = ostatnia(), t0 = performance.now();
     for (const n of [s, s + 1]) { const k = W.kol[n]; if (!k || n > s && W.got < s) continue; while (k.i < k.l.length) { const q = k.l[k.i++]; if (!q.g[znakK(q, n)]) { daj(W, q, n); if (performance.now() - t0 > MS) return; } } }
-    if (W.got === s && ++licz % 12 === 0) { const a = wid.w / 2 + 250, b = wid.h / 2 + 250; for (const q of W.kaw.values()) { const x = abs((q.x + .5) * B - kam.x), y = abs((q.y + .5) * B - kam.y); if (x < a && y < b) { if (!q.g[znakK(q, s)]) { daj(W, q, s); if (performance.now() - t0 > MS) return; } } else if (x > 1150 || y > 1150) for (const z in q.g) if (+z <= s) delete q.g[z]; } } // dalekie kawałki znikają z pamięci, a gdyby mag wrócił, policzą się znowu, zanim je widać
-    if (W.got < s) { const p = S.mapa[s]; for (const l of [p.kafle, p.dalej, p.las]) for (const k of l) if (k.stan !== 'lezy' || wys(k) < 1) return; W.got = s; for (const q of W.kaw.values()) for (const z in q.g) if (znakK(q, s) > +z) delete q.g[z]; } // stary brzeg znika z pamięci
+    if (++licz % 6 === 0) { const sp = W.got < s; const a = wid.w / 2 + 250, b = wid.h / 2 + 250; for (const q of W.kaw.values()) { const x = abs((q.x + .5) * B - kam.x), y = abs((q.y + .5) * B - kam.y); if (x < a && y < b) { const n = sp && znakK(q, s) === s ? s - 1 : s, z = znakK(q, n); if (z >= 0 && !q.g[z]) { daj(W, q, n); if (performance.now() - t0 > MS) return; } } else if (!sp && (x > 900 || y > 900)) for (const z in q.g) if (+z <= s) delete q.g[z]; } } // dalekie kawałki znikają z pamięci, a gdyby mag wrócił, policzą się znowu, zanim je widać
+    if (W.got < s) { const p = S.mapa[s]; for (const l of [p.kafle, p.dalej, p.las]) for (const k of l) if (k.stan !== 'lezy' || wys(k) < 1) return; W.got = s; for (const q of W.kaw.values()) { q.mi = null; for (const z in q.g) if (znakK(q, s) > +z) delete q.g[z]; } } // stary brzeg znika z pamięci
   }
 
-  /* ---------- rysowanie: woda, głębia, księżyc, odbicia; po kaflach brzeg ---------- */
-  let sw = null, gleb = null, OB = null, t1 = null, t2 = null; const DAL = [122, 125, 143], S16 = 16; // DAL: kolor najdalszej wody (mnoży obrazek)
-  const naPunkt = (i, sx, sy, a, b, x, y, w, h) => { const m = g.getTransform(), x0 = round(m.a * x + m.e), y0 = round(m.d * y + m.f), x1 = round(m.a * (x + w) + m.e), y1 = round(m.d * (y + h) + m.f); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(i, sx, sy, a, b, x0, y0, x1 - x0, y1 - y0); g.restore(); }; // kawałki stykają się co do punktu ekranu, bez szpar
-  function swiatloW() { if (sw) return sw; const w = 2 * Math.ceil(505 / S16) + 1, h = 2 * Math.ceil(478 / S16) + 1, i = new ImageData(w, h); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const d = odlK((a - (w - 1) / 2) * S16, (b - (h - 1) / 2) * S16), p = gl_(20, 125, d), q = 1 - .4 * gl_(90, 400, d), o = (b * w + a) * 4; [.8, .818, .933].forEach((k, n) => { i.data[o + n] = max(DAL[n], 255 * (1 - (1 - k) * p) * q); }); i.data[o + 3] = 255; } sw = plotno(w, h); sw.getContext('2d').putImageData(i, 0, 0); return sw; }
+  /* ---------- rysowanie: powtarzany obrazek i głębia, a po kaflach brzeg ---------- */
+  let gleb = null, OB = null, t2 = null, plama = null;
   function tlo(x, y, w, h) { // zamiast stołu: x, y, w, h to widoczny prostokąt
-    OB = { x, y, w, h }; const Z = I.ar_zalew.width / T; for (let b = floor(y / Z); b * Z < y + h; b++) for (let a = floor(x / Z); a * Z < x + w; a++) naPunkt(I.ar_zalew, 0, 0, I.ar_zalew.width, I.ar_zalew.height, a * Z, b * Z, Z, Z); // zwykłe obrazki, bo powtarzany wzór (createPattern) malował się tu kilkanaście milisekund
-    const W = spis(S.mapa), s = ostatnia(), sp = W.got < s, i = swiatloW(), X = floor(x / S16) - 1, Y = floor(y / S16) - 1, a = Math.ceil(w / S16) + 3, b = Math.ceil(h / S16) + 3; gleb ||= plotno(a, b); if (gleb.width !== a || gleb.height !== b) { gleb.width = a; gleb.height = b; } const k = gleb.getContext('2d'); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.fillStyle = `rgb(${DAL})`; k.fillRect(0, 0, a, b); k.globalCompositeOperation = 'lighten';
+    OB = { x, y, w, h }; const O = I[tekstura], Z = O.width / T, Q = O.height / T; for (let b = floor(y / Q); b * Q < y + h; b++) for (let a = floor(x / Z); a * Z < x + w; a++) naPunkt(O, 0, 0, O.width, O.height, a * Z, b * Q, Z, Q); // zwykłe obrazki, bo powtarzany wzór (createPattern) malował się tu kilkanaście milisekund
+    const W = spis(S.mapa), s = ostatnia(), sp = W.got < s, i = swiatlo(), X = floor(x / S16) - 1, Y = floor(y / S16) - 1, a = Math.ceil(w / S16) + 3, b = Math.ceil(h / S16) + 3; gleb ||= plotno(a, b); if (gleb.width !== a || gleb.height !== b) { gleb.width = a; gleb.height = b; } const k = gleb.getContext('2d'); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.fillStyle = `rgb(${DAL})`; k.fillRect(0, 0, a, b); k.globalCompositeOperation = 'lighten';
     const swiec = (l, r) => { for (const e of l) { if (e.x < x - 520 || e.x > x + w + 520 || e.y < y - 490 || e.y > y + h + 490) continue; const m = r ? r(e) : 1; if (m <= 0) continue; k.globalAlpha = m; k.drawImage(i, e.x / S16 - X - (i.width - 1) / 2, e.y / S16 - Y - (i.height - 1) / 2); } }; if (sp) { swiec(brzegowe(W, s - 1)); swiec(brzegowe(W, s).filter(e => e.nr === s), e => wys(e.k)); } else swiec(brzegowe(W, s));
-    g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingQuality = 'high'; g.drawImage(gleb, X * S16 - S16 / 2, Y * S16 - S16 / 2, a * S16, b * S16);
-    g.globalCompositeOperation = 'lighter'; for (let n = 0; n <= s; n++) { const p = S.mapa[n], m = wys(p.kafle[p.kafle.length - 1]), px = p.sr.x - 174, y1 = p.sr.y - 760, y2 = p.sr.y + 640; if (m <= 0 || px > x + w || px + 224 < x || y1 > y + h || y2 < y) continue; for (let q = max(floor(y1 / 64), floor(y / 64)); q * 64 < min(y2, y + h); q++) { g.globalAlpha = m * gl_(y1, y1 + 260, q * 64 + 32) * gl_(y2, y2 - 260, q * 64 + 32); naPunkt(I.ar_ksiezyc, 0, ((q % 8) + 8) % 8 * 64, 224, 64, px, q * 64, 224, 64); } } g.restore(); // porwane odbicie księżyca za każdą areną
+    g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingQuality = 'high'; g.drawImage(gleb, X * S16 - S16 / 2, Y * S16 - S16 / 2, a * S16, b * S16); g.restore();
+  }
+  function brzeg() { // błoto kładzie się na kafle; wokół kafli, które właśnie spadły, stary brzeg przechodzi w nowy
+    const W = spis(S.mapa), s = ostatnia(), sp = W.got < s; for (let y = floor(OB.y / B); y * B < OB.y + OB.h; y++) for (let x = floor(OB.x / B); x * B < OB.x + OB.w; x++) { const q = W.kaw.get(klucz(x, y)); if (!q) continue; const kl = c => c && naPunkt(c, 0, 0, c.width, c.height, x * B + (c.x || 0) / T, y * B + (c.y || 0) / T, c.width / T, c.height / T);
+      if (!sp || znakK(q, s) < s) { kl(daj(W, q, s).c); continue; } const st = daj(W, q, s - 1).c, no = q.g[s]; if (!no) { kl(st); continue; } // jeszcze się liczy
+      const l = q.l.filter(e => e.nr === s).map(e => [e, Math.ceil(8 * min(wys(e.k || e.kt), (S.t - no.t) / ZANIK)) / 8]), ile = l.filter(e => e[1] > 0).length; if (!ile) { kl(st); continue; } if (l.every(e => e[1] >= 1)) { kl(no.c); continue; }
+      const zn = s + ':' + l.map(e => e[1]).join(); if (q.mi?.zn === zn) { kl(q.mi); continue; } /* nic się tu nie zmieniło, więc zostaje obrazek z poprzedniej klatki */ const t1 = q.mi ||= plotno(BP, BP); t1.zn = zn; t2 ||= plotno(BP, BP); const a = t1.getContext('2d'), b = t2.getContext('2d'), plamy = k => { for (const [e, m] of l) if (m > 0) { k.globalAlpha = m; const r = e.r * T, r2 = (e.r2 || e.r) * T; k.drawImage(plama ||= kolo(48, [[0, '#000'], [.79, '#000'], [1, '#0000']]), (e.x - x * B) * T - r, (e.y - y * B) * T - r2, 2 * r, 2 * r2); } k.globalAlpha = 1; };
+      a.globalCompositeOperation = 'copy'; if (st) { a.drawImage(st, st.x, st.y); a.globalCompositeOperation = 'destination-out'; plamy(a); } else a.clearRect(0, 0, BP, BP); if (no.c) { b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, BP, BP); plamy(b); b.globalCompositeOperation = 'source-in'; b.drawImage(no.c, no.c.x, no.c.y); a.globalCompositeOperation = 'lighter'; a.drawImage(t2, 0, 0); } kl(t1); }
+  }
+  return { daj, tik, tlo, brzeg, znak: () => spada() ? null : spis(S.mapa).got, czysc: () => { gleb = t2 = plama = null; } };
+  }
+
+  /* ---------- woda: głębia, odbicie księżyca i odbicia rzeczy ---------- */
+  let sw = null; const DAL = [122, 125, 143]; // kolor najdalszej wody (mnoży obrazek)
+  function swiatloW() { if (sw) return sw; const w = 2 * Math.ceil(505 / S16) + 1, h = 2 * Math.ceil(478 / S16) + 1, i = new ImageData(w, h); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const d = odlK((a - (w - 1) / 2) * S16, (b - (h - 1) / 2) * S16), p = gl_(20, 125, d), q = 1 - .4 * gl_(90, 400, d), o = (b * w + a) * 4; [.8, .818, .933].forEach((k, n) => { i.data[o + n] = max(DAL[n], 255 * (1 - (1 - k) * p) * q); }); i.data[o + 3] = 255; } sw = plotno(w, h); sw.getContext('2d').putImageData(i, 0, 0); return sw; }
+  const wo = brzegi(jest, kawalek, DAL, swiatloW, 'ar_zalew'), { daj, tik, brzeg, znak } = wo;
+  function tlo(x, y, w, h) { wo.tlo(x, y, w, h); // porwane odbicie księżyca za każdą areną
+    g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high'; const s = ostatnia(); for (let n = 0; n <= s; n++) { const p = S.mapa[n], m = wys(p.kafle[p.kafle.length - 1]), px = p.sr.x - 174, y1 = p.sr.y - 760, y2 = p.sr.y + 640; if (m <= 0 || px > x + w || px + 224 < x || y1 > y + h || y2 < y) continue; for (let q = max(floor(y1 / 64), floor(y / 64)); q * 64 < min(y2, y + h); q++) { g.globalAlpha = m * gl_(y1, y1 + 260, q * 64 + 32) * gl_(y2, y2 - 260, q * 64 + 32); naPunkt(I.ar_ksiezyc, 0, ((q % 8) + 8) % 8 * 64, 224, 64, px, q * 64, 224, 64); } } g.restore(); // porwane odbicie księżyca za każdą areną
   }
   function odbicia(kaf) { // pod każdą rzeczą w wodzie: cień, odbicie do góry nogami i dwa kręgi
     const l = kaf.filter(k => k.oz && k.stan === 'lezy').flatMap(k => k.oz.filter(q => q.woda).map(q => [q, k])).sort((a, b) => a[0].y - b[0].y);
     for (const [q, k] of l) { const m = wys(k), i = I['l_' + q.n], qx = q.x + srodekP(q.n) * q.w * q.l, y = q.y + 8 - q.w * i.height / i.width * .09, r = q.w * (LEZY.test(q.n) ? .5 : .34), o = I['o_' + q.n], w = q.w * o.width / 120; if (m <= 0) continue; g.save(); g.globalAlpha = .85 * m; g.drawImage(I.o_cien, qx - r, y - r * .34, 2 * r, r * .68); g.globalAlpha = .85 * m * [1, 1, .85, .65, .45][k.gl]; g.save(); g.translate(q.x, y); g.scale(q.l, 1); g.drawImage(o, -w / 2, -3, w, q.w * o.height / 120); g.restore();
       g.strokeStyle = '#7fa6b4'; g.lineWidth = 1; for (const [R, al] of [[1.02, .2], [1.32, .11]]) for (let a = 0; a < 3; a++) { const o = los1(q.x | 0, q.y | 0, a) * 6; g.globalAlpha = m * al * [0, 1, .7, .4, .2][k.gl]; g.beginPath(); g.ellipse(qx, y + 2, r * R, r * R * .3, 0, o, o + .7 + los1(q.x | 0, a, 4)); g.stroke(); } g.restore(); }
-  }
-  function brzeg() { // błoto kładzie się na kafle; wokół kafli, które właśnie spadły, stary brzeg przechodzi w nowy
-    const W = spis(S.mapa), s = ostatnia(), sp = W.got < s; for (let y = floor(OB.y / B); y * B < OB.y + OB.h; y++) for (let x = floor(OB.x / B); x * B < OB.x + OB.w; x++) { const q = W.kaw.get(klucz(x, y)); if (!q) continue; const kl = c => c && naPunkt(c, 0, 0, c.width, c.height, x * B + (c.x || 0) / T, y * B + (c.y || 0) / T, c.width / T, c.height / T);
-      if (!sp || znakK(q, s) < s) { kl(daj(W, q, s).c); continue; } const st = daj(W, q, s - 1).c, no = q.g[s]; if (!no) { kl(st); continue; } // jeszcze się liczy
-      const l = q.l.filter(e => e.nr === s).map(e => [e, min(wys(e.k || e.kt), (S.t - no.t) / ZANIK)]), ile = l.filter(e => e[1] > 0).length; if (!ile) { kl(st); continue; } if (l.every(e => e[1] >= 1)) { kl(no.c); continue; }
-      t1 ||= plotno(BP, BP); t2 ||= plotno(BP, BP); const a = t1.getContext('2d'), b = t2.getContext('2d'), plamy = k => { for (const [e, m] of l) if (m > 0) { k.globalAlpha = m; const r = e.r * T, r2 = (e.r2 || e.r) * T; k.drawImage(I.o_plama, (e.x - x * B) * T - r, (e.y - y * B) * T - r2, 2 * r, 2 * r2); } k.globalAlpha = 1; };
-      a.globalCompositeOperation = 'copy'; if (st) { a.drawImage(st, st.x, st.y); a.globalCompositeOperation = 'destination-out'; plamy(a); } else a.clearRect(0, 0, BP, BP); if (no.c) { b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, BP, BP); plamy(b); b.globalCompositeOperation = 'source-in'; b.drawImage(no.c, no.c.x, no.c.y); a.globalCompositeOperation = 'lighter'; a.drawImage(t2, 0, 0); } kl(t1); }
   }
 
   /* ---------- obrazki: rzeczy z bagna stoją w wodzie ---------- */
@@ -110,8 +127,8 @@ const Woda = (() => {
     if (!LEZY.test(n)) { k.globalCompositeOperation = 'destination-out'; const s = max(2, w / 80); for (let x = 0; x < w; x += s) { const y = H * (.9 + .035 * sin(x / w * 21) + .02 * sin(x / w * 90)), q = k.createLinearGradient(0, y - H * .05, 0, y + H * .03); q.addColorStop(0, '#0000'); q.addColorStop(1, '#000'); k.fillStyle = q; k.fillRect(x, y - H * .05, s, H); } } k.globalCompositeOperation = 'source-over';
   }
   function przygotuj(nr) { // zaraz po podmianie obrazków krainy; poza bagnem sprząta po sobie
-    if (nr !== 1) { for (const k of Object.keys(I)) if (/^o_/.test(k)) delete I[k]; gleb = sw = t1 = t2 = null; return; } tablice(); for (const n in SRO) delete SRO[n]; const kolo = (r, kol) => { const c = plotno(2 * r, 2 * r), k = c.getContext('2d'), q = k.createRadialGradient(r, r, 0, r, r, r); kol.forEach(([a, b]) => q.addColorStop(a, b)); k.fillStyle = q; k.fillRect(0, 0, 2 * r, 2 * r); return c; };
-    I.o_plama ||= kolo(48, [[0, '#000'], [.79, '#000'], [1, '#0000']]); for (const n of new Set([...ROSNIE, LATARNIA].flatMap(q => q.n))) if (I['l_' + n]) { I['o_' + n] ||= lustro(n); for (let gl = 1; gl <= GLAB; gl++) { const c = I['l_' + n + '_' + gl]; if (c !== I['l_' + n] && !c.mokry) { zmocz(n, gl); c.mokry = 1; } } } I.o_cien ||= kolo(32, [[0, '#02070ce0'], [.6, '#02070c80'], [1, '#02070c00']]);
+    if (nr !== 1) { for (const k of Object.keys(I)) if (/^o_/.test(k)) delete I[k]; sw = null; wo.czysc(); return; } tablice(); for (const n in SRO) delete SRO[n];
+    for (const n of new Set([...ROSNIE, LATARNIA].flatMap(q => q.n))) if (I['l_' + n]) { I['o_' + n] ||= lustro(n); for (let gl = 1; gl <= GLAB; gl++) { const c = I['l_' + n + '_' + gl]; if (c !== I['l_' + n] && !c.mokry) { zmocz(n, gl); c.mokry = 1; } } } I.o_cien ||= kolo(32, [[0, '#02070ce0'], [.6, '#02070c80'], [1, '#02070c00']]);
   }
 
   /* ---------- co gdzie stoi: każda rzecz osobno, w całości i w wyznaczonej odległości od brzegu ---------- */
@@ -125,6 +142,5 @@ const Woda = (() => {
         const b = { a: x - w * .46, b: x + w * .46, c: y - h * .94, d: y + 8 }; if (st.some(o => b.a < o.b + 5 && b.b > o.a - 5 && b.c < o.d + 5 && b.d > o.c - 5)) continue; st.push(b); k.oz.push({ n, z: w < 60 ? KRZ : DRZ, w, h, x, y, l, woda: q.s[1] > 0 ? 1 : 0 }); break; } }
     const W = spis(mapa); for (const q of W.kol[0].l.slice(0, 12)) daj(W, q, 0, -9); // brzeg przy samym wejściu jest gotowy od początku
   }
-  const znak = () => spada() ? null : spis(S.mapa).got;
-  return { jest, tu, pliki, przygotuj, sadz, tik, tlo, odbicia, brzeg, znak, wys, _: { spis, kawalek, daj, ostatnia, ROSNIE } };
+  return { jest, tu, pliki, przygotuj, sadz, tik, tlo, odbicia, brzeg, znak, wys, _: { spis, kawalek, daj, ostatnia, ROSNIE }, silnik: { brzegi, spis, wys, tablice, sz, los1, gl_, plotno, kolo, odlK, odlL, naPunkt, T, B, DR: () => DR } }; // silnik: z tego korzysta lod.js
 })();

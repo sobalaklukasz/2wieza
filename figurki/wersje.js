@@ -32,6 +32,12 @@ g/ar_gwiazdy_5.webp 3a528732
 g/ar_gwiazdy_6.webp 6b5baf99
 g/ar_klif.webp 7626c6e4
 g/ar_ksiezyc.webp 11d7c06d
+g/ar_lod_0.webp ac9e9aa5
+g/ar_lod_1.webp d4daf3d0
+g/ar_lod_2.webp 6451c8b5
+g/ar_lod_3.webp 5afd7714
+g/ar_lod_4.webp 6ab3d0a5
+g/ar_lod_5.webp 4497e4e5
 g/ar_mapa.webp 7088e6d4
 g/ar_niebo.webp 4bf6c134
 g/ar_oboz_0.webp f459089d
@@ -63,6 +69,7 @@ g/ar_sala_3.webp ff7f8d0c
 g/ar_sala_4.webp de2382be
 g/ar_sala_5.webp f8127822
 g/ar_sala_6.webp 475bc900
+g/ar_skala.webp 89e3838d
 g/ar_smok_0.webp 6342f364
 g/ar_smok_1.webp 34e433b9
 g/ar_smok_2.webp 07d8852c
@@ -78,6 +85,7 @@ g/ar_stol_4.webp 89ee08b8
 g/ar_stol_5.webp 039ea10c
 g/ar_stol_6.webp e36a9596
 g/ar_szkielet.webp 6674581e
+g/ar_tafla.webp c0523669
 g/ar_woda.webp b6a4e4df
 g/ar_zalew.webp 2efa072a
 g/astrolab.webp 3d816216

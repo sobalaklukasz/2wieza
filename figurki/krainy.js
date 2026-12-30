@@ -30,7 +30,7 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 3 },
     { c: 3, j: 6, wyg: 'bagno', fale: [['krolzab']], boss: 1, kaluze: 2 }
   ] },
-  { id: 'jaskinia', nazwa: 'Lodowa jaskinia', koniec: 'Jaskinia za tobą', bez: ['l_s2'], m: [ // trzecia różdżka (autor, 2026-12-30: jedna nowa rzecz na krainę), kulki
+  { id: 'jaskinia', nazwa: 'Lodowa jaskinia', koniec: 'Jaskinia za tobą', rz: [{ d1: [124, 1], d2: [112, 1], d4: [150, 1], d7: [134, 1], d8: [164, 1] }, { k1: [104, 1], k2: [92, 1] }, { s3: [66, 1], s5: [72, 1] }], m: [ // rz: to, co stoi za krawędzią (lod.js); trzecia różdżka (autor, 2026-12-30: jedna nowa rzecz na krainę), kulki
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, dar: 'r2' }, // leży przed stołem, więc od razu można ją napełnić
     { c: 2, j: 5, fale: [['!pajak'], ['pajak', 'pajak', 'pajak']] },
     { c: 3, j: 5, fale: [['pajak', 'pajak', 'pajak'], ['pajak', 'pajak', 'slimak']] },
@@ -102,7 +102,7 @@ const potrzeba = nr => [...new Set([...efektyKr(nr), ...(nowyG() ? [] : [...male
 const efektyKr = nr => PDR && (PDR.egz || PDR.dal) ? [...EFEKTY, 'siec_z', 'wsk_d', 'wsk_k'] : [...(nr ? EFEKTY : []), ...(nr === 2 ? ['siec_z'] : nr === 4 ? ['wsk_d', 'wsk_k'] : [])]; // sieć pająka i wskazówki kolosa
 async function wczytajKraine(nr, post = () => {}) {
   const cz = dociagniete ? 0 : .75; naD = f => post(cz * f); await dociagnij(); naD = null;
-  const K = KRAINY[nr], obr = {}, pot = potworyKrainy(nr).filter(n => !V[n]), l = [...(ZES[nr] ? [] : PLIKI.filter(n => !K.rz || !/^[lc]_[dks]/.test(n) || K.rz.some(z => z[n.slice(2)])).map(n => [K.id + '/', n, obr])), ...pot.flatMap(n => (/^ps_/.test(n) ? [n] : [n, n + '_p1', n + '_p2', ...(n === 'krolzab' ? ['krolzab_u', 'jezyk', 'pas_slina'] : [])]).map(q => ['', q, I])), ...potrzeba(nr).filter(n => !I[n]).map(n => ['', n, I])];
+  const K = KRAINY[nr], obr = {}, pot = potworyKrainy(nr).filter(n => !V[n]), l = [...(ZES[nr] ? [] : PLIKI.filter(n => !(nr === 2 && /^c_/.test(n)) /* w jaskini cienie rysuje lod.js */ && (!K.rz || !/^[lc]_[dks]/.test(n) || K.rz.some(z => z[n.slice(2)]))).map(n => [K.id + '/', n, obr])), ...pot.flatMap(n => (/^ps_/.test(n) ? [n] : [n, n + '_p1', n + '_p2', ...(n === 'krolzab' ? ['krolzab_u', 'jezyk', 'pas_slina'] : [])]).map(q => ['', q, I])), ...potrzeba(nr).filter(n => !I[n]).map(n => ['', n, I])];
   let jest = 0; await Promise.all(l.map(async ([kat, n, o]) => { o[n] = await obrazek(n, kat); post(cz + (1 - cz) * ++jest / l.length); })); if (!nowyG()) await okna(); post(1);
   if (!ZES[nr]) { const lista = (re, naj, wys) => Object.fromEntries(PLIKI.filter(k => obr[k] /* w stałej kolejności, a nie tak, jak przyszły z sieci: inaczej to samo ziarno sadzi inne drzewa */ && re.test(k) && !(K.bez || []).includes(k)).map(k => [k.slice(2), [min(naj, wys * obr[k].width / obr[k].height), 1]])); ZES[nr] = { obr, listy: K.rz || [lista(/^l_d/, 158, 172), lista(/^l_k/, 100, 95), lista(/^l_s/, 84, 80)] }; }
   const wV = n => { V[n] = wersja(I[n]); }; for (const n of pot) { wV(n); if (!/^ps_/.test(n)) { wV(n + '_p1'); wV(n + '_p2'); } if (n === 'krolzab') { I.pas_slina_c = filtr(I.pas_slina, '#0e1a0a', .55); for (const s of ['', '_p1', '_p2']) { const i = I[n + s], c = I['krolzab_o' + s] = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.drawImage(I.krolzab_u, 0, 0); wV('krolzab_o' + s); } } /* ta sama figurka z otwartą paszczą, na czas ataku językiem */ }
@@ -112,10 +112,10 @@ function odcien(i, kol, moc, sk = 1) { // zmienia sam kolor obrazka, światło i
   const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = Math.ceil(i.width * sk); c.height = Math.ceil(i.height * sk); k.drawImage(i, 0, 0, c.width, c.height); k.globalCompositeOperation = 'color'; k.globalAlpha = moc; k.fillStyle = kol; k.fillRect(0, 0, c.width, c.height); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0, c.width, c.height); return c;
 }
 function ustawZestaw(nr) { // podmienia kafle i drzewa na zestaw krainy i przyciemnia je dla dalszych rzędów
-  if (zestaw === nr) return; const Z = ZES[nr]; for (const k of Object.keys(I)) if (/^[lc]_|^f\d_/.test(k)) delete I[k]; Object.assign(I, Z.obr); [DRZ, NIZ, KRZ] = Z.listy; const el = [...Object.keys(DRZ), ...Object.keys(NIZ), ...Object.keys(KRZ), 'b1', 'b2', 'b3'];
+  if (zestaw === nr) return; const Z = ZES[nr]; for (const k of Object.keys(I)) if (/^[lc]_|^f\d_/.test(k)) delete I[k]; Object.assign(I, Z.obr); Lod.kafle(nr); [DRZ, NIZ, KRZ] = Z.listy; const el = [...Object.keys(DRZ), ...Object.keys(NIZ), ...Object.keys(KRZ), 'b1', 'b2', 'b3'];
   for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
-    const ciemny = nr ? '#04060f' : '#0c0720', oto = Areny.OTO[nr] || Wyglad.sciany(nr); for (let i = nr === 1 ? 12 : 0; /* na bagnie za krawędzią jest woda, nie kafle */ i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + (nr ? i : i + 12)], ciemny, (oto ? oto.ziemia : [0, 0, .4, .66, .85])[gl], gl > 1 ? .5 : 1);
-    for (const n of el) I['l_' + n + '_' + gl] = gl > 1 || oto ? filtr(nr ? I['l_' + n] : odcien(I['l_' + n], '#4a3a86', .58, .5), ciemny, oto ? oto.rzeczy[gl] : [0, 0, .3, nr ? .56 : .5, .76][gl], nr && gl > 1 ? .5 : 1) : I['l_' + n];
+    const ciemny = nr ? '#04060f' : '#0c0720', oto = Areny.OTO[nr] || Wyglad.sciany(nr); for (let i = nr === 1 || nr === 2 ? 12 : 0; /* na bagnie i w jaskini nie ma kafli za krawędzią */ i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + (nr ? i : i + 12)], ciemny, (oto ? oto.ziemia : [0, 0, .4, .66, .85])[gl], gl > 1 ? .5 : 1);
+    if (nr !== 2) for (const n of el) I['l_' + n + '_' + gl] = gl > 1 || oto ? filtr(nr ? I['l_' + n] : odcien(I['l_' + n], '#4a3a86', .58, .5), ciemny, oto ? oto.rzeczy[gl] : [0, 0, .3, nr ? .56 : .5, .76][gl], nr && gl > 1 ? .5 : 1) : I['l_' + n];
     if (!nr) for (const n of OZDOBY) I[n + '_' + gl] = I[n];
   }
   robWiniete(); for (const k in SYL) delete SYL[k]; gotowe.clear(); kamDane = null; for (const k in ZES) if (+k && +k !== nr) delete ZES[k]; zestaw = nr;
