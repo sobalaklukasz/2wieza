@@ -225,7 +225,7 @@ const Egz = (() => {
   const zIlu = n => n > ILE_EGZ ? n : `${n} z ${ILE_EGZ}`; // dalej niż do dziesiątego gra się już bez końca
   const wierszE = (r, i) => `<li class="we">${glowa(r.p)}<b>${i + 1}</b><span>Zdane: ${zIlu(r.oc)}</span><u>${img('moneta3')}${cyfry(r.zar)}</u>${ocena(r.oc)}</li>`;
   const wiersz = (r, i) => `<li>${glowa(r.p)}<b>${i + 1}</b><span>Poziom ${r.l}</span><em>${r.wyg ? 'wygrane' : ''}</em><u>${czas_(r.t)}</u><strong>${cyfry(r.pkt)}</strong></li>`;
-  const ocenyP = () => Object.fromEntries(czytajL('fig_rank2').reverse().map(r => [r.p, r.oc])) /* ranking jest od najlepszej oceny, więc zostaje najlepsza każdej postaci */, najP = l => wyb.p in l ? `<span>Najlepsza ocena</span>${ocena(l[wyb.p])}` : ''; // najlepsza ocena wybranej postaci, ta sama co na jej głowie
+  const ocenyP = () => Object.fromEntries(czytajL('fig_rank2').reverse().map(r => [r.p, r.oc])) /* ranking jest od najlepszej oceny, więc zostaje najlepsza każdej postaci */, najP = l => wyb.p in l && Nowi.ma(wyb.p) ? `<span>Najlepsza ocena</span>${ocena(l[wyb.p])}` : ''; // najlepsza ocena wybranej postaci, ta sama co na jej głowie
   const nieMa = () => Nowi.ma(wyb.p) ? '' : ' disabled', moj = () => Nowi.ma(wyb.p) ? wyb.p : 'kichot'; // zamkniętym magiem nie zacznie się egzaminu
   const guzS = () => `<button class="glowny" data-a="start"${nieMa()}>${pewny_ ? '<span>Na pewno?</span><small>To skasuje zaczęty egzamin</small>' : 'Zacznij egzamin'}</button>`;
   const EKR = {
@@ -234,7 +234,7 @@ const Egz = (() => {
       <div class="post tor"><canvas></canvas><canvas></canvas><canvas></canvas></div><button class="str lewo" data-a="p-" aria-label="Poprzednia postać"></button><button class="str prawo" data-a="p+" aria-label="Następna postać"></button>
       <div class="glowy">${POSTACIE.map(p => `<button data-p="${p.id}"${Nowi.ma(p.id) ? '' : ' class="zamk"'} aria-label="${p.n}${Nowi.ma(p.id) ? '' : ': zamknięty'}${p.id in ocP ? `: Ocena ${OCENY[min(ocP[p.id], ILE_EGZ)]}` : ''}" aria-pressed="${p.id === wyb.p}">${glowa(p.id)}${p.id in ocP && Nowi.ma(p.id) ? ocena(ocP[p.id], 'mala') : ''}</button>`).join('')}</div>
       <div class="opis"><section class="kary">${POSTACIE.map(P => !Nowi.ma(P.id) ? `<article class="kar" data-o="${P.id}"><p><b>${P.n}</b><span class="czek">${Nowi.warunek(P.id)}</span></p></article>` : `<article class="kar" data-o="${P.id}"><p><b>${P.n}</b>${P.plus && `<span class="plus">${P.plus}</span>`}<span class="minus">${P.minus}</span></p><div class="ma7${P.r ? '' : ' los'}"><div aria-label="Startowe różdżki">${rozdz(P.r)}</div><div>${reszta(P)}</div></div></article>`).join('')}</section></div>
-      ${dwoje ? `<p class="naj"><span>${blad || 'Gracie razem na dwóch telefonach'}</span></p><button class="glowny" data-a="stworz"${nieMa()}>Stwórz pokój</button><div class="dol"><button class="maly" data-a="mamkod">Mam kod</button></div>` : `<p class="naj"${wyb.p in ocP ? '' : ' style="opacity:0"'}>${najP(ocP)}</p>
+      ${dwoje ? `<p class="naj"><span>${blad || 'Gracie razem na dwóch telefonach'}</span></p><button class="glowny" data-a="stworz"${nieMa()}>Stwórz pokój</button><div class="dol"><button class="maly" data-a="mamkod">Mam kod</button></div>` : `<p class="naj"${najP(ocP) ? '' : ' style="opacity:0"'}>${najP(ocP)}</p>
       ${guzS()}<div class="dol"><button class="maly" data-a="wyzwanie">Wyzwanie dnia</button><button class="maly" data-a="ranking">Ranking</button></div>`}`;
     },
     pokoj() { // obaj magowie obok siebie: ja po lewej, znajomy po prawej
@@ -341,7 +341,7 @@ const Egz = (() => {
     const a = floor(poz), b = Math.ceil(poz); stoi = new Map([[a, ktoN(a)], [b, ktoN(b)]]); cel = k > 0 ? b + 1 : a - 1; baza = { n: cel, i }; wybrana(); dojedz();
   }
   function wybrana() { // podmienia tylko to, co zależy od postaci: reszta ekranu stoi
-    const e = $('egz'); wyb.p = POSTACIE[ktoN(cel)].id; zapamietaj(); dzw('kulka'); for (const b of e.querySelectorAll('.glowy button')) b.setAttribute('aria-pressed', b.dataset.p === wyb.p); if (!dwoje) { const q = e.querySelector('.naj'), l = ocenyP(); if (wyb.p in l) q.innerHTML = najP(l); q.style.opacity = wyb.p in l ? 1 : 0; } if (pewny_) { pewny_ = 0; e.querySelector('.glowny').outerHTML = guzS(); } e.querySelector('.glowny').disabled = !Nowi.ma(wyb.p);
+    const e = $('egz'); wyb.p = POSTACIE[ktoN(cel)].id; zapamietaj(); dzw('kulka'); for (const b of e.querySelectorAll('.glowy button')) b.setAttribute('aria-pressed', b.dataset.p === wyb.p); if (!dwoje) { const q = e.querySelector('.naj'), l = ocenyP(); const jest = najP(l); if (jest) q.innerHTML = jest; q.style.opacity = jest ? 1 : 0; } if (pewny_) { pewny_ = 0; e.querySelector('.glowny').outerHTML = guzS(); } e.querySelector('.glowny').disabled = !Nowi.ma(wyb.p);
   }
   function sluchajPalca(e) { // przesuwać można po całym ekranie, także zaczynając na guziku
     let stuk = null, swoj = -1e3; e.addEventListener('click', q => { if (!q.isTrusted) return; if (performance.now() - swoj < 400) q.stopImmediatePropagation(); else if (stuk) stuk.klik = 1; }, true); // zaraz po przesunięciu przeglądarka potrafi zgubić stuknięcie, wtedy klikamy sami
@@ -355,7 +355,7 @@ const Egz = (() => {
   }
   const zapamietaj = () => store.set('fig_egz_w', JSON.stringify(wyb));
   function dzien() { const n = wyzwanie(), dz = dzis(); return { n: nrP(WYZWANIA[n][1]), ok: czytajL('fig_rankd').some(q => q.dz === dz && q.w === n && q.wyg) }; } // do menu: czyja jest dziś głowa i czy wyzwanie jest już wygrane
-  function otworz(d) { zMenu = d ? 1 : 0; grzej(); for (const n of ['ek_k12', 'ek_k4', 'eg_komisja', 'eg_krainy', 'eg_rodzaje', 'eg_puste', 'eg_oceny', ...BOSS_E, ...new Set(PULA_E.flatMap(l => Object.keys(l)).map(kto))]) new Image().src = adr(`g/${n}.webp`); pewny_ = 0; dzw('karta'); pokaz(d ? 'wyzwanie' : 'wybor'); if (!d) Nowi.pokaz(() => { if (ek === 'wybor') pokaz('wybor'); }); }
+  function otworz(d) { zMenu = d ? 1 : 0; grzej(); for (const n of ['ek_k12', 'ek_k4', 'eg_komisja', 'eg_krainy', 'eg_rodzaje', 'eg_puste', 'eg_oceny', ...BOSS_E, ...new Set(PULA_E.flatMap(l => Object.keys(l)).map(kto))]) new Image().src = adr(`g/${n}.webp`); pewny_ = 0; dzw('karta'); pokaz(d ? 'wyzwanie' : 'wybor'); let od = 1; if (!d) Nowi.pokaz(() => { if (!od && ek === 'wybor') pokaz('wybor'); /* świeżo poznany mag jest już otwarty */ }); od = 0; }
   function koniec() { // po bossie następny egzamin albo biom; oblany egzamin można raz poprawić, a potem jest świadectwo
     const E = PDR.egz, s = PDR; $('koniec').hidden = true; if (S.wygrana) { s.ile = S.ile; s.prz = przedmioty; const ost = E.bk && E.nast && E.f + 1 === ILE_EGZ; nastepny(s); Nowi.egzamin(E); if (E.f < ileBiomow(s)) { zapiszE(); if (!ost) return Nowi.pokaz(naBiom); wyn = { E, wyg: true, zab: 0, m: E.m, r: zSila(s) }; pokaz('koniec'); dzw('dar'); return Nowi.pokaz(); } } else if (E.obl) { pokaz('oblany'); return dzw('rozpad'); }
     const m = wpisz(S.wygrana); wyn = { E, wyg: !!S.wygrana, zab: S.zab, m, r: zSila(s) }; pokaz('koniec'); dzw(S.wygrana ? 'dar' : 'rozpad');

@@ -100,7 +100,7 @@ h1{font-size:28px}h2{font-size:38.5px}
 #start .tytul,#ladowanie .tytul{top:var(--lt)}
 .plyta{position:relative;width:min(74vw,290px);aspect-ratio:3.900;padding:0 0 2px;font-size:30.5px;font-weight:700;background:center/100% 100% no-repeat;filter:drop-shadow(0 7px 7px #000a);transition:transform .1s}
 .plyta.zloto{background-image:url(g/plyta_zloto.webp?v=3df28ba9);color:#2a1709;text-shadow:0 1px 0 #ffe9ab88}
-.plyta.drewno{width:min(62vw,240px);font-size:23.5px;background-image:url(g/plyta_drewno.webp?v=cdacd02e);text-shadow:0 2px 3px #000}#do_egz.zloto{font-size:26px}
+.plyta.drewno{width:min(62vw,240px);font-size:23.5px;background-image:url(g/plyta_drewno.webp?v=cdacd02e);text-shadow:0 2px 3px #000}#do_egz.zloto{font-size:26px}#start .plyta{white-space:nowrap}#start .plyta.drewno{font-size:min(22.5px,5.75vw)}@media(max-width:340px){#start #do_egz.zloto{font-size:23px}}
 .plyta:active{transform:translateY(3px) scale(.985)}
 /* światła obrazu menu5: świeca na stole i różdżka w zębach maga */
 .blask.ogien{left:35.400%;top:38.200%;width:50%;aspect-ratio:1;background:radial-gradient(closest-side,#ff9a3a80,#ff8a2a33 45%,#ff8a2a00);animation-duration:1.100s}.blask.piorun{left:23%;top:36.700%;width:22%;aspect-ratio:1;background:radial-gradient(closest-side,#ffb03a80,#ff9a2a00);animation-duration:1.700s}
@@ -527,5 +527,5 @@ h1{font-size:28px}h2{font-size:38.5px}
 .wi.byla b::after{content:"";display:inline-block;width:26px;height:26px;margin:-9px 0 -8px 7px;vertical-align:middle;background:url(g/pieczec.webp?v=231faa9d) center/contain no-repeat;transform:translateY(-3px) rotate(-9deg);filter:drop-shadow(0 2px 2px #0008)}
 /* wyzwanie dnia w menu: stoi z lewej strony ostatniego guzika i nie zabiera miejsca */
 #dzien_m{position:relative;z-index:1;height:0;width:min(96vw,384px);margin-top:-12px}#dzien{position:absolute;left:-6px;bottom:-8px;width:70px;padding:0;transition:transform .1s;filter:drop-shadow(0 4px 4px #000a)}#dzien:active{transform:scale(.94)}#dzien .glowa{width:62px;margin:0 auto}#dzien span{display:block;font-size:14px;font-weight:700;line-height:1;color:#ffe9b8;text-shadow:0 1px 2px #000,0 0 5px #000,0 0 5px #000}#dzien u{display:none;position:absolute;right:-4px;top:32px;width:30px;height:30px;background:url(g/pieczec.webp?v=231faa9d) center/contain no-repeat;transform:rotate(12deg)}#dzien.zdane u{display:block}
-@media (max-width:400px){#dzien{left:-1px}#dzien span{font-size:13px}#start:has(#dzien_m:not([hidden]))>.plyta.drewno{width:56vw;font-size:21.5px}}
+@media (max-width:400px){#dzien{left:-1px}#dzien span{font-size:13px}#start:has(#dzien_m:not([hidden]))>.plyta.drewno{width:56vw;font-size:min(21.5px,5.6vw)}}
 @media (max-height:600px){#dzien_m{margin-top:-8px}}@media (prefers-reduced-motion:reduce){#bokiem img{animation:none}}
