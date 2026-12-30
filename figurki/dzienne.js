@@ -12,7 +12,9 @@ const ZASADY = [ // id, nazwa, zdanie, obrazek z g/, efekty liczone przez silnik
   ['odwrot', ['Na odwrót', 'Backwards'], ['Mag idzie w odwrotną stronę, niż mu każesz', 'The mage walks the opposite way to where you steer'], 't_lustro'],
   ['parzy', ['Gorąca podłoga', 'Hot floor'], ['Gdy mag stoi 2 sekundy, parzy go podłoga', 'Stand still for 2 seconds and the floor burns the mage'], 't_ogniste'],
   ['wybuch', ['Wybuchy', 'Explosions'], ['Pokonany wróg po chwili wybucha', 'A defeated enemy soon explodes'], 't_bomba'],
-  ['glazy', ['Spadające głazy', 'Falling rocks'], ['Obok maga spadają głazy', 'Rocks fall near the mage'], 'z_kamien']
+  ['glazy', ['Spadające głazy', 'Falling rocks'], ['Obok maga spadają głazy', 'Rocks fall near the mage'], 'z_kamien'],
+  ['kurczy', ['Coraz ciaśniej', 'Closing in'], ['Arena maleje, a za cierniami mag traci życia', 'The arena shrinks, and beyond the thorns the mage loses lives'], 'pnacza'],
+  ['goni', ['Duch na ogonie', 'Ghost on your tail'], ['Duch goni maga i nie da się go pokonać', 'A ghost chases the mage and cannot be beaten'], 'me_cmentarz/duch']
 ].map(([id, n, t, ob, ef = {}]) => ({ id, n, t, ob, ef }));
 const ZASADA = Object.fromEntries(ZASADY.map(z => [z.id, z]));
 
@@ -23,8 +25,10 @@ const Dzienne = (() => {
   const STOI = 2, DYMI = .7, KREDA = 1.2; // parzy: po ilu sekundach, od kiedy dymią stopy i od kiedy widać czerwone pole
   const LONT = .85, R_WYB = 50; // wybuch: ile trwa czerwone pole i jego promień
   const GLAZ_CO = 1.9, GLAZ_D = 1.05, R_GLAZ = 36; // glazy: co ile sekund, ile leci (tyle widać czerwone pole) i promień pola
-  const SLOWA = { dz_parzy: 'Podłoga była gorąca. Stopy też.', dz_wybuch: 'Wróg wybuchł ze złości. Obok stał mag.', dz_glaz: 'Głaz spadł z góry. Akurat tutaj.' }; // do DOBIL (gra.js), które powstaje dopiero po tym pliku
-  Object.assign(ANG, { [SLOWA.dz_parzy]: 'The floor was hot. So were the feet.', [SLOWA.dz_wybuch]: 'The enemy exploded with anger. The mage stood close.', [SLOWA.dz_glaz]: 'A rock fell from above. Right here.', 'Zasada': 'Rule', 'Zasada dnia': 'Rule of the day', 'Zmiana wiatru!': 'The wind turns!' });
+  const CIASNO = 230, SPLASZ = 1.25, MALEJE = [28, 50], ZAPAS = 1, CO_ILE = 2; // kurczy: najmniejszy promień, o ile koło jest niższe niż szerokie, po ilu sekundach już się nie zmniejsza [arena, boss], ile można być za cierniami i co ile potem boli
+  const DUCH_V = .7, DUCH_R = 30, DUCH_ODP = 3; // goni: jaką częścią prędkości maga leci duch (każdy mag mu więc ucieknie), z jak bliska łapie i ile sekund potem odpoczywa
+  const SLOWA = { dz_parzy: 'Podłoga była gorąca. Stopy też.', dz_wybuch: 'Wróg wybuchł ze złości. Obok stał mag.', dz_glaz: 'Głaz spadł z góry. Akurat tutaj.', dz_kurczy: 'Ciernie urosły. Mag stał po złej stronie.', dz_duch: 'Duch chciał się tylko przytulić.' }; // do DOBIL (gra.js), które powstaje dopiero po tym pliku
+  Object.assign(ANG, { [SLOWA.dz_parzy]: 'The floor was hot. So were the feet.', [SLOWA.dz_wybuch]: 'The enemy exploded with anger. The mage stood close.', [SLOWA.dz_glaz]: 'A rock fell from above. Right here.', [SLOWA.dz_kurczy]: 'The thorns grew. The mage was on the wrong side.', [SLOWA.dz_duch]: 'The ghost only wanted a hug.', 'Wracaj do środka!': 'Back to the middle!', 'Zasada': 'Rule', 'Zasada dnia': 'Rule of the day', 'Zmiana wiatru!': 'The wind turns!' });
   for (const z of ZASADY) { ANG[z.n[0]] = z.n[1]; ANG[z.t[0]] = z.t[1]; }
 
   const zasada = (s = PDR) => s && s.egz && s.egz.w !== null && ZASADA[s.egz.zas] || null, ma = n => { const z = zasada(); return !!z && z.id === n && !!S && !S.pokaz; };
@@ -49,7 +53,7 @@ const Dzienne = (() => {
     q.f = w ? min(1, q.f + dt / .7) : max(0, q.f - dt / .5); // wejście i zejście całej zasady
     if (w && !q.rzekl) { q.rzekl = 1; napis(S.szop, z.n[0], 2.2); }
     if (z.id === 'slisko') krokSlisko(q, m, dx, dy, dt); if (z.id === 'wiatr') krokWiatru(q, m, w, stoi_ ? 0 : dt, dt); if (z.id === 'parzy') krokParzy(q, m, w && !stoi_, dx, dy, dt);
-    if (z.id === 'wybuch') krokWybuchow(q, stoi_ ? 0 : dt); if (z.id === 'glazy') krokGlazow(q, m, w, stoi_ ? 0 : dt, dt);
+    if (z.id === 'wybuch') krokWybuchow(q, stoi_ ? 0 : dt); if (z.id === 'glazy') krokGlazow(q, m, w, stoi_ ? 0 : dt, dt); if (z.id === 'kurczy') krokCierni(q, m, p, w, stoi_ ? 0 : dt, dt); if (z.id === 'goni') krokDucha(q, m, w, stoi_ ? 0 : dt, dt);
   }
   function krokSlisko(q, m, dx, dy, dt) {
     const v = usta(m), l = hypot(q.vx, q.vy); if (dt > 0 && l > .12 && !m.pada) { const x = dx / (v * dt), y = dy / (v * .85 * dt); if (hypot(x, y) < l * .6) { q.vx = x; q.vy = y; } } // ściana zabiera rozpęd
@@ -81,11 +85,43 @@ const Dzienne = (() => {
     if (!w) for (const r of S.rzuty) if (r.dz && r.t + dtL * 1.5 >= r.d) { r.nie = 1; dzw('stuk', .7); kurz(r.x, r.y, 1.6); for (let i = 0; i < 8; i++) S.okruchy.push({ x: r.x, y: r.y, z: 8, vx: los(-90, 90), vy: los(-30, 40), vz: los(40, 150), o: 0, vo: los(-9, 9), r: los(3, 6), kol: '#8d8a92', t: 0 }); } S.rzuty = S.rzuty.filter(r => !(r.dz && r.nie)); // po walce głaz, który jeszcze leci, spada, ale nie rani
   }
 
+  const odC = (c, x, y) => hypot(x - c.x, (y - c.y) * SPLASZ);
+  function srodekCierni(p) { // środek koła: jak najbliżej środka areny, ale tam, gdzie da się stać i jest dokąd uciekać (dziury, woda)
+    let naj = p.sr, ile = -1; for (const o of [p.sr, ...p.kafle.map(k => ({ x: hx(k.c), y: hy(k.j) }))]) { if (!wolno(o.x, o.y)) continue; let n = 0; for (let i = 0; i < 24; i++) { const a = i * PI / 4, d = 70 * (1 + (i >> 3)); if (wolno(o.x + cos(a) * d, o.y + sin(a) * d / SPLASZ)) n++; } n -= odC(o, p.sr.x, p.sr.y) / 45; if (n > ile || ile < 0) { ile = n; naj = o; } } return { x: naj.x, y: naj.y };
+  }
+  function krokCierni(q, m, p, w, dt, dtL) {
+    let c = q.cie; if (w && (!c || c.p !== p)) { const o = srodekCierni(p), R = max(CIASNO, ...p.kafle.map(k => odC(o, hx(k.c), hy(k.j)))) + 50; c = q.cie = { ...o, p, R, r: R + 260, t: 0, poza: 0, al: 0, T: MALEJE[p.fale.some(f => f.some(n => M[goly(n)]?.boss)) ? 1 : 0] }; dzw('ciernie'); }
+    if (!c || m.pada) return; if (!w) { c.r += dtL * 620; c.al = max(0, c.al - dtL / .9); c.poza = 0; if (!c.al) q.cie = null; return; } // po walce ciernie rozchodzą się na boki
+    c.al = min(1, c.al + dtL / .8); if (!dt) return; c.t += dt; const cel = c.R + (CIASNO - c.R) * min(1, c.t / c.T); c.r += (cel - c.r) * (1 - exp(-3 * dt)); // na początku nadchodzą zza areny
+    if (m.t < .34 || odC(c, m.x, m.y) < c.r + 12) { c.poza = min(0, c.poza + dt); c.znak = null; return; }
+    c.poza += dt; if (c.poza >= 0 && !c.znak) { const k = c.znak = { typ: 'uwaga', x: m.x, y: m.y, r: 36, t: 0, d: ZAPAS }; k.za = () => c.znak === k && q.cie === c && walczy() ? max(0, c.poza) : 99; S.kregi.push(k); dzw('ciernie', .6); if (!c.mow) { c.mow = 1; napis(S.szop, 'Wracaj do środka!', 1.4); } }
+    if (c.znak) { c.znak.x = m.x; c.znak.y = m.y; } if (c.poza >= ZAPAS) { c.poza = ZAPAS - CO_ILE; c.znak = null; S.bije = kto('dz_kurczy', m.x, m.y); boli(m.x > c.x ? -1 : 1, 0); }
+  }
+  function krokDucha(q, m, w, dt, dtL) { // duch nie jest w S.wrogowie, więc żaden czar, combo ani pomocnik go nie widzi; ściany i dziury mu nie przeszkadzają
+    let d = q.duch; if (w && !d) { if ((q.dc = (q.dc || 0) + dt) < 1.2) return; q.dc = 0; const s = m.x > S.mapa[S.nr].sr.x ? -1 : 1; d = q.duch = { x: m.x + s * (wid.w / 2 + 70), y: m.y - 60, al: 0, odp: 0, c: 0, k: -s, vx: 0, vy: 0, z: 14 }; dzw('wiatr', .7); }
+    if (!d || m.pada) return; if (!w) { d.c += dtL; d.z += 150 * dtL; d.x -= d.k * 120 * dtL; d.al -= dtL / 1.1; if (d.al <= 0) q.duch = null; return; } // po walce odlatuje w górę
+    if (!dt) return; d.c += dt; d.al = min(1, d.al + dt / .8); d.odp = max(0, d.odp - dt); const dx = m.x - d.x, dy = m.y - d.y, l = hypot(dx, dy * SPLASZ) || 1, v = 178 * (m.tempo || 1) * (S.lepi || 1) * DUCH_V, s = d.odp > DUCH_ODP - 1.1 ? -1 : d.odp ? (l < 150 ? -.35 : 0) : 1, a = 1 - exp(-4 * dt);
+    d.vx += (dx / l * v * s - d.vx) * a; d.vy += (dy / l * v * s * .85 - d.vy) * a; d.x += d.vx * dt; d.y += d.vy * dt; if (abs(dx) > 12) d.k += (sign(dx) - d.k) * min(1, dt * 7);
+    if (!d.odp && d.al === 1 && l < DUCH_R && m.t >= .34) { d.odp = DUCH_ODP; dzw('wiatr', .8); S.bije = kto('dz_duch', d.x, d.y); boli(dx > 0 ? 1 : -1, 0); }
+  }
+
   /* ---------- rysunek ---------- */
   function pod(lista) { // na podłodze, pod figurkami
     if (!zasada() || !S.dz) return; const q = S.dz, m = S.mag;
     if (q.slad.length) { g.save(); g.lineCap = 'round'; g.strokeStyle = '#d6f1ff'; for (const s of q.slad) { const a = cos(s.kat), b = sin(s.kat); g.globalAlpha = .8 * (1 - s.t / 1.3) * min(1, s.l * 1.3); g.lineWidth = 3.4; for (const o of [-9, 9]) { g.beginPath(); g.moveTo(s.x - b * o - a * 6, s.y + a * o * .6 - b * 6); g.lineTo(s.x - b * o + a * 6, s.y + a * o * .6 + b * 6); g.stroke(); } } g.restore(); g.globalAlpha = 1; }
+    if (q.cie) ciernie(q.cie, lista); if (q.duch) duch(q.duch, lista);
     if (ma('parzy') && q.st > .25 && !m.pada) { const f = min(1, q.st / STOI), d = max(0, min(1, (q.st - DYMI) / .5)); blaskP(m.x, m.y + 2, 34 + 34 * f, '#ff6a1a', min(1, 1.3 * f)); g.globalAlpha = 1; const i = jasnyDym(); if (i && d) for (let n = 0; n < 6; n++) { const e = (S.t * .9 + n / 6) % 1, W_ = (26 + 34 * e) * (.7 + .5 * f), x = m.x + (n - 2.5) * 15 + 5 * sin(S.t * 3 + n * 2), y = m.y + 4 - 58 * e; lista.push([m.y + (n % 2 ? 3 : -3), () => { g.globalAlpha = d * sin(e * PI); g.drawImage(i, x - W_ / 2, y - W_ * .3, W_, W_ * i.height / i.width); g.globalAlpha = 1; }]); } }
+  }
+  const LK = 34; let mgla = null; // mgla: jak noc, ale leży na ziemi, więc figurki i czerwone pola są nad nią
+  function ciernie(c, lista) { // ciemna mgła za kołem, a na jego brzegu splecione ciernie
+    const Z = 5, W_ = Math.ceil(wid.w / Z) + 8, H = Math.ceil(wid.h / Z) + 8, x0 = kam.x - W_ * Z / 2, y0 = kam.y - H * Z / 2, r = c.r + 34; mgla ||= document.createElement('canvas'); if (mgla.width !== W_ || mgla.height !== H) { mgla.width = W_; mgla.height = H; }
+    const k = mgla.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'copy'; k.fillStyle = `rgba(10,5,22,${.8 * c.al})`; k.fillRect(0, 0, W_, H); k.globalCompositeOperation = 'destination-out'; k.setTransform(1 / Z, 0, 0, 1 / Z / SPLASZ, (c.x - x0) / Z, (c.y - y0) / Z); const gr = k.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, '#000'); gr.addColorStop(max(0, 1 - 70 / r), '#000'); gr.addColorStop(1, '#0000'); k.fillStyle = gr; k.beginPath(); k.arc(0, 0, r, 0, 7); k.fill(); g.drawImage(mgla, x0, y0, W_ * Z, H * Z);
+    const i = laz('pnacza'), dm = laz('e_dym'), bok = 2 * PI * c.r / LK; for (let n = 0; n < LK; n++) { const a = n / LK * 2 * PI, f = sin(S.t * 1.1 + n * 2.4), x = c.x + cos(a) * (c.r + 14 + 3 * f), y = c.y + sin(a) * (c.r + 14 + 3 * f) / SPLASZ; if (abs(x - kam.x) > wid.w / 2 + 120 || abs(y - kam.y) > wid.h / 2 + 120) continue; const W2 = min(150, bok * 1.75);
+      lista.push([y - 4, () => { if (dm) { const D = W2 * 1.25; g.globalAlpha = .75 * c.al; g.drawImage(dm, x + cos(a) * 26 - D / 2, y + sin(a) * 18 - D * .4 + 3 * f, D, D * dm.height / dm.width); } if (i) { g.save(); g.globalAlpha = c.al; g.translate(x, y); g.rotate(.22 * f + (n % 3 - 1) * .3); g.scale(n % 2 ? -1 : 1, 1); g.drawImage(i, -W2 / 2, -W2 * .33, W2, W2 * i.height / i.width); g.restore(); } g.globalAlpha = 1; }]); }
+  }
+  function duch(d, lista) {
+    const i = laz('me_cmentarz/duch'), z = d.z + 5 * sin(d.c * 2.6), al = d.al * (d.odp ? .55 : .95); g.save(); g.globalAlpha = d.al; rysCien(d.x, d.y, z, 17); g.restore(); if (!i) return; const h = 88, w = h * i.width / i.height;
+    lista.push([d.y, () => { g.save(); g.globalAlpha = al; g.translate(d.x, d.y - z); g.rotate(d.vx * .0016); g.scale((abs(d.k) < .15 ? .15 * (sign(d.k) || 1) : d.k) * (1 + .03 * sin(d.c * 5)), 1 - .03 * sin(d.c * 5)); g.drawImage(i, -w / 2, -h, w, h); g.restore(); }]);
   }
   let dym = null; function jasnyDym() { const i = laz('e_dym'); if (dym || !i) return dym; dym = document.createElement('canvas'); dym.width = i.width; dym.height = i.height; const k = dym.getContext('2d'); k.drawImage(i, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = '#efe3d2b0'; k.fillRect(0, 0, dym.width, dym.height); return dym; } // ten sam dym, ale jasny: na ciemnej podłodze szarego nie widać
   let plama = null, noc = null; // miękka dziura w ciemności i sama ciemność (jedno małe płótno na cały czas gry)
