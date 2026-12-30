@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v258**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-31, na stronie jest **v259**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -21,6 +21,7 @@ Stan na 2026-12-31, na stronie jest **v258**. Dokument jest dla kolejnej sesji n
 **Decyzje autora z 2026-12-31 (plan przed wydaniem)**
 
 - **siedem nowych krain wchodzi do Egzaminu od razu** (v258), balans później. Potem **pięć starych krain dostaje podobne mechaniki, ale tylko w Egzaminie**: pliki `me_<id>.js`, silnik w `nowekr.js` („mechaniki pięciu starych krain”); Przygoda, wyzwanie dnia i gra we dwóch ich nie mają;
+- **mechaniki starych krain są w grze od v259** (las: purchawki, bagno: rosiczki, jaskinia: śnieżna kula, cmentarz: latarnie, świątynia: gwiazdozbiór), opis w `robocze/NOWE_KRAINY.md`; pomysły są moje, autor jeszcze w nie nie grał, balans później;
 - trudność Przygody jest teraz w porządku, autor jeszcze ją sprawdzi;
 - wyzwanie dnia: tylko jedna negatywna rzecz, innego typu niż klątwy, bez klątw („co do wyzwania to tak”);
 - próby z ludźmi i na dwóch telefonach są zrobione;

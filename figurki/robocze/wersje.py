@@ -89,7 +89,7 @@ for g in ('g', 'muz', 'f'):
             if re.search(ROZ + '$', f): p = os.path.join(d, f).replace('\\', '/'); TAB[p] = skrot(open(p, 'rb').read())
 pliki = {f: czyt(f) for f in sorted(os.listdir('.')) if f.endswith(('.js', '.css')) and f != 'wersje.js'}
 for f, t in pliki.items(): pliki[f] = staly(f, t) if f.endswith('.css') else t if f in ('sw.js', 'adres.js') else kod(f, t)
-pliki['wersje.js'] = '// Skrót treści każdego pliku. Robi to robocze/wersje.py przy publikacji, ręcznie nic tu nie zmieniać.\nconst WERSJE = Object.fromEntries(`' + '\n'.join(f'{p} {v}' for p, v in [*((p, v) for p, v in TAB.items() if p[0] != 'f'), *((f, skrot(t.encode())) for f, t in pliki.items() if f.startswith('nk_'))]) + '`.split(\'\\n\').map(l => l.split(\' \')));\n'
+pliki['wersje.js'] = '// Skrót treści każdego pliku. Robi to robocze/wersje.py przy publikacji, ręcznie nic tu nie zmieniać.\nconst WERSJE = Object.fromEntries(`' + '\n'.join(f'{p} {v}' for p, v in [*((p, v) for p, v in TAB.items() if p[0] != 'f'), *((f, skrot(t.encode())) for f, t in pliki.items() if f.startswith(('nk_', 'me_')))]) + '`.split(\'\\n\').map(l => l.split(\' \')));\n'
 for f, t in html.items():
     t = re.sub(r'(<script>)(.*?)(</script>)', lambda m: m[1] + kod(f, m[2]) + m[3], t, flags=re.S)
     cz = re.split(r'(<script>.*?</script>)', t, flags=re.S); t = ''.join(c if c.startswith('<script>') else staly(f, c) for c in cz)

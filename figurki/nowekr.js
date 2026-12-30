@@ -25,11 +25,23 @@ const Nk = (() => {
     K.m = o.miejsca.map(p => p === 'stol' ? { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 } : { c: 3, j: 5, ...p }); K.m[K.m.length - 1].ost = 1; K.m.forEach(dluzsza); return DANE[id] = K;
   }
   const jest = id => !!(DANE[id] || WERSJE['nk_' + id + '.js']), nast = id => SPIS.slice(SPIS.indexOf(id) + 1).find(jest);
-  function wczytaj(id) { // plik krainy; zgubiony pobiera się jeszcze raz. Oddaje krainę albo null
-    if (DANE[id]) return Promise.resolve(DANE[id]); return TOKU[id] ||= (async () => {
-      let t = null; for (let i = 0; i < 4 && t === null; i++) try { const r = await fetch(adr(`nk_${id}.js`)); if (!r.ok) throw new Error('nk_' + id + ': ' + r.status); t = await r.text(); } catch (e) { if (i > 2) { console.warn(e); return null; } await new Promise(q => setTimeout(q, 500 * (i + 1))); }
-      const s = document.createElement('script'); s.textContent = t + '\n//# sourceURL=nk_' + id + '.js'; document.head.append(s); return DANE[id] || null;
-    })().finally(() => { delete TOKU[id]; });
+  function wczytaj(id, od = 'nk_') { // plik krainy; zgubiony pobiera się jeszcze raz. Oddaje krainę albo null
+    if (DANE[id]) return Promise.resolve(DANE[id]); return TOKU[od + id] ||= (async () => {
+      let t = null; for (let i = 0; i < 4 && t === null; i++) try { const r = await fetch(adr(`${od}${id}.js`)); if (!r.ok) throw new Error(od + id + ': ' + r.status); t = await r.text(); } catch (e) { if (i > 2) { console.warn(e); return null; } await new Promise(q => setTimeout(q, 500 * (i + 1))); }
+      const s = document.createElement('script'); s.textContent = t + '\n//# sourceURL=' + od + id + '.js'; document.head.append(s); return DANE[id] || null;
+    })().finally(() => { delete TOKU[od + id]; });
+  }
+
+  /* ---------- mechaniki pięciu starych krain, tylko w Egzaminie dla jednego gracza (autor, 2026-12-31): plik me_<id>.js i obrazki g/me_<id>/. Te same haki i pomoce co w nowych krainach, ale bez terenu i potworów. Przygoda, wyzwanie dnia i gra we dwóch nic o nich nie wiedzą. ---------- */
+  const SPIS_M = ['las', 'bagno', 'jaskinia', 'cmentarz', 'swiatynia'], MECH = {}; let obrM = [];
+  function mechanika(o) {
+    const id = 'me_' + o.id, brak = Object.entries(o.zrodla || {}).filter(([, q]) => typeof q.dobil !== 'string' || !q.img).map(([z]) => z); if (brak.length || !o.haki) throw new Error(`Mechanika ${id}: brakuje ${brak.join(', ') || 'haków'}`);
+    const K = { zrodla: {}, obrazki: [], mowa: [], kruki: 1, ...o, id, mech: 1 }; Object.assign(ANG, o.ang); for (const n in o.dzwieki || {}) DZW['nk_' + n] = o.dzwieki[n]; for (const [z, q] of Object.entries(K.zrodla)) DOBIL[id + '_' + z] = q.dobil; return MECH[id] = K;
+  }
+  const zMech = s => !!(s && s.egz && s.kr < 5 && Kom.jest(s) && !s.egz.duo), mech = (s = PDR) => zMech(s) ? MECH['me_' + SPIS_M[s.kr]] : null, tu = () => kraina(krW()) || mech(); // tu: czyja mechanika działa na tej planszy
+  async function przyniesM(s) { // plik mechaniki i jej obrazki; gdy nie przyjdą, gra się bez niej
+    const id = 'me_' + SPIS_M[s.kr]; if (!WERSJE[id + '.js'] && !MECH[id]) return; if (!MECH[id]) await wczytaj(id.slice(3), 'me_'); const K = MECH[id]; if (!K) return; const l = K.obrazki.map(n => Array.isArray(n) ? n : [n, n]); for (const n of obrM) if (!l.some(q => 'nk_' + q[0] === n)) delete I[n]; obrM = l.map(q => 'nk_' + q[0]);
+    try { await Promise.all(l.map(async ([jako, n]) => { const [a, b] = plik(K, n); I['nk_' + jako] = await obrazek(b, a); })); } catch (e) { console.warn(e); delete MECH[id]; }
   }
 
   async function przynies(n, cicho) { // plik krainy o tym numerze, zanim ktokolwiek zapyta o jej potwory; cicho: tylko zawczasu, bez ekranu
@@ -67,13 +79,13 @@ const Nk = (() => {
     if (K.teren.brama) { const l = K.teren.brama, daj = (n, w, h, ile, gdzie) => { const c = I['l_' + n] = plotno(w * 2, h * 2), k = c.getContext('2d'); k.scale(2, 2); for (let i = 0; i < ile; i++) { const [x, y] = gdzie(i / (ile - 1) * 2 - 1), o = I['l_' + l[(i + +n[1]) % l.length]], s = min(1, 52 / o.width, 62 / o.height); k.drawImage(o, w / 2 + x - o.width * s / 2, h + y - o.height * s, o.width * s, o.height * s); } }; daj('b1', 132, 146, 4, t => [34 * t, -48 + 40 * t]); daj('b2', 132, 146, 4, t => [32 * t, -46 + 38 * t]); daj('b3', 150, 74, 4, t => [50 * t, -9 + 3 * (t * t)]); } // brama z rzeczy tej krainy; t: od -1 do 1 wzdłuż boku kafla
   }
   function zestawN(n) { // po podmianie obrazków w ustawZestaw: sprząta poprzednią nową krainę i kładzie podłogę tej
-    const K = kraina(n), obr = K ? ZES[n].obr : PUSTE; if (teraz && teraz !== K && teraz.haki.wyjscie) teraz.haki.wyjscie(); teraz = K; for (const k of Object.keys(I)) if (/^nk_/.test(k) && !obr[k]) delete I[k]; for (const k in CZYJ) if (CZYJ[k].K !== K) for (const n of nazwyF(k)) { delete I[n]; delete V[n]; }
+    const K = kraina(n), obr = K ? ZES[n].obr : PUSTE; if (teraz && teraz !== K && teraz.haki.wyjscie) teraz.haki.wyjscie(); teraz = K; for (const k of Object.keys(I)) if (/^nk_/.test(k) && !obr[k] && !obrM.includes(k)) delete I[k]; for (const k in CZYJ) if (CZYJ[k].K !== K) for (const n of nazwyF(k)) { delete I[n]; delete V[n]; }
     if (Lod.nk) { const l = Lod.nk; Lod.nk = null; l.przygotuj(-1); l.kafle(-1); } if (!K) return; const t = K.teren, b = t.barwy || {}, F = srKol(I.nk_podloga), G = srKol(I.nk_ziemia); robKafle(K, F);
     Areny.OTO[n] = { odst: 1, rzeczy: [0, 0, .14, .34, .52], ziemia: [0, 0, 0, 0, 0], cien: 0 }; Wyglad.kraj(n, b); const l = (t.brama || []).length;
     Lod.nk = zrobLod({ nr: n, ziemia: 'nk_ziemia', podl: 'nk_podloga', pliki: [], wlasne: 1, kontrast: 1, mnoz: [1, 0, 1, 0, 0], szron: b.szron || razy(G, 2.2), rant: b.rant || razy(F, 2), cien: b.cienK || [4, 4, 8], dal: b.dal || [112, 114, 130], rzecz: '#040308', bok: b.bok || ['#08060a', hex(razy(F, .55))], kolF: b.fuga || [hex(F), .9, .12], DRZEWA: pary(t.duze), SKALY: pary(t.srednie), MALE: pary(t.male) });
   }
   const lad = K => K.lad ? adr(`g/${K.id}/lad.webp`) : ''; // obraz na czas wczytywania; bez niego zostaje zwykły ekran z tytułem gry
-  const zabojca = k => { for (const id in DANE) { const z = DANE[id].zrodla[k.slice(id.length + 1)]; if (z && k.startsWith(id + '_')) return adrO(DANE[id], z.img); } const c = CZYJ[k]; return c ? c.q.img ? adr(`g/${c.q.img}.webp`) : adr(`g/${c.K.id}/${k}.webp`) : ''; };
+  const zabojca = k => { for (const id in MECH) { const z = MECH[id] && MECH[id].zrodla[k.slice(id.length + 1)]; if (z && k.startsWith(id + '_')) return adrO(MECH[id], z.img); } for (const id in DANE) { const z = DANE[id].zrodla[k.slice(id.length + 1)]; if (z && k.startsWith(id + '_')) return adrO(DANE[id], z.img); } const c = CZYJ[k]; return c ? c.q.img ? adr(`g/${c.q.img}.webp`) : adr(`g/${c.K.id}/${k}.webp`) : ''; };
 
   /* ---------- bieg: zawsze z tą samą, rozsądną tabliczką, i nic nie trafia do zapisów gracza ---------- */
   let proba = 0, czeka = -1; // proba: numer ostatniego wejścia do gry albo do menu. Plik krainy bywa w drodze długo, a gracz mógł w tym czasie pójść gdzie indziej: wtedy numer jest już inny i spóźnione wejście przepada
@@ -99,9 +111,9 @@ const Nk = (() => {
   /* ---------- plansza ---------- */
   const DO = .35; // ile sekund kafel spada albo wraca
   function uklad(mapa) { // mapa już stoi, a rzeczy za krawędzią jeszcze nie: kraina mówi, gdzie ma zostać puste miejsce
-    const K = kraina(krW()), h = K.haki; mapa.wolne = []; if (h.uklad) for (const p of mapa) if (p.fale.length) mapa.wolne.push(...(h.uklad(p, mapa) || []));
+    const K = tu(), h = K.haki; mapa.wolne = []; if (h.uklad) for (const p of mapa) if (p.fale.length) mapa.wolne.push(...(h.uklad(p, mapa) || []));
   }
-  function plansza() { const K = kraina(krW()); S.nk = { kr: K, h: K.haki, tempo: 1, st: {}, t: 0, p: null, trwa: 0, kafle: new Set(), pad: 0 }; if (K.haki.plansza) K.haki.plansza(S.mapa); const n = PDR.nk && nast(K.id); if (n && S.mapa.some(p => p.boss)) wczytaj(n); }
+  function plansza() { const K = tu(); S.nk = { kr: K, h: K.haki, tempo: 1, st: {}, t: 0, p: null, trwa: 0, kafle: new Set(), pad: 0 }; if (K.haki.plansza) K.haki.plansza(S.mapa); const n = PDR.nk && nast(K.id); if (n && S.mapa.some(p => p.boss)) wczytaj(n); }
   const czasStoi = () => S.stopDo > S.t || !!S.disco, wygrana = p => p.stan !== 'walka' || p.fala >= p.fale.length && !S.wrogowie.some(w => !w.pada);
   const czynna = p => S.nk.trwa && p === S.nk.p && !S.mag.pada && !czasStoi();
   function krok(dt, p) {
@@ -217,6 +229,6 @@ const Nk = (() => {
     await Promise.all(l.map(async (id, i) => { const K = await wczytaj(id); if (!K || !e.isConnected) return; if (!ile++) L.innerHTML = ''; const b = document.createElement('button'); b.dataset.k = id; b.style.cssText = `--i:${i};grid-row:${i + 1}`; b.innerHTML = `<img src="${zabojca(K.boss)}" alt=""><span><b>${K.nazwa}</b><small>${K.opis}</small></span>`; L.append(b); if (z && z.nk.id === id) e.querySelector('[data-a=graj]').hidden = false; }));
     if (!ile) L.firstChild.textContent = 'Brak internetu. Spróbuj później.';
   }
-  return { SPIS, OD, WSPOLNE, DANE, nr, kraina, dodaj, jest, nast, wczytaj, przynies, rzekl, swoj: k => !!CZYJ[k], szef: () => S.wrogowie.find(w => w.k === S.nk.kr.boss && zywy(w)) /* boss tej krainy; w Egzaminie obok niego może stać drugi, ze starej */, pliki, figPliki, stany: k => CZYJ[k] ? stanyF(k) : [], popekaj, zestaw: zestawN, lad, zabojca, cien, stan, graj: graj_, zapisz: zapisz_, zapis, mapa, koniec, dalej: dalej_, uklad, plansza, krok, po, wolno: wolno_, laduje: laduje_, kosci: kosci_, kula, rzut, tempo, wrog: wrog_, zabity, trafiony, zakazane, lotMaga, podloga, znak, rys(l, wi) { rysKafle(); const f = S.nk.h.rys; if (f) f(l, wi); }, nad(wi) { const f = S.nk.h.nad; if (f) f(wi); }, hud(w, h, tx, ty) { const f = S.nk.h.hud; if (f && tryb !== 'wybor') f(w, h, tx, ty); },
+  return { SPIS, SPIS_M, mechanika, zMech, mech, przyniesM, jestTu: () => !!tu(), OD, WSPOLNE, DANE, nr, kraina, dodaj, jest, nast, wczytaj, przynies, rzekl, swoj: k => !!CZYJ[k], szef: () => S.wrogowie.find(w => w.k === S.nk.kr.boss && zywy(w)) /* boss tej krainy; w Egzaminie obok niego może stać drugi, ze starej */, pliki, figPliki, stany: k => CZYJ[k] ? stanyF(k) : [], popekaj, zestaw: zestawN, lad, zabojca, cien, stan, graj: graj_, zapisz: zapisz_, zapis, mapa, koniec, dalej: dalej_, uklad, plansza, krok, po, wolno: wolno_, laduje: laduje_, kosci: kosci_, kula, rzut, tempo, wrog: wrog_, zabity, trafiony, zakazane, lotMaga, podloga, znak, rys(l, wi) { rysKafle(); const f = S.nk.h.rys; if (f) f(l, wi); }, nad(wi) { const f = S.nk.h.nad; if (f) f(wi); }, hud(w, h, tx, ty) { const f = S.nk.h.hud; if (f && tryb !== 'wybor') f(w, h, tx, ty); },
     /* do użycia w pliku krainy: */ get st() { return S.nk && S.nk.st; }, get trwa() { return !!(S.nk && S.nk.trwa); }, czynna: () => czynna(S.mapa[S.nr]), czasStoi, wszystko, naZiemi, wszedl, niesie, obroc, teleport, skok, przerwij, wLocie, wolneObok, banka: banka_, zapadnij, wraca, zajety, naKaflu, wewn, latka, rani: rani_, bije, rzuc: rzuc_, odbij, obraz, mow, znakKola, znakPasa, plasko, pasek, krazek, lista };
 })();

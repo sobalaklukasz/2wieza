@@ -357,7 +357,7 @@ function zalesienie(gleb, zb, mapa) {
     const kr = Areny.lista(KRZ, k.wy); for (let m = 0; m < [0, 6, 5, 2][k.gl] * Areny.gesto(k.wy).krz; m++) { const n = losuj(kr, stoja.filter(q => q.z === KRZ).slice(-6).map(q => q.n)); if (!n) break; const i = I['l_' + n];
       for (let t = 0; t < 20; t++) { const w = kr[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-82, 82), Y = y + los(-55, 62), l = random() < .5 ? 1 : -1; if (stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * (q.ozd ? .44 : q.z === KRZ ? .2 : .1)) || !bez(zb, n, X, Y, w, h, l)) continue; const q = { n, z: KRZ, w, h, x: X, y: Y, l }; k.oz.push(q); stoja.push(q); wszystko.push(q); break; } }
   }
-  if (krW() > 99) Nk.uklad(mapa); if (teren()) teren().sadz(mapa, zb); else if (Areny.OTO[zestaw]) przerzedz(mapa);
+  if (Nk.jestTu()) Nk.uklad(mapa); if (teren()) teren().sadz(mapa, zb); else if (Areny.OTO[zestaw]) przerzedz(mapa);
   if (zestaw === 0) Barwy.rozdaj(mapa); Skraj.sadz(mapa, zb); // dalej od krawędzi coraz gęściej
 }
 function przerzedz(mapa) { // w lesie, na cmentarzu i w świątyni nic nie stoi jedno na drugim: zostaje to, co bliżej krawędzi, a krzaki tylko tam, gdzie jest jeszcze miejsce
@@ -411,7 +411,7 @@ function nowa(od, pokaz) {
   S.szop = fig('szop', x + 52, y + 14, { r: 22, t: -.75, czeka: 1 });
   if (!pokaz) Duo.sianie(2); if (p.ognisko) S.ogn = null; for (const q of S.mapa) drobiazgi(q, krW());
   poloz(p); if (pokaz) p.stan = 'pokaz';
-  kam.x = x; kam.y = y - 40; if (!pokaz) Duo.sianie(3); if (PDR && !pokaz) { przygotuj(); if (krW() > 99) Nk.plansza(); } Duo.sianie(0); droga(); if (!pokaz) Duo.nowaMapa();
+  kam.x = x; kam.y = y - 40; if (!pokaz) Duo.sianie(3); if (PDR && !pokaz) { przygotuj(); if (Nk.jestTu()) Nk.plansza(); } Duo.sianie(0); droga(); if (!pokaz) Duo.nowaMapa();
 }
 const skala = f => FIG[f.k][3] * (f.zl ? 1.18 : 1) * (f.sk || 1); // silniejszy potwór to ta sama figurka, tylko większa
 function fig(k, x, y, o) { return { k, x, y, z: 0, a: 0, t: 0, hp: 1, max: 1, r: FIG[k][2] * FIG[k][3], blysk: 0, tr: 9, ar: 0, waga: 1, ...o }; }

@@ -237,3 +237,15 @@ Kopalnia: gotowa wersja, `OD=701`. Pierwsza wersja, zanim wózek zaczął trafia
 - Cios mechaniki w potwory przez `Nk.bije` albo `traf`, w maga przez `Nk.rani`, nigdy prosto w `hp`.
 - Wielkiego skoku bossa nie robić bez `Nk.znakKola` w miejscu lądowania.
 - `wersje.py` sam zamienia napisy `'g/...webp'` na `adr(...)`; w pliku krainy podawać same nazwy.
+
+## Mechaniki pięciu starych krain (v259, tylko Egzamin w pojedynkę)
+
+Autor, 2026-12-31: „dodamy podobne unikalne mechaniki do poprzednich krain, ale będą działać tylko w egzaminach”. Pliki `me_<id>.js` i obrazki `g/me_<id>/`, zgłaszane przez `Nk.mechanika({...})`; haki i pomoce te same co w nowych krainach, bez terenu i potworów (`Nk.krazek` tu nie działa). `Nk.zMech(s)` mówi, czy grają: nie ma ich w Przygodzie, w wyzwaniu dnia i we dwóch. Zaleta i wada na kościach komisji: `KRAJE_M` w `komisja.js`; we dwóch zostają liczby z `KRAJE`. Gdy plik się nie wczyta, gra idzie bez mechaniki.
+
+- **las, purchawki**: nadepnięta puchnie, pęka i usypia wrogów na 3 s (wielcy krócej, boss 0,8 s); pierwszy cios w śpiącego jest podwójny; mag w chmurze chodzi o połowę wolniej.
+- **bagno, rosiczki**: dwie po bokach; kto podejdzie, tego łapią po 0,86 s czerwonego koła; zwykły wróg znika cały, wielki traci 30%, boss 3%, mag jedno życie; potem 5 s żucia.
+- **jaskinia, śnieżna kula**: toczy się tam, gdzie mag ją pchnie, zabiera do pięciu wrogów, raz odbija się od krawędzi i wraca (wtedy boli maga), na drugiej pęka.
+- **cmentarz, latarnie**: mag zapala, podchodząc; 8 s światła parzy wrogów; po 5 s ciemności przylatuje duch i nurkuje w czerwone koło.
+- **świątynia, gwiazdozbiór**: trzy płyty; zapalenie trzeciej rysuje czerwone pasy między nimi, a po 0,85 s bije światło.
+
+Sprawdza je `nk_egzamin.mjs` z `KTORA=las|bagno|jaskinia|cmentarz|swiatynia`. Bot nie umie używać ich celowo, więc nie mierzy, ile dają.

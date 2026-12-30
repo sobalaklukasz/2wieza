@@ -14,6 +14,12 @@ const SLOWA_K = [ // co komisja mówi przy tej ocenie
 ];
 const NOWOSCI = [null, 'wrog', 'latwa', 'boss', 'zlote', 'wrog', 'latwa', 'rodzaj', 'najgorsza', 'najgorsza']; // co dochodzi na egzaminie 2, 3, 4…
 const NOWE_T = { wrog: ['Kolejna kość potworów', 'One more monster die'], latwa: ['Łatwa klątwa', 'An easy curse'], boss: ['Druga kość bossów', 'A second boss die'], zlote: ['Złote ścianki na kościach potworów', 'Golden faces on the monster dice'], rodzaj: ['Druga kość walki', 'A second fight die'], najgorsza: ['Najgorsza klątwa', 'The worst curse'] };
+const KRAJE_M = [ // mechaniki starych krain (me_*.js): tylko Egzamin w pojedynkę, zamiast cechy z KRAJE, która zostaje we dwóch
+  { plus: ['Purchawki usypiają wrogów', 'Puffballs put enemies to sleep'], minus: ['Ty w ich chmurze zwalniasz', 'Their cloud slows you down'] },
+  { plus: ['Rosiczki zjadają wrogów', 'Flytraps eat enemies'], minus: ['Ciebie też ugryzą', 'They bite you too'] },
+  { plus: ['Pchnij śnieżną kulę, a porwie wrogów', 'Push the snowball to sweep enemies up'], minus: ['Odbita wraca i może cię potrącić', 'It bounces back and can hit you'] },
+  { plus: ['W świetle latarni wrogowie płoną', 'Enemies burn in lantern light'], minus: ['Po ciemku atakują duchy', 'Ghosts attack in the dark'] },
+  { plus: ['Połącz trzy gwiazdy, a światło uderzy', 'Link three stars and light strikes'], minus: ['Ciebie też, gdy staniesz na linii', 'You too, if you stand on a line'] }];
 const KRAJE = [ // cecha krainy: zaleta, wada, efekty (ta sama kolejność co KRAINY)
   { plus: ['Po arenie wraca całe życie', 'All health comes back after an arena'], minus: ['Zasięg czarów mniejszy o 15%', 'Spell range 15% shorter'], ef: { leczA: 99, zasieg: -15 } },
   { plus: ['Wrogowie są o 20% wolniejsi', 'Enemies are 20% slower'], minus: ['Ty chodzisz o 15% wolniej', 'You walk 15% slower'], ef: { wtempo: -20, krok: -15 } },
@@ -49,7 +55,7 @@ const Kom = (() => {
   const rodzaj = (R, inny) => wez([0, 1, 2, 3, 4, 5].filter(q => inny === undefined || q !== inny && !(LICZBA.includes(q) && LICZBA.includes(inny))), R), nowaKl = (E, k, R) => { const l = KLATWY[k].map((_, i) => i).filter(i => !E.kl.some(([a, b]) => a === k && b === i)); return [k, wez(l, R)]; };
 
   /* ---------- kraina z kości: 0-4 z Przygody, od 100 nowe; na obrazku ścianek i wśród bossów nowe idą zaraz za starymi ---------- */
-  const nowa = kr => kr > 99 ? KRAJE_N[kr - 100] : null, kraj = kr => { const K = nowa(kr); return K ? { nazwa: K.n[0], plus: K.plus, minus: K.minus, ef: {} } : { nazwa: KRAINY[kr].nazwa, ...KRAJE[kr] }; }, miejsceK = kr => kr > 99 ? kr - 95 : kr, boss = i => i > 4 ? KRAJE_N[i - 5].boss : BOSS_E[i];
+  const nowa = kr => kr > 99 ? KRAJE_N[kr - 100] : null, kraj = (kr, s) => { const K = nowa(kr), M = !K && Nk.zMech(s) && KRAJE_M[kr]; if (M) return { nazwa: KRAINY[kr].nazwa, ...M, ef: {} }; return K ? { nazwa: K.n[0], plus: K.plus, minus: K.minus, ef: {} } : { nazwa: KRAINY[kr].nazwa, ...KRAJE[kr] }; }, miejsceK = kr => kr > 99 ? kr - 95 : kr, boss = i => i > 4 ? KRAJE_N[i - 5].boss : BOSS_E[i];
   const obr = k => { const K = KRAJE_N.find(q => q.boss === k || q.pot.includes(k)); return K ? K.id + '/' + k : IMG[k] || k; }; // obrazek figurki na ściankę
   const wolnoTu = (k, kr) => { const K = nowa(kr); return PULA_E.some(p => p[k]) || !!K && K.pot.includes(k); }, bossTu = (i, kr) => i < 5 || i === miejsceK(kr); // potwory i boss nowej krainy żyją tylko u siebie
   const sciankiKr = z => { const n = miejsceK(z.kr); return z.kr > 99 || !PDR.egz.duo ? [0, 5, 10, 3, 8, 1].map(q => (n + q) % 12) : [0, 1, 2, 3, 4].map(q => (n + q) % 5).concat((n + 2) % 5); }, sciankiB = (z, i) => { const l = [0, 1, 2, 3, 4]; return z.kr > 99 && !i ? [miejsceK(z.kr), ...l] : [...l, (z.bo[i] + 2) % 5]; }; // co jest na pozostałych ściankach
