@@ -5,7 +5,9 @@
 //   ev(js)            to samo w stronie, która trzyma obie ramki: ramka('B') wczytuje ramkę od nowa, document.getElementById('B').remove() zamyka ją nagle
 //   gotowe('B')       czeka, aż gra w ramce pokaże menu; odświeżenie strony to await ev(`ramka('B')`), potem await gotowe('B')
 //   foto(nazwa, clip) obie ramki na jednym PNG;  zz(ms) pauza;  c(metoda, parametry) polecenie CDP
-// W ramce: __ntfyOff = true odcina ntfy (nowe gniazda i wiadomości padają, otwarte gniazda się zamykają), false przywraca. Każda ramka ma własny zapis gry w pamięci: przetrwa odświeżenie ramki, znika z końcem próby.
+// W ramce: __ntfyOff = true odcina ntfy (nowe gniazda i wiadomości padają, otwarte gniazda się zamykają), false przywraca. __wsOff = true: padają same gniazda, zwykły strumień działa. __ntfyKod = 429: ntfy odmawia przyjęcia wiadomości.
+// Druga skrzynka (baza Firebase) też jest udawana, a gra używa jej w próbie dopiero po __pokojTest = 1. __bazaOff = true: baza odmawia, jak bez reguł. Zawartość: ev('JSON.stringify(__baza)').
+// Każda ramka ma własny zapis gry w pamięci: przetrwa odświeżenie ramki, znika z końcem próby.
 // Zmienne: W, H (rozmiar jednej ramki), DPR, SEED, STRONA (domyślnie index.html?test), ADRES (strona dla live), CHROME.
 // Kod wyjścia: 0 gdy scenariusz przeszedł i żadna z gier nie zgłosiła błędu.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import http from 'node:http'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
@@ -36,7 +38,7 @@ const wstrzyk = `try { localStorage.fig_jezyk ||= 'pl'; } catch {} /* testy są 
     constructor(u) {
       super(); this.url = String(u); this.readyState = 0; this.bufferedAmount = 0; this.protocol = this.extensions = ''; this.binaryType = 'blob'; gniazda.add(this); const t = temat(u);
       setTimeout(() => {
-        if (this.readyState) return; if (off) return this.pad(); this.readyState = 1; this.bc = new BroadcastChannel('ntfy-' + t);
+        if (this.readyState) return; if (off || window.__wsOff) return this.pad(); this.readyState = 1; this.bc = new BroadcastChannel('ntfy-' + t);
         this.bc.onmessage = e => this.daj('message', { data: JSON.stringify({ id: 'x', event: 'message', topic: t, message: e.data }) }); this.daj('open'); this.daj('message', { data: JSON.stringify({ id: 'x', event: 'open', topic: t }) });
       }, 50);
     }
@@ -46,8 +48,28 @@ const wstrzyk = `try { localStorage.fig_jezyk ||= 'pl'; } catch {} /* testy są 
     send() {} close() { if (this.readyState === 3) return; this.zamk(); setTimeout(() => this.daj('close', { code: 1000, wasClean: true })); }
   }
   window.WebSocket = new Proxy(WS, { construct: (T, l) => temat(l[0]) ? new Gniazdo(l[0]) : new T(...l) });
+  const pokoj = u => /firebasedatabase\\.app\\/fig\\/[tv]1\\/pokoj\\/(\\d{4})(?:\\/([^.]+))?\\.json/.exec(String(u)), Bz = G.__baza ||= {}, Bs = G.__bazaS ||= new G.Set(); let nrB = 0;
+  const wBazie = (k, n, w) => { const p = Bz[k] ||= {}; if (w) p[n] = w; else delete p[n]; for (const s of [...Bs]) if (s.kod === k) s.put('/' + n, w); };
+  class Strumien extends EventTarget {
+    constructor(u) {
+      super(); const p = pokoj(u), t = temat(u); if (!p && !t) return new ES(u); this.kod = p && p[1]; this.zyje = true;
+      setTimeout(() => {
+        if (!this.zyje) return; if (p ? window.__bazaOff : off) return this.daj('error');
+        if (p) { Bs.add(this); this.daj('open'); this.put('/', Object.keys(Bz[p[1]] || {}).length ? Bz[p[1]] : null); return; }
+        gniazda.add(this); this.bc = new BroadcastChannel('ntfy-' + t); this.bc.onmessage = e => this.daj('message', JSON.stringify({ id: 'x', event: 'message', topic: t, message: e.data })); this.daj('open');
+      }, 50);
+    }
+    daj(t, data) { const e = data === undefined ? new Event(t) : new MessageEvent(t, { data }); this['on' + t]?.(e); this.dispatchEvent(e); }
+    put(path, data) { const s = JSON.stringify({ path, data: data ?? null }); setTimeout(() => this.zyje && this.daj('put', s), 20); }
+    pad() { this.close(); this.daj('error'); } close() { this.zyje = false; Bs.delete(this); gniazda.delete(this); this.bc?.close(); }
+  }
+  const ES = window.EventSource; window.EventSource = Strumien;
   window.fetch = async (u, o) => {
-    const t = temat(u?.url || u); if (!t) return F.call(window, u, o); await new Promise(r => setTimeout(r, 30)); if (off) throw new TypeError('Failed to fetch');
+    const p = pokoj(u?.url || u); if (p) {
+      await new Promise(r => setTimeout(r, 30)); if (window.__bazaOff) return new Response('{"error":"Permission denied"}', { status: 401 });
+      if (/override=DELETE/.test(u)) { wBazie(p[1], p[2], null); return new Response('null'); } const w = JSON.parse(await new Response(o?.body).text()), n = '-O' + String(Date.now()) + N + String(1000 + ++nrB); w.t = Date.now(); wBazie(p[1], n, w); return new Response(JSON.stringify({ name: n }));
+    }
+    const t = temat(u?.url || u); if (!t) return F.call(window, u, o); if (window.__ntfyKod) return new Response('{}', { status: window.__ntfyKod }); await new Promise(r => setTimeout(r, 30)); if (off) throw new TypeError('Failed to fetch');
     const bc = new BroadcastChannel('ntfy-' + t); bc.postMessage(await new Response(o?.body).text()); setTimeout(() => bc.close(), 500); return new Response('{}', { status: 200 });
   };
 })();`;

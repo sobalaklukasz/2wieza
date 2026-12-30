@@ -23,7 +23,12 @@ Zamówienie autora z 2026-12-29: „Zaimplementuj grę w kooperacji egzamin. Zap
 - Gra we dwóch nie rusza zapisu ani rankingu gry samemu i nie zapisuje się: po zamknięciu strony zaczyna się od nowa.
 
 ## Jak to działa
-- `siec.js` (`Siec`): spotkanie po kodzie przez ntfy.sh, potem bezpośrednie łącze WebRTC. Nic osobistego nie jest wysyłane.
+- `siec.js` (`Siec`): spotkanie po kodzie, potem bezpośrednie łącze WebRTC. Nic osobistego nie jest wysyłane.
+- **Spotkanie idzie dwiema skrzynkami naraz, wystarczy jedna wspólna** (v251, autor 2026-12-30: „on ma łączę, a potem brak internetu”). Pierwsza to darmowe ntfy.sh. Limity liczy na adres w internecie (30 słuchających, 250 wiadomości dziennie), a w sieci komórkowej jeden adres ma wielu ludzi, więc odmawia też komuś, kto nic nie zużył; niektóre sieci i blokady reklam odcinają je całkiem. Druga to baza gry w Firebase, `fig/<t1|v1>/pokoj/<kod>`: działa, gdy w bazie są reguły `pokoj` z `robocze/firebase/reguly.json` (wkleja je autor). Bez nich baza odmawia i gra używa samego ntfy.
+- Wiadomości w bazie telefon kasuje 5 s po połączeniu albo po rezygnacji i przy zamykaniu strony, a gospodarz przy wejściu do pokoju kasuje resztki starsze niż 10 minut. Są w nich adresy sieciowe telefonów, dlatego mówi o tym `prywatnosc.html`.
+- Słuchanie ntfy: na zmianę gniazdo i zwykły strumień (`/sse`), bo niektóre sieci nie przepuszczają gniazd. Wysyłanie bez własnych nagłówków (`?cache=no&firebase=no`), bo inaczej przeglądarka pyta najpierw serwer o zgodę i zużywa limit dwa razy szybciej.
+- Napisy: „Brak internetu” tylko wtedy, gdy telefon nie pobierze nawet pliku ze strony gry; gdy odmawiają same skrzynki, „Serwer nie odpowiada. Zmień Wi-Fi na dane komórkowe albo odwrotnie.” Na odpowiedź serwera gra czeka 20 s.
+- Każda próba zostawia w zapisach z gry wpis `lacze` (`robocze/LOGI.md`): czy wyszła i czym odmówiła która skrzynka. Bez kodu pokoju.
 - `duo.js` (`Duo`): ekrany pokoju i cała wspólna gra.
 - **Każdy telefon liczy swojego maga** (ruch, czary, rzeczy, stół), więc sterowanie nigdy się nie spóźnia.
 - **Wrogów prowadzi telefon, który stworzył pokój** (gospodarz): dokąd idą, kiedy biją, kiedy przychodzą. Drugi telefon (gość) dostaje ich stan 16 razy na sekundę i pokazuje go z opóźnieniem 0,12 s, dzięki czemu ruch jest płynny. Raz na sekundę idzie pełny spis żywych wrogów i kto na nim nie jest, znika też u gościa.
@@ -39,5 +44,6 @@ Wszystko z głównego folderu repo, bez okna i bez dźwięku. Dwie gry stoją ob
 
 - `node figurki/robocze/boty/duo.mjs . PRZEDROSTEK SKRYPT.mjs`: uruchamia skrypt, który dostaje `evA` (kto stworzył pokój), `evB` (kto wpisał kod), `ev`, `foto`, `zz`. Zamiast `.` można dać `live`, wtedy bierze opublikowaną stronę.
 - `boty/dwa_boty.mjs` (z `dwa_boty.js`): dwa boty przechodzą razem egzaminy. Zmienne: `A`, `B` magowie, `N` przyspieszenie, `CEL` który egzamin, `NIESM=1` nieśmiertelni, `LAG=90` opóźnienie łącza w ms. Wypisuje `BLAD`, `STOI` albo `DOSZLI`.
+- `boty/lacze.mjs`: łączenie, gdy coś zawodzi (jedna albo obie skrzynki, same gniazda, brak internetu, zły kod, gospodarz, który na chwilę wyszedł). Baza jest w tej próbie też udawana.
 
-Sprawdzone tylko tak, na komputerze. **Niesprawdzone:** dwa prawdziwe telefony, Safari, sieć komórkowa, prawdziwe ntfy.sh, dźwięk. Łącze jest bezpośrednie, bez serwera pośredniczącego, więc w niektórych sieciach telefony mogą się nie znaleźć („Nie udało się połączyć”).
+Sprawdzone tylko tak, na komputerze. **Niesprawdzone:** dwa prawdziwe telefony, Safari, sieć komórkowa, prawdziwe ntfy.sh, dźwięk. ntfy.sh sprawdzone z komputera tylko przez słuchanie, bez wysyłania; baza bez reguł nie była sprawdzana wcale. Łącze jest bezpośrednie, bez serwera pośredniczącego, więc w niektórych sieciach telefony mogą się nie znaleźć („Nie udało się połączyć”).

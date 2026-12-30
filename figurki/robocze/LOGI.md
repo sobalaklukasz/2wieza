@@ -26,6 +26,7 @@ Każdy ma `p` (kod), `s` (uruchomienie), `n` (numer), `at` (czas telefonu), `v` 
 | `kosc` | wzięcie kości | z czego wybierał, co wziął, po ilu sekundach |
 | `stol` | odejście od stołu | układ przed (pola z `0`) i po, co wypadło, przerzuty, łączenia, przestawienia, czas |
 | `kram` | wyjście od kupca | oferta, gry, monety, żetony, co kupił, czas |
+| `lacze` | próba gry ze znajomym | `rola` (gospodarz, gosc), `wynik` (`gra` albo powód: `serwer`, `siec`, `niema`, `zajety`, `nieudalo`, `odszedl`), `sek`, a dla każdej skrzynki (`ntfy`, `baza`): czy słuchała, ile razy padła, ostatni kod odmowy; `tel`, `pokoj` (kod) i `dziennik`: [sekunda, co się stało] po kolei, bez adresów. Dalsze wyniki: `przerwane`, `zamkniete`, `po ...` (koniec gry, która już trwała). Ten sam zapis leży też pod `lacze000` + kod pokoju; `robocze/lacze.py KOD_GRACZA` kładzie obok siebie oba telefony |
 | `koniec` | ekran końca | wynik, kto zabił, monety |
 | `wizyta` | odłożenie telefonu | sekundy i dotknięcia na każdym ekranie, `pliki` i `mb` z sieci od włączenia, błędy |
 | `blad` | błąd gry | treść i ekran |

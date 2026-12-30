@@ -263,7 +263,7 @@ const Duo = (() => {
   const wersja_ = () => WYDANIE;
   let ja_ = { p: '', g: 0 }, on_ = null, blad = '';
   Siec.poStanie = (s, powod) => { if (s === 'gra') { on_ = null; blad = ''; ostatnia = performance.now(); wyslijL(); } if (s === 'brak') { const gral = trwa; on_ = null; blad = powod; ja_.g = 0; if (gral) sam(); } Egz.duo.stan(s, powod); };
-  Siec.poWiad = odbierz;
+  Siec.poWiad = odbierz; Siec.poProbie = o => Logi.lacze(o);
   const wyslijL = () => Siec.wyslij({ t: 'l', p: ja_.p, g: ja_.g, v: wersja_() });
   function wejdz(p) { ja_ = { p, g: 0 }; blad = ''; on_ = null; }
   function wybral(p) { if (ja_.p === p) return; ja_.p = p; ja_.g = 0; wyslijL(); }

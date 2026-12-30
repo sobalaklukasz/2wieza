@@ -3,12 +3,12 @@
    Bez imion, wpisanych tekstów i adresów: gracz to 12 losowych znaków z pierwszego uruchomienia i tylko kto zna ten kod, przeczyta jego zapisy (na stronie testowej widać go w Opcjach). Opis pól i reguły bazy: robocze/LOGI.md, robocze/firebase/reguly.json, czytnik: robocze/logi.py.
    Wysyła tylko prawdziwa strona (*.github.io) u człowieka: nigdy testy bez okna, przeglądarka sterowana skryptem, plik z dysku ani adres z ?nolog. Próba na udawanej bazie: ?logtest=PORT na localhost.
    Zapis czeka w telefonie (fig_log_q), aż baza go przyjmie, więc brak internetu ani reguł niczego nie gubi. Nic tutaj nie losuje z gry i nie zmienia jej zasad, a każdy błąd jest po cichu pomijany.
-   Reszta gry woła: start, bieg, wstep, krok, klatka, cios, stol, kram, licz, koniec. */
+   Reszta gry woła: start, bieg, wstep, krok, klatka, cios, stol, kram, licz, koniec, lacze. */
 const Logi = (() => {
   const BAZA = 'https://wizzzrd-307f0-default-rtdb.europe-west1.firebasedatabase.app/fig', NAJ = 400, NAJ_B = 600000, TEKST = 2900; // ile zapisów i ile znaków może czekać, żeby zostało miejsce na zapis gry
   const h = location.hostname, lt = /[?&]logtest=(\d+)/.exec(location.search), U = lt && /^(localhost|127\.0\.0\.1)$/.test(h) ? `http://127.0.0.1:${lt[1]}/fig` : /\.github\.io$/.test(h) && !navigator.webdriver && !/Headless/.test(navigator.userAgent) && !/[?&]nolog/.test(location.search) ? BAZA : '';
   const WER = lt || /^\/2wieza\//.test(location.pathname) ? 't1' : 'v1', NR = WYDANIE; // t1: strona testowa, v1: wydana
-  if (!U) { const n = () => {}; return { on: 0, kod: () => '', start: n, bieg: n, wstep: n, krok: n, klatka: n, cios: n, stol: n, kram: n, licz: n, koniec: n, blad: n, zwolnij: n }; }
+  if (!U) { const n = () => {}; return { on: 0, kod: () => '', start: n, bieg: n, wstep: n, krok: n, klatka: n, cios: n, stol: n, kram: n, licz: n, koniec: n, lacze: n, blad: n, zwolnij: n }; }
 
   /* ---------- pamięć i wysyłanie ---------- */
   const daj = k => { try { return localStorage.getItem('fig_log_' + k); } catch (e) { return null; } }, zap = (k, v) => { try { v === null ? localStorage.removeItem('fig_log_' + k) : localStorage.setItem('fig_log_' + k, v); return 1; } catch (e) { return 0; } }, czyt = k => { try { return JSON.parse(daj(k) || 'null'); } catch (e) { return null; } };
@@ -21,12 +21,14 @@ const Logi = (() => {
   const opis = o => pola({ p: P, s: SES, n: ++nr, at: teraz(), v: NR, ...o });
   const wNk = () => { try { return !!(PDR && PDR.nk) || !!$('nowe_kr'); } catch (e) { return false; } }; // nowe krainy (nowekr.js) to próba: nic z nich się nie zapisuje
   function dodaj(o) { if (wNk()) return; Q.push(opis(o)); pilnuj(); wyslij(); }
-  const post = (o, zywy) => fetch(`${U}/${WER}/gracz/${P}.json?print=silent`, { method: 'POST', body: JSON.stringify({ ...o, t: { '.sv': 'timestamp' } }), keepalive: !!zywy }); // zwykły tekst, żeby przeglądarka nie pytała najpierw serwera o zgodę
+  const post = (o, zywy) => fetch(`${U}/${WER}/gracz/${o.p || P}.json?print=silent`, { method: 'POST', body: JSON.stringify({ ...o, t: { '.sv': 'timestamp' } }), keepalive: !!zywy }); // zwykły tekst, żeby przeglądarka nie pytała najpierw serwera o zgodę
   const wyjmij = q => { const i = Q.indexOf(q); if (i >= 0) { Q.splice(i, 1); pilnuj(); } };
   function wyslij() { // po jednym, od najstarszego; odrzucony przez reguły czeka minutę, bez internetu pół minuty
     if (zajete || !Q.length || Date.now() < czekaj) return; const q = Q[0]; zajete = 1;
     post(q).then(r => { zajete = 0; if (r.ok) { zap('ok', '1'); wyjmij(q); return wyslij(); } czekaj = Date.now() + 60000; if (daj('ok')) { q.k_ = (q.k_ || 0) + 1; Q.splice(Q.indexOf(q), 1); if (q.k_ < 5) Q.push(q); pilnuj(); } }).catch(() => { zajete = 0; czekaj = Date.now() + 30000; }); // próby liczą się dopiero, gdy baza przyjęła już coś z tego telefonu; przedtem po prostu nie ma reguł
   }
+
+  const ua = navigator.userAgent, tel = /iPhone|iPad|iPod/.test(ua) || /Mac/.test(ua) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(ua) ? 'android' : 'pc';
 
   /* ---------- co jest teraz w grze ---------- */
   const tryb_ = () => PDR.egz ? PDR.egz.duo ? 'duo' : PDR.egz.w !== null && PDR.egz.w !== undefined ? 'wyzwanie' : 'egzamin' : PDR.dal ? 'dalej' : 'podroz';
@@ -77,11 +79,13 @@ const Logi = (() => {
   function wstep() { dodaj({ e: 'wstep', sek: Math.round((performance.now() - B) / 1000) }); } // ile minęło od „Podróż” do podniesienia ognia
   function koniec() { if (PDR) dodaj({ e: 'koniec', ...gdzie(), nr: miejsce(), wynik: S.wygrana ? 'wygrana' : 'smierc', kto: S.wygrana ? undefined : S.zab, mon: S.ile, zar: S.zar || undefined, sek: Math.round((performance.now() - B) / 1000) }); }
 
+  const lacze = o => { const w = { e: 'lacze', tel, ...o }; dodaj(w); if (/^\d{4}$/.test(o.pokoj)) dodaj({ ...w, p: 'lacze000' + o.pokoj }); }; // jedna próba połączenia dwóch telefonów: czy wyszła i co działo się po kolei. Drugi raz pod kodem pokoju, żeby dało się położyć obok siebie zapisy obu telefonów, znając kod gracza tylko jednego (robocze/lacze.py)
+
   /* ---------- uruchomienie, ekrany, błędy ---------- */
   let E = {}, D = {}, ost = '', kiedy = performance.now(), bledy = 0, blad = ''; const widac = () => !document.hidden;
   function start() {
-    const u = navigator.userAgent, a = czyt('a'), pad = daj('h'), od = +daj('od') || teraz(), ile = (+daj('ile') || 0) + 1, s = czytaj(); zap('ile', ile); if (a) { zap('a', null); Q.push(a); }
-    dodaj({ e: 'start', pierwszy: pierwszy ? true : undefined, ile, dni: Math.floor((teraz() - od) / 86400), ekran: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, tel: /iPhone|iPad|iPod/.test(u) || /Mac/.test(u) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(u) ? 'android' : 'pc', jezyk, ster: sterTyp, dzwiek: gra_dzw ? Math.round(glosnosc * 100) : 0, wczyt: r1(performance.now() / 1000), ...zSieci(), ukryta: bylaWTle || undefined, kr: s ? s.kr : undefined, nr: s ? s.nr : undefined, testy: pokazTesty() ? true : undefined, pad: pad || undefined }); // pad: poprzednim razem gra skończyła się bez pożegnania na tym ekranie
+    const a = czyt('a'), pad = daj('h'), od = +daj('od') || teraz(), ile = (+daj('ile') || 0) + 1, s = czytaj(); zap('ile', ile); if (a) { zap('a', null); Q.push(a); }
+    dodaj({ e: 'start', pierwszy: pierwszy ? true : undefined, ile, dni: Math.floor((teraz() - od) / 86400), ekran: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, tel, jezyk, ster: sterTyp, dzwiek: gra_dzw ? Math.round(glosnosc * 100) : 0, wczyt: r1(performance.now() / 1000), ...zSieci(), ukryta: bylaWTle || undefined, kr: s ? s.kr : undefined, nr: s ? s.nr : undefined, testy: pokazTesty() ? true : undefined, pad: pad || undefined }); // pad: poprzednim razem gra skończyła się bez pożegnania na tym ekranie
     ost = ekran(); setInterval(tyk, 1000); setInterval(wyslij, 5000);
   }
   function mierz() { const t = performance.now(); if (widac() && ost && !wNk()) E[ost] = (E[ost] || 0) + (t - kiedy) / 1000; kiedy = t; ost = ekran(); }
@@ -94,5 +98,5 @@ const Logi = (() => {
   addEventListener('error', e => { if (e.message) zly(e.message, (e.filename || '').split('/').pop().split('?')[0] + ':' + e.lineno); }); addEventListener('unhandledrejection', e => zly(e.reason && (e.reason.stack || e.reason.message) || e.reason));
 
   const cicho = f => (...a) => { try { if (wNk()) { A = Z = St = K = null; return; } return f(...a); } catch (e) { if (lt) console.error('LOGI', e); } }; // zapisy nigdy nie mogą zepsuć gry
-  return { on: 1, kod: () => WER === 't1' ? P : '', start: cicho(start), bieg: cicho(bieg), wstep: cicho(wstep), krok: cicho(krok), klatka: cicho(klatka), cios: cicho(cios), stol: cicho(stol), kram: cicho(kram), licz: cicho(licz), koniec: cicho(koniec), blad: cicho(zly), zwolnij: () => { Q.length = 0; } /* brakuje miejsca na zapis gry */, _: { get q() { return Q; }, znika, wyslij } };
+  return { on: 1, kod: () => WER === 't1' ? P : '', start: cicho(start), bieg: cicho(bieg), wstep: cicho(wstep), krok: cicho(krok), klatka: cicho(klatka), cios: cicho(cios), stol: cicho(stol), kram: cicho(kram), licz: cicho(licz), koniec: cicho(koniec), lacze: cicho(lacze), blad: cicho(zly), zwolnij: () => { Q.length = 0; } /* brakuje miejsca na zapis gry */, _: { get q() { return Q; }, znika, wyslij } };
 })();
