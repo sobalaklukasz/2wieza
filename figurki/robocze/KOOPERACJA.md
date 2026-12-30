@@ -24,6 +24,7 @@ Zamówienie autora z 2026-12-29: „Zaimplementuj grę w kooperacji egzamin. Zap
 
 ## Jak to działa
 - `siec.js` (`Siec`): spotkanie po kodzie, potem bezpośrednie łącze WebRTC. Nic osobistego nie jest wysyłane.
+- **Od v253 działa tylko baza Firebase.** ntfy.sh blokuje wiadomości z gry (403 „blocked”), więc jest wyłączone; w próbach zostało (`__ntfyTest`). Poniżej opis obu.
 - **Spotkanie idzie dwiema skrzynkami naraz, wystarczy jedna wspólna** (v251, autor 2026-12-30: „on ma łączę, a potem brak internetu”). Pierwsza to darmowe ntfy.sh. Limity liczy na adres w internecie (30 słuchających, 250 wiadomości dziennie), a w sieci komórkowej jeden adres ma wielu ludzi, więc odmawia też komuś, kto nic nie zużył; niektóre sieci i blokady reklam odcinają je całkiem. Druga to baza gry w Firebase, `fig/<t1|v1>/pokoj/<kod>`: działa, gdy w bazie są reguły `pokoj` z `robocze/firebase/reguly.json` (wkleja je autor). Bez nich baza odmawia i gra używa samego ntfy.
 - Wiadomości w bazie telefon kasuje 5 s po połączeniu albo po rezygnacji i przy zamykaniu strony, a gospodarz przy wejściu do pokoju kasuje resztki starsze niż 10 minut. Są w nich adresy sieciowe telefonów, dlatego mówi o tym `prywatnosc.html`.
 - Słuchanie ntfy: na zmianę gniazdo i zwykły strumień (`/sse`), bo niektóre sieci nie przepuszczają gniazd. Wysyłanie bez własnych nagłówków (`?cache=no&firebase=no`), bo inaczej przeglądarka pyta najpierw serwer o zgodę i zużywa limit dwa razy szybciej.

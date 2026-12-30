@@ -32,7 +32,7 @@ const wstrzyk = `try { localStorage.fig_jezyk ||= 'pl'; } catch {} /* testy są 
   G.__zapisy ||= {}; const z = G.__zapisy[N] ||= new G.Map(), pam = { getItem: k => z.has(String(k)) ? z.get(String(k)) : null, setItem: (k, v) => { z.set(String(k), String(v)); }, removeItem: k => { z.delete(String(k)); }, clear: () => z.clear(), key: i => [...z.keys()][i] ?? null, get length() { return z.size; } };
   Object.defineProperty(window, 'localStorage', { configurable: true, get: () => pam });
   const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(o) { super(o); super.suspend().catch(() => {}); } resume() { return Promise.resolve(); } };
-  const temat = u => (String(u).match(/^(?:https?|wss?):\\/\\/ntfy\\.sh\\/([^\\/?]+)/) || [])[1], WS = window.WebSocket, F = window.fetch, gniazda = new Set(); let off = false;
+  const temat = u => (String(u).match(/^(?:https?|wss?):\\/\\/ntfy\\.sh\\/([^\\/?]+)/) || [])[1], WS = window.WebSocket, F = window.fetch, gniazda = new Set(); window.__ntfyTest = 1; let off = false;
   Object.defineProperty(window, '__ntfyOff', { get: () => off, set: v => { off = !!v; if (off) for (const g of [...gniazda]) g.pad(); } });
   class Gniazdo extends EventTarget {
     constructor(u) {

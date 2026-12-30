@@ -1,7 +1,7 @@
 'use strict';
 /* Gra we dwoje na dwóch telefonach: łącze i nic więcej, o samej grze ten plik nic nie wie.
    Gospodarz zakłada pokój z czterocyfrowym kodem, gość go wpisuje, a potem telefony rozmawiają ze sobą prosto, przez WebRTC. Znajdują się przez skrzynki, potrzebne tylko przez pierwsze sekundy. Skrzynki są dwie i działają naraz, bo każda umie zawieść (autor, 2026-12-30: znajomy widział „Łączę…”, a potem „Brak internetu”); wystarczy jedna wspólna:
-   - darmowe ntfy.sh: oba telefony słuchają tematu z kodem pokoju i niczego tam nie zostawiają (cache=no). Limity liczy na adres w internecie (30 słuchających naraz, 250 wiadomości dziennie), a w sieci komórkowej jeden adres dzieli wielu ludzi, więc odmawia też komuś, kto nic nie zużył;
+   - (wyłączone od v253, bo serwer zablokował wiadomości z gry) darmowe ntfy.sh: oba telefony słuchają tematu z kodem pokoju i niczego tam nie zostawiają (cache=no). Limity liczy na adres w internecie (30 słuchających naraz, 250 wiadomości dziennie), a w sieci komórkowej jeden adres dzieli wielu ludzi, więc odmawia też komuś, kto nic nie zużył;
    - baza gry w Firebase, pokoj/<kod>: liczba prób na adres nie ma tam znaczenia. Wiadomości zostają w niej tylko na czas łączenia, potem telefon kasuje swoje. Dopóki w bazie nie ma na to reguł (robocze/firebase/reguly.json), odmawia i nic się do niej nie wysyła.
    Rozmowa: gość „hello”, gospodarz „welcome” (albo „busy”, gdy ktoś już wchodzi), gość „offer”, gospodarz „answer”, obaj „cand” (adresy sieciowe, po kilka naraz), a kto rezygnuje przed połączeniem, mówi „bye”. Tak samo łączy się gra zrobiona w Godocie, sprawdzona na dwóch iPhone'ach.
    Stany: 'brak' → 'czeka' (gospodarz) → 'laczy' → 'gra'. Gdy gość rozmyśli się w trakcie łączenia, gospodarz wraca z 'laczy' do 'czeka' z tym samym kodem.
@@ -49,7 +49,7 @@ const Siec = (() => {
   const stala = o => { if (!o.ok) throw o.status; return o; }, zwykly = { method: 'POST', headers: { 'Content-Type': 'text/plain' } }; // zwykły tekst bez własnych nagłówków: inaczej przeglądarka pytałaby najpierw serwer o zgodę, a każde pytanie liczy się do limitu
   const zEs = (q, u, f) => { const e = new EventSource(u); e.onerror = () => { if (q.gn === e) wpadka(q); }; f(e); return e; }, zJ = s => { try { return JSON.parse(s); } catch (e) { return null; } };
   const SKRZ = [
-    czysta({ n: 'ntfy', jest: () => true, poslij: s => fetch(`https://${NTFY}${kod}?cache=no&firebase=no`, { ...zwykly, body: s }).then(stala),
+    czysta({ n: 'ntfy', jest: () => !!window.__ntfyTest, /* wyłączone od v253: ntfy.sh zablokował wiadomości z gry (403 „blocked”, 2026-12-30), a blokady się nie obchodzi; zostało dla prób */ poslij: s => fetch(`https://${NTFY}${kod}?cache=no&firebase=no`, { ...zwykly, body: s }).then(stala),
       otworz(q) { // co druga próba idzie zwykłym strumieniem, bo niektóre sieci nie przepuszczają gniazd
         const moja = d => { const o = typeof d === 'string' && d.length < 2e4 && zJ(d); if (!o) return; if (o.event === 'open') slucha(q); else if (o.event === 'message') przyszlo(o.message); };
         if (q.zle % 2 && window.EventSource) return zEs(q, `https://${NTFY}${kod}/sse`, e => { e.onopen = () => { if (q.gn === e) slucha(q); }; e.onmessage = x => { if (q.gn === e) moja(x.data); }; });
@@ -69,7 +69,7 @@ const Siec = (() => {
   function otworzS(q) { q.od = Date.now(); q.ok = false; try { q.gn = q.otworz(q); } catch (e) { wpadka(q); } }
   function slucha(q) { if (q.ok) return; q.ok = q.bylo = true; pisz(q.n + ' slucha'); q.od = zleOd = Date.now(); if (!gosp && !on && stan === 'laczy') { helloOd ||= q.od; hello(q.od); } } // dopiero teraz słychać odpowiedź, wcześniej nie ma co wołać
   function zamknijS(q) { const w = q.gn; q.gn = null; q.ok = false; if (w) { w.onclose = w.onmessage = w.onerror = w.onopen = null; try { w.close(); } catch (e) {} } }
-  function wpadka(q, k = '') { pisz(q.n + ' pada ' + k); if (q.ok && Date.now() - q.od > 1e4) q.zle = 0; zamknijS(q); q.zle++; q.wpadek++; q.znow = Date.now() + Math.min(q.bylo ? 5e3 : 30e3, 250 * 2 ** q.zle); } // gniazdo padło albo się nie otworzyło
+  function wpadka(q, k = '') { pisz(q.n + ' pada ' + k); if (q.ok && Date.now() - q.od > 1e4) q.zle = 0; zamknijS(q); q.zle++; q.wpadek++; q.znow = Date.now() + Math.min(5e3, 250 * 2 ** q.zle); } // gniazdo padło albo się nie otworzyło
   function czemu(dalej) { // spotkanie nie działa: nie ma internetu czy tylko skrzynek; dalej(): czy wciąż nie działa, gdy już wiadomo
     if (sprawdza) return; if (navigator.onLine === false) return skoncz('siec'); sprawdza = true; const n = nr, k = p => { if (n === nr) { sprawdza = false; if (stan !== 'gra' && !pc && dalej()) skoncz(p); } }, z = setTimeout(k, 5e3, 'siec');
     fetch('manifest.webmanifest?' + Date.now(), { cache: 'no-store' }).then(r => { clearTimeout(z); k(r.ok ? 'serwer' : 'siec'); }, () => { clearTimeout(z); k('siec'); });
