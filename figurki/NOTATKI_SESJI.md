@@ -144,6 +144,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - Wybrane wersje makiet: A3, B3, C2, D3, E2, F3. Kod: `wyglad.js`, pasek drogi i ciemniejszy stół na końcu `styl.css`; makiety z przełącznikami: `robocze/makiety/wyglad_makiety.js`.
 - Wybuch leży pod figurkami, trwa krócej i je oświetla. Jasno jest przy magu, dalej ciemniej. Znaki stanów małe, chowają się za tym, kto stoi bliżej. Długa droga pokazuje cztery najbliższe miejsca i koniec. Monety złote. Kości leżą na tacy bez przegródek.
 - Różdżka śmierci (autor: „nie pasuje i jest zbyt mocna”): zamiast kościstej ręki małe blade dusze płyną z wroga do różdżki (`g/dusze.webp`); cios 4 → 3,4. Zmierzone przed zmianą: w pierwszej krainie biła najmocniej z dziesięciu, ok. 24% ponad średnią. Liczba 3,4 to mój wybór.
+- **Różdżka śmierci ma delikatny, ciągły promień zamiast pocisków** (autor, 2026-12-30: „zmień pociski różdżki śmierci na ciągły promień delikatny”, v248): `rysPromien` w `czary.js`, paski `g/pr_smierc1.webp` i `g/pr_smierc2.webp` z `robocze/grafiki/promien_smierci.py`. Dusze (`g/dusze.webp`) już nie płyną. Zmienił się sam wygląd: promień wyrasta z różdżki, przechodzi z wroga na wroga bez skoku, a po ostatnim ciosie zwija się z powrotem; ulepszone miejsce daje grubszy. Siła, zasięg i tempo są te same.
 
 ## 1d. Początek Przygody (v233, autor 2026-12-30)
 

@@ -658,6 +658,8 @@ g/po_nietoperz.webp 45d00319
 g/po_pioro.webp d5b54ad0
 g/po_siec.webp c8ed240f
 g/po_skala.webp ef46a79c
+g/pr_smierc1.webp cc408cea
+g/pr_smierc2.webp c877564d
 g/przycisk_ratunek.webp 114c57ba
 g/ps_babel.webp 00dc9df6
 g/ps_bloczek.webp ee3f8c45
