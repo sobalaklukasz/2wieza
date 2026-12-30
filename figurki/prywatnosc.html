@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>WIZZZRD: prywatność</title>
+<!-- Polityka prywatności (autor, 2026-12-30: „Zapiszmy to w polityce prywatności”). Co naprawdę wysyła gra: logi.js i robocze/LOGI.md, gra na dwa telefony: siec.js. Zmiana tam oznacza zmianę tutaj, po polsku i po angielsku. -->
+<style>
+@font-face{font-family:Texturina;font-weight:600 800;font-display:swap;src:url(f/texturina-latin-ext.woff2?v=558f4409) format('woff2');unicode-range:U+0100-02BA}
+@font-face{font-family:Texturina;font-weight:600 800;font-display:swap;src:url(f/texturina-latin.woff2?v=2f3eb76d) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+body{margin:0;background:#0d0a1e;color:#ded8cc;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,nav{font-family:Texturina,serif;color:#f0d9a6;font-weight:700}h1{font-size:29px;line-height:1.2;margin:22px 0 10px}h2{font-size:21px;margin:28px 0 4px}
+p,ul{margin:6px 0 10px}ul{padding-left:22px}li{margin:4px 0}
+nav{display:flex;justify-content:space-between}nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:18px;color:#f0d9a6;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #f0d9a6;outline-offset:4px}
+.kod{font-family:ui-monospace,Consolas,monospace;font-size:19px;color:#fff;letter-spacing:.06em;user-select:all;-webkit-user-select:all}
+small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{display:none}
+</style>
+</head>
+<body><main>
+<nav><a href="./" id="wroc">Wróć do gry</a><button id="jez" type="button">English</button></nav>
+
+<article lang="pl">
+<h1>Prywatność</h1>
+<p>Gra nie pyta o imię, adres ani e-mail. Nie ma w niej reklam ani kont.</p>
+<h2>Co zostaje w telefonie</h2>
+<p>Twój postęp i ustawienia. Znikają, gdy wyczyścisz dane tej strony w przeglądarce.</p>
+<h2>Co gra wysyła</h2>
+<p>Krótkie zapisy z gry. Dzięki nim autor widzi, co jest za trudne i co się psuje. W zapisach są:</p>
+<ul>
+<li>kod gracza: 12 losowych znaków, które telefon wymyśla przy pierwszym uruchomieniu,</li>
+<li>przebieg gry: areny, ruch maga, ciosy, kości, zakupy, wyniki i czas,</li>
+<li>ile czasu i ile dotknięć było na każdym ekranie,</li>
+<li>rodzaj telefonu, wielkość ekranu, język, sterowanie i głośność,</li>
+<li>jak szybko gra się wczytała i błędy, które się w niej pojawiły.</li>
+</ul>
+<p>Nie ma w nich imion, wpisanych tekstów ani miejsca, w którym jesteś.</p>
+<h2>Gdzie trafiają zapisy</h2>
+<p>Do bazy Firebase firmy Google, na serwery w Europie. Wszystkie zapisy widzi tylko autor gry. Nie sprzedaje ich i nie używa ich do reklam. Kto zna Twój kod gracza, może przeczytać Twoje zapisy, więc nie podawaj go obcym.</p>
+<h2>Gra na dwa telefony</h2>
+<p>Telefony odnajdują się przez serwis ntfy.sh i serwer Google. Potem łączą się ze sobą i znają swoje adresy w internecie. Gra ich nie zapisuje.</p>
+<h2>Strona gry</h2>
+<p>Gra leży na serwerach GitHub. GitHub, Google i ntfy.sh widzą adres internetowy telefonu, jak przy każdej stronie.</p>
+<h2>Jak usunąć zapisy</h2>
+<p>Zapisy nie kasują się same. Poproś autora o usunięcie i podaj swój kod gracza.</p>
+<p class="mam" hidden>Twój kod: <span class="kod"></span></p>
+<p class="brak">Kod pojawi się tutaj, gdy uruchomisz grę na tym telefonie.</p>
+<h2>Dzieci</h2>
+<p>Jeśli nie masz 16 lat, pokaż tę stronę rodzicowi albo opiekunowi.</p>
+<h2>Kontakt</h2>
+<p>To wersja testowa. Adres do autora pojawi się tutaj przed wydaniem gry. Teraz napisz do osoby, od której masz link.</p>
+<small>Ostatnia zmiana: 30 grudnia 2026</small>
+</article>
+
+<article lang="en" hidden>
+<h1>Privacy</h1>
+<p>The game never asks for your name, address or email. It has no ads and no accounts.</p>
+<h2>What stays on your phone</h2>
+<p>Your progress and settings. They are gone when you clear this site's data in your browser.</p>
+<h2>What the game sends</h2>
+<p>Short records of play. They show the author what is too hard and what breaks. The records hold:</p>
+<ul>
+<li>a player code: 12 random characters your phone makes up on the first start,</li>
+<li>how the game went: arenas, the mage's moves, hits, dice, shopping, results and time,</li>
+<li>how long you spent and how many times you tapped on each screen,</li>
+<li>the kind of phone, screen size, language, controls and volume,</li>
+<li>how fast the game loaded and any errors it had.</li>
+</ul>
+<p>They hold no names, no typed text and not where you are.</p>
+<h2>Where the records go</h2>
+<p>To Google's Firebase database, on servers in Europe. Only the author of the game can see all the records. They are never sold or used for ads. Anyone who knows your player code can read your records, so don't give it to strangers.</p>
+<h2>Playing on two phones</h2>
+<p>The phones find each other through ntfy.sh and a Google server. Then they connect to each other and know each other's internet address. The game does not save it.</p>
+<h2>The game's page</h2>
+<p>The game is hosted by GitHub. GitHub, Google and ntfy.sh see your phone's internet address, as with any page.</p>
+<h2>How to delete your records</h2>
+<p>Records are not deleted on their own. Ask the author to delete them and give your player code.</p>
+<p class="mam" hidden>Your code: <span class="kod"></span></p>
+<p class="brak">The code will show here once you start the game on this phone.</p>
+<h2>Children</h2>
+<p>If you are under 16, show this page to a parent or guardian.</p>
+<h2>Contact</h2>
+<p>This is a test version. The author's address will be here before the game is released. For now, write to the person who gave you the link.</p>
+<small>Last change: 30 December 2026</small>
+</article>
+</main>
+<script>
+'use strict';
+const daj = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }; let j = daj('fig_jezyk') || (/^pl/i.test(navigator.language) ? 'pl' : 'en');
+function pokaz() { document.documentElement.lang = j; for (const a of document.querySelectorAll('article')) a.hidden = a.lang !== j; document.getElementById('jez').textContent = j === 'pl' ? 'English' : 'Polski'; document.getElementById('wroc').textContent = j === 'pl' ? 'Wróć do gry' : 'Back to the game'; document.title = j === 'pl' ? 'WIZZZRD: prywatność' : 'WIZZZRD: privacy'; }
+document.getElementById('jez').onclick = () => { j = j === 'pl' ? 'en' : 'pl'; pokaz(); scrollTo(0, 0); };
+const kod = daj('fig_log_p'); if (/^[a-z0-9]{12}$/.test(kod || '')) { for (const e of document.querySelectorAll('.kod')) e.textContent = kod; for (const e of document.querySelectorAll('.mam')) e.hidden = false; for (const e of document.querySelectorAll('.brak')) e.hidden = true; }
+pokaz();
+</script>
+</body></html>

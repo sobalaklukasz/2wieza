@@ -8,7 +8,7 @@ export default async ({ ev, foto, zz, c }) => {
 
   /* ---------- kciuk i drugi palec ---------- */
   await ev(`store.set('fig_srodek1','1');$('start').hidden=true;podroz(stanU(3,2,['zimno','ogien','woda'],['wiatr','piorun','ogien'],{r0:2,r1:2,r2:2})).then(()=>1)`); await czek(`tryb==='gra'&&!wczytuje&&S.t>.3`); await ev('stop_()');
-  await ev(`(()=>{const p=S.mapa[S.nr];S.mag.x=p.sr.x;S.mag.y=p.sr.y;for(let i=0;i<900&&!S.wrogowie.some(w=>!w.pada&&w.t>.5);i++)krokD(1);PDR.lad=1;krokD(1)})()`);
+  await ev(`(()=>{const p=S.mapa[S.nr];S.mag.x=p.sr.x;S.mag.y=p.sr.y;const zyj=()=>{for(const w of S.wrogowie)w.hp=1e6};/* bez żywego celu czar słusznie nie rusza */for(let i=0;i<900&&!S.wrogowie.some(w=>!w.pada&&w.t>.5);i++){krokD(1);zyj()}PDR.lad=1;krokD(1)})()`);
   const cz = await pudlo('#srodek'), st = () => ev(`(()=>({x:S.mag.x,y:S.mag.y,sx:ster.x,sy:ster.y,lad:Srodek.lad(),wr:S.wrogowie.filter(w=>!w.pada).length,gal:$('galka').hidden}))()`); ok(cz.trafia && !cz.nie, 'czar na środku widać i da się go dotknąć');
   const a0 = await st(); await T.dol(200, 560, 1); await T.ruch(212, 560, 1); await T.ruch(250, 560, 1); await ev('krokD(40)'); const a1 = await st(); ok(a1.sx > .9 && Math.abs(a1.sy) < .1 && a1.x - a0.x > 40 && !a1.gal, `kciuk w prawo: mag idzie (${Math.round(a1.x - a0.x)} px)`);
   await T.dol(cz.x, cz.y, 2); await ev('krokD(2)'); const a2 = await st(); ok(a1.lad >= 1 && a2.lad < .3 && a2.sx > .9, `drugi palec rzuca czar (${a1.lad.toFixed(1)} i ${a2.lad.toFixed(1)}), kciuk dalej trzyma`); if (process.env.OBRAZY) await foto('dwa_palce');

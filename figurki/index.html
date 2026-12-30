@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="wydanie" content="gra.js?v=239"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
+<meta name="wydanie" content="gra.js?v=240"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
 <title>WIZZZRD</title>
 <meta name="description" content="Wsadzaj żywioły do różdżek, układaj comba i walcz z potworami. Grasz od razu w przeglądarce.">
 <meta property="og:type" content="website">
@@ -63,7 +63,7 @@ const figStraz = (() => {
   return { nie: () => po.then(pokaz) }; // nie: gra.js nie doczekała się swoich obrazków
 })();
 </script>
-<link rel="stylesheet" href="styl.css?v=172780b0">
+<link rel="stylesheet" href="styl.css?v=09d92793">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -174,7 +174,7 @@ const figStraz = (() => {
   <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img src="g/fl_pl.webp?v=a2be1390" alt=""></button><button role="radio" data-j="en" aria-label="English"><img src="g/fl_en.webp?v=4ed95765" alt=""></button></div>
   <button id="o_menu" class="plyta drewno">Do menu</button>
   <div id="o_dol"><button id="o_reset" hidden></button><button id="o_testy"></button></div>
-  <button id="o_kod" hidden></button>
+  <div id="o_kon"><button id="o_kod" hidden></button><a id="o_pryw" href="prywatnosc.html">Prywatność</a></div>
 </div></section>
 
 <section id="pytanie" hidden role="alertdialog" aria-modal="true" aria-labelledby="py_t"><div id="py_ok"><h2 id="py_t">Wyjść do menu?</h2><div><button id="py_nie" class="plyta drewno mal">Nie</button><button id="py_tak" class="plyta zloto mal">Tak</button></div></div></section>
@@ -199,16 +199,18 @@ const figStraz = (() => {
 <div id="ladowanie"><div class="scena"><img class="tlo" src="g/menu5.webp?v=0a633951" alt="" fetchpriority="high"><i class="blask ogien"></i><i class="blask piorun"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
   <img id="lad_kr" alt=""><div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
-<script src="wersje.js?v=1f6e7da7"></script>
+<script src="wersje.js?v=5f861dff"></script>
 <script src="adres.js?v=3921a79c"></script>
-<script src="jezyk.js?v=fd7af9ef"></script>
+<script src="jezyk.js?v=fb7e471e"></script>
 <script src="bokiem.js?v=60548d47"></script>
 <script src="logo.js?v=2bbef0ba"></script>
 <script src="kafle.js?v=5e4de9f3"></script>
-<script src="krainy.js?v=50196190"></script>
-<script src="areny.js?v=ef01afa6"></script>
+<script src="krainy.js?v=fb7914a4"></script>
+<script src="woda.js?v=8870092b"></script>
+<script src="areny.js?v=7b50acbe"></script>
+<script src="barwy.js?v=ca0df8e6"></script>
 <script src="klatki.js?v=a55d9c02"></script>
-<script src="czary.js?v=02915dfe"></script>
+<script src="czary.js?v=e25f793b"></script>
 <script src="reakcje.js?v=9845a6d8"></script>
 <script src="kostka.js?v=eb6f3538"></script>
 <script src="kosci.js?v=9ecf413d"></script>
@@ -222,7 +224,7 @@ const figStraz = (() => {
 <script src="kupcy.js?v=e96d8c9d"></script>
 <script src="zapis.js?v=6caaac0c"></script>
 <script src="podroz.js?v=edbb2a14"></script>
-<script src="magowie.js?v=06f49ac1"></script>
+<script src="magowie.js?v=2e0c2460"></script>
 <script src="komisja.js?v=93df0ddf"></script>
 <script src="dalej.js?v=42a3c6ab"></script>
 <script src="bryly.js?v=743b9b9b"></script>
@@ -231,8 +233,8 @@ const figStraz = (() => {
 <script src="duo.js?v=8201c2b8"></script>
 <script src="wyglad.js?v=f3d159eb"></script>
 <script src="logi.js?v=9c7d41e7"></script>
-<script src="gra.js?v=f88d7420"></script>
-<script src="opcje.js?v=1364185c"></script>
+<script src="gra.js?v=d767c4a7"></script>
+<script src="opcje.js?v=4ae90ed4"></script>
 <script src="muz_lista.js?v=944be868"></script>
 <script src="muzyka.js?v=8809578c"></script>
 </body>

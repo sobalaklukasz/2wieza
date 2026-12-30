@@ -356,11 +356,12 @@ function zalesienie(gleb, zb, mapa) {
     const kr = Areny.lista(KRZ, k.wy); for (let m = 0; m < [0, 6, 5, 2][k.gl] * Areny.gesto(k.wy).krz; m++) { const n = losuj(kr, stoja.filter(q => q.z === KRZ).slice(-6).map(q => q.n)); if (!n) break; const i = I['l_' + n];
       for (let t = 0; t < 20; t++) { const w = kr[n][0] * los(.85, 1.15), h = w * i.height / i.width, X = x + los(-82, 82), Y = y + los(-55, 62), l = random() < .5 ? 1 : -1; if (stoja.some(q => hypot(q.x - X, (q.y - Y) * 1.7) < (q.w + w) * (q.ozd ? .44 : q.z === KRZ ? .2 : .1)) || !bez(zb, n, X, Y, w, h, l)) continue; const q = { n, z: KRZ, w, h, x: X, y: Y, l }; k.oz.push(q); stoja.push(q); wszystko.push(q); break; } }
   }
-  if (Areny.OTO[zestaw]) przerzedz(mapa);
+  if (Woda.jest()) Woda.sadz(mapa, zb); else if (Areny.OTO[zestaw]) przerzedz(mapa);
+  if (zestaw === 0) Barwy.rozdaj(mapa);
 }
-function przerzedz(mapa) { // na cmentarzu i w świątyni nic nie stoi jedno na drugim: zostaje to, co bliżej krawędzi, a krzaki tylko tam, gdzie jest jeszcze miejsce
+function przerzedz(mapa) { // w lesie, na cmentarzu i w świątyni nic nie stoi jedno na drugim: zostaje to, co bliżej krawędzi, a krzaki tylko tam, gdzie jest jeszcze miejsce
   const l = mapa.flatMap(p => p.las).filter(k => Areny.oto(k)).sort((a, b) => a.gl - b.gl), zost = mapa.map(p => p.ozd).filter(Boolean), blisko = k => zost.filter(q => abs(q.x - hx(k.c)) < 480 && abs(q.y - hy(k.j)) < 480);
-  for (const k of l) { const o = Areny.oto(k).odst, b = blisko(k); k.oz = k.oz.filter(q => { if (q.duzy || q.z === KRZ) return true; if (b.some(p => hypot(p.x - q.x, (p.y - q.y) * 1.35) < (p.w + q.w) / 2 * o * (p.duzy ? .8 : 1))) return false; b.push(q); zost.push(q); return true; }); }
+  for (const k of l) { const o = Areny.oto(k).odst, b = blisko(k); k.oz = k.oz.filter(q => { if (q.duzy || q.ozd || q.z === KRZ) return true; /* ozdoba polany zostaje, bo to dla niej robi się miejsce */ if (b.some(p => hypot(p.x - q.x, (p.y - q.y) * 1.35) < (p.w + q.w) / 2 * o * (p.duzy ? .8 : 1))) return false; b.push(q); zost.push(q); return true; }); }
   for (const k of l) { const b = blisko(k), s = []; k.oz = k.oz.filter(q => { if (q.z !== KRZ) return true; if (b.some(p => !p.duzy && hypot(p.x - q.x, (p.y - q.y) * 1.6) < p.w * .34) || s.some(p => hypot(p.x - q.x, (p.y - q.y) * 1.6) < (p.w + q.w) * .45)) return false; s.push(q); return true; }); }
 }
 function spusc(k, op) { S.kafle.set(klucz(k.c, k.j), k); k.stan = 'spada'; k.t = -(op + k.op); k.obr = los(-.12, .12); }
@@ -661,7 +662,7 @@ const wPolanie = (p, q) => { const k = stoi(q.x, q.y); return !!k && p.zbior.has
 const ster = { x: 0, y: 0 }, klaw = {};
 function krok(dt) {
   S.t += dt; trzes *= exp(-9 * dt); const m = S.mag, p = S.mapa[S.nr];
-  for (const k of S.kafle.values()) if (k.stan === 'spada') { k.t += dt; if (k.t >= .3) { k.stan = 'lezy'; k.t = 0; if (!(k.gl > 1)) { dzw('kafel'); kurz(hx(k.c), hy(k.j) + 48, 1.3); } if (!S.pokaz && !k.mur) trzes = max(trzes, 1.4); } }
+  for (const k of S.kafle.values()) if (k.stan === 'spada') { k.t += dt; if (k.t >= .3) { k.stan = 'lezy'; k.t = 0; k.wt = S.t; if (Woda.tu(k)) continue; /* w wodzie nic nie stuka i nie kurzy */ if (!(k.gl > 1)) { dzw('kafel'); kurz(hx(k.c), hy(k.j) + 48, 1.3); } if (!S.pokaz && !k.mur) trzes = max(trzes, 1.4); } }
   for (const q of S.mapa) for (const b of [q.bWe, q.bWy, q.bSk]) if (b && b.f !== b.zamk) b.f = b.zamk ? min(1, b.f + dt / .35) : max(0, b.f - dt / .5); // ciernie wyrastają albo chowają się w ziemię
   if (S.nr && p.stan === 'czeka' && hypot(m.x - p.we.x, m.y - p.we.y) < 960) poloz(p, .1); // następna polana układa się dopiero na oczach maga
   if (p.ognisko && (p.stan === 'lezy' || p.stan === 'walka') && S.ogn?.p !== p) S.ogn = { p, x: p.sr.x, y: p.sr.y - 20, t: -.6, gas: zgaszone(p) ? -9 : null }; // każde ognisko ma własny ogień
@@ -843,7 +844,7 @@ function rysWybuch(k, lista) { if (!k.re) return Wyglad.wybuch(k); // cztery mal
   const f = k.t / (k.d || .58), n = f < .1 ? 1 : f < .42 ? 2 : f < .72 ? 3 : 4, i = I['ogw' + n], W = k.r * 2.5 * (n === 1 ? 1.2 : n === 2 ? .82 + .5 * (f - .1) : 1), H = W * i.height / i.width, al = n === 4 ? (1 - f) / .28 : 1, z = k.z ??= random() < .5 ? -1 : 1, c = 225 / 330, prz = przodW('ogw' + n, c);
   blaskP(k.x, k.y, k.r * 1.35, '#ff9a3a', (1 - f) * .6); const pol = (gora, y) => { const rys = () => { g.save(); g.globalAlpha = al * .94; g.translate(k.x, k.y); g.scale(z, 1); g.drawImage(gora ? i : prz, -W / 2, -H * c, W, H); g.restore(); }; if (k.re) rys(); else lista.push([y, rys]); }; pol(1, k.y - k.r * .2); if (!k.re) pol(0, k.y + k.r * .4);
 }
-const SWIAT = [[8, 9], [0], [], [], []], KOLSW = ['#38d8c4', '#ffae48', '#a4dc48', '#a0e868', '#58b4ff', '#ffb450', '', '#ff9038', '#ff9a3a', '#ffa63e']; // 8 i 9: grzybki i latarnia z Mrocznego lasu; w Lodowej jaskini nic, bo kryształy ginęły wśród lodu, a misa z ogniem ze Świątyni wyglądała jak ognisko; na cmentarzu i w świątyni nie ma już gęstych krzaków, które zasłaniałyby dół świec
+const SWIAT = [[8, 9], [], [], [], []], KOLSW = ['#38d8c4', '#ffae48', '#a4dc48', '#a0e868', '#58b4ff', '#ffb450', '', '#ff9038', '#ff9a3a', '#ffa63e']; // 8 i 9: grzybki i latarnia z Mrocznego lasu; w Lodowej jaskini nic, bo kryształy ginęły wśród lodu, a misa z ogniem ze Świątyni wyglądała jak ognisko; na cmentarzu i w świątyni nie ma już gęstych krzaków, które zasłaniałyby dół świec
 const SWIECI = { 0: [-.42, .42, .42, .95], 4: [-.32, .32, .4, 1], 5: [-.35, .35, .42, 1], 8: [-.4, .45, .5, 1], 9: [.1, .4, .47, .8] }; // która część ozdoby świeci: [od, do w bok od środka, od, do w górę od ziemi]
 const ozdOb = n => n > 7 ? [I[n > 8 ? 'l_la' : 'l_gr'], 0, 0, 0, 0, n > 8 ? 92 : 74] : [I.swiatla, n % 4 * 200, floor(n / 4) * 220, 200, 220, 72], MASKI = {};
 function maskaOb(k, i, x, y, w, h) { // siatka 12 na 12: gdzie obrazek naprawdę coś ma; pierwszy wiersz jest na górze
@@ -979,48 +980,48 @@ const POD = { c: null, k: null, x: 0, y: 0, w: 0, h: 0, zn: '', S: null }, ZAP =
 const pole = (x, y, kol) => { g.save(); g.translate(x, y); g.fillStyle = kol; g.fill(HEKS); g.restore(); };
 const lot = k => { if (k.stan !== 'spada') return [0, 1, 0]; const f = k.t / .3; return [(1 - f * f) * 260, min(1, f * 3), k.obr * (1 - f)]; }; // spadający kafel: wysokość, krycie, obrót
 function malujPodloge(kaf, wi) {
-  Areny.podSpodem(kaf, wi); for (const k of kaf) if (k.stan === 'lezy' && !k.mur && k.wy !== 'przepasc' && wi(hx(k.c), hy(k.j), 100)) pole(hx(k.c) + 7, hy(k.j) + 19, '#04030c80');
+  const wo = Woda.jest(); if (wo) Woda.odbicia(kaf); Areny.podSpodem(kaf, wi); if (!wo) for (const k of kaf) if (k.stan === 'lezy' && !k.mur && k.wy !== 'przepasc' && wi(hx(k.c), hy(k.j), 100)) pole(hx(k.c) + 7, hy(k.j) + 19, '#04030c80');
   for (const k of kaf) if (!Areny.plaski(k) && wi(hx(k.c), hy(k.j), 100)) {
     const x = hx(k.c), y = hy(k.j); if (k.stan === 'spada' && k.t < 0) continue; const [z, al, o] = lot(k);
-    if (z > 4) { g.globalAlpha = al * .5; pole(x + z * .15, y + z * .1, '#04030c'); }
-    g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; const [r1, r2] = Areny.rant(k); g.translate(0, 11); g.fillStyle = r1; g.fill(HEKS); g.translate(0, -2); g.fillStyle = r2; g.fill(HEKS); g.translate(0, -9);
+    if (z > 4) { g.globalAlpha = al * (wo ? .2 : .5); pole(x + z * .15, y + z * .1, '#04030c'); }
+    g.save(); g.translate(x, y - z); if (o) g.rotate(o); g.globalAlpha = al; const [r1, r2] = Areny.rant(k), b = wo ? 11 * (1 - Woda.wys(k)) : 11; /* nad wodą bok kafla znika pod błotem */ if (b > 2) { g.translate(0, b); g.fillStyle = r1; g.fill(HEKS); g.translate(0, -2); g.fillStyle = r2; g.fill(HEKS); g.translate(0, 2 - b); }
     if (Areny.swoj(k)) Areny.kafel(k, x, y); else g.drawImage(k.mur ? I['f' + k.gl + '_' + k.ziemia] : obrazKafla(k), -HW / 2 - 1.2, -HH / 2 - 1, HW + 2.4, HH + 2); Areny.mrok(k); Wyglad.mrok(k);
     g.restore(); g.globalAlpha = 1;
   }
   for (const k of kaf) if (k.stan === 'lezy' && wi(hx(k.c), hy(k.j), 100)) { laczenia(k); Areny.trasaStolu(k); }
   if (zestaw === 0) for (const p of S.mapa) if (p.stan !== 'czeka') { const R = p.c > 2 ? 370 : 300; if (!wi(p.sr.x, p.sr.y, R)) continue; if (Areny.bezKs(p)) { p.ksi = 1; continue; } p.ksi = min(1, (p.ksi || 0) + .012); g.globalAlpha = p.ksi * .3; g.globalCompositeOperation = 'screen'; g.drawImage(blaskKs(), p.sr.x - R, p.sr.y - R * .74, R * 2, R * 1.48); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-  Areny.nakladki(wi); // pod każdym drzewem i skałą: cień, ściółka i ciemna ziemia, żeby wyrastały z podłoża, a nie leżały na nim
-  for (const k of kaf) if (k.oz && k.gl < 3 && k.stan === 'lezy' && wi(hx(k.c), hy(k.j), k.duzy ? 330 : 100)) for (const q of k.oz) { const h = q.w * I['l_' + q.n].height / I['l_' + q.n].width; g.save(); g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -h * .3, q.w * 1.5, h * .72); g.restore(); }
+  if (wo) Woda.brzeg(); Areny.nakladki(wi); // pod każdym drzewem i skałą: cień, ściółka i ciemna ziemia, żeby wyrastały z podłoża, a nie leżały na nim
+  for (const k of kaf) if (k.oz && k.gl < 3 && k.stan === 'lezy' && wi(hx(k.c), hy(k.j), k.duzy ? 330 : 100)) for (const q of k.oz) { if (q.woda) continue; const h = q.w * I['l_' + q.n].height / I['l_' + q.n].width; g.save(); g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -h * .3, q.w * 1.5, h * .72); g.restore(); }
   for (const k of kaf) if (k.brama?.f > 0 && k.stan === 'lezy') { const q = k.brama; g.save(); g.globalAlpha = q.f; g.translate(q.x, q.y + 8); g.scale(q.l, 1); g.drawImage(I['c_' + q.n], -q.w * .75, -q.h * .3, q.w * 1.5, q.h * .72); g.restore(); }
-  if (Areny.OTO[zestaw]) for (const k of kaf) { const o = k.mur && k.stan === 'lezy' && !k.brama && Areny.oto(k); if (!o) continue; g.globalAlpha = o.cien * [0, .8, .9, 1, 1][k.gl]; g.drawImage(mrokZa(), hx(k.c) - 128, hy(k.j) - 88, 256, 176); } g.globalAlpha = 1; // za krawędzią ziemia łagodnie ciemnieje
+  if (Areny.OTO[zestaw] && !wo) for (const k of kaf) { const o = k.mur && k.stan === 'lezy' && !k.brama && Areny.oto(k); if (!o) continue; g.globalAlpha = o.cien * [0, .8, .9, 1, 1][k.gl]; g.drawImage(mrokZa(), hx(k.c) - 128, hy(k.j) - 88, 256, 176); } g.globalAlpha = 1; // za krawędzią ziemia łagodnie ciemnieje
 }
 let mrokZ = null; function mrokZa() { if (mrokZ) return mrokZ; const c = mrokZ = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), q = k.createRadialGradient(64, 64, 8, 64, 64, 64); q.addColorStop(0, '#04060f'); q.addColorStop(.6, '#04060fb0'); q.addColorStop(1, '#04060f00'); k.fillStyle = q; k.fillRect(0, 0, 128, 128); return c; }
 function znakPodlogi(wi) { // null: coś się właśnie rusza
   if (S.wst && S.wst.op) return null; let n = 0, br = ''; for (const k of S.kafle.values()) { if (k.stan === 'lezy') n++; else if (k.t >= 0) return null; const f = k.brama ? k.brama.f : 0; if (f > 0) { if (f < 1) return null; br += k.c + ',' + k.j + ';'; } }
-  if (zestaw === 0) for (const p of S.mapa) if (p.stan !== 'czeka' && (p.ksi || 0) < 1 && wi(p.sr.x, p.sr.y, 370)) return null; const ar = Areny.znak(wi); return ar === null ? null : n + '|' + br + zestaw + '|' + ar;
+  if (zestaw === 0) for (const p of S.mapa) if (p.stan !== 'czeka' && (p.ksi || 0) < 1 && wi(p.sr.x, p.sr.y, 370)) return null; const ar = Areny.znak(wi), wo = Woda.jest() ? Woda.znak() : 0; return ar === null || wo === null ? null : n + '|' + br + zestaw + '|' + ar + '|' + wo;
 }
 function podlogaGotowa(tx, ty, w, h, px, wi) {
   const zn = znakPodlogi(wi); if (zn === null) return false; if (POD.zn === zn && POD.S === S && POD.px === px && POD.ew === w && -tx >= POD.x && -ty >= POD.y && w - tx <= POD.x + POD.w && h - ty <= POD.y + POD.h) return true;
   const W = Math.ceil((w + 2 * ZAP) * px), H = Math.ceil((h + 2 * ZAP) * px), X = floor((-tx - ZAP) * px) / px, Y = floor((-ty - ZAP) * px) / px, wt = (x, y, r) => x > X - r - 20 && x < X + W / px + r + 20 && y > Y - r - 40 && y < Y + H / px + r + 40;
   const kaf = [...S.kafle.values()].filter(k => k.stan === 'lezy' && wt(hx(k.c), hy(k.j), 100)).sort((a, b) => a.j - b.j); klatkaP++; for (const k of kaf) if (k.droga && !k.mur && !Areny.swoj(k) && !gotowe.has(k)) { if (klatkaP % 3 === 0) obrazKafla(k); return false; } // brakujące kafle drogi dochodzą po jednym
   if (!POD.c || POD.c.width !== W || POD.c.height !== H) { POD.c = document.createElement('canvas'); POD.c.width = W; POD.c.height = H; POD.k = POD.c.getContext('2d', { alpha: false }); }
-  const G = g; g = POD.k; try { g.setTransform(px, 0, 0, px, -X * px, -Y * px); g.globalAlpha = 1; const st = 420; for (let y = floor(Y / st) * st; y < Y + H / px; y += st) for (let x = floor(X / st) * st; x < X + W / px; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5); malujPodloge(kaf, wt); } finally { g = G; }
+  const G = g; g = POD.k; try { g.setTransform(px, 0, 0, px, -X * px, -Y * px); g.globalAlpha = 1; const st = 420; if (Woda.jest()) Woda.tlo(X, Y, W / px, H / px); else for (let y = floor(Y / st) * st; y < Y + H / px; y += st) for (let x = floor(X / st) * st; x < X + W / px; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5); malujPodloge(kaf, wt); } finally { g = G; }
   Object.assign(POD, { x: X, y: Y, w: W / px, h: H / px, zn, S, px, ew: w }); return true;
 }
 let rysuje = 0; // zostaje 1, gdy błąd przerwał rysowanie w połowie
 function rysuj() {
   if (rysuje) for (let i = 0; i < 40; i++) g.restore(); rysuje = 1; // bez tego przycięcie z przerwanej klatki zasłaniało wszystkie następne i gra wyglądała na zawieszoną
-  nowych = 0;
+  nowych = 0; Woda.tik();
   const { w, h, s, d } = wid, dol = tryb === 'wybor' ? min(h * .27, 235) : 0, px = s * d; g.setTransform(px, 0, 0, px, 0, 0);
   const tx = round((w / 2 - kam.x + sin(S.t * 71) * trzes * .4) * px) / px, ty = round((h / 2 - dol + 26 - kam.y + sin(S.t * 63) * trzes) * px) / px; // co do piksela, żeby gotowa podłoga była ostra
   const wi = (x, y, r) => abs(x - kam.x) < w / 2 + r + 20 && y > kam.y - h / 2 - r - 60 && y < kam.y + h / 2 + r + 90;
   const lista = [], kaf = [...S.kafle.values()].filter(k => wi(hx(k.c), hy(k.j), k.duzy ? 330 : 200)).sort((a, b) => a.j - b.j), gotowa = podlogaGotowa(tx, ty, w, h, px, wi);
   if (gotowa) g.drawImage(POD.c, POD.x + tx, POD.y + ty, POD.w, POD.h);
-  else { const st = 420, ox = ((tx % st) + st) % st - st, oy = ((ty % st) + st) % st - st; for (let y = oy; y < h; y += st) for (let x = ox; x < w; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5); const niebo = !!(S.wst && S.wst.op); if (niebo) { const c = g.createLinearGradient(0, 0, 0, h); c.addColorStop(0, '#0b1030'); c.addColorStop(.75, '#1a1a45'); c.addColorStop(1, '#141031'); g.fillStyle = c; g.fillRect(0, 0, w, h); } /* za Wieżą w opowieści jest niebo, nie stół */ }
+  else { const st = 420, ox = ((tx % st) + st) % st - st, oy = ((ty % st) + st) % st - st; if (Woda.jest()) { g.save(); g.translate(tx, ty); Woda.tlo(-tx, -ty, w, h); g.restore(); } else for (let y = oy; y < h; y += st) for (let x = ox; x < w; x += st) g.drawImage(I.stol, x, y, st + .5, st + .5); const niebo = !!(S.wst && S.wst.op); if (niebo) { const c = g.createLinearGradient(0, 0, 0, h); c.addColorStop(0, '#0b1030'); c.addColorStop(.75, '#1a1a45'); c.addColorStop(1, '#141031'); g.fillStyle = c; g.fillRect(0, 0, w, h); } /* za Wieżą w opowieści jest niebo, nie stół */ }
   g.save(); g.translate(tx, ty); if (!gotowa) malujPodloge(kaf, wi);
   for (const k of kaf) if (wi(hx(k.c), hy(k.j), k.duzy ? 330 : 100)) { // to, co wyrasta z podłogi, układa się między figurkami
     const x = hx(k.c), y = hy(k.j); if (k.stan === 'spada' && k.t < 0) continue; const [z, al] = lot(k);
-    if (k.gl > 1) lista.push([y + 42, () => { g.globalAlpha = al * .62; g.drawImage(mgla, x - 135, y - 48 - z, 270, 140); g.globalAlpha = 1; }]); // mgła między rzędami drzew
+    if (k.gl > 1 && !Woda.tu(k)) lista.push([y + 42, () => { g.globalAlpha = al * .62; g.drawImage(mgla, x - 135, y - 48 - z, 270, 140); g.globalAlpha = 1; }]); // mgła między rzędami drzew
     const b = k.brama; if (b && b.f > 0) lista.push([b.sy, () => { const i = I['l_' + b.n + '_1'], f = 1 - (1 - b.f) ** 2; g.save(); g.globalAlpha = al * min(1, b.f * 2.5); g.translate(b.x, b.y - z); g.scale(b.l * (.7 + .3 * f), f); g.drawImage(i, -b.w / 2, -b.h + 8, b.w, b.h); g.restore(); }]);
     if (k.oz) k.oz.forEach(q => { const i = I['l_' + q.n + '_' + k.gl], hh = q.w * i.height / i.width; const za = [S.mag, ...S.wrogowie].some(f => f && !f.pada && f.y < q.y - 6 && abs(f.x - q.x) < q.w * .36 + f.r * .5 && q.y - hh + 8 < f.y - f.z - FIG[f.k][1] * skala(f) * .3); q.wid = (q.wid ?? 1) + ((za ? .35 : 1) - (q.wid ?? 1)) * .16; /* drzewo, które zasłania figurkę, robi się przezroczyste */ lista.push([q.y - 6, () => { g.save(); g.globalAlpha = al * q.wid; g.translate(q.x, q.y - z + Areny.unos(q)); g.scale(q.l, 1); g.drawImage(i, -q.w / 2, -hh + 8, q.w, hh); g.restore(); if (k.gl === 1 || q.duzy) if (k.stan === 'lezy') Areny.blask(q, hh); }]); });
   }

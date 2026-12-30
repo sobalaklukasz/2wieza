@@ -5,7 +5,7 @@ Autor, 2026-12-29: „Zrób, żeby dane z tej wersji gry były wrzucane do logó
 - **Co wysyła:** `logi.js`, wpięte w `gra.js` (ciosy, krok, klatka), `podroz.js` (bieg, wstęp, koniec), `stol.js`, `kupcy.js`, `opcje.js` (kod gracza).
 - **Dokąd:** baza Firebase `wizzzrd-307f0`, ścieżka `/fig/<t1|v1>/gracz/<kod>/<zapis>`; `t1` to strona testowa, `v1` wydana. Tę samą bazę ma Wieża Maga, dlatego do konsoli wkleja się zawsze **cały** plik `firebase/reguly.json` (zakładka Rules, potem Publish).
 - **Kto to przeczyta:** tylko ten, kto zna kod gracza (12 losowych znaków). Listy graczy nie da się pobrać, zapisów nie da się zmienić ani skasować. Kod widać w Opcjach na stronie testowej, a stuknięcie go kopiuje. Wszystkich graczy naraz ma tylko autor: konsola, „Export JSON”.
-- **Czego nie ma:** imion, wpisanych tekstów, kodów pokoi, adresów. Zanim gra trafi do sklepu, potrzebna jest polityka prywatności, bo grają dzieci.
+- **Czego nie ma:** imion, wpisanych tekstów, kodów pokoi, adresów. Polityka prywatności: `prywatnosc.html` (autor, 2026-12-30), wejście z Opcji w menu; mówi po polsku i po angielsku dokładnie to, co jest niżej, więc nowe pole albo nowy serwer oznacza poprawkę także tam. Przed wydaniem autor musi podać adres do kontaktu i zdecydować, jak długo trzymać zapisy.
 - **Kiedy nie wysyła:** poza `*.github.io`, w testach bez okna, w przeglądarce sterowanej skryptem i z `?nolog` w adresie.
 - **Bez internetu albo bez reguł** zapisy czekają w telefonie (najwyżej 400) i wychodzą, gdy baza je przyjmie.
 

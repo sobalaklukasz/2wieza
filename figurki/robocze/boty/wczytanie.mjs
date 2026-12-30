@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process'; import crypto from 'node:crypto'; impo
 const G = path.join(process.argv[2], 'figurki'), OUT = process.argv[3], CO = new RegExp(process.env.CO || '.'), zz = ms => new Promise(r => setTimeout(r, ms)), czyt = f => fs.readFileSync(path.join(G, f)), skrot = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 8);
 const T = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2'};
 const skroty = (h, nad = {}) => h.replace(/((?:src|href)=")([\w-]+\.(?:js|css))\?v=\w+/g, (m, a, f) => `${a}${f}?v=${skrot(nad[f] || czyt(f))}`); // jak po publikacji, więc test działa też przed nią
-const HTML = skroty(czyt('index.html').toString()), NR = +/gra\.js\?v=(\d+)/.exec(HTML)[1], numer = (h, n) => h.replace(`gra.js?v=${NR}"`, `gra.js?v=${n}"`);
+const HTML = skroty(czyt('index.html').toString().replace(/\r\n/g, '\n')), NR = +/gra\.js\?v=(\d+)/.exec(HTML)[1], numer = (h, n) => h.replace(`gra.js?v=${NR}"`, `gra.js?v=${n}"`);
 const SPRZED = HTML.replace(/<script>[\s\S]*?<\/script>\n/, '').replace(/<script src="(wersje|adres)\.js[^\n]*\n/g, '').replace(/((?:src|href)="[\w-]+\.(?:js|css)\?v=)\w+/g, '$1238'); // strona sprzed strażnika i tabeli adresów
 if (/figStraz/.test(SPRZED) || !/figStraz/.test(HTML)) { console.log('ŹLE nie znam strony'); process.exit(1); }
 let ch; process.on('exit', () => ch?.kill()); const profile = [], prof = () => { const d = fs.mkdtempSync((process.env.TEMP || '/tmp') + '/prof_'); profile.push(d); return d; };

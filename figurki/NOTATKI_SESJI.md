@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-30, na stronie jest **v239**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-30, na stronie jest **v240**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -27,6 +27,7 @@ Stan na 2026-12-30, na stronie jest **v239**. Dokument jest dla kolejnej sesji n
 - twarze Drzemisławy, Blefomira, Pechosława, Zmarzliny i Dukaty, trzecia wersja;
 - kamienne kości klątwy z ikonkami, wir wiatru tylko na podłodze;
 - stałe klątwy w 50 wyzwaniach: dobrane na oko, trudność niezmierzona.
+- **wyzwanie dnia ma mieć tylko jedną negatywną rzecz, innego typu niż klątwy** (autor, 2026-12-30: „żeby nie kombinować zrobimy w wyzwaniu dnia tylko negatywną rzecz, ale innego typu niż klątwy”; to zastępuje jego wcześniejszy pomysł „efekt negatywny 2 razy gorszy niż pozytywny”). Jeszcze nie zrobione, czeka na balans. Klątwy (`KLATWY`) zmieniają głównie liczby, a kilka zabiera coś całego (kupców, comba, różdżkę, runę) albo dokłada bossów, więc wyzwanie ma zmieniać to, jak wygląda i zachowuje się arena. Rzeczy do zrobienia, najpierw ciemność, kurcząca się arena i prześladowca: ciemność (widać tylko kawałek wokół maga), kurcząca się arena, ślizganie się po lodzie, pokonany zostawia trującą kałużę, co 10 sekund różdżki zamieniają się miejscami, jeden potwór goni maga przez całą walkę i nie da się go pokonać. Stałe klątwy znikają z wyzwań (autor, 2026-12-30: „usuniemy też klątwy”). Kierunek przyjęty („Tak zrób, ale potem, jak będziemy to balansować”). Przy okazji: w 37 z 50 wyzwań wrogowie mają dziś celowo 8–22% mniej życia (`lat_`), a czterej nowi magowie nie mają żadnego wyzwania.
 
 **Odłożone**
 
@@ -44,8 +45,19 @@ Stan na 2026-12-30, na stronie jest **v239**. Dokument jest dla kolejnej sesji n
 
   Ani razu nie zginął; tylko Hrabia zabrał mu naprawdę dużo (z 10 do 3). Czaru ze środka nie użył w jaskini ani razu przed bossem, choć guzik był i działa (sprawdzone): podpowiedź szopa pokazała się już w lesie, zanim czar przeniesiono, a pokazuje się raz. Dla porównania, ile gry to walka: Brotato ok. 60–85% (jedyny policzony z zegara fal), Archero ok. 60–85%, Survivor.io i podobne ok. 75–90%, Hades ok. połowy, Backpack Battles ok. 15–30% (wszystkie poza Brotato i Hadesem to szacunki; nikt tego nie publikuje).
 - **cel trudności całej Przygody**: Hrabia (miejsce 309) z v238 (autor, 2026-12-30: „boss na cmentarzu to poziom trudności, jaki chcemy osiągnąć w całej przygodzie”). Balans zaczął się tego samego dnia na jego słowo; wynik i sposób pracy: rozdział 1f.
-- **teren lasu, bagna i jaskini**: makiety w `robocze/makiety/teren_las2.jpg`, `teren_bagno2.jpg`, `teren_zima2.jpg`; czekają na wybór autora (moje typy: las L1d, bagno B3a, jaskinia J1).
-- **pień na leśnej arenie** (`ar_pien_0`): świecące okna i drzwi oraz miska wyglądają, jakby dało się tam wejść; propozycja: zgasić okna, przyciemnić drzwi, zabrać miskę.
+- **teren lasu i bagna**: autor wybrał las L1b i bagno B3b (2026-12-30), oba w grze od v240. **Lodowa jaskinia: autor wybrał S1, ale z większą liczbą drzew i skał** („S1, ale daj więcej drzew i skał”, 2026-12-30), w v240 jeszcze jej nie ma, budowa idzie zaraz po niej; makiety `robocze/makiety/teren_zima3.jpg` i `teren_zima3_walka.jpg` (śnieg S1–S6: skały i drzewa luzem, w śnieżnych zaspach, na zamarzniętym jeziorze, nad lodową przepaścią, zamarznięty las, wielkie lodowe skały). Kod makiet nie wchodzi do gry: brzeg trzeba liczyć raz na arenę, a nie przy każdym kaflu, i nic nie może stać przy zamarzniętym smoku.
+  - Las: co kawałek jedno stare drzewo z miedzianymi albo bordowymi liśćmi. Burza i obóz mają mało liści, więc na części map nie widać tam żadnej barwy. Polany zachowują swoje duże ozdoby (pień z twarzą, krąg grzybów), których na makiecie nie było.
+  - Bagno: z brzegu zniknęły świecące grzybki, a kałuża pojawia się dopiero na leżącym kaflu.
+- **pień na leśnej arenie** (autor, 2026-12-30: „zgasić okna, przyciemnić drzwi i zabrać miskę. Zrób tak”): zrobione w v240 (`robocze/grafiki/pien_gasnie.py`); „miska” to był okrągły kamień pod drzwiami.
+- **zapisy z gry w wydaniu** (autor, 2026-12-30: „Zapiszmy to w polityce prywatności”): `prywatnosc.html` po polsku i angielsku, wejście z Opcji w menu. Przed wydaniem autor podaje adres do kontaktu i mówi, jak długo trzymać zapisy; do tego czasu strona mówi, że zapisy nie kasują się same.
+- **cmentarz i świątynia, pomysły do wyboru** (autor, 2026-12-30: „od jaskini gra nie uczy już niczego nowego”, „przenieś coś tam”; nic nie jest zbudowane):
+  - C1 (polecam): po jednej nowości na krainę. Trzecia różdżka przenosi się z bagna do jaskini, a czar ze środka stołu z jaskini na cmentarz. Trzeba potem zmierzyć trudność bagna, jaskini i cmentarza;
+  - C2: znicze na arenie. Zapalają się, gdy mag przejdzie obok, i w ich świetle widać widma;
+  - C3: dusze. Zabite potwory zostawiają duszę, a dziesięć zebranych to duch, który chwilę walczy po stronie maga;
+  - T1 (polecam): wskazówki zegara Kolosa chodzą już po wcześniejszych arenach świątyni i biją też potwory, więc gracz uczy się ataku bossa przed bossem;
+  - T2: spadające gwiazdy z czerwonym kołem. Trafiają każdego, więc można pod nie zwabić potwory;
+  - T3: dwie gwiezdne bramy. Wchodzisz jedną, wychodzisz drugą, pociski też.
+- **twarz Sztormira** (autor, 2026-12-30: „ma dziwnie rysunkową twarz”): z sześciu makiet (`robocze/makiety/sztormir_twarze.jpg`) wybrał **S6** (surowy, spiczasta broda, malowany tak jak szaty). Twarze postaci mają być malowane tą samą techniką co figurka, bez płaskich plam i równego czarnego obrysu. Neonidas i Rąbisław dostają to samo (autor, 2026-12-30: „Zrób tak samo z Neonidasem i Rąbisławem”): makiety `neonidas_twarze.jpg` (N1–N6) i `rabislaw_twarze.jpg` (R1–R6), autor wybrał **N3** i **R2** (2026-12-30), są w grze od v240: `k_941.webp` i `k_951.webp` w `robocze/grafiki/twarze/`, tak jak `k_922.webp` Sztormira, a z nich `twarze7.py` i `glowy7.py`.
 
 Nic z ostatnich wersji nie było sprawdzone na iPhonie.
 
@@ -112,7 +124,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 
 - v235: przyciemnienie z v232 jest o połowę słabsze, w Lodowej jaskini jeszcze słabsze (autor: „jest lepiej niż było, ale za mocno to poszło, szczególnie w zimowej krainie”): `ZIEMIA`, `SCIANY`, `CIEN` w `wyglad.js`. Oko cyklonu kręci się, leżąc na ziemi.
 - v238 (autor, 2026-12-30): „potwór nagrobek jest albo zbugowany, bo prawie się nie rusza, albo taki słaby”. Do 7 sekund stał i udawał zwykły kamień (pomiar: pierwszy krok po 8,3 s). Teraz idzie od razu po wylądowaniu, a co 3–4 s spod nóg maga wyrastają kolejno trzy nagrobki, każdy z czerwonym kołem 0,8 s wcześniej (`zachowaj.nagrobek` i rzut `grob` w `czary.js`; pomysł na atak jest mój). Życie i skok bez zmian.
-- **Czeka na wybór autora:** luźniejszy teren za krawędzią w lesie, na bagnie i w jaskini (autor: „to wyczyszczenie trochę terenu, co zrobiłeś na cmentarzu i gwiezdnej krainie, zrób makiety też na pozostałe krainy”): `robocze/makiety/teren_las.jpg` (L1–L3), `teren_bagno.jpg` (B1–B3), `teren_zima.jpg` (Z1–Z3). Robi się to wpisem w `OTO` (`areny.js`) i listą `rz` krainy (`krainy.js`); w lesie listy to `DRZ`, `NIZ`, `KRZ` w `gra.js`. B3 (woda) to wygląd `bagno` na wszystkich kaflach krainy, jak `przepasc` w świątyni, i ciemny `RANT` zamiast fioletu. Ustawienia makiet:
+- **Teren za krawędzią w lesie, na bagnie i w jaskini** (wybór autora 2026-12-30: L1b, B3b; jaskinia jeszcze nie), makiety (autor: „to wyczyszczenie trochę terenu, co zrobiłeś na cmentarzu i gwiezdnej krainie, zrób makiety też na pozostałe krainy”): `robocze/makiety/teren_las.jpg` (L1–L3), `teren_bagno.jpg` (B1–B3), `teren_zima.jpg` (Z1–Z3). Robi się to wpisem w `OTO` (`areny.js`) i listą `rz` krainy (`krainy.js`); w lesie listy to `DRZ`, `NIZ`, `KRZ` w `gra.js`. B3 (woda) to wygląd `bagno` na wszystkich kaflach krainy, jak `przepasc` w świątyni, i ciemny `RANT` zamiast fioletu. Ustawienia makiet:
   - L1 `odst .82, cien .4`; L2 `odst 1.05, cien .5`, drzewa d1 d2 d6 d7 większe; L3 `odst 1, cien .62`, drzewa d3 d5 d8 d10, ziemia `[0,.45,.75,.88,.94]`;
   - B1 `odst .86, cien .42`; B2 `odst 1.05, cien .5`, d1 d3 d6 d5, niskie k2 k1 s1; B3 `odst .9, cien .35`, d1 d2 d5, niskie k3 k2 s1;
   - Z1 `odst .86, cien .4`; Z2 `odst 1.05, cien .45`, d8 d7 d2, niskie k2 s3; Z3 `odst 1.1, cien .6`, d1 d3 d6, niskie s1 s5, ziemia `[0,.5,.8,.92,.96]`.
@@ -214,7 +226,7 @@ Moje wybory, których autor jeszcze nie potwierdził: treść klątw, cech biom�
 - Bez darmowych rzeczy na początku krain i bez darmowego kapelusza na bagnie.
 - Sztormir jest łysy i nigdy nie nosi nakryć głowy, więc nie dostaje rzeczy na kapelusz (`LYSI`).
 - Umiejętność Sztormira wynika z łysej głowy: rude włosy zamieniają się w pomocnika. Dawny rozpęd od chodzenia autor odrzucił (2026-12-28).
-- Twarze magów są kreskówkowe, nigdy fotograficzne (autor, 2026-12-29, od v213): Żarosław w wersji C (kapelusz naciągnięty na oczy, wielka broda, nos w kolorze skóry, nie czerwony), Sztormir w wersji A z wyraźnym nosem, Neonidas i Rąbisław podobną kreską: Neonidas w wersji B (wybór autora, od v215: ściągnięte brwi, podkręcony wąs, szeroki uśmiech), Rąbisław w wersji A. Główny mag ma w Egzaminie opis „Zaraził kichaniem innych magów” (życzenie autora).
+- Twarze magów są kreskówkowe, nigdy fotograficzne (autor, 2026-12-29, od v213): Żarosław w wersji C (kapelusz naciągnięty na oczy, wielka broda, nos w kolorze skóry, nie czerwony), Sztormir w wersji S6 (od v240; przedtem A z wyraźnym nosem), Neonidas w wersji N3 i Rąbisław w wersji R2 (od v240). Główny mag ma w Egzaminie opis „Zaraził kichaniem innych magów” (życzenie autora).
 - Twarz Rąbisława ma być malowana, nie fotograficzna; głowa Sztormira ma naturalny kształt, nie „żarówkę” (2026-12-28).
 - (Do v217 były farby: tyle, ile run, minus 2, najwyżej 6. Od v218 nie ma malowania.)
 - W księdze comb zaznaczone są wszystkie comba, które da się teraz ułożyć z żywiołów w gniazdach i na półce: złoty pergamin na górze listy, reszta w cieniu (2026-12-28, od v218 `Kosci.mozliwe`). Dotknięcie złotego układa je samo (`Kosci.uloz`).
@@ -283,6 +295,8 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `gra.js` | silnik: pętla, mapa, walka, rysowanie, wczytywanie obrazków, liczby `W` i `M` |
 | `podroz.js` | przebieg Podróży, zapis, żywioły, skróty testowe |
 | `krainy.js` | krainy, fale, lekcje przy stołach, trudność `TRUD` i `TEMPO`, zakończenie |
+| `barwy.js` | barwy Mrocznego lasu: które stare drzewo jest miedziane albo bordowe, z najbliższymi krzakami, i obrazki z samymi liśćmi w innym kolorze (`rozdaj`, wołane na końcu `zalesienie`); decyduje miejsce na mapie, nie `random()`, więc obaj gracze we dwoje mają to samo |
+| `woda.js` | zalany las na Mglistym bagnie: woda zamiast stołu i kafli za krawędzią, błotnisty brzeg liczony kawałkami po 128 jednostek z budżetem 1,5 ms na klatkę, wierzby i korzenie w wodzie z odbiciem (`Woda.sadz`, bez losów gry). Zaczepy w `gra.js`, `areny.js` i `krainy.js` to `Woda.jest()` i `Woda.tu(k)`; obrazki robi `robocze/grafiki/woda_bagna.py` |
 | `czary.js` | czary, ataki potworów i bossów, druga faza `FAZA2`, wir `rysWir` |
 | `zapis.js` | kopie i naprawa zapisów, powrót po przerwie, guziki „Podróż” i „Egzamin” |
 | `adres.js`, `wersje.js`, `sw.js` | adresy plików ze skrótem treści, tabela skrótów (nie ruszać ręcznie), pliki trzymane w telefonie |
@@ -356,7 +370,7 @@ Dla twarzy zadziałało: trzy obrazy (postać, twarz Kichota jako wzór, za real
 
 | Pliki w `g/` | Co to |
 |---|---|
-| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s0` cała siwa broda, `s1`–`s3` jej coraz niższy siwy dół; `mz_zaroslaw` to sama maska wąsów, które leżą na patyku i biorą kolor z brody (`Moce.wargi`). Czterej ostatni magowie od v213: `robocze/grafiki/twarze7.py` (ciała, zęby, broda, włosy; `twarze7.py sztormir` robi jedną postać; usta pod prostą różdżkę muszą być proste i wyższe od patyka, więc wygięty uśmiech Sztormira prostuje `prosteUsta`, v225; źródła w `robocze/grafiki/twarze/`), `podglad7.py` (wszystkie stany na jednym arkuszu), `glowy7.py` (główki) |
+| `mb_*`, `mz_*` | trzynaście postaci Egzaminu bez Kichota: ciało i zęby na wierzchu; `mb_zaroslaw_b` to żarząca się broda, `mb_zaroslaw_s0` cała siwa broda, `s1`–`s3` jej coraz niższy siwy dół; `mz_zaroslaw` to sama maska wąsów, które leżą na patyku i biorą kolor z brody (`Moce.wargi`). Czterej ostatni magowie od v213: `robocze/grafiki/twarze7.py` (ciała, zęby, broda, włosy; `twarze7.py sztormir` robi jedną postać; usta pod prostą różdżkę muszą być proste i wyższe od patyka, więc od v240 Sztormirowi podnosi je `wyzszeUsta`, a Neonidasowi prostuje uśmiech `prostszyUsmiech`; źródła w `robocze/grafiki/twarze/`), `podglad7.py` (wszystkie stany na jednym arkuszu), `glowy7.py` (główki) |
 | `dr_1`–`dr_3`, `dr_topor`, `ek_kula` | drzewo Rąbisława (stoi, krzyczy, leży), jego topór, kula disco Neonidasa |
 | `ma_*`, `mn_*`, `kn_*` | mag Podróży, czyli Kichot: ciało i zęby, różdżki, nakrycia głowy |
 | `ek_glowy` | głowy czternastu postaci |

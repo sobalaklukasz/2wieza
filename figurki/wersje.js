@@ -31,6 +31,7 @@ g/ar_gwiazdy_4.webp e9ccf634
 g/ar_gwiazdy_5.webp 3a528732
 g/ar_gwiazdy_6.webp 6b5baf99
 g/ar_klif.webp 7626c6e4
+g/ar_ksiezyc.webp 11d7c06d
 g/ar_mapa.webp 7088e6d4
 g/ar_niebo.webp 4bf6c134
 g/ar_oboz_0.webp f459089d
@@ -41,7 +42,7 @@ g/ar_oboz_4.webp dde20193
 g/ar_oboz_5.webp 58fcf31d
 g/ar_oboz_6.webp ac44b982
 g/ar_parkiet.webp eb874414
-g/ar_pien_0.webp 008e8a18
+g/ar_pien_0.webp 36628aea
 g/ar_pien_1.webp 7b41c2ac
 g/ar_pien_2.webp 0f725bb5
 g/ar_pien_3.webp 1ec5b9b5
@@ -78,6 +79,7 @@ g/ar_stol_5.webp 039ea10c
 g/ar_stol_6.webp e36a9596
 g/ar_szkielet.webp 6674581e
 g/ar_woda.webp b6a4e4df
+g/ar_zalew.webp 2efa072a
 g/astrolab.webp 3d816216
 g/astrolab_p1.webp c37815cf
 g/astrolab_p2.webp 5a8a7ac3
@@ -161,7 +163,7 @@ g/ek_12.webp 0da1e78c
 g/ek_4.webp 91feb2e0
 g/ek_6.webp ac41b9f6
 g/ek_8.webp ace5adae
-g/ek_glowy.webp f5742ea5
+g/ek_glowy.webp 98a15d1a
 g/ek_k12.webp d768214b
 g/ek_k4.webp 708b7445
 g/ek_k6.webp 2f154ff1
@@ -413,13 +415,13 @@ g/mb_dukata.webp bb07e5c3
 g/mb_glazimir.webp f08cf131
 g/mb_lunetta.webp 1e426e81
 g/mb_mogilka.webp fff3df80
-g/mb_neonidas.webp 34649c20
+g/mb_neonidas.webp df1ebc74
 g/mb_pechoslaw.webp 0a2300c1
-g/mb_rabislaw.webp 79bd3d1f
-g/mb_sztormir.webp 7b8442c9
-g/mb_sztormir_1.webp d3417f38
-g/mb_sztormir_2.webp 58e272a8
-g/mb_sztormir_3.webp 118f490a
+g/mb_rabislaw.webp d1b9abb5
+g/mb_sztormir.webp e522bb42
+g/mb_sztormir_1.webp 6c4d6f16
+g/mb_sztormir_2.webp 1e70318c
+g/mb_sztormir_3.webp 600704c7
 g/mb_zaroslaw.webp 46f633d3
 g/mb_zaroslaw_b.webp da938bf7
 g/mb_zaroslaw_s0.webp 8f0e6836
@@ -532,10 +534,10 @@ g/mz_dukata.webp 0da050ae
 g/mz_glazimir.webp 1b95212b
 g/mz_lunetta.webp 0c0e6d1c
 g/mz_mogilka.webp bccddb80
-g/mz_neonidas.webp c126c926
+g/mz_neonidas.webp 37656b62
 g/mz_pechoslaw.webp a285b5bf
-g/mz_rabislaw.webp 38120432
-g/mz_sztormir.webp f423b150
+g/mz_rabislaw.webp 9771bb47
+g/mz_sztormir.webp 5e92d6d3
 g/mz_zaroslaw.webp 528d9fe2
 g/mz_zmarzlina.webp 7edebcf3
 g/nagrobek.webp 32a9b06f

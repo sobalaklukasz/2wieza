@@ -18,7 +18,7 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, wyg: 'burza', fale: [['krolowa']], boss: 1 } // autor: po bossie i drugiej różdżce las się kończy
   ] },
-  { id: 'bagno', nazwa: 'Mgliste bagno', koniec: 'Bagno za tobą', m: [ // reakcje żywiołów, kałuże, trzecia różdżka
+  { id: 'bagno', nazwa: 'Mgliste bagno', koniec: 'Bagno za tobą', rz: [{ d1: [186, 1], d2: [158, 1], d6: [150, 1] }, { k1: [88, 1] }, { s1: [46, 1], s2: [46, 1], s5: [66, 1] }], m: [ // rz: to, co stoi w wodzie (woda.js); // reakcje żywiołów, kałuże, trzecia różdżka
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 2, j: 5, fale: [['!slimak'], ['slimak', 'slime', 'slime']] },
     { c: 3, j: 5, fale: [['slime', 'slime', 'ropucha'], ['slimak', 'slimak', 'slime']], kaluze: 2 },
@@ -114,7 +114,7 @@ function odcien(i, kol, moc, sk = 1) { // zmienia sam kolor obrazka, światło i
 function ustawZestaw(nr) { // podmienia kafle i drzewa na zestaw krainy i przyciemnia je dla dalszych rzędów
   if (zestaw === nr) return; const Z = ZES[nr]; for (const k of Object.keys(I)) if (/^[lc]_|^f\d_/.test(k)) delete I[k]; Object.assign(I, Z.obr); [DRZ, NIZ, KRZ] = Z.listy; const el = [...Object.keys(DRZ), ...Object.keys(NIZ), ...Object.keys(KRZ), 'b1', 'b2', 'b3'];
   for (let gl = 1; gl <= GLAB; gl++) { // im dalej od polany, tym ciemniejsza podłoga i drzewa; głębię wystarczy trzymać w połowie rozmiaru
-    const ciemny = nr ? '#04060f' : '#0c0720', oto = Areny.OTO[nr] || Wyglad.sciany(nr); for (let i = 0; i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + (nr ? i : i + 12)], ciemny, (oto ? oto.ziemia : [0, 0, .4, .66, .85])[gl], gl > 1 ? .5 : 1);
+    const ciemny = nr ? '#04060f' : '#0c0720', oto = Areny.OTO[nr] || Wyglad.sciany(nr); for (let i = nr === 1 ? 12 : 0; /* na bagnie za krawędzią jest woda, nie kafle */ i < 12; i++) I['f' + gl + '_' + i] = filtr(I['h0_' + (nr ? i : i + 12)], ciemny, (oto ? oto.ziemia : [0, 0, .4, .66, .85])[gl], gl > 1 ? .5 : 1);
     for (const n of el) I['l_' + n + '_' + gl] = gl > 1 || oto ? filtr(nr ? I['l_' + n] : odcien(I['l_' + n], '#4a3a86', .58, .5), ciemny, oto ? oto.rzeczy[gl] : [0, 0, .3, nr ? .56 : .5, .76][gl], nr && gl > 1 ? .5 : 1) : I['l_' + n];
     if (!nr) for (const n of OZDOBY) I[n + '_' + gl] = I[n];
   }
