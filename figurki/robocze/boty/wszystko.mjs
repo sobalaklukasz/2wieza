@@ -8,6 +8,7 @@ const magowie = [...fs.readFileSync(path.join(K, 'figurki/kosci.js'), 'utf8').ma
 if (magowie.length < 5) { console.log('ŹLE: nie znam listy magów'); process.exit(1); }
 const L = [ // dobrze: co musi być w wyniku; najdłuższe na początku, żeby na końcu nie czekać na jeden
   {n: 'lacze', a: [f('duo.mjs'), K, path.join(CEL, 'lacze_'), f('lacze.mjs')], dobrze: /ŁĄCZE DOBRZE/, czas: 420},
+  foto('czary', 'czary_srodka.mjs', {KROTKO: 1}, /CZARY DOBRZE/),
   {n: 'duo', a: [f('duo.mjs'), K, path.join(CEL, 'duo_'), f('dwa_boty.mjs')], env: {CEL: 1, SEK: 200}, dobrze: /DOSZLI/, czas: 260},
   foto('zapisy', 'zapisy.mjs', {}, /ZAPISY DOBRZE/, 400),
   foto('nowa_gra', 'nowa_gra.mjs', {}, /WSTĘP DOBRZE[\s\S]*BLAD KLATKI DOBRZE[\s\S]*bez błędów/),

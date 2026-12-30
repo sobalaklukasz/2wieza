@@ -28,6 +28,17 @@ export default async ({ ev, foto, zz, c }) => {
   /* ---------- różdżka na różdżkę ---------- */
   await stol(['zimno', 'zimno', null], [null], [], 0, {}, { roz: 2 }); await ciag(R0, R1); n = await nap(); ok(n.r.startsWith(',zimno') && n.mie === '{"r1":1}', 'dwie takie same różdżki: mocniejszy zostaje w tej, na którą spadł ' + n.r + n.mie); await guzik(); ok(await ev(`tryb!=='stolik'`), 'z jedną pełną różdżką można iść');
 
+  /* ---------- czar na środku: jeden żywioł, bez run ---------- */
+  const SR = [220, 203], M0 = [99, 114], sro = () => ev(`(()=>{const u=Srodek.uklad();return{s:PDR.s[0],l:PDR.mie.s0||0,id:u&&u.id,pol:Stolik.v.pol.map(o=>o.x.join('')).sort().join(),m:PDR.m.join(),op:$('sk_op').hidden?'':$('sk_op').textContent}})()`), PELNE = [['ogien', 'zimno', 'piorun'], ['woda', 'wiatr', 'natura']];
+  await stol(...PELNE, [['trucizna', 0], ['trucizna', 0], ['wiatr', 1]], 0, { s0: 0 }, { kr: 3, nr: 4, roz: 3, ob: 3, s: [null] }); await ev(`PDR.kosci.nau.wloz=1;Stolik._.teksty();krokS(60)`); let x = await sro(); await obraz('srodek_pusty'); ok(!x.id && x.op === 'Środek to czar! Włóż tu żywioł.', 'pełne runy nie robią czaru, a pusty środek zaprasza: ' + x.op);
+  await ciag(await naP('trucizna0'), SR); x = await sro(); await obraz('srodek_1'); ok(x.id === 'trucizna1' && x.pol === 'trucizna0,wiatr1' && x.op === 'Środek to czar! Rzucisz go w walce.', 'żywioł włożony w środek jest czarem: ' + JSON.stringify(x));
+  await ciag(await naP('trucizna0'), SR); x = await sro(); await obraz('srodek_2'); ok(x.id === 'trucizna2' && x.pol === 'wiatr1', 'taki sam łączy się w środku: dwa czary ' + JSON.stringify(x));
+  await stuk(...SR); ok((await sro()).op.startsWith('Dwa trujące deszcze'), 'stuknięty środek mówi, co robi: ' + (await sro()).op); await stuk(...SR);
+  await ciag(await naP('wiatr1'), SR); x = await sro(); ok(x.id === 'wiatr2' && x.pol === 'trucizna1', 'inny żywioł zamienia się z tym na środku ' + JSON.stringify(x));
+  await ciag(SR, M0); x = await sro(); ok(x.id === 'woda1' && x.m.startsWith('wiatr'), 'środek zamienia się z runą ' + JSON.stringify(x)); await ciag(M0, [99, 170]); ok((await sro()).id === 'woda1', 'zmiana run nie rusza czaru');
+  await ciag(SR, [220, 560]); x = await sro(); await obraz('srodek_zdjety'); ok(!x.id && x.pol.includes('woda0'), 'żywioł można zdjąć ze środka na półkę ' + JSON.stringify(x)); await stuk(...SR); ok((await sro()).op === 'Włóż tu żywioł. Rzucisz go w walce.', 'opis pustego środka: ' + (await sro()).op);
+  ok(await ev(`(()=>{const s=JSON.parse(JSON.stringify(PDR));delete s.s;delete s.mie.s0;s.m=['woda','wiatr','woda'];s.mie.m2=1;Srodek.stary(s);const a=s.s[0]+(s.mie.s0||0);const n=JSON.parse(JSON.stringify(PDR));n.s=undefined;n.kr=0;n.egz=undefined;n.okno=0;n.m=['woda',null,null];Srodek.stary(n);return a+n.s[0]})()`) === 'woda1null', 'dawny zapis dostaje na środek żywioł, który tam prowadził, a w lesie środka jeszcze nie ma');
+
   /* ---------- użyty stół ---------- */
   const zam = `Przej.koniec();krokS(40);for(let i=0;i<4&&tryb==='stolik';i++){Stolik.dalej();krokS(40)}Przej.koniec();$('stolik').hidden=true;`; // zamyka stół bez czekania na animację
   await ev(`${zam}S.mag.x=S.ogn.x+60;S.mag.y=S.ogn.y+40;krokG(3,()=>tryb==='stolik');${zam}krokG(1.5);window.bok_=(s,rusz)=>{const o=S.ogn;S.mag.x=o.x+300;S.mag.y=o.y+40;krokG(.1);S.mag.x=o.x+70;S.mag.y=o.y+30;const t=krokG(s,()=>{if(rusz){S.mag.x=o.x+70;S.mag.y=o.y+30;ster.x=.2}return tryb!=='gra'});ster.x=0;return [tryb,+t.toFixed(2)]};1`);
@@ -39,7 +50,7 @@ export default async ({ ev, foto, zz, c }) => {
   await ev(`sterTyp='palec';1`);
 
   /* ---------- pierwszy czar ---------- */
-  await ev(`store.usun('fig_czar1');window.requestAnimationFrame=raf_;(async()=>{const s=stanNa(3,1);Object.assign(s,{m:['ogien',null,null],ob:3});await podroz(s)})()`); await czek(`tryb==='gra'&&!wczytuje`); await zz(300); await ev(`stop_();krokG(12,()=>{const w=S.wrogowie.find(zywy);if(w){S.mag.x+=(w.x-S.mag.x)*.02;S.mag.y+=(w.y-S.mag.y)*.02}PDR.lad=1;return S.napisy.some(n=>n.txt[0]==='Masz czar!')});krokG(.4);1`); await zz(500); await obraz('czar');
+  await ev(`store.usun('fig_czar1');window.requestAnimationFrame=raf_;(async()=>{const s=stanNa(3,1);Object.assign(s,{s:['ogien'],m:[null,null,null],ob:3});await podroz(s)})()`); await czek(`tryb==='gra'&&!wczytuje`); await zz(300); await ev(`stop_();krokG(12,()=>{const w=S.wrogowie.find(zywy);if(w){S.mag.x+=(w.x-S.mag.x)*.02;S.mag.y+=(w.y-S.mag.y)*.02}PDR.lad=1;return S.napisy.some(n=>n.txt[0]==='Masz czar!')});krokG(.4);1`); await zz(500); await obraz('czar');
   const cz = () => ev(`({n:S.napisy.filter(n=>n.f===S.szop).map(n=>n.txt.join('/')).join(),l:!!document.querySelector('#sr_lapa.uczy')})`); let a = await cz(); ok(a.n === 'Masz czar!' && a.l, 'dymek i łapa przy czarze: ' + JSON.stringify(a)); const [bx, by] = await ev(`(()=>{const r=$('srodek').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`); await T.stuk(bx, by); await ev('krokG(.3);1'); a = await cz(); await zz(400); await obraz('czar_po'); ok(!a.n && !a.l && await ev(`store.get('fig_czar1')==='1'&&+getComputedStyle($('sr_lapa')).opacity<.05`), 'po rzuceniu czaru znikają oba');
 
   /* ---------- palec położony w opowieści ---------- */

@@ -78,7 +78,7 @@ Object.assign(ANG, { 'Co wypadnie, jest twoje': 'What you roll is yours', 'Rzuć
 WZORY.push([/^Jeszcze 1 rzut: stuknij kości$/, '1 more roll: tap dice'], [/^Jeszcze (\d+) rzut(?:y|ów): stuknij kości$/, '$1 more rolls: tap dice'], [/^Jeszcze 1 rzut: stuknij kość$/, '1 more roll: tap the die'], [/^Jeszcze (\d+) rzut(?:y|ów): stuknij kość$/, '$1 more rolls: tap the die']);
 /* czar na środku kręgu (srodek.js) */
 Object.assign(ANG, {
-  'Środek to czar! Rzucisz go w walce.': 'The middle is a spell! Cast it in a fight.',
+  'Środek to czar! Rzucisz go w walce.': 'The middle is a spell! Cast it in a fight.', 'Środek to czar! Włóż tu żywioł.': 'The middle is a spell! Put an element here.', 'Włóż tu żywioł. Rzucisz go w walce.': 'Put an element here. You will cast it in a fight.',
   'Meteor': 'Meteor', 'Dwa meteory': 'Two meteors', 'Trzy meteory': 'Three meteors', 'spada na wrogów': 'falls on enemies', 'spadają na wrogów': 'fall on enemies',
   'Wielki piorun': 'Great bolt', 'Dwa pioruny': 'Two bolts', 'Trzy pioruny': 'Three bolts', 'bije najsilniejszego wroga': 'hits the strongest enemy', 'biją najsilniejszych wrogów': 'hit the strongest enemies',
   'Wielki duszek': 'Great spirit', 'Dwa wielkie duszki': 'Two great spirits', 'Trzy wielkie duszki': 'Three great spirits', 'walczy obok maga': 'fights beside the mage', 'walczą obok maga': 'fight beside the mage',

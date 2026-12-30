@@ -24,7 +24,7 @@ export default async ({ ev, zz }) => {
   x = await j(`(()=>{RZECZY.__t[3]={reakZ:30};rS=1;const o=zjawa('re_smierc_kamien_kamien',0,0,60,.7,{nr:0,rs:1});S.trwa=[];return o.w})()`); ok(x === 60, 'nagrobek potwora nie rośnie od Korony');
   x = await j(`(()=>{const l=[];licz_(scena_(['ogien'],['natura','natura'],{},[[0,-110]],{boss:1}),16,i=>{S.mag.hp=99;if(i%240===239)l.push(Math.round(S.kom[0].o.w))});return l})()`); ok(x[0] < x[1] && x[1] < x[2] && x[2] < x[3], `Pożar lasu rośnie na bossie (${x})`);
   for (const k of ['ogien', 'piorun', 'natura', 'zimno', 'woda', 'trucizna', 'swiatlo', 'kamien', 'wiatr']) {
-    x = await j(`[[1,1e6],[0,1e6],[0,1]].map(([boss,hp])=>{const X=scena_([],['${k}','${k}','smierc'],{},[[0,-120],[50,-110]],{boss,hp});PDR.lad=1;S.mag.max=99;S.mag.hp=5;S.mag.lek=0;pauza=false;const r=Srodek.rzuc();pauza=true;licz_(X,10,()=>0);return r&&S.mag.hp-5})`); ok(x.every(q => q === 1), `dolewka śmierci do ${k}: boss, grupa, słabi: jedno serce (${x})`);
+    x = await j(`[[1,1e6],[0,1e6],[0,1]].map(([boss,hp])=>{const X=scena_([],['smierc','smierc','smierc'],{},[[0,-120],[50,-110]],{boss,hp});PDR.lad=1;PDR.s=['${k}'];S.mag.max=99;S.mag.hp=5;S.mag.lek=0;pauza=false;const r=Srodek.rzuc();pauza=true;licz_(X,10,()=>0);return r?S.mag.hp-5:9})`); ok(x.every(q => q === 0), `czar ${k} ze środka: runy śmierci nic do niego nie dokładają (${x})`);
   }
   // Łza feniksa: zapis taki jak w prawdziwej Podróży
   const umrzyj = `(()=>{const m=S.mag;S.wrogowie=[];S.bije=null;S.pokaz=0;S.stopDo=0;m.t=9;m.pada=0;m.hp=1;m.nietyk=0;boli(1,1);return m.pada?0:m.hp})()`, wejdz = s => start(`pauza=false;delete RZECZY.__t;podroz(${s}).then(()=>{pauza=true});1`);

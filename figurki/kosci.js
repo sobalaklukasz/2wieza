@@ -3,7 +3,7 @@
    Zasady autora (2026-12-29): każdy bohater ma od początku siedem żywiołów, a trzech nie ma wcale (BRAK). Po każdej arenie bierze się jedną kość z trzech, a z bossa wypada złota.
    Przy stole lecą wszystkie kości, raz można przerzucić dowolne z nich, a potem kości się otwierają i żywioły wskakują na półkę. Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), nic nie łączy się samo i nie da się tego cofnąć.
    Te same żywioły można wkładać do różdżek i do run obok nich, ile razy się chce. Układ zostaje na zawsze, rzut go nie rusza.
-   PDR.r i PDR.m: żywioły w różdżkach i obok nich, PDR.mie: ich siła (0, 1, 2), PDR.runy: siedem żywiołów bohatera.
+   PDR.r i PDR.m: żywioły w różdżkach i obok nich, PDR.s: żywioł na środku, który jest czarem gracza (srodek.js), PDR.mie: ich siła (0, 1, 2), PDR.runy: siedem żywiołów bohatera.
    PDR.kosci = { wer: 2, kub: kości w kubku [{ f: sześć ścianek, g: ścianka na wierzchu, z: 1 = złota, n: miejsce, z którego jest }], pol: półka [[żywioł, siła]], n: ile stołów już było }.
    Ładuje się po reakcje.js, a z funkcji innych plików korzysta dopiero w trakcie gry. */
 const BRAK = { // tych trzech żywiołów bohater nie ma wcale; dobrane tak, żeby z pozostałych siedmiu dało się złożyć co najmniej dziewięć comb, a każda startowa różdżka miała swoje
@@ -40,11 +40,13 @@ const Kosci = (() => {
   }
 
   /* ---------- miejsca i półka ---------- */
-  const MIEJSCA_ = ['r0', 'r1', 'r2', 'm0', 'm1', 'm2'], otw = g => +g[1] < (g[0] === 'r' ? PDR.roz : PDR.ob), otwarteM = () => MIEJSCA_.filter(otw);
-  const co = g => { const k = PDR[g[0]][+g[1]]; return k ? [k, PDR.mie[g] || 0] : null; };
-  function wstaw(g, x) { PDR[g[0]][+g[1]] = x ? x[0] : null; if (x && x[1]) PDR.mie[g] = x[1]; else delete PDR.mie[g]; }
+  const MIEJSCA_ = ['r0', 'r1', 'r2', 'm0', 'm1', 'm2', 's0'], otw = g => g[0] === 's' ? Srodek.jest() : +g[1] < (g[0] === 'r' ? PDR.roz : PDR.ob), otwarteM = () => MIEJSCA_.filter(otw);
+  const co = g => { const k = (PDR[g[0]] ||= [null])[+g[1]]; return k ? [k, PDR.mie[g] || 0] : null; };
+  function wstaw(g, x) { (PDR[g[0]] ||= [null])[+g[1]] = x ? x[0] : null; if (x && x[1]) PDR.mie[g] = x[1]; else delete PDR.mie[g]; }
   const wszystkie = () => [...otwarteM().map(co).filter(Boolean), ...PDR.kosci.pol];
   const laczySie = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[1] < NAJ_S;
+
+  const czarM = (M, l) => { const x = l[M.indexOf('s0')]; return x ? .3 * (1 + x[1]) : 0; }; // ile wart jest czar na środku względem różdżek
 
   /* ---------- siła układu: gdzie położyć combo z księgi, a poza tym tylko do testów ---------- */
   function moc(u) { // u: { r: [[żywioł, siła] albo null, …], m: […] }
@@ -52,7 +54,7 @@ const Kosci = (() => {
     u.r.forEach((x, i) => { if (!x) return; const R = !bezC && R_[i], ob = sasiedzi(i).map(n => u.m[n]).filter(Boolean); s += (R ? (typeof SILA_C !== 'undefined' && SILA_C[R.id] || 1.7) : BAZA[x[0]] * (1 + .12 * ob.length)) * ZYSK[x[0]][x[1]] * (1 + .2 * ob.reduce((a, y) => a + y[1], 0)); }); return s;
   }
   function najmocniej() { // przestawia żywioły między miejscami a półką tak, żeby biły jak najmocniej; niczego nie łączy
-    const M = otwarteM(), K = PDR.kosci, licz_ = l => moc({ r: [0, 1, 2].slice(0, PDR.roz).map(i => l[M.indexOf('r' + i)] || null), m: [0, 1, 2].slice(0, PDR.ob).map(i => l[M.indexOf('m' + i)] || null) }) + .001 * l.slice(0, M.length).reduce((a, x) => a + (x ? 1 + x[1] : 0), 0) - 50 * M.filter((g, i) => g[0] === 'r' && !l[i]).length /* różdżka nigdy nie zostaje pusta */, l = [...M.map(co), ...K.pol], teraz = licz_(l); let naj = null;
+    const M = otwarteM(), K = PDR.kosci, licz_ = l => moc({ r: [0, 1, 2].slice(0, PDR.roz).map(i => l[M.indexOf('r' + i)] || null), m: [0, 1, 2].slice(0, PDR.ob).map(i => l[M.indexOf('m' + i)] || null) }) + czarM(M, l) + .001 * l.slice(0, M.length).reduce((a, x) => a + (x ? 1 + x[1] : 0), 0) - 50 * M.filter((g, i) => g[0] === 'r' && !l[i]).length /* różdżka nigdy nie zostaje pusta */, l = [...M.map(co), ...K.pol], teraz = licz_(l); let naj = null;
     for (let q = 0; q < 14; q++) { let t = q ? tas(l, Math.random) : [...l]; const pel = t.filter(Boolean).sort((a, b) => q ? 0 : b[1] - a[1]); t = [...pel, ...Array(l.length - pel.length).fill(null)]; let s = licz_(t); for (let zm = 1; zm;) { zm = 0; for (let i = 0; i < M.length; i++) for (let j = i + 1; j < t.length; j++) { [t[i], t[j]] = [t[j], t[i]]; const n = licz_(t); if (n > s + 1e-9) { s = n; zm = 1; } else [t[i], t[j]] = [t[j], t[i]]; } } if (!naj || s > naj.s + 1e-6) naj = { s, t }; }
     if (naj.s > teraz + 1e-6) { M.forEach((g, i) => wstaw(g, naj.t[i] || null)); K.pol = naj.t.slice(M.length).filter(Boolean); } return naj.s; // gdy nic nie da się poprawić, układ zostaje bez ruchu
   }
@@ -63,9 +65,9 @@ const Kosci = (() => {
   function uloz(id) { // kładzie to combo na planszy z najmocniejszych żywiołów, jakie są, i rusza przy tym jak najmniej innych miejsc
     const R = REAKCJE[id], M = otwarteM(), K = PDR.kosci; if (!R || !mozliwe().includes(id)) return null; const l = [...M.map(co), ...K.pol]; let naj = null;
     for (let i = 0; i < PDR.roz; i++) { const [a, b] = sasiedzi(i); if (a >= PDR.ob || b >= PDR.ob) continue; for (const [x, y] of R.a === R.b ? [[R.a, R.b]] : [[R.a, R.b], [R.b, R.a]]) { const t = [...l], zaj = new Set(); let zm = 0;
-      for (const [g, r] of [['r' + i, R.k], ['m' + a, x], ['m' + b, y]]) { const c = M.indexOf(g), z = t.map((q, n) => n).filter(n => t[n] && t[n][0] === r && !zaj.has(n)).sort((p, q) => t[q][1] - t[p][1] || (q === c) - (p === c) || q - p)[0]; if (z !== c) { zm++; [t[c], t[z]] = [t[z], t[c]]; } zaj.add(c); }
+      for (const [g, r] of [['r' + i, R.k], ['m' + a, x], ['m' + b, y]]) { const c = M.indexOf(g), z = t.map((q, n) => n).filter(n => t[n] && t[n][0] === r && !zaj.has(n)).sort((p, q) => (M[p] === 's0') - (M[q] === 's0') /* czar na środku rusza się dopiero, gdy nie ma innego takiego żywiołu */ || t[q][1] - t[p][1] || (q === c) - (p === c) || q - p)[0]; if (z !== c) { zm++; [t[c], t[z]] = [t[z], t[c]]; } zaj.add(c); }
       if (!(PDR.egz && PDR.egz.r1)) /* w Egzaminie puste różdżki zapełnia tylko gracz (stol.js), więc księga rusza samo combo */ for (let n = 0; n < PDR.roz; n++) { const c = M.indexOf('r' + n); if (t[c]) continue; const z = t.map((q, k) => k).filter(k => t[k] && !zaj.has(k) && (k >= M.length || M[k][0] === 'm')).sort((p, q) => (q >= M.length) - (p >= M.length) || t[q][1] - t[p][1])[0]; if (z !== undefined) { [t[c], t[z]] = [t[z], t[c]]; zm++; } } // pozostałe różdżki dostają, co zostało
-      const s = moc({ r: [0, 1, 2].slice(0, PDR.roz).map(n => t[M.indexOf('r' + n)] || null), m: [0, 1, 2].slice(0, PDR.ob).map(n => t[M.indexOf('m' + n)] || null) }) - .05 * zm; if (!naj || s > naj.s) naj = { s, t, i }; } }
+      const s = moc({ r: [0, 1, 2].slice(0, PDR.roz).map(n => t[M.indexOf('r' + n)] || null), m: [0, 1, 2].slice(0, PDR.ob).map(n => t[M.indexOf('m' + n)] || null) }) + czarM(M, t) - .05 * zm; if (!naj || s > naj.s) naj = { s, t, i }; } }
     if (!naj) return null; M.forEach((g, i) => wstaw(g, naj.t[i] || null)); K.pol = naj.t.slice(M.length).filter(Boolean); return 'r' + naj.i;
   }
   function nowaRozdzka_(n) { // nowa różdżka bierze z półki najmocniejszy żywioł, a gdy półka jest pusta, dostaje nowy
@@ -87,5 +89,5 @@ const Kosci = (() => {
     const K = s.kosci = nowe(), stare = PDR; PDR = s; try { for (let i = 0; i < ile + zl; i++) K.pol.push([s.runy[Math.floor(Math.random() * s.runy.length)], i < ile ? 0 : 1]); for (const g of otwarteM()) { const x = co(g); if (x) { K.pol.push(x); wstaw(g, null); } }
       for (let zm = 1; zm;) { zm = 0; for (let i = 0; i < K.pol.length && !zm; i++) for (let j = i + 1; j < K.pol.length; j++) if (laczySie(K.pol[i], K.pol[j]) && K.pol.length > otwarteM().length) { K.pol[i] = [K.pol[i][0], K.pol[i][1] + 1]; K.pol.splice(j, 1); zm = 1; break; } } najmocniej(); } finally { PDR = stare; }
   }
-  return { NAJ_S, nowe, kosc, daje, ile, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
+  return { NAJ_S, nowe, kosc, daje, ile, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, czarM, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
 })();
