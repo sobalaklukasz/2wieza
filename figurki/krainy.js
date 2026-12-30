@@ -18,20 +18,20 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, wyg: 'burza', fale: [['krolowa']], boss: 1 } // autor: po bossie i drugiej różdżce las się kończy
   ] },
-  { id: 'bagno', nazwa: 'Mgliste bagno', koniec: 'Bagno za tobą', rz: [{ d1: [186, 1], d2: [158, 1], d6: [150, 1] }, { k1: [88, 1] }, { s1: [46, 1], s2: [46, 1], s5: [66, 1] }], m: [ // rz: to, co stoi w wodzie (woda.js); // reakcje żywiołów, kałuże, trzecia różdżka
+  { id: 'bagno', nazwa: 'Mgliste bagno', koniec: 'Bagno za tobą', rz: [{ d1: [186, 1], d2: [158, 1], d6: [150, 1] }, { k1: [88, 1] }, { s1: [46, 1], s2: [46, 1], s5: [66, 1] }], m: [ // rz: to, co stoi w wodzie (woda.js); // reakcje żywiołów, kałuże
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 2, j: 5, fale: [['!slimak'], ['slimak', 'slime', 'slime']] },
     { c: 3, j: 5, fale: [['slime', 'slime', 'ropucha'], ['slimak', 'slimak', 'slime']], kaluze: 2 },
     { c: 3, j: 5, wyg: 'bagno', fale: [['!komar'], ['komar', 'komar', 'komar'], ['komar', 'komar', 'slimak']], kaluze: 2 },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 2 },
     { c: 3, j: 5, fale: [['slimak', 'slime', 'slime', 'slime'], ['ropucha', 'ropucha', 'komar']], kaluze: 2 },
-    { c: 3, j: 5, wyg: 'bagno', fale: [['!utopiec'], ['utopiec', 'komar', 'komar']], dar: 'r2', kaluze: 2 },
+    { c: 3, j: 5, wyg: 'bagno', fale: [['!utopiec'], ['utopiec', 'komar', 'komar']], kaluze: 2 },
     { c: 3, j: 6, fale: [['utopiec', 'utopiec', 'slimak'], ['+ropucha', 'komar', 'komar', 'slime']], kaluze: 3 },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 3 },
     { c: 3, j: 6, wyg: 'bagno', fale: [['krolzab']], boss: 1, kaluze: 2 }
   ] },
-  { id: 'jaskinia', nazwa: 'Lodowa jaskinia', koniec: 'Jaskinia za tobą', bez: ['l_s2'], m: [ // kulki
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
+  { id: 'jaskinia', nazwa: 'Lodowa jaskinia', koniec: 'Jaskinia za tobą', bez: ['l_s2'], m: [ // trzecia różdżka (autor, 2026-12-30: jedna nowa rzecz na krainę), kulki
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, dar: 'r2' }, // leży przed stołem, więc od razu można ją napełnić
     { c: 2, j: 5, fale: [['!pajak'], ['pajak', 'pajak', 'pajak']] },
     { c: 3, j: 5, fale: [['pajak', 'pajak', 'pajak'], ['pajak', 'pajak', 'slimak']] },
     { c: 3, j: 5, wyg: 'smok', fale: [['!nietoperz'], ['nietoperz', 'nietoperz', 'nietoperz', 'pajak']], druga: [['nietoperz', 'nietoperz', 'pajak'], ['nietoperz', 'nietoperz', 'pajak', 'pajak'], ['nietoperz', 'nietoperz', 'nietoperz', 'pajak', 'pajak']] },
@@ -42,7 +42,7 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, wyg: 'smok', fale: [['kroltroli']], boss: 1 }
   ] },
-  { id: 'cmentarz', nazwa: 'Stary cmentarz', koniec: 'Cmentarz za tobą', rz: [{ d1: [170, 3], d6: [178, 2.6], d4: [80, 4.4], d5: [84, .55] }, { k1: [90, 1.6], s3: [60, 2], s1: [92, 2] }, { s1: [84, 2], s2: [60, 2.6], s4: [88, 2] }], m: [ // przycisk ratunku, duchy widać dopiero w świetle
+  { id: 'cmentarz', nazwa: 'Stary cmentarz', koniec: 'Cmentarz za tobą', rz: [{ d1: [170, 3], d6: [178, 2.6], d4: [80, 4.4], d5: [84, .55] }, { k1: [90, 1.6], s3: [60, 2], s1: [92, 2] }, { s1: [84, 2], s2: [60, 2.6], s4: [88, 2] }], m: [ // czar na środku stołu (srodek.js), duchy widać dopiero w świetle
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 2, j: 5, fale: [['!szkielet'], ['szkielet', 'szkielet', 'szkielet']] },
     { c: 3, j: 5, fale: [['!widmo'], ['widmo', 'widmo', 'szkielet']] },
@@ -54,17 +54,17 @@ const KRAINY = [
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 3, j: 6, wyg: 'cmentarz', fale: [['wampir']], boss: 1 }
   ] },
-  { id: 'swiatynia', nazwa: 'Świątynia gwiazd', koniec: 'Podróż skończona', m: [ // wiatr
+  { id: 'swiatynia', nazwa: 'Świątynia gwiazd', koniec: 'Przygoda skończona', m: [ // wskazówki zegara w posadzce (zegar: które, od której fali; czary.js), żeby poznać atak Kolosa przed Kolosem
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
     { c: 2, j: 5, fale: [['!zbroja'], ['zbroja', 'zbroja']] },
-    { c: 3, j: 5, fale: [['!astrolab'], ['astrolab', 'zbroja', 'zbroja']] },
+    { c: 3, j: 5, fale: [['!astrolab'], ['astrolab', 'zbroja', 'zbroja']], zegar: { l: ['wsk_k'], od: 2 } },
     { c: 3, j: 5, wyg: 'przepasc', fale: [['!gargulec'], ['gargulec', 'gargulec', 'astrolab']], druga: [['gargulec', 'gargulec', 'zbroja'], ['gargulec', 'gargulec', 'astrolab', 'zbroja']] },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
-    { c: 3, j: 5, wyg: 'gwiazdy', fale: [['zbroja', 'zbroja', 'nietoperz', 'nietoperz'], ['gargulec', 'gargulec', 'astrolab']] },
+    { c: 3, j: 5, wyg: 'gwiazdy', fale: [['zbroja', 'zbroja', 'nietoperz', 'nietoperz'], ['gargulec', 'gargulec', 'astrolab']], zegar: { l: ['wsk_d'], od: 1 } },
     { c: 3, j: 6, fale: [['gargulec', 'zbroja', 'zbroja'], ['+zbroja', 'astrolab', 'astrolab']] },
-    { c: 3, j: 6, wyg: 'przepasc', fale: [['gargulec', 'gargulec', 'astrolab'], ['+gargulec', 'zbroja', 'zbroja']] },
+    { c: 3, j: 6, wyg: 'przepasc', fale: [['gargulec', 'gargulec', 'astrolab'], ['+gargulec', 'zbroja', 'zbroja']], zegar: { l: ['wsk_d', 'wsk_k'], od: 1 } },
     { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
-    { c: 3, j: 6, wyg: 'gwiazdy', fale: [['kolos']], boss: 1 },
+    { c: 3, j: 6, wyg: 'gwiazdy', fale: [['kolos']], boss: 1, monM: 0 },
     { c: 2, j: 3, fale: [], wieza: 1, final: 1, zapis: 1 }
   ] }
 ];
@@ -72,10 +72,10 @@ const TRUD = [1, 1.7, 5.5, 10, 14.5, 18], TEMPO = [1, 1.1, 1.25, 1.45, 1.55], tr
 const TRUDNE = { // dźwignie trudności, tylko w Przygodzie (Egzamin i „Gram dalej” mają własne listy); 1 = bez zmiany, mierzy je robocze/boty/balans.mjs
   arena: [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]], // kraina: ile razy więcej życia na pierwszej i na ostatniej arenie, ile razy szybsze potwory na pierwszej i na ostatniej
   miejsce: { 3: { tempo: .7 }, 5: { zycie: .9, tempo: .7 }, 7: { tempo: .65 },
-    101: { zycie: .8, tempo: .6 }, 103: { tempo: 1.35 }, 105: { tempo: .9 }, 106: { tempo: .6 }, 107: { tempo: .85 },
+    101: { zycie: .8, tempo: .6 }, 103: { tempo: 1.35 }, 105: { tempo: .9 }, 106: { zycie: .88, tempo: .6 }, 107: { zycie: .85, tempo: .82 },
     202: { tempo: 1.1 }, 203: { zycie: 1.1, tempo: 1.2 }, 301: { tempo: .85 }, 302: { tempo: 1.2 },
-    401: { tempo: .85 }, 402: { zycie: 1.35, tempo: 1.15 }, 403: { zycie: 1.3, tempo: 1.2 }, 405: { zycie: 1.6, tempo: 1.15 }, 406: { zycie: 1.3, tempo: 1.1 }, 407: { zycie: 1.5, tempo: 1.15 } }, // jedna arena osobno, dokładane do liczb krainy, np. 105: { zycie: .9, tempo: .9 } (numer = kraina * 100 + miejsce)
-  boss: { krolowa: { tempo: .7 }, krolzab: { tempo: .8 }, kroltroli: { tempo: 1.3, co: .7 }, wampir: {}, kolos: {} } // zycie, tempo: ile razy więcej; co: ile razy dłuższa przerwa między atakami; ataki: cała nowa kolejka ataków
+    401: { tempo: .85 }, 402: { zycie: 1.05 }, 403: { zycie: 1.3, tempo: 1.2 }, 405: { zycie: 1.35, tempo: 1.05 }, 406: { zycie: 1.3, tempo: 1.1 }, 407: { zycie: 1.1 } }, // jedna arena osobno, dokładane do liczb krainy, np. 105: { zycie: .9, tempo: .9 } (numer = kraina * 100 + miejsce)
+  boss: { krolowa: { tempo: .7 }, krolzab: { zycie: .77, tempo: .7 }, kroltroli: { tempo: 1.3, co: .7 }, wampir: {}, kolos: {} } // zycie, tempo: ile razy więcej; co: ile razy dłuższa przerwa między atakami; ataki: cała nowa kolejka ataków
 };
 function dzwig(k, m) { // m: cechy potwora z M; oddaje to samo, gdy dźwignie są obojętne
   if (!PDR || PDR.egz || PDR.dal || /kukla/.test(k)) return m; const nr = S.od + S.nr, a = TRUDNE.arena[PDR.kr], f = min(1, max(0, nr - 1) / 6), q = TRUDNE.miejsce[PDR.kr * 100 + nr] || {}, d = m.boss ? TRUDNE.boss[k] || {} : { zycie: (a[0] + (a[1] - a[0]) * f) * (q.zycie ?? 1), tempo: (a[2] + (a[3] - a[2]) * f) * (q.tempo ?? 1) }, { zycie = 1, tempo = 1, co = 1, ataki } = d; if (zycie === 1 && tempo === 1 && co === 1 && !ataki) return m;
@@ -137,7 +137,7 @@ function kamienOgniska(p) {
 }
 function rozstaw(p) {
   const na = (x, y) => p.zbior.has(poleNa(x, y));
-  if (p.dar && !maDar(p.dar)) S.rzeczy.push({ dar: p.dar, x: p.sr.x, y: p.sr.y, z: 0, p, t: -.7 });
+  if (p.dar && !maDar(p.dar)) { const a = p.we.x - p.sr.x, b = p.we.y - p.sr.y, l = hypot(a, b) || 1, d = p.ognisko ? 128 : 0; S.rzeczy.push({ dar: p.dar, x: p.sr.x + a / l * d, y: p.sr.y + b / l * d, z: 0, p, t: -.7 }); } // przy stole leży na drodze od wejścia
   kamienOgniska(p);
   if (Kupcy.jest(p)) postawKupca(p, na);
   for (let n = 0, t = 0; n < (p.kaluze || 0) && t < 90; t++) { const q = p.pola[floor(random() * p.pola.length)], x = hx(q[0]) + los(-24, 24), y = hy(q[1]) + los(-16, 16); if (![[-56, 0], [56, 0], [0, -34], [0, 34]].every(o => na(x + o[0], y + o[1])) || hypot(x - p.sr.x, (y - p.sr.y) * FL) < 120 || S.kaluze.some(o => hypot(o.x - x, (o.y - y) * FL) < 150)) continue; S.kaluze.push({ x, y, r: los(48, 60), n: (p.nr * 3 + n) % 4 + 1, l: random() < .5 ? -1 : 1, p, prad: 0 }); n++; }

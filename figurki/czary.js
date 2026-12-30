@@ -160,7 +160,7 @@ function krokCzarow(dt, p) {
   krokReakcji(dt); krokEfektow(dt, S.mapa[S.nr]); Srodek.krok(dt);
   const m = S.mag; for (const q of S.kaluze) if (q.prad > 0) q.prad -= dt;
   S.lepi = 1; for (const q of S.sieci) { const p = q.t; q.t += dt; if (p < 0 && q.t >= 0) dzw('galareta', .7); if (q.t < 0 || q.d - q.t < .3) continue; if (!S.wrogowie.some(zywy)) q.d = min(q.d, q.t + .4); if (hypot(m.x - q.x, (m.y - q.y) * FL) < q.r + 8) { S.lepi = .45; if ((q.st += dt) > 1.1) q.d = q.t + .29; } } S.sieci = S.sieci.filter(q => q.t < q.d); // po chwili szarpania sieć się rwie
-  for (const z of S.zegary) { z.t += dt; if (z.w.at !== z.a || z.w.pada) z.kon += dt; } S.zegary = S.zegary.filter(z => z.kon < .4);
+  zegarAreny(dt, p); for (const z of S.zegary) { z.t += dt; if (z.w.at !== z.a || z.w.pada) z.kon += dt; } S.zegary = S.zegary.filter(z => z.kon < .4);
   for (const n of [0, 1]) S.cd[n] = max(0, S.cd[n] - dt * (S.wrogowie.length || p.stan === 'walka' && !p.ognisko ? 1 : 2.5));
   if (kap().regen && !m.pada && S.wrogowie.some(w => zywy(w) && !w.kukla)) { S.regen = (S.regen || 0) + dt; if (S.regen > kap().regen) { S.regen = 0; lecz(1); } }
   if (kap().magnes || rz('magnes')) for (const q of S.monety) if (q.t > .7) { const k = atan2(m.y - q.y, m.x - q.x), v = min(odl(q, m), 260 * dt); q.x += cos(k) * v; q.y += sin(k) * v; }
@@ -224,6 +224,23 @@ function widmo(w, dt, d) { // na cmentarzu duchy widać dopiero z bliska albo w 
   if (!w.m.widmo) return false; const sw = PDR && (PDR.r.includes('swiatlo') || PDR.m.slice(0, PDR.ob).includes('swiatlo')), jasno = d < (sw ? 290 : 118) || w.widoczny > S.t || w.blysk > 0 || w.pali > 0 || w.lod > 0 || w.strzal < .5; if (w.blysk > 0) w.widoczny = S.t + 2.2; w.niewid = (w.niewid ?? 0) + ((jasno ? 1 : .1) - (w.niewid ?? 0)) * min(1, dt * 6); return false;
 }
 
+/* Kamienne wskazówki obchodzą polanę skokami jak w zegarze; najpierw świeci miejsce, w które zaraz uderzą. Tak bije Kolos, a na wcześniejszych arenach świątyni zegar w posadzce, który trafia też potwory. */
+const WSKAZ = { wsk_d: [430, 23, 5], wsk_k: [215, 29, 10] }; // długość, pół szerokości, ile skoków na pół obrotu
+function nowyZegar(w, a, x, y, ktore = ['wsk_d', 'wsk_k']) {
+  const m = S.mag, s = random() < .5 ? -1 : 1, k = atan2(m.y - y, m.x - x), z = { w, a, x, y, s, t: 0, n: 0, f: 0, kon: 0, l: ktore.map((o, i) => ({ o, dl: WSKAZ[o][0], szer: WSKAZ[o][1], k: i ? k + PI : k - s * 2 * PI / WSKAZ[o][2], kr: PI / WSKAZ[o][2] })) }; S.zegary.push(z); return z;
+}
+function chodzZegar(z, a, co, trwa, kto, wszyscy) { // co: ile sekund trwa skok; kto: na kogo idzie wina; oddaje true, gdy wskazówki skończyły
+  const ILE = 10, u = (a.t - .8) / co, n = floor(u), q = u - n; if (u < 0) return false; if (n >= ILE) { z.n = ILE; z.f = 0; return u > ILE + .3; }
+  if (a.k !== n) { a.k = n; a.bum = 0; for (const h of z.l) S.kregi.push({ typ: 'pas', za: () => trwa() && a.k === n ? a.t - .8 - n * co : 99, x: z.x, y: z.y, kat: h.k + z.s * h.kr * (n + 1), dl: h.dl, szer: h.szer, t: 0, d: co * .8 }); }
+  z.n = n; z.f = min(1, max(0, (q - .52) / .28)); if (q >= .8 && !a.bum) { a.bum = 1; dzw('stuk', n % 2 ? 1.35 : 1); trzes = max(trzes, 4); for (const h of z.l) { const k = h.k + z.s * h.kr * (n + 1), G = { x: z.x, y: z.y, kat: k, dl: h.dl, szer: h.szer }; kurz(z.x + cos(k) * h.dl * .8, z.y + sin(k) * h.dl * .8, .8); trafPole(G, kto, 1); if (wszyscy) for (const w of S.wrogowie) if (zywy(w) && !w.kukla && wPolu(G, w)) traf(w, w.max * (w.du ? .1 : .25), sign(z.x - w.x) || 1); } }
+  return false;
+}
+function zegarAreny(dt, p) { // zegar w posadzce: obchodzi arenę, znika na chwilę i zaczyna od nowa
+  const c = p.zegar, o = c && (p.zg ??= { co: 1.6 }), b = o && o.b; if (!c) return; if (p.stan !== 'walka' || S.mag.pada || p.fala >= p.fale.length && !S.wrogowie.some(w => !w.pada) /* wygrana: ostatnie bicie już nikogo nie trafia */) { if (b) { b.w.at = null; o.b = null; } return; }
+  if (!b) { if (p.fala < c.od || !S.wrogowie.some(zywy) || (o.co -= dt) > 0) return; const a = { t: 0 }, w = { at: a, pada: 0 }; o.b = { a, w, z: nowyZegar(w, a, p.sr.x, p.sr.y, c.l) }; dzw('stuk', 1.5); wstrzas(3); if (!PDR.zegar1) { PDR.zegar1 = 1; napis(S.szop, 'Zegar bije też potwory!', 3.2); } return; }
+  if (S.stopDo > S.t || S.disco) return; /* zatrzymany czas zatrzymuje też zegar */ b.a.t += dt; if (chodzZegar(b.z, b.a, .95, () => b.w.at === b.a, { k: 'zegar', x: p.sr.x, y: p.sr.y, pada: 1 }, 1)) { b.w.at = null; o.b = null; o.co = 6; }
+}
+
 /* ---------- bossowie: kolejka ataków, każdy najpierw pokazuje na czerwono, gdzie uderzy ---------- */
 const ATAKI = { // z = zegar ataku, zwraca true, gdy skończony
   skoki(w, a, dt) { if (w.cel || w.skacze) return false; if (a.n === undefined) a.n = w.hp < w.max / 2 ? 4 : 3; if (a.n-- <= 0) return true; const m = S.mag, l = hypot(m.x - w.x, m.y - w.y), z = min(1, 200 / (l || 1)); let x = w.x + (m.x - w.x) * z, y = w.y + (m.y - w.y) * z; if (!wolno(x, y)) { x = w.x; y = w.y; } w.cel = { x, y, t: .55 }; S.kregi.push({ x, y, r: w.m.promien, t: 0, typ: 'uwaga', d: 1.1, w, za: () => zegarSkoku(w, .55) }); return false; },
@@ -233,13 +250,7 @@ const ATAKI = { // z = zegar ataku, zwraca true, gdy skończony
   spirala(w, a, dt) { if (a.t < .5) return false; a.co = (a.co || 0) - dt; if (a.co <= 0) { a.co = .13; a.o = (a.o ?? random() * 6) + .37; for (let i = 0; i < (w.hp < w.max / 2 ? 3 : 2); i++) kulka(w, a.o + i * 2 * PI / (w.hp < w.max / 2 ? 3 : 2), 105); dzw('kulka'); } return a.t > 2.9; },
   grad(w, a) { if (!a.k) { a.k = 1; bujnij(w, 12); const m = S.mag, n = w.hp < w.max / 2 ? 9 : 6; for (let i = 0; i < n; i++) { const x = m.x + (i ? los(-165, 165) : 0), y = m.y + (i ? los(-135, 135) : 0); if (stoi(x, y)) rzuc(null, x, y, 42, 1.1, i * .17); } } return a.t > 2.4; },
   tup(w, a) { if (!a.k) { a.k = 1; S.kregi.push({ x: w.x, y: w.y, r: 128, t: 0, typ: 'uwaga', d: 1, za: () => w.at === a && !w.pada ? a.t : 99 }); } if (a.p < 1 && a.t >= 1) { w.a = 0; dzw('bum'); wstrzas(12); S.kregi.push({ x: w.x, y: w.y, r: 128, t: 0, typ: 'slad', d: 2.2 }); trafPole({ x: w.x, y: w.y, r: 142 }, w, 1); kulkiKolo(w, w.hp < w.max / 2 ? 14 : 10, 118); } else if (a.t < 1) w.z = 26 * sin(min(1, a.t) * PI) ** 2; return a.t > 1.8; },
-  zegar(w, a) { // kamienne wskazówki obchodzą polanę skokami jak w zegarze; najpierw świeci miejsce, w które zaraz uderzą
-    const m = S.mag, co = w.hp < w.max / 3 ? .7 : .82, KR = PI / 5, ILE = 10; if (!a.z) { const s = random() < .5 ? -1 : 1, k = atan2(m.y - w.y, m.x - w.x); a.z = { w, a, x: w.x, y: w.y, s, t: 0, n: 0, f: 0, kon: 0, l: [{ o: 'wsk_d', dl: 430, szer: 23, k: k - s * 2 * KR, kr: KR }, { o: 'wsk_k', dl: 215, szer: 29, k: k + PI, kr: KR / 2 }] }; S.zegary.push(a.z); bujnij(w, 12); dzw('stuk', 1.5); wstrzas(4); }
-    const z = a.z, u = (a.t - .8) / co, n = floor(u), q = u - n; if (u < 0) return false; if (n >= ILE) { z.n = ILE; z.f = 0; return u > ILE + .3; }
-    if (a.k !== n) { a.k = n; a.bum = 0; for (const h of z.l) S.kregi.push({ typ: 'pas', za: () => w.at === a && !w.pada && a.k === n ? a.t - .8 - n * co : 99, x: z.x, y: z.y, kat: h.k + z.s * h.kr * (n + 1), dl: h.dl, szer: h.szer, t: 0, d: co * .8 }); }
-    z.n = n; z.f = min(1, max(0, (q - .52) / .28)); if (q >= .8 && !a.bum) { a.bum = 1; dzw('stuk', n % 2 ? 1.35 : 1); trzes = max(trzes, 4); for (const h of z.l) { const k = h.k + z.s * h.kr * (n + 1); kurz(z.x + cos(k) * h.dl * .8, z.y + sin(k) * h.dl * .8, .8); trafPole({ x: z.x, y: z.y, kat: k, dl: h.dl, szer: h.szer }, w, 1); } }
-    return false;
-  },
+  zegar(w, a) { if (!a.z) { a.z = nowyZegar(w, a, w.x, w.y); bujnij(w, 12); dzw('stuk', 1.5); wstrzas(4); } return chodzZegar(a.z, a, w.hp < w.max / 3 ? .7 : .82, () => w.at === a && !w.pada, w); },
   jezyki(w, a) { if (!a.k) for (const o of [0, -.55, .55]) pas(w, a, 330, 30, .95, 'jezyk', o); else pasy(w, a); return a.t > 1.7; }, // trzy jęzory naraz
   oblawa(w, a) { const m = S.mag; if (!a.k) { a.k = 1; bujnij(w, 12); for (let i = 0; i < 8; i++) { const k = i / 8 * 2 * PI, x = m.x + cos(k) * 112, y = m.y + sin(k) * 94; if (stoi(x, y)) rzuc(null, x, y, 40, 1, i * .05); } } if (a.p < 1.2 && a.t >= 1.2) rzuc(null, m.x, m.y, 60, .95); return a.t > 2.7; }, // głazy zamykają krąg wokół maga, a ostatni leci w środek
   zamiec(w, a) { const m = S.mag; for (const t of [.5, 1.5]) if (a.p < t && a.t >= t) { const o = random() * 2 * PI, v = 92; for (let i = 0; i < 9; i++) { const k = o + i / 12 * 2 * PI, x = m.x + cos(k) * 185, y = m.y + sin(k) * 150; kulka(w, k + PI, v); Object.assign(S.kulki[S.kulki.length - 1], { x, y }); } dzw('klatwa'); bujnij(w, 10); } return a.t > 2.8; }, // nietoperze zlatują się do maga, z jednej strony zostaje przejście
@@ -352,7 +363,7 @@ function rysCzary(lista) {
 }
 function rysZegar(z) { // obrazek leży poziomo, piasta po lewej; w skoku wskazówka unosi się i zostawia cień
   const al = min(1, z.t / .5) * (1 - z.kon / .4), e = z.f * z.f * (3 - 2 * z.f), h0 = 26 * sin(z.f * PI) + 60 * (1 - min(1, z.t / .5)) ** 2; if (al <= 0) return;
-  for (const c of [1, 0]) for (const h of [z.l[1], z.l[0]]) { const i = laz(h.o); if (!i) continue; const k = h.k + z.s * h.kr * (z.n + e), sk = h.dl / (i.width - i.height / 2), w = i.width * sk, wy = i.height * sk; g.save(); g.translate(z.x + (c ? 5 : 0), z.y + (c ? 7 : -h0)); g.rotate(k); if (c) { g.globalAlpha = al * .38; g.fillStyle = '#05040c'; g.fillRect(0, -wy * .2, h.dl * .96, wy * .4); } else { g.globalAlpha = al; g.drawImage(i, -wy / 2, -wy / 2, w, wy); } g.restore(); }
+  for (const c of [1, 0]) for (const h of [...z.l].reverse()) { const i = laz(h.o); if (!i) continue; const k = h.k + z.s * h.kr * (z.n + e), sk = h.dl / (i.width - i.height / 2), w = i.width * sk, wy = i.height * sk; g.save(); g.translate(z.x + (c ? 5 : 0), z.y + (c ? 7 : -h0)); g.rotate(k); if (c) { g.globalAlpha = al * .38; g.fillStyle = '#05040c'; g.fillRect(0, -wy * .2, h.dl * .96, wy * .4); } else { g.globalAlpha = al; g.drawImage(i, -wy / 2, -wy / 2, w, wy); } g.restore(); }
 }
 function polObr(n, x, y, w, al, gora) { const i = laz(n); if (!i) return; const h = w * i.height / i.width; g.save(); g.globalAlpha = al; g.drawImage(i, 0, gora ? 0 : i.height / 2, i.width, i.height / 2, x - w / 2, gora ? y - h / 2 : y, w, h / 2); g.restore(); }
 function rysBanke(x, y, r, al = 1, kl = floor(S.t * 7) % 3) { // malowany pierścień wirującej wody: trzy klatki falowania i czwarta, gdy pęka; środek zostaje przezroczysty

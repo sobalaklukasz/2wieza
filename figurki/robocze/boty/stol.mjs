@@ -39,7 +39,7 @@ export default async ({ ev, foto, zz, c }) => {
   await ev(`sterTyp='palec';1`);
 
   /* ---------- pierwszy czar ---------- */
-  await ev(`store.usun('fig_czar1');window.requestAnimationFrame=raf_;(async()=>{const s=stanNa(2,1);Object.assign(s,{m:['ogien',null,null],ob:3});await podroz(s)})()`); await czek(`tryb==='gra'&&!wczytuje`); await zz(300); await ev(`stop_();krokG(12,()=>{const w=S.wrogowie.find(zywy);if(w){S.mag.x+=(w.x-S.mag.x)*.02;S.mag.y+=(w.y-S.mag.y)*.02}PDR.lad=1;return S.napisy.some(n=>n.txt[0]==='Masz czar!')});krokG(.4);1`); await zz(500); await obraz('czar');
+  await ev(`store.usun('fig_czar1');window.requestAnimationFrame=raf_;(async()=>{const s=stanNa(3,1);Object.assign(s,{m:['ogien',null,null],ob:3});await podroz(s)})()`); await czek(`tryb==='gra'&&!wczytuje`); await zz(300); await ev(`stop_();krokG(12,()=>{const w=S.wrogowie.find(zywy);if(w){S.mag.x+=(w.x-S.mag.x)*.02;S.mag.y+=(w.y-S.mag.y)*.02}PDR.lad=1;return S.napisy.some(n=>n.txt[0]==='Masz czar!')});krokG(.4);1`); await zz(500); await obraz('czar');
   const cz = () => ev(`({n:S.napisy.filter(n=>n.f===S.szop).map(n=>n.txt.join('/')).join(),l:!!document.querySelector('#sr_lapa.uczy')})`); let a = await cz(); ok(a.n === 'Masz czar!' && a.l, 'dymek i łapa przy czarze: ' + JSON.stringify(a)); const [bx, by] = await ev(`(()=>{const r=$('srodek').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`); await T.stuk(bx, by); await ev('krokG(.3);1'); a = await cz(); await zz(400); await obraz('czar_po'); ok(!a.n && !a.l && await ev(`store.get('fig_czar1')==='1'&&+getComputedStyle($('sr_lapa')).opacity<.05`), 'po rzuceniu czaru znikają oba');
 
   /* ---------- palec położony w opowieści ---------- */

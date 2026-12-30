@@ -1,5 +1,6 @@
 'use strict';
-/* Gram dalej: Podróż bez końca (autor, 2026-12-29: „po ostatnim bossie daj graczowi możliwość grania endless po prostu”).
+/* WYŁĄCZONE od v241 (autor, 2026-12-30: „przygoda jest skończona, przycisku gram dalej nie powinno być”): nic w grze tego nie otwiera, kod zostaje na wypadek powrotu, a przenies() dalej porządkuje stare zapisy.
+   Gram dalej: Podróż bez końca (autor, 2026-12-29: „po ostatnim bossie daj graczowi możliwość grania endless po prostu”).
    Po kolosie bieg trwa: ten sam mag, układ, półka, kości, monety i rzeczy, a krainy idą w kółko i mają dalsze numery (szósta wygląda jak las, siódma jak bagno…). Jedna kraina: stół, trzy areny, kupiec, stół, boss.
    Potwory są mieszane z różnych krain, a co trzecia kraina ma dwóch bossów naraz. Nie ma nauki, opowieści ani nowych różdżek.
    Śmierć kończy bieg, zostaje rekord (fig_dalej), a skończona Podróż leży nietknięta, więc grać dalej można od nowa, z tym samym magiem.

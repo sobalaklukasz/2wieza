@@ -273,6 +273,7 @@ g/kl_ziel.webp b053577d
 g/klawisz.webp 6d71d670
 g/klejnot.webp cf4c13a9
 g/klejnot0.webp e902f4a8
+g/klodka.webp 0e54e8ca
 g/kn_kamien.webp e3257366
 g/kn_natura.webp 1f195c72
 g/kn_ogien.webp dc17c04c

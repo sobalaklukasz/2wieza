@@ -23,7 +23,7 @@ const Kosci = (() => {
     const inne = tas(runy.filter(r => r !== g), R), n = min(6, 3 + wiecej), l = Array(n).fill(g); for (let i = 0; l.length < 6; i++) l.push(inne.length ? inne[i % inne.length] : g); const f = tas(l, R); return { f, g: f.indexOf(g), z };
   }
   // autor (2026-12-30): „nagrody z kości nie powinny być po każdej arenie, to za często”: w Podróży i w graniu dalej kość daje ostatnia arena przed stołem, a boss złotą; w Egzaminie aren przed stołem jest mało, więc każda
-  const daje = (nr, mapa) => { if (mapa[nr].boss) return true; const n = mapa.slice(nr + 1).find(q => q.fale.length || q.ognisko); return !n || !!n.ognisko; };
+  const daje = (nr, mapa) => { if (mapa[nr].boss) return !mapa.some(q => q.final); /* po Kolosie nie ma nagród, Przygoda jest skończona (autor, 2026-12-30) */ const n = mapa.slice(nr + 1).find(q => q.fale.length || q.ognisko); return !n || !!n.ognisko; };
   const ile = (kr = PDR.kr) => PDR.egz ? 1 : kr < 2 ? 2 : 3; // ile kości bierze się naraz przed stołem (autor, 2026-12-30: „niech się zdobywa 2 lub potem 3 kości, a nie 1”): w lesie i na bagnie dwie, dalej trzy; boss wlicza w to złotą
   function wybor(p) { const R = los('kosci' + kluczM(p)), n = min(5, max(p.boss ? 0 : 3, ile() + (p.boss ? 0 : 1)) + rz('wybor')), l = tas(PDR.runy, R); /* gdy żywiołów jest mniej niż kości, idą od nowa po kolei */ return Array.from({ length: n }, (_, i) => l[i % l.length]).map(g => kosc(g, R, 0, PDR.runy, rz('scianki'))); } // spośród tych kości bierze się ile() po arenie p; u bossa leży obok nich złota, więc jest ich o jedną mniej
   function zlota(p) { const R = los('zlota' + kluczM(p)); return kosc(tas(PDR.runy, R)[0], R, 1, PDR.runy, rz('scianki')); } // z bossa: daje od razu żywioł drugiej siły

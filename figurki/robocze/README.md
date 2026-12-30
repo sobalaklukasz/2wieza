@@ -49,7 +49,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - `nowa_gra.mjs`: nowy gracz od menu przez wstęp aż za pierwszy stół, z rysowaniem w prawdziwym czasie; puszczać przed każdą publikacją
 - `droga.mjs`: pierwsze kroki gracza: pomijanie wstępu, lekcja czaru i kości, zasady u kupców, kasowanie postępu, koniec Podróży
 - `wczytanie.mjs`: js albo css nie przyszedł, przyszedł stary albo stara jest strona: jedno samoczynne odświeżenie, potem guzik, nigdy pętla (strażnik w `index.html`)
-- `menu.mjs`: menu i opcje bez `?test`, koniec Podróży, skończona Podróż obok nowej i „Gram dalej”, karta schowana w czasie wczytywania
+- `menu.mjs`: menu i opcje bez `?test`, koniec Podróży, jeden guzik na tryb, brak nagród po Kolosie, karta schowana w czasie wczytywania
 - `zapisy.mjs`: zepsute i dawne zapisy, pełna pamięć telefonu oraz przerwa w różnych miejscach Podróży (`../../zapis.js`)
 - `drobne_egz.mjs`: drobne rzeczy z Egzaminu i od kupców, które już raz się zepsuły: chwyt szopa, za drogie rzeczy, ocena wybranej postaci, monety z ziemi w zapisie, wyzwanie po północy, świadectwo po odświeżeniu
 - `kupcy.mjs`, `comba.mjs`, `smierc.mjs`, `dotyk.mjs`, `ekrany.mjs`: siedem gier kupców palcem do końca, 20 comb z rysowaniem, śmierć i powrót, dwa palce i przeciąganie, okna po polsku i angielsku. Palce daje `palec.mjs`, `OBRAZY=1` zapisuje zdjęcia

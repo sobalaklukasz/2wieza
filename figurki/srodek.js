@@ -11,7 +11,7 @@ const Srodek = (() => {
   const JESZCZE = { ogien: .38, piorun: .38, natura: 0, zimno: .5, woda: .48, trucizna: .7, swiatlo: 0, smierc: .4, kamien: .8, wiatr: 1 }; // gdy wrogów jest mniej niż czarów, lecą jeden po drugim w to samo miejsce, co tyle sekund
 
   /* ---------- kto prowadzi ---------- */
-  const jest = (s = PDR) => !!s && !!(s.egz || s.dal || s.okno || s.kr > 1); // w Podróży czar na środku i jego guzik pojawiają się dopiero przy pierwszym stole Lodowej jaskini (autor: „przedstaw na późniejszym etapie gry”)
+  const jest = (s = PDR) => !!s && !!(s.egz || s.dal || s.okno || s.kr > 2 || s.kr > 1 && s.kosci && s.kosci.nau && s.kosci.nau.srod); // w Podróży czar na środku i jego guzik pojawiają się dopiero przy pierwszym stole Starego cmentarza (autor: „przedstaw na późniejszym etapie gry”, 2026-12-30: jedna nowa rzecz na krainę); kto poznał go już w jaskini, ten go ma dalej
   function uklad(s = PDR) {
     if (!s || !s.m || !jest(s)) return null; const l = []; for (let j = 0; j < s.ob; j++) if (s.m[j]) l.push({ k: s.m[j], l: s.mie['m' + j] || 0, j }); if (!l.length) return null;
     const ile = k => l.filter(q => q.k === k).length, sila = k => max(...l.filter(q => q.k === k).map(q => q.l)), naj = max(...l.map(q => ile(q.k))), kand = [...new Set(l.map(q => q.k))].filter(k => ile(k) === naj).sort((a, b) => sila(b) - sila(a)), k = kand.includes(s.sr) ? s.sr : kand[0];
