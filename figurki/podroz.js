@@ -87,13 +87,8 @@ const czekaNaRune = p => p.wieza || p.dar && !maDar(p.dar); // walka zaczyna si�
 
 /* ---------- początek: kichnięcie ---------- */
 const HISTORIA = [[.6, 4.6, 'W Wieży leżą żywioły i nikt ich nigdy nie odkurza.'], [4.9, 8.6, 'Dziś pilnuje ich uczeń, który ma katar.']];
-function pomin() { // dotknięcie we wstępie. Kto widział go pierwszy raz, przeskakuje zdanie albo czekanie na kichnięcie, a kto już go zna, cały wstęp naraz; 1: to dotknięcie nie steruje jeszcze magiem
-  const w = S.wst, o = w.op, zna = store.get('fig_wstep') === '1'; if (w.p.final || !o && w.t >= 3.2) return 0; if (o && o.t < .6) return 1; /* drugie dotknięcie przycisku z menu */
-  if (zna) w.cale = 1; else if (o) o.dalej = 1; else w.szybko = 1; return o || zna ? 1 : 0;
-}
-function bezWstepu() { // ogień od razu wskakuje do różdżki, a pozostałe żywioły, jeśli już krążą, rozlatują się w świat
-  const m = S.mag; let og = null; for (const o of S.rzeczy) if (o.krag !== undefined) { delete o.krag; if (o.runa === 'ogien') og = o; else if (o.t < 0) o.nie = 1; else { const k = atan2((o.y - m.y) * 2, o.x - m.x); o.lot = { t: 0, d: .8, x0: o.x, y0: o.y, x: m.x + cos(k) * 620, y: m.y + sin(k) * 760, z0: o.z, h: 90, znika: 1 }; } }
-  if (!og) S.rzeczy.push(og = { runa: 'ogien', x: m.x, y: m.y, z: 90 }); og.t = 1; m.a = 0; S.napisy = S.napisy.filter(n => n.f !== m); S.stoj = 0; wezRune(og);
+function pomin() { // dotknięcie we wstępie pomija tylko opowieść: za pierwszym razem jedno zdanie, a u kogoś, kto ją zna, całą. Kichnięcia nie da się ani pominąć, ani przyspieszyć (autor, 2026-12-31). 1: to dotknięcie nie steruje jeszcze magiem
+  const w = S.wst, o = w.op; if (w.p.final || !o) return 0; if (o.t >= .6 /* wcześniej to drugie dotknięcie przycisku z menu */) { if (store.get('fig_wstep') === '1') w.cale = 1; else o.dalej = 1; } return 1;
 }
 function opowiesc(dt) { // kamera zjeżdża z czubka Wieży do maga, a na pergaminie stoją dwa zdania historii; dotknięcie idzie dalej
   const o = S.wst.op, m = S.mag, e = $('opowiesc'); if (o.dalej) { o.dalej = 0; o.t = (HISTORIA.find(h => o.t < h[0]) || [HISTORIA[1][1]])[0]; } o.t += dt * (S.wst.cale ? 9 : 1); // pominięta: kamera szybko zjeżdża, bez słów
@@ -102,8 +97,8 @@ function opowiesc(dt) { // kamera zjeżdża z czubka Wieży do maga, a na pergam
   if (o.t >= (S.wst.cale ? 7 : HISTORIA[1][1])) { e.hidden = true; S.widok = null; S.wst.op = null; }
 }
 function wstep(dt) {
-  const w = S.wst, m = S.mag, p = w.p; if (w.op) return opowiesc(dt); if (m.t < .34 || p.stan !== 'walka') return; if (w.cale) return bezWstepu();
-  if (w.szybko && w.t < 3.2) { for (const o of S.rzeczy) if (o.krag !== undefined) o.t += dt * 4; dt *= 5; } /* do kichnięcia pięć razy szybciej, więc nic po drodze nie wypada */ const q = w.t; w.t += dt; const min_ = t => q < t && w.t >= t;
+  const w = S.wst, m = S.mag, p = w.p; if (w.op) return opowiesc(dt); if (m.t < .34 || p.stan !== 'walka') return;
+  const q = w.t; w.t += dt; const min_ = t => q < t && w.t >= t;
   if (min_(.15)) { PDR.runy.filter(r => !PDR.r.includes(r) /* w demo dwie różdżki są już pełne */).forEach((r, i, l) => S.rzeczy.push({ runa: r, krag: i / l.length * 2 * PI, x: m.x, y: m.y, z: 50, t: -.3 - i * .06 })); dzw('dar'); }
   for (const o of S.rzeczy) if (o.krag !== undefined && !o.lot && !o.kost) { const a = o.krag + w.t * .9, R = 86 * min(1, max(0, (w.t - .15) * 2)); o.x = m.x + cos(a) * R; o.y = m.y + 6 + sin(a) * R * .5; o.z = 46 + 5 * sin(w.t * 3 + o.krag * 3); }
   if (min_(2.1)) { napis(m, 'A… a…', 1.1); dzw('wdech'); }

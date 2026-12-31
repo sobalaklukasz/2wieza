@@ -1,4 +1,4 @@
-// Pierwsze kroki gracza: pomijanie wstępu w każdej chwili, lekcja czaru i kości, zasady u kupców, kasowanie postępu i koniec Podróży.
+// Pierwsze kroki gracza: pomijanie opowieści i nieprzyspieszalne kichnięcie, lekcja czaru i kości, zasady u kupców, kasowanie postępu i koniec Podróży.
 //   node foto.mjs <folder repo> <początek nazw zdjęć> <pełna ścieżka>/droga.mjs
 export default async ({ ev, foto, zz }) => {
   const zle = [], ok = (co, b, o = '') => { console.log(b ? 'tak' : 'NIE', co, o); if (!b) zle.push(co); };
@@ -10,10 +10,11 @@ export default async ({ ev, foto, zz }) => {
     if('${etap}'==='w')czekaj(20,()=>!w.op);czekaj(20,()=>k()||${etap === 'o' ? 'w.op.t' : 'w.t'}>=${T});for(let i=0;i<${ile};i++){stuk();czekaj(.2)}const t=czekaj(20,k);const wol=!S.stoj&&!S.widok;
     if(S.wst){const o=S.rzeczy.find(o=>o.runa==='ogien');S.mag.x=o.x;S.mag.y=o.y;}czekaj(2.5,()=>PDR.nr===1&&!S.mag.wsuwa);czekaj(1.5);
     return JSON.stringify({t:+t.toFixed(1),wol,nr:PDR.nr,r:PDR.r[0],wst:!!S.wst,krazy:S.rzeczy.filter(o=>o.krag!==undefined).length,zna:store.get('fig_wstep'),op:$('opowiesc').hidden})})()`));
-  const dobry = (s, d) => s.wol && s.nr === 1 && s.r === 'ogien' && !s.wst && !s.krazy && s.zna === '1' && s.op && s.t < d;
-  for (const [e, T] of [['o', .1], ['o', .7], ['o', 3], ['o', 8.5], ['w', .02], ['w', .4], ['w', 1.5], ['w', 2.8]]) { const s = await wstep(1, e, T, T < .6 && e === 'o' ? 5 : 1); ok(`znany wstęp, jedno dotknięcie ${e}${T}`, dobry(s, 2.5), JSON.stringify(s)); }
-  for (const [e, T, n, d] of [['w', 3.3, 1, 2], ['w', 4.5, 1, 1]]) { const s = await wstep(1, e, T, n); ok(`znany wstęp po kichnięciu ${T}`, dobry(s, d), JSON.stringify(s)); }
-  for (const [e, T, n, d] of [['o', .7, 1, 11], ['o', .7, 2, 6], ['o', .7, 4, 3.5], ['w', .02, 1, 2.6], ['w', 1, 3, 2.6], ['w', 2.5, 1, 2.2]]) { const s = await wstep(0, e, T, n); ok(`nowy gracz ${e}${T} x${n}`, dobry(s, d), JSON.stringify(s)); }
+  // dotknięcie skraca tylko opowieść; kichnięcie (4,9 s) zawsze leci do końca i w swoim tempie (autor, v267)
+  const dobry = (s, od, d) => s.wol && s.nr === 1 && s.r === 'ogien' && !s.wst && !s.krazy && s.zna === '1' && s.op && s.t >= od && s.t < d;
+  for (const zna of [1, 0]) for (const [T, n] of [[.02, 1], [.4, 5], [1.5, 3], [2.8, 1], [3.3, 1], [4.5, 1]]) { const s = await wstep(zna, 'w', T, n); ok(`kichnięcie bez przyspieszania ${zna ? 'znany' : 'nowy'} ${T} x${n}`, dobry(s, 4.6 - T - (n - 1) * .3, 5.7 - T - (n - 1) * .3), JSON.stringify(s)); }
+  for (const [T, n] of [[.1, 5], [.7, 1], [3, 1], [8.5, 1]]) { const s = await wstep(1, 'o', T, n); ok(`znana opowieść ${T} x${n}`, dobry(s, 4.6, 7), JSON.stringify(s)); }
+  for (const [T, n, d] of [[.7, 1, 11], [.7, 2, 7], [.7, 4, 7]]) { const s = await wstep(0, 'o', T, n); ok(`nowy gracz, opowieść ${T} x${n}`, dobry(s, n > 2 ? 4 : 4.6, d), JSON.stringify(s)); }
   // lekcja czaru: stary znacznik już jej nie wyłącza, najwyżej raz na arenę, koniec dopiero po rzucie
   const czar = await ev(`(async()=>{store.set('fig_srodek1','1');store.usun('fig_czar1');const w=[];for(const nr of [1,2,3]){const s=stanNa(3,nr);Object.assign(s,{s:['ogien'],m:[null,null,null],ob:3});await podroz(s);czekaj(12,()=>S.wrogowie.some(zywy));let ile=0,byl=0,da=0;S.mag.max=S.mag.hp=999;for(let i=0;i<480&&S.mapa[S.nr].stan==='walka';i++){PDR.lad=1;const w=S.wrogowie.find(zywy);if(w&&i>30){S.mag.x+=(w.x-S.mag.x)*.02;S.mag.y+=(w.y-S.mag.y)*.02}czekaj(.03);const j=S.napisy.some(n=>n.txt[0]===tl('Masz czar!'));if(j&&!byl)ile++;byl=j}if(nr===2){czekaj(12,()=>S.wrogowie.some(zywy));da=Srodek.rzuc()}w.push(ile+'/'+da+'/'+store.get('fig_czar1'))}return w.join(' ')})()`); ok('lekcja czaru', czar === '1/0/null 1/1/1 0/0/1', czar);
   // kości: znacznik dopiero, gdy wszystkie leżą w kubku
