@@ -184,7 +184,7 @@ const Stolik = (() => {
     const q = v.kub, p = q.t, st = q.stan; q.t += dt; let [x, y] = st === 'stoi' ? KUB0 : KUBL, kat = 0, sz = 11; const t = q.t; // st: nowy stan rusza dopiero od następnej klatki, bo t liczy jeszcze poprzedni
     if (st === 'stoi' && t % 2.6 > 2.1) kat = .1 * sin(t * 34);
     if (st === 'zbiera' && v.ko.every(o => o.stan !== 'skok') && t > .5) { q.stan = 'trzesie'; q.t = 0; }
-    if (st === 'trzesie') { const u = min(1, t / .16), f = t * 27; kat = .34 * sin(f) * u; x += 20 * sin(f - .5) * u; y += (-30 + 9 * cos(f * 2)) * u; sz = 26; if (floor(t * 13) !== floor(p * 13)) dzw('stuk', .7 + random() * .3); if (t > .85) wysyp(); }
+    if (st === 'trzesie') { const u = min(1, t / .16), f = t * 27; kat = .34 * sin(f) * u; x += 20 * sin(f - .5) * u; y += (-30 + 9 * cos(f * 2)) * u; sz = 26; if (floor(t * 13) !== floor(p * 13)) dzw('kostka', .7 + random() * .3); if (t > .85) wysyp(); }
     if (st === 'syp') { if (t < .13) { kat = -.6; x -= 26; sz = 22; } else { kat = .5; x += 14; y -= 12; sz = 34; if (t > q.kon) Object.assign(q, { stan: 'precz', t: 0, x0: q.x, y0: q.y }); } }
     if (st === 'precz') { const u = min(1, t / .7), e = u * u * (1.7 * u - .7); q.x = x = q.x0 - 230 * e; q.y = y = q.y0 - 16 * sin(u * PI) + 14 * u; kat = -.12; sz = 7; if (u === 1) { q.stan = 'nie'; q.al = 0; } } // najpierw lekko w prawo, a potem coraz szybciej w lewo
     const m = 1 - exp(-sz * dt); q.kat += (kat - q.kat) * m; q.x += (x - q.x) * m; q.y += (y - q.y) * m; q.vs += (-q.sq * 460 - q.vs * 15) * dt; q.sq += q.vs * dt;

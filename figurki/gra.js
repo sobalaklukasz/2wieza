@@ -138,16 +138,20 @@ function koniecLadowania() { const e = $('ladowanie'); e.classList.add('znika');
 
 /* ---------- dźwięk: stuki, kulki, monety ---------- */
 const store = { cien: null, /* nowe krainy: Map, do której idą wtedy wszystkie zapisy oprócz ustawień (nowekr.js) */ get(k) { if (store.cien && store.cien.has(k)) return store.cien.get(k); try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { if (store.cien && !Nk.WSPOLNE.test(k)) { store.cien.set(k, String(v)); return true; } try { localStorage.setItem(k, v); return true; } catch (e) { return Zapis.pelno(k, v); } }, usun(k) { if (store.cien && !Nk.WSPOLNE.test(k)) { store.cien.set(k, null); return; } try { for (const q of ['', Zapis.KOPIA, Zapis.BRAK]) localStorage.removeItem(k + q); } catch (e) {} } }; // set: czy się zapisało; usun: razem z kopią (zapis.js)
-let gra_dzw = (store.get('fig_dzwiek') ?? store.get('wizSound') ?? '1') !== '0', AC = null, GL = null, szum = null, ostatni = {}, glosnosc = +(store.get('fig_glos') ?? 1); // GL: wspólna głośność wszystkich dźwięków
+let gra_dzw = (store.get('fig_dzwiek') ?? store.get('wizSound') ?? '1') !== '0', AC = null, GL = null, GD = null, wzm = 1, szum = null, ostatni = {}, glosnosc = +(store.get('fig_glos') ?? 1); // GL: wspólna głośność wszystkiego, GD: wejście dla samych dźwięków (bez muzyki), wzm: wzmocnienie dźwięku, który właśnie powstaje
+function wyjscie() { // dźwięki przechodzą przez miękki sufit, żeby wiele naraz nie trzeszczało; muzyka idzie obok, więc jej głośność się nie zmienia. Nie DynamicsCompressor: na początku jest zamknięty i zjada krótkie stuki
+  const PROG = .45, SUFIT = .8, NAJW = 4, N = 8193, w = AC.createWaveShaper(), k = new Float32Array(N); for (let i = 0; i < N; i++) { const x = (i * 2 / (N - 1) - 1) * NAJW, a = abs(x); k[i] = a < PROG ? x : sign(x) * (PROG + (SUFIT - PROG) * Math.tanh((a - PROG) / (SUFIT - PROG))); }
+  w.curve = k; GD = AC.createGain(); GD.gain.value = 1 / NAJW; GD.connect(w).connect(GL);
+}
 function budzik() {
   if (!gra_dzw) return;
-  if (Bokiem.jest) return; if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); GL = AC.createGain(); GL.gain.value = glosnosc ** 1.6; GL.connect(AC.destination); szum = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); const d = szum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
+  if (Bokiem.jest) return; if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); GL = AC.createGain(); GL.gain.value = glosnosc ** 1.6; GL.connect(AC.destination); wyjscie(); szum = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); const d = szum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
     ['sine', 'triangle', 'sawtooth'].forEach((t, i) => setTimeout(() => { AC.createOscillator().type = t; }, 400 * (i + 1))); /* pierwszy dźwięk każdego rodzaju długo się szykuje, więc niech to będzie teraz, po cichu, a nie w połowie rzutu */ }
   if (AC.state !== 'running') AC.resume()?.catch?.(() => {}); // po rozmowie telefonicznej Safari podaje stan interrupted
 }
-function ton(f, f2, t, g, typ = 'sine', op = 0) { const n = AC.currentTime + op, o = AC.createOscillator(), a = AC.createGain(); o.type = typ; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f2, n + t); a.gain.setValueAtTime(g, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(a).connect(GL); o.start(n); o.stop(n + t); }
-function szmer(f, q, t, g, op = 0) { const n = AC.currentTime + op, s = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); s.buffer = szum; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; a.gain.setValueAtTime(g, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(b).connect(a).connect(GL); s.start(n, random() * .2, t); }
-function wiew(f1, f2, f3, q, t, g, op = 0) { const n = AC.currentTime + op, s = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); s.buffer = szum; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f1, n); b.frequency.exponentialRampToValueAtTime(f2, n + t * .35); b.frequency.exponentialRampToValueAtTime(f3, n + t); a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(g, n + t * .25); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(b).connect(a).connect(GL); s.start(n, random() * .3); s.stop(n + t); } // szum, który przepływa przez trzy wysokości
+function ton(f, f2, t, g, typ = 'sine', op = 0) { const n = AC.currentTime + op, o = AC.createOscillator(), a = AC.createGain(); o.type = typ; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f2, n + t); a.gain.setValueAtTime(g * wzm, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(a).connect(GD); o.start(n); o.stop(n + t); }
+function szmer(f, q, t, g, op = 0) { const n = AC.currentTime + op, s = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); s.buffer = szum; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; a.gain.setValueAtTime(g * wzm, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(b).connect(a).connect(GD); s.start(n, random() * .2, t); }
+function wiew(f1, f2, f3, q, t, g, op = 0) { const n = AC.currentTime + op, s = AC.createBufferSource(), b = AC.createBiquadFilter(), a = AC.createGain(); s.buffer = szum; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f1, n); b.frequency.exponentialRampToValueAtTime(f2, n + t * .35); b.frequency.exponentialRampToValueAtTime(f3, n + t); a.gain.setValueAtTime(.0001, n); a.gain.exponentialRampToValueAtTime(g * wzm, n + t * .25); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(b).connect(a).connect(GD); s.start(n, random() * .3); s.stop(n + t); } // szum, który przepływa przez trzy wysokości
 const DZW = {
   kuje: () => { ton(1180, 1120, .28, .07); ton(2350, 2280, .18, .035); szmer(3200, 2, .03, .12); }, // młot o kowadło
   stuk: k => { ton(210 / k, 90 / k, .07, .13 * k); szmer(1500 / k, 1.5, .04, .13); },
@@ -168,9 +172,10 @@ const DZW = {
   piorun: () => {
     for (let i = 0; i < 6; i++) szmer(los(1800, 6000), .7, .016, .16 * (1 - i / 9), i * .02 + random() * .012);
     const n = AC.currentTime, o = AC.createOscillator(), b = AC.createBiquadFilter(), a = AC.createGain(); o.type = 'sawtooth'; for (let i = 0; i < 12; i++) o.frequency.setValueAtTime(los(60, 330), n + i * .013); b.type = 'bandpass'; b.frequency.value = 1300; b.Q.value = .6;
-    a.gain.setValueAtTime(.1, n); a.gain.exponentialRampToValueAtTime(.0001, n + .17); o.connect(b).connect(a).connect(GL); o.start(n); o.stop(n + .18); ton(85, 42, .3, .07, 'sine', .03); szmer(170, .8, .3, .1, .04);
+    a.gain.setValueAtTime(.1 * wzm, n); a.gain.exponentialRampToValueAtTime(.0001, n + .17); o.connect(b).connect(a).connect(GD); o.start(n); o.stop(n + .18); ton(85, 42, .3, .07, 'sine', .03); szmer(170, .8, .3, .1, .04);
   },
   kostki: () => { for (const [o, k] of [[0, 1], [.07, .6], [.12, .35]]) { ton(los(420, 560), 210, .03, .022 * k, 'triangle', o); szmer(los(1500, 2100), 2, .025, .04 * k, o); } }, // kości na stole na polanie, cicho
+  kostka: k => { ton(210 / k, 90 / k, .07, .13 * k); szmer(1500 / k, 1.5, .04, .13); ton(los(420, 560), 230, .035, .05, 'triangle'); szmer(los(1500, 2100), 2, .025, .09); }, // jedna kość uderza o stół
   kosc: () => { for (const [o, k] of [[0, 1], [.13, .8], [.27, .9], [.39, .55], [.5, .6], [.6, .35], [.68, .25]]) { ton(los(380, 520), 190, .035, .07 * k, 'triangle', o); szmer(los(1300, 2000), 2, .03, .13 * k, o); } },
   klatwa: () => { ton(120, 48, .9, .1, 'triangle'); ton(127, 50, .9, .07, 'sine', .04); szmer(240, 1.2, .7, .08); },
   dar: () => { for (const [o, f] of [[0, 392], [.12, 494], [.24, 587]]) ton(f, f, .5, .05, 'sine', o); },
@@ -191,15 +196,18 @@ const DZW = {
   woda: () => { ton(190, 420, .12, .07); wiew(500, 1500, 420, .9, .26, .1); for (let i = 0; i < 3; i++) { const f = los(330, 620); ton(f, f * 1.8, .05, .025, 'sine', .08 + i * .05); } },
   trucizna: () => { wiew(320, 620, 260, .8, .4, .09); for (let i = 0; i < 4; i++) { const f = los(150, 260); ton(f, f * 1.5, .06, .035, 'sine', i * .06 + random() * .03); } }, // bulgot
   swiatlo: () => { ton(620, 760, .2, .03); ton(930, 1140, .18, .016, 'sine', .02); wiew(1800, 3600, 2200, 1.2, .22, .035); },
-  smierc: () => { wiew(420, 260, 170, 1.4, .5, .07); ton(98, 74, .45, .05, 'triangle'); },
-  kamien: () => { ton(92, 60, .16, .12); for (let i = 0; i < 4; i++) szmer(los(240, 520), 1, .06, .09, i * .05); },
+  smierc: () => { wiew(420, 260, 170, 1.4, .5, .07); wiew(900, 620, 420, 1.6, .45, .04); ton(98, 74, .45, .05, 'triangle'); },
+  kamien: () => { ton(92, 60, .16, .12); for (let i = 0; i < 4; i++) szmer(los(240, 520), 1, .06, .09, i * .05); szmer(1050, 1.1, .07, .11); /* pęknięcie skały: niskich tonów telefon nie zagra */ },
   wiatr: () => { wiew(320, 1150, 420, 1.4, .5, .1); wiew(900, 2100, 700, 2.2, .34, .035, .06); },
   kulka: () => ton(700, 520, .05, .05), moneta: () => ton(740, 700, .11, .016),
   bol: () => { ton(240, 80, .2, .2, 'triangle'); szmer(500, 1, .12, .2); }, ratunek: () => { ton(300, 1200, .3, .07, 'triangle'); szmer(4000, .7, .35, .12); }, bum: () => { ton(110, 38, .3, .34); szmer(260, .7, .25, .34); }
 };
 const ODST = { smierc: 1.1, tarcza: .12, trucizna: .15, woda: .12, moneta: .3, pek: .18, rozpad: .22, galareta: .2, rechot: .8, stuk: .08, kafel: .085 }; // najkrótsza przerwa między takimi samymi dźwiękami
 const laduje = w => w.m.laduje || /^(slime|krolowa|utopiec|slimak|krolzab)$/.test(w.k) ? 'galareta' : 'stuk';
-function dzw(n, k = 1) { if (!DZW[n] || !gra_dzw || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (t - (ostatni[n] || -1) < (ODST[n] || .045)) return; ostatni[n] = t; DZW[n](k); }
+/* Ile razy głośniej gra dany dźwięk (autor, 2026-12-31: strzały, monety i kości ginęły pod muzyką). Wyrównane pomiarem do muzyki tak, jak słychać je z głośnika telefonu: robocze/boty/glosnosc.mjs. Muzyka ma swoją głośność w muzyka.js. */
+const WZM = { ogien: 1.7, piorun: 1.6, woda: 1.7, zimno: 1.9, swiatlo: 2, natura: 2.1, trucizna: 2.3, wiatr: 2.6, ciern: 3.6, smierc: 2.6, kamien: 2, pnacza: 2.6, wybuch: 1.6, moneta: 5, kosc: 2.8, kostki: 5, kostka: 1.6 };
+function graj_(n, k) { wzm = WZM[n] || 1; try { DZW[n](k); } finally { wzm = 1; } }
+function dzw(n, k = 1) { if (!DZW[n] || !gra_dzw || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (t - (ostatni[n] || -1) < (ODST[n] || .045)) return; ostatni[n] = t; graj_(n, k); }
 
 /* ---------- stan ---------- */
 let rozdzka = W[Q.get('rozdzka')] ? Q.get('rozdzka') : 'ogien', start = min(5, max(0, (+Q.get('pokoj') || 1) - 1));

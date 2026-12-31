@@ -49,6 +49,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - **`wszystko.mjs`**: wszystkie testy gry naraz, po 8, na kopii gry; sam wzór nazw puszcza część, np. `node wszystko.mjs . "kraina|duo"`
 - `nowa_gra.mjs`: nowy gracz od menu przez wstęp aż za pierwszy stół, z rysowaniem w prawdziwym czasie; puszczać przed każdą publikacją
 - `droga.mjs`: pierwsze kroki gracza: pomijanie wstępu, lekcja czaru i kości, zasady u kupców, kasowanie postępu, koniec Podróży
+- `glosnosc.mjs`: czy strzały, monety i kości słychać przy muzyce i czy wiele dźwięków naraz nie trzeszczy (`WYPISZ=1`: cała lista)
 - `kadr.mjs`: czy przy wyborze kości po walce wszystkie, które jeszcze leżą, są całe na ekranie razem z magiem
 - `wczytanie.mjs`: js albo css nie przyszedł, przyszedł stary albo stara jest strona: jedno samoczynne odświeżenie, potem guzik, nigdy pętla (strażnik w `index.html`)
 - `menu.mjs`: menu i opcje bez `?test`, koniec Podróży, jeden guzik na tryb, brak nagród po Kolosie, karta schowana w czasie wczytywania

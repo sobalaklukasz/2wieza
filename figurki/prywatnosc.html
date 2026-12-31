@@ -14,6 +14,7 @@ main{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top))
 h1,h2,nav{font-family:Texturina,serif;color:#f0d9a6;font-weight:700}h1{font-size:29px;line-height:1.2;margin:22px 0 10px}h2{font-size:21px;margin:28px 0 4px}
 p,ul{margin:6px 0 10px}ul{padding-left:22px}li{margin:4px 0}
 nav{display:flex;justify-content:space-between}nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:18px;color:#f0d9a6;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+a{color:#f0d9a6}
 a:focus-visible,button:focus-visible{outline:2px solid #f0d9a6;outline-offset:4px}
 small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{display:none}
 </style>
@@ -23,9 +24,11 @@ small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{displa
 
 <article lang="pl">
 <h1>Prywatność</h1>
-<p>Gra nie pyta o imię, adres ani e-mail. Nie ma w niej reklam ani kont.</p>
+<p>Gra nie pyta o imię, adres ani e-mail. Nie ma w niej kont.</p>
+<h2>Kto odpowiada za grę</h2>
+<p>Łukasz Sobalak (Hoshibit), ul. Krzywa 7c/13, Namysłów.</p>
 <h2>Co zostaje w telefonie</h2>
-<p>Twój postęp i ustawienia. Znikają, gdy wyczyścisz dane tej strony w przeglądarce.</p>
+<p>Twój postęp, ustawienia i zapisy z gry, które czekają na wysłanie. Znikają, gdy wyczyścisz dane tej strony w przeglądarce.</p>
 <h2>Co gra wysyła</h2>
 <p>Krótkie zapisy z gry. To same statystyki. Dzięki nim autor widzi, co jest za trudne, za łatwe i co się psuje. W zapisach są:</p>
 <ul>
@@ -33,13 +36,14 @@ small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{displa
 <li>ile czasu gra była na każdym ekranie,</li>
 <li>jak szybko i jak płynnie działa gra i jakie pojawiły się w niej błędy,</li>
 <li>czy udało się połączyć z drugim telefonem,</li>
-<li>dzień i godzina.</li>
+<li>dzień i godzina gry,</li>
+<li>dokładny czas, o którym zapis dotarł do bazy.</li>
 </ul>
 <p>Nie ma w nich nic o Tobie ani o Twoim telefonie: imienia, kodu gracza, modelu telefonu ani miejsca, w którym jesteś. Losowy numer łączy zapisy z jednego włączenia gry. Przy następnym jest już inny.</p>
 <h2>Gdzie trafiają zapisy</h2>
 <p>Do bazy Firebase firmy Google, na serwery w Europie. Mogą tam leżeć bardzo długo. Autor ich nie sprzedaje i nie używa do reklam. Te statystyki można odczytać z bazy, ale nie widać w nich, kto grał.</p>
 <h2>Gra na dwa telefony</h2>
-<p>Telefony odnajdują się przez bazę Firebase i serwer Google. Potem łączą się ze sobą i znają swoje adresy w internecie. Te adresy leżą w bazie tylko na czas łączenia, potem telefon je kasuje.</p>
+<p>Telefony odnajdują się przez bazę Firebase i serwer Google. Potem łączą się ze sobą i znają swoje adresy w internecie. Te adresy leżą w bazie tylko na czas łączenia, potem telefon je kasuje. Gdy gra zamknie się nagle w trakcie łączenia, mogą tam zostać dłużej. Może je zobaczyć każdy, kto wpisze ten sam kod gry.</p>
 <h2>Strona gry</h2>
 <p>Gra leży na serwerach GitHub. GitHub i Google widzą adres internetowy telefonu, jak przy każdej stronie.</p>
 <h2>Dzieci</h2>
@@ -51,9 +55,11 @@ small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{displa
 
 <article lang="en" hidden>
 <h1>Privacy</h1>
-<p>The game never asks for your name, address or email. It has no ads and no accounts.</p>
+<p>The game never asks for your name, address or email. It has no accounts.</p>
+<h2>Who is responsible for the game</h2>
+<p>Łukasz Sobalak (Hoshibit), ul. Krzywa 7c/13, Namysłów.</p>
 <h2>What stays on your phone</h2>
-<p>Your progress and settings. They are gone when you clear this site's data in your browser.</p>
+<p>Your progress, your settings and the records of play waiting to be sent. They are gone when you clear this site's data in your browser.</p>
 <h2>What the game sends</h2>
 <p>Short records of play. They are only statistics. They show the author what is too hard, too easy and what breaks. The records hold:</p>
 <ul>
@@ -61,13 +67,14 @@ small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{displa
 <li>how long the game was on each screen,</li>
 <li>how fast and how smoothly the game runs and any errors it had,</li>
 <li>whether connecting to another phone worked,</li>
-<li>the day and the hour.</li>
+<li>the day and the hour of play,</li>
+<li>the exact time when the record reached the database.</li>
 </ul>
 <p>They hold nothing about you or your phone: no name, no player code, no phone model and not where you are. A random number joins the records of one start of the game. The next time it is a different one.</p>
 <h2>Where the records go</h2>
 <p>To Google's Firebase database, on servers in Europe. They may stay there for a very long time. They are never sold or used for ads. These statistics can be read from the database, but they do not show who played.</p>
 <h2>Playing on two phones</h2>
-<p>The phones find each other through the Firebase database and a Google server. Then they connect to each other and know each other's internet address. These addresses stay in the database only while the phones connect, then the phone deletes them.</p>
+<p>The phones find each other through the Firebase database and a Google server. Then they connect to each other and know each other's internet address. These addresses stay in the database only while the phones connect, then the phone deletes them. If the game closes suddenly while connecting, they may stay there longer. Anyone who types the same game code can see them.</p>
 <h2>The game's page</h2>
 <p>The game is hosted by GitHub. GitHub and Google see your phone's internet address, as with any page.</p>
 <h2>Children</h2>
