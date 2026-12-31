@@ -1,16 +1,17 @@
-// Demo na stronę studia (../demo.py, ../../demo.js): node demo.mjs FOLDER_DEMA POCZĄTEK_NAZW_ZDJĘĆ [boty|gracze|palec|przerwy|ekrany|klawisze ...]   ILE=10 NARAZ=3   gracze: KTO='dziecko sredni' TRUD='{golem:{tempo:1},krolowa:{tempo:1,co:.8},m:{1:{zycie:2,tempo:1.3}}}' albo KOD='dowolny kod gry' próbuje innych liczb bez budowania
+// Demo na stronę studia (../demo.py, ../../demo.js): node demo.mjs FOLDER_DEMA POCZĄTEK_NAZW_ZDJĘĆ [boty|gracze|palec|poczatek|przerwy|ekrany|klawisze ...]   ILE=10 NARAZ=3   gracze: KTO='dziecko sredni' TRUD='{golem:{tempo:1},krolowa:{tempo:1,co:.8},m:{1:{zycie:2,tempo:1.3}}}' albo KOD='dowolny kod gry' próbuje innych liczb bez budowania
 // Folder podaje pod /wizzzrd-demo/ na localhost, tak jak na stronie. Każda przeglądarka zapisuje wszystkie zapytania: 404, obcy adres albo błąd skryptu to ŹLE. Bez dźwięku i bez okna.
 //   boty: całe demo z rysowaniem, na zmianę po polsku i po angielsku (nieśmiertelny bot, chodzi o obrazki i zacięcia); gracze: cztery rodzaje graczy z balans.js, którzy naprawdę giną, wynik to tabela
 //   palec: jeden gracz samymi dotknięciami ekranu, w prawdziwym czasie, od menu do ekranu końca; przerwy: odświeżenie strony w walce, przy nowym stole i na końcu, śmierć i powtórka; ekrany: zdjęcia w trzech rozmiarach; klawisze: komputer, mysz i klawiatura
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import http from 'node:http'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import palec from './palec.mjs';
-const TU = path.dirname(fileURLToPath(import.meta.url)), [FOL, OUT, ...CO_] = process.argv.slice(2), CO = CO_.length ? CO_ : ['przerwy', 'ekrany', 'klawisze', 'palec', 'boty', 'gracze'], ILE = +process.env.ILE || 10, NARAZ = +process.env.NARAZ || 3, zz = ms => new Promise(r => setTimeout(r, ms)), POD = '/wizzzrd-demo/';
+const TU = path.dirname(fileURLToPath(import.meta.url)), [FOL, OUT, ...CO_] = process.argv.slice(2), CO = CO_.length ? CO_ : ['poczatek', 'przerwy', 'ekrany', 'klawisze', 'palec', 'boty', 'gracze'], ILE = +process.env.ILE || 10, NARAZ = +process.env.NARAZ || 3, zz = ms => new Promise(r => setTimeout(r, ms)), POD = '/wizzzrd-demo/';
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.m4a': 'audio/mp4' }, wziete = new Set(), brak = new Set(), obce = new Set(), bledy = new Set(); let zle = 0;
 const sad = (ok, co) => { if (!ok) zle++; console.log(ok ? 'dobrze' : 'ŹLE', co); return !!ok; };
 const srv = http.createServer((q, s) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (/^\/wizzzrd(-pl)?\.html$/.test(u)) { s.writeHead(200, { 'content-type': T['.html'] }); return s.end('<link rel="icon" href="data:,"><title>strona gry</title>'); }
-  const f = u.startsWith(POD) ? u.slice(POD.length) || 'index.html' : null; fs.readFile(f === null ? '' : path.join(FOL, f), (e, d) => { if (e) { brak.add(q.url); s.writeHead(404); return s.end(); } wziete.add(f); s.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); s.end(d); });
+  const f = u.startsWith(POD) ? u.slice(POD.length) || 'index.html' : null; fs.readFile(f === null ? '' : path.join(FOL, f), (e, d) => { if (e) { brak.add(q.url); s.writeHead(404); return s.end(); } wziete.add(f); if (wolno && /mn_/.test(f)) return setTimeout(() => { s.writeHead(200, { 'content-type': 'image/webp' }); s.end(d); }, wolno); s.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); s.end(d); });
 }); await new Promise(r => srv.listen(0, '127.0.0.1', r)); const ADR = `http://127.0.0.1:${srv.address().port}`, STRONA = ADR + POD;
 
+let wolno = 0; // o ile ms później przychodzą obrazki różdżek
 const chodza = new Set(); process.on('exit', () => chodza.forEach(c => c.kill()));
 async function karta({ W = 390, H = 700, jezyk = 'pl', tel = 1, ziarno = 7, skala = tel ? 3 : 1, adres = '' } = {}) {
   for (let proba = 0; proba < 9; proba++) {
@@ -56,6 +57,13 @@ const TEST = {
     }
     await zz(1500); await foto('palec_koniec'); sad(await ev(`tryb==='koniec'&&!!S.wygrana`), `samymi dotknięciami od menu do końca: ${Math.round((Date.now() - t0) / 1000)} s, śmierci ${smierc}, ekrany ${Object.keys(byl).join(' ')}`);
     await stuk('#inna'); await zz(1200); sad(/\/wizzzrd(-pl\.html|\.html\?en)$/.test(await ev('location.href')), 'O grze prowadzi na ' + await ev('location.pathname+location.search')); await k.zamknij();
+  },
+  async poczatek() { // które różdżki naprawdę widać na magu w każdej klatce wstępu: żadna nie może zniknąć ani pojawić się bez powodu (autor, 2026-12-31)
+    for (const [n, zna, op] of [['pierwszy raz', 0, 0], ['pominięty wstęp', 1, 0], ['pierwszy raz, wolny internet', 0, 2500], ['pominięty, wolny internet', 1, 2500]]) {
+      wolno = op; const k = await karta(), { ev, foto } = k; await ev(`window.widac_=()=>{for(const q in V)if(q.startsWith('mag_'))delete V[q];const w=['','',''],D=CanvasRenderingContext2D.prototype,st=D.drawImage;D.drawImage=function(i,...a){const m=/mn_([ulp])_(\\w+?)\\./.exec(i&&i.src||'');if(m)w['ulp'.indexOf(m[1])]=m[2].replace('pusta','-');return st.call(this,i,...a)};try{magObraz()}finally{D.drawImage=st}return w.join(' ')};store.set('fig_wstep','${zna}');window.R_=requestAnimationFrame;1`);
+      await ev(`window.requestAnimationFrame=()=>0;$('start').hidden=true;podroz().then(()=>{window.go_=1});1`); await k.czekaj('window.go_&&!wczytuje'); const l = JSON.parse(await ev(`(async()=>{const l=[];let o='';for(let i=0;i<2400&&S.t<40;i++){if(${zna}&&S.wst&&i===50)pomin();if(!S.wst)window.po_=(window.po_||0)+1;if(window.po_>150)break;const g=S.wst&&!S.stoj&&S.rzeczy.find(q=>q.runa&&q.krag===undefined&&!q.lot);if(g){S.mag.x=g.x;S.mag.y=g.y}krok(1/60);const w=widac_();if(w!==o)l.push([+S.t.toFixed(2),o=w]);if(i%30===0)await new Promise(r=>setTimeout(r,60))}return JSON.stringify(l)})()`));
+      sad(l.map(q => q[1]).join(' > ') === '- piorun natura > ogien piorun natura', `początek, ${n}: ` + l.map(q => q.join(' s: ')).join(' > ')); await ev('rysuj()'); await foto('poczatek_' + zna + (op ? 'w' : '')); await k.zamknij();
+    } wolno = 0;
   },
   async przerwy() {
     for (const j of ['pl', 'en']) {

@@ -125,7 +125,7 @@ function wstep(dt) {
 
 /* ---------- znaleziska ---------- */
 function wezRune(o) { // ogień, który po kichnięciu został przy magu: od niego zaczyna się Podróż
-  const k = o.runa, m = S.mag; dzw('dar'); o.wlot = { t: 0, d: .5, n: 0, x: o.x, y: o.y, z: max(9, o.z || 0) }; PDR.r[0] = k; m.wsuwa = { n: 0, t: .5 }; PDR.nr = 1; dalej(S.mapa[S.nr]); S.wst = null; zapisz(); Logi.wstep();
+  const k = o.runa, m = S.mag; dzw('dar'); o.wlot = { t: 0, d: .5, n: 0, x: o.x, y: o.y, z: max(9, o.z || 0) }; PDR.r[0] = k; m.wsuwa = { n: 0, t: .5, sam: 1 /* w demo druga i trzecia różdżka już są, więc nie mogą na chwilę zniknąć */ }; PDR.nr = 1; dalej(S.mapa[S.nr]); S.wst = null; zapisz(); Logi.wstep();
 }
 function otworzSkrzynie(o) {
   o.k = 'skrzynia_o'; bujnij(o, 10); o.pod = .001; dzw('stuk', 1.3); dzw('dar'); PDR.skrz.push(kluczM(o.p)); const k = znalezione(); if (!k) { for (let i = 0; i < 10; i++) S.monety.push({ ile: 3, x: o.x, y: o.y + 6, vx: los(-90, 90), vy: los(-20, 80), z: 30, vz: los(120, 220), t: 0 }); zapisz(); return; } // mag ma już wszystkie miejsca zajęte: w skrzyni są monety
