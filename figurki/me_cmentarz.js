@@ -65,7 +65,7 @@ Nk.mechanika((() => {
   return {
     id: 'cmentarz', obrazki: ['latarnia', 'latarnia_z', 'duch'],
     zrodla: { duch: { img: 'duch', dobil: 'Duch zgasił ci światło.' } },
-    ang: { 'Duch zgasił ci światło.': 'The ghost put out your light.', 'Podejdź do latarni,': 'Walk up to a lantern,', 'jej światło parzy wrogów!': 'its light burns enemies!', 'Zapal latarnię,': 'Light a lantern,', 'a duch ucieknie!': 'and the ghost will flee!' },
+    ang: { 'Duch zgasił ci światło.': 'The ghost put out your light.', 'Podejdź do latarni,': 'Walk up to a lantern,', 'jej światło parzy potwory!': 'its light burns monsters!', 'Zapal latarnię,': 'Light a lantern,', 'a duch ucieknie!': 'and the ghost will flee!' },
     haki: {
       plansza() { Object.assign(Nk.st, { l: [], d: null, mrok: 0, bez: 0, co: 0, byla: 0, hity: 0, ciosy: 0, wMaga: 0 }); },
       start(p) { const s = Nk.st; s.l = s.l.filter(l => l.znika); s.l.push(...miejsca(p).map((q, i) => ({ x: q.x, y: q.y, k: q.x < p.sr.x ? 1 : -1, wst: 0, op: .15 + .22 * i, pali: 0, dymi: 0, t: 0 }))); s.bez = -2; s.co = .8; },
@@ -75,7 +75,7 @@ Nk.mechanika((() => {
         const s = Nk.st, B = p.boss ? 1 : 0; if (!s.l.length) return; if (s.l.some(l => moc(l) > 0)) { s.bez = 0; s.co = .8; } else s.bez += dt;
         if (s.bez > CIEMNO[B] && !s.d && (s.co -= dt) <= 0 && !(s.co > -3 && S.kregi.some(k => k.typ === 'uwaga' || k.typ === 'pas' && B))) { s.co = NAST[B] - 2; przylec(); } // chwilę czeka, aż zgasną cudze czerwone znaki; 2 s trwa sam przelot
         if (S.napisy.length) return; // jeden dymek naraz
-        if (!B && s.l.every(l => l.wst >= 1) && !s.byla) Nk.mow('mag', ['Podejdź do latarni,', 'jej światło parzy wrogów!'], 3); else if (s.d && s.d.f < 2) Nk.mow('szop', ['Zapal latarnię,', 'a duch ucieknie!'], 2.6);
+        if (!B && s.l.every(l => l.wst >= 1) && !s.byla) Nk.mow('mag', ['Podejdź do latarni,', 'jej światło parzy potwory!'], 3); else if (s.d && s.d.f < 2) Nk.mow('szop', ['Zapal latarnię,', 'a duch ucieknie!'], 2.6);
       },
       po() { for (const l of Nk.st.l) if (stoiL(l)) for (const o of [S.mag, S.szop, ...S.wrogowie]) { if (o.pada || o.ukr || o.skacze || Nk.wLocie(o) || o.m && (o.m.boss || o.wl)) continue; const d = odl(o, l); if (d >= SLUP + 11) continue; const k = d ? atan2((o.y - l.y) * FL, o.x - l.x) : 0, x = l.x + cos(k) * (SLUP + 13), y = l.y + sin(k) * (SLUP + 13) / FL; if (stoi(x, y)) { o.x = x; o.y = y; } } }, // kogo cios wepchnął w słupek, ten staje obok
       wolno: (x, y, r) => !Nk.st.l.some(l => stoiL(l) && hypot(x - l.x, (y - l.y) * FL) < SLUP + r * .6),

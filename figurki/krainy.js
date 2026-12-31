@@ -77,7 +77,13 @@ const TRUDNE = { // dźwignie trudności, tylko w Przygodzie (Egzamin i „Gram 
     401: { tempo: .85 }, 402: { zycie: 1.05 }, 403: { zycie: 1.3, tempo: 1.2 }, 405: { zycie: 1.35, tempo: 1.05 }, 406: { zycie: 1.3, tempo: 1.1 }, 407: { zycie: 1.1 } }, // jedna arena osobno, dokładane do liczb krainy, np. 105: { zycie: .9, tempo: .9 } (numer = kraina * 100 + miejsce)
   boss: { krolowa: { tempo: .7 }, krolzab: { zycie: .77, tempo: .7 }, kroltroli: { tempo: 1.3, co: .7 }, wampir: {}, kolos: {} } // zycie, tempo: ile razy więcej; co: ile razy dłuższa przerwa między atakami; ataki: cała nowa kolejka ataków
 };
+const TRUDNE_E = { // to samo dla bossów w Egzaminie i w wyzwaniu dnia, żeby każdy był tak samo trudny, kto by nie wypadł (v263, mierzy balans_egz.mjs bossowie); zycie, tempo: ile razy więcej, co: ile razy dłuższa przerwa między atakami
+  krolowa: { tempo: .62 }, krolzab: { zycie: .9, tempo: .54, co: 1.5 }, kroltroli: { tempo: .76, co: 1.25 }, wampir: { tempo: .8, co: 1.2 }, kolos: { tempo: .66, co: 1.3 },
+  wiertlo: { zycie: 1.05, tempo: 1.5, co: .55 }, sfinks: { tempo: 1.3, co: .75 }, piecuch: { zycie: 1.2, tempo: 1.65, co: .32 }, tort: { zycie: .92, tempo: 1.3, co: .8 }, osmiornica: { tempo: 1.12, co: .9 }, mol: { tempo: 1.3, co: .8 }, dyrektor: { zycie: 1.25, tempo: 1.65, co: .38 }
+};
 function dzwig(k, m) { // m: cechy potwora z M; oddaje to samo, gdy dźwignie są obojętne
+  if (PDR && PDR.egz && m.boss) { const { zycie = 1, tempo = 1, co = 1 } = TRUDNE_E[k] || {}; return { ...m, hp: m.hp * zycie, tempo, co: m.co && m.co * co }; }
+  if (PDR && PDR.egz && (S.mapa[S.nr].tempoA || 1) !== 1 && !/kukla/.test(k)) return { ...m, tempo: S.mapa[S.nr].tempoA }; // arena Egzaminu (komisja.js)
   if (!PDR || PDR.egz || PDR.dal || PDR.nk || /kukla/.test(k)) return m; const nr = S.od + S.nr, a = TRUDNE.arena[PDR.kr], f = min(1, max(0, nr - 1) / 6), q = TRUDNE.miejsce[PDR.kr * 100 + nr] || {}, d = m.boss ? TRUDNE.boss[k] || {} : { zycie: (a[0] + (a[1] - a[0]) * f) * (q.zycie ?? 1), tempo: (a[2] + (a[3] - a[2]) * f) * (q.tempo ?? 1) }, { zycie = 1, tempo = 1, co = 1, ataki } = d; if (zycie === 1 && tempo === 1 && co === 1 && !ataki) return m;
   const n = { ...m, hp: m.hp * zycie, tempo }; if (m.co) n.co = m.co * co; if (ataki) n.ataki = ataki; return n;
 }
@@ -125,7 +131,7 @@ function ustawZestaw(nr) { // podmienia kafle i drzewa na zestaw krainy i przyci
 async function wejdzDo(nr) { // ekran ładowania z tytułem gry i nazwą krainy
   const K = krN(nr); if (dociagniete && zestaw === nr && potworyKrainy(nr).every(n => V[n]) && potrzeba(nr).every(n => I[n])) return Areny.wloz(nr); wczytuje = 1; const e = $('ladowanie'), ob = $('lad_kr'); const lad_ = nr > 99 ? Nk.lad(K) : adr(`g/lad${nr}.webp`); e.classList.toggle('kraina', !!lad_); ob.style.opacity = 0; ob.onload = () => { ob.style.opacity = 1; }; if (lad_) ob.src = lad_; e.hidden = false; e.classList.remove('znika'); $('laduje').hidden = false; $('laduje').textContent = K.nazwa; cel_lad = lad = 0; const pasek = ladowanie();
   for (let n = 0; ; n++) { try { await wczytajKraine(nr, postep); break; } catch (x) { if (n > 2) { $('laduje').textContent = 'Nie udało się wczytać krainy. Odśwież stronę.'; throw x; } await new Promise(r => setTimeout(r, 900)); } }
-  ustawZestaw(nr); Areny.wloz(nr); await pasek; wczytuje = 0; koniecLadowania(); if (nr < 4) new Image().src = adr(`g/lad${nr + 1}.webp`);
+  ustawZestaw(nr); Areny.wloz(nr); await pasek; wczytuje = 0; koniecLadowania(); if (nr < 4 && !window.DEMO) new Image().src = adr(`g/lad${nr + 1}.webp`);
 }
 
 /* ---------- co stoi na polanach ---------- */

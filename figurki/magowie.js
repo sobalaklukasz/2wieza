@@ -9,9 +9,9 @@ const nosP = q => { const [x, y] = NOS[q], k = GDZIE[q] === 'kap' && PDR && PDR.
 const LYSI = ['sztormir']; // nie noszą kapeluszy, więc nie dostają rzeczy na kapelusz
 
 const Moce = (() => {
-  const BRODA = .05, ZAR_MAX = 15, STYGNIE = 3, ZAR_CO = .6; // o ile mocniejsze są czary za jeden stopień żaru, ile jest stopni, co ile sekund bez ataku ubywa jeden i jak często może przybyć od śmierci, która rani bez przerwy
+  const BRODA = .05, ZAR_MAX = 8 /* tekst: do +40% */, STYGNIE = 3, ZAR_CO = .6; // o ile mocniejsze są czary za jeden stopień żaru, ile jest stopni, co ile sekund bez ataku ubywa jeden i jak często może przybyć od śmierci, która rani bez przerwy
   const ROSNA = 10, POMOC = 9; // ile sekund walki rosną włosy i jak długo potworek pomaga (tyle samo co duszek natury)
-  const DISCO_CO = 12, DISCO_D = 3; // co ile sekund i jak długo gra muzyka
+  const DISCO_CO = 12, DISCO_D = 2.6; // co ile sekund i jak długo gra muzyka
   const CZAROW = 10, DL = 205, SZER = 32, TOPOR = .16, SCIETE = .5, LEZY = 1.08, ZNIKA = 2.3, KONIEC = 2.7; // drzewo: długość, połowa szerokości i kolejne chwile: leci topór, trafia, drzewo leży, znika
   const SKALA_D = DL / 562, POZY = { dr_1: [118, 560], dr_2: [140, 546], dr_3: [552, 146] }; // czubek pnia na każdym obrazku: wokół niego drzewo się przewraca
   const kto = () => PDR && PDR.egz ? PDR.egz.p : '', walka = () => S.wrogowie.some(w => zywy(w) && !w.kukla);
@@ -26,7 +26,7 @@ const Moce = (() => {
   function atak(i, ciagly) { // po każdym ataku; stopień daje tylko główna różdżka, czyli ta w ustach
     S.bezAt = 0; if (kto() !== 'zaroslaw' || i !== rozdzki().findIndex(Boolean) || ciagly && S.t < (S.zarOd || 0)) return; S.zarOd = S.t + ZAR_CO; PDR.egz.broda = min(ZAR_MAX, zar() + 1);
   }
-  const stopien = () => kto() === 'sztormir' ? etap() : kto() === 'zaroslaw' ? 1 + Math.ceil(zar() / 2) : 0; // figurka zapamiętuje się w dziewięciu odcieniach brody, a z włosami w trzech
+  const stopien = () => kto() === 'sztormir' ? etap() : kto() === 'zaroslaw' ? 1 + Math.ceil(zar() * 8 / ZAR_MAX) : 0; // figurka zapamiętuje się w dziewięciu odcieniach brody, a z włosami w trzech
   function naMagu(k) { const n = stopien(); if (kto() === 'sztormir') { const w = n && laz('mb_sztormir_' + n); if (w) k.drawImage(w, 0, 0); return; } if (!n) return; const o = n - 1, zr = o > 2 && laz('mb_zaroslaw_b'), si = o < 4 && laz('mb_zaroslaw_s' + o); /* 0: cała siwa, potem ruda schodzi od góry do końca, a od połowy broda coraz mocniej się żarzy */ if (zr) { k.save(); k.globalAlpha = min(1, (o - 2) / 6); k.drawImage(zr, 0, 0); k.restore(); } if (si) k.drawImage(si, 0, 0); }
 
   const WAS = document.createElement('canvas'); WAS.width = 62; WAS.height = 40;
@@ -126,7 +126,7 @@ const Moce = (() => {
   function cios() { if (kto() === 'sztormir' && etap()) { klaki(S.mag.x, S.mag.y, 92, 6 * etap()); PDR.egz.wlosy = 0; dzw('rozpad'); } }
   function podFigurkami(lista) { rysKlaki(lista); rysPlamy(); rysDrzewa(lista); }
   function przyMagu(m) { // w układzie przechylonej figurki: żar brody i iskry
-    const b = broda(), x = m.x - 1, y = m.y - m.z - 40; if (b > 0) { g.save(); g.globalCompositeOperation = 'lighter'; blaskP(x, y, 26 + 20 * b, '#ff7a1a', (.16 + .4 * b) * (1 + .13 * sin(S.t * 9) + .09 * sin(S.t * 23)), .8); g.restore(); g.globalAlpha = 1; for (const q of S.iskryB || []) { const f = q.t / .8; g.globalAlpha = 1 - f; g.fillStyle = f < .4 ? '#ffe08a' : '#ff8a2a'; g.beginPath(); g.arc(m.x + q.x + 4 * sin(q.t * 9 + q.v), m.y - m.z - q.z, 1.9 * (1 - f * .6), 0, 7); g.fill(); } g.globalAlpha = 1; }
+    const b = .75 * zar() / ZAR_MAX /* rozżarzona do końca świeci tak samo, ile by stopni nie było */, x = m.x - 1, y = m.y - m.z - 40; if (b > 0) { g.save(); g.globalCompositeOperation = 'lighter'; blaskP(x, y, 26 + 20 * b, '#ff7a1a', (.16 + .4 * b) * (1 + .13 * sin(S.t * 9) + .09 * sin(S.t * 23)), .8); g.restore(); g.globalAlpha = 1; for (const q of S.iskryB || []) { const f = q.t / .8; g.globalAlpha = 1 - f; g.fillStyle = f < .4 ? '#ffe08a' : '#ff8a2a'; g.beginPath(); g.arc(m.x + q.x + 4 * sin(q.t * 9 + q.v), m.y - m.z - q.z, 1.9 * (1 - f * .6), 0, 7); g.fill(); } g.globalAlpha = 1; }
     const d = S.dymB; if (d) { const f = (S.t - d.od) / .7, i = f < 1 && laz('e_dym'); if (f >= 1) S.dymB = null; else if (i) { const w = 34 + 26 * f; g.globalAlpha = .75 * (1 - f); g.drawImage(i, x - w / 2, y - 14 - 30 * f - w * i.height / i.width / 2, w, w * i.height / i.width); g.globalAlpha = 1; } }
   }
   return { obrazki, wargi, mocne, czar, atak, krok, cios, disco, poDisco: () => !!(S && (S.disco || S.poDisco > S.t)), tancza, taniec, stopien, naMagu, rozsyp, etap, podFigurkami, przyMagu, rysKula };

@@ -103,7 +103,7 @@ Nk.mechanika((() => {
   return {
     id: 'jaskinia', obrazki: ['kula', 'sterta', 'skora', 'swiatlo', 'b1', 'b2', 'b3', 'b4', 'b5'],
     zrodla: { kula: { img: 'kula', dobil: 'Śnieżna kula wróciła po ciebie.' } },
-    ang: { 'Śnieżna kula wróciła po ciebie.': 'The snowball came back for you.', 'Pchnij śnieżną kulę,': 'Push the snowball,', 'a porwie wrogów!': 'it will sweep up enemies!', 'Kula wraca!': 'It is coming back!', 'Uciekaj na bok!': 'Step aside!' },
+    ang: { 'Śnieżna kula wróciła po ciebie.': 'The snowball came back for you.', 'Pchnij śnieżną kulę,': 'Push the snowball', 'a porwie potwory!': 'and it will sweep up monsters!', 'Kula wraca!': 'It is coming back!', 'Uciekaj na bok!': 'Step aside!' },
     haki: {
       plansza() { Object.assign(Nk.st, { k: null, kr: [], br: [], co: 1e9, pchn: 0, traf: 0, jazd: 0, mag: 0 }); }, // pchn, traf, jazd, mag: ile razy pchnięta, ilu wrogów spotkała, ilu przewiozła, ile razy trafiła maga (dla prób)
       start(p) { Nk.st.co = p.boss ? 5 : 2.2; },
@@ -125,7 +125,7 @@ Nk.mechanika((() => {
       },
       walka(dt, p) {
         const s = Nk.st; if (!s.k && S.wrogowie.some(zywy) && (s.co -= dt) <= 0) { const q = miejsce(p); if (!q) { s.co = .5; return; } s.k = { ...q, f: 'sterta', t: 0, r: R, M: [1, 0, 0, 0, 1, 0, 0, 0, 1], droga: 0, jad: [], byl: new Set(), kat: 0 }; kurz(q.x, q.y, 1); dzw('zimno', .5); }
-        if (s.k && s.k.f === 'lezy' && s.k.t > .4 && !S.napisy.length && !S.wrogowie.some(w => !w.pada && w.t < .34) && !(abs(s.k.x - S.mag.x) < 130 && s.k.y < S.mag.y - 40 && s.k.y > S.mag.y - 230)) Nk.mow('mag', ['Pchnij śnieżną kulę,', 'a porwie wrogów!'], 3); // tylko gdy nikt nie mówi i nikt właśnie nie spada, a dymek nie zasłoni kuli
+        if (s.k && s.k.f === 'lezy' && s.k.t > .4 && !S.napisy.length && !S.wrogowie.some(w => !w.pada && w.t < .34) && !(abs(s.k.x - S.mag.x) < 130 && s.k.y < S.mag.y - 40 && s.k.y > S.mag.y - 230)) Nk.mow('mag', ['Pchnij śnieżną kulę,', 'a porwie potwory!'], 3); // tylko gdy nikt nie mówi i nikt właśnie nie spada, a dymek nie zasłoni kuli
       },
       po(dt) { const o = Nk.st.k; if (o && o.jad.length) wioz(o, dt); },
       wrog: w => !!w.nkKula,

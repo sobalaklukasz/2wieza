@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v262**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-31, na stronie jest **v263**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -123,6 +123,14 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - **Przed każdą publikacją puścić `robocze/boty/nowa_gra.mjs`** (nowy gracz od dotknięcia „Podróż”, z prawdziwym rysowaniem). Od v222 do v229 nowa Podróż stawała na kichnięciu, bo otwierana kość nie dostawała koloru żywiołu, a pozostałe boty zaczynają po wstępie. Od v230 błąd w jednej klatce nie zatrzymuje już obrazu (`rysuje` w `gra.js`).
 - **Same statystyki** (autor, 2026-12-31: „chcę same statystyki, żeby użyć je do balansowania”): od v262 zapisy bez kodu gracza i bez czegokolwiek o telefonie, wspólna teczka na dzień, czytanie `robocze/staty.py`. Nie dodawać z powrotem niczego, co odróżnia graczy. Nie da się więc obejrzeć gry jednej osoby, także autora.
 - **Zlecenie autora na noc 2026-12-31**: „zbalansuj całą grę po dodaniu krain. Niech bardzo dobry gracz będzie w stanie co najmniej 10 egzaminów zrobić”; „sprawdź sensowność polskiego tłumaczenia każdego słowa”; „odpal krytyka holistycznie, niech sprawdzi każdy aspekt, bugi popraw”; strona gry na hoshibit.com „żeby wyglądała jak gotowa”.
+- **Co z tej nocy weszło (v263)**: dwóch krytyków (cała gra i Egzamin), słowa sprawdzone jedno po drugim (1316 tekstów), balans Egzaminu (sekcja 1g). Najważniejsze poprawki:
+  - ta sama kraina dwa razy z rzędu: `Bryly.zwin()` kasowało też obrazki z planszy (`nk_/…`) i w piaskach znikały figurki;
+  - gra we dwóch: gdy drugi gracz stał na pauzie, jego wir rósł bez końca (`Duo.plynie` zatrzymuje teraz krąg na końcu jego życia);
+  - „2 razy więcej wrogów” dawało tylu samo wrogów, tylko słabszych; przerzut komisji mógł dać to samo; kraina powtarzała się w co drugim biegu;
+  - **koło opcji jest też przy stole i u kupców** (prawy dolny róg), a wyjście do menu zamyka stół (`Stolik.schowaj`); Esc przy stole już niczego nie zatwierdza; „Kończę” bez wygranej w minigrze pyta drugi raz;
+  - dymek szopa z imieniem bossa schodzi pod szopa i nie zasłania maga; znaki dużego wroga, które wypadają na magu, bledną;
+  - galaretki w Krainie słodyczy są malinowe jak na kości; zamknięty mag z zadaniem „zrób combo” pokazuje przepis (trzy żywioły); kości komisji przy czterech wierszach są mniejsze.
+- **Słowa w grze, których się trzymamy** (2026-12-31): „monety” (nie złoto), „kraina” (nie biom), „guzik” (nie przycisk), „pociski” (nie kule; kula jest tylko śnieżna), „czar” (nie strzał różdżki); szop w dymkach mówi „potwór”, a opisy „wróg”; po śmierci „Monety i rzeczy zostają”, bo kości zdobyte po ostatnim stole przepadają.
 - (do v261) **Zapisy gier w Firebase** (autor, 2026-12-29: „żebyś mógł widzieć, jak gracz gra”; w grze od v231, opis w `robocze/LOGI.md`, czytanie `robocze/logi.py KOD`): autor podał bazę `wizzzrd-307f0`, z której korzysta też Wieża Maga (ranking, zapisy w chmurze). Dlatego `robocze/firebase/reguly.json` to reguły Wieży bez zmian i osobny folder `fig` dla Figurek. Wklejać tylko cały plik, inaczej Wieża traci ranking i chmurę.
 - **Boty, które grają całą grę bez okna** (`robocze/boty/`): `cala_podroz.mjs`, `caly_egzamin.mjs`, `bez_konca.mjs`. Po większej zmianie puścić wszystkie trzy.
 
@@ -221,6 +229,15 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **Czego nie domknięto**: Król trolli dla „autora” jest dalej lżejszy (62%), dla dziecka cięższy; jaskinia 203 i świątynia 403 i 407 są dalej lekkie; golem w lesie (7) dla dziecka ciężki.
 - Mierzyć zawsze na nowych losowaniach (`--od`), bo na tych samych liczby wychodzą za ładne. 24 przejścia na gracza dają błąd około 15 punktów przy bossach.
 - Dziecko, średni i mistrz są wymyśleni, tylko „autor” jest dopasowany do zapisów autora. Hrabia zabrał autorowi 70% życia w 70 s, a botowi „autor” około 60% w 50 s.
+
+## 1g. Balans Egzaminu (v263, noc 2026-12-31)
+
+- **Cel autora**: „bardzo dobry gracz ma być w stanie zrobić co najmniej 10 egzaminów”. Reszta to mój wybór: dziecko 1, średni 2, gracz taki jak autor około 5–6, żadna kraina ani boss nie odstaje więcej niż o jedną piątą.
+- **Miernik**: `robocze/boty/balans_egz.mjs` (gracze w `balans_egz.js`): całe biegi, osobno krainy, bossowie, magowie i wyzwania dnia. Gracze naprawdę giną. Na każdy pomiar brać nowe losowania.
+- **Ile egzaminów zdają (60 nowych biegów, mediana, bez poprawki i z poprawką)**: dziecko 0/1, średni 1/2, autor 5/6, dobry 8/10, mistrz 9/11 (73% biegów mistrza to 10 albo więcej). Przed zmianą: 0/0, 0/0, 1/2, 8/10, a na egzaminie 9 i 10 stał mur.
+- **Gdzie liczby**: `komisja.js`: `ROSNIE_K` i `ROSNIE_KB` (życie potworów i bossów na kolejnych egzaminach), `TEMPO_K`, `LECZY_K`, `KRAJE_T` (krainy), `RODZ` (rodzaje walki); `krainy.js`: `TRUDNE_E` (bossowie); `egzamin.js`: `TRUD_W` (jedna liczba na wyzwanie dnia). Przygody nie ruszano.
+- **Magowie**: Żarosław do +40% zamiast +75% (był prawie trzy razy lepszy od innych), Zmarzlina, Lunetta i Neonidas trochę słabsi.
+- Czary, comba i rzeczy zostały bez zmian: nic nie odstaje dwa razy.
 
 ## 2. Jak pracować z autorem
 

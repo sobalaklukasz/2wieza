@@ -10,7 +10,7 @@
    Pierścienie (atak i ratunek) są tu wyłączone, PDR.guz = 0: za dużo naraz. Wrócą później, w innym miejscu niż stół.
    Zaznaczenie nigdy nie jest obrysem: to, co wybrane, podnosi się i pada na nie światło. */
 const SK_IM = ['sk_blat', 'sk_stol0', 'sk_stol1', 'sk_stol2', 'sk_zywe', 'sk_kosci', 'sk_kosci_zl', 'sk_kubek', 'sk_kubek_p', 'sk_srodek', 'sk_rynna', 'sk_plyn', 'sk_polka', 'gn_d1', 'gn_d2', 'gn_d3', 'gn_m1', 'gn_m2', 'gn_m3'];
-const LEG = { ogien: ['wybucha przy trafieniu', 'robi duży wybuch', 'robi ogromny wybuch'], piorun: ['skacze po 3 wrogach', 'skacze po 4 wrogach', 'skacze po 5 wrogach'], natura: ['strzela, woła duszka', 'strzela, woła dużego duszka', 'strzela, woła dwa duszki'], zimno: ['strzela dwoma soplami', 'strzela trzema soplami', 'strzela czterema soplami'], woda: ['zamyka wroga w bańce', 'zamyka wroga w dużej bańce', 'puszcza dwie bańki na wrogów'], trucizna: ['trująca chmura goni wroga', 'duża trująca chmura goni wroga', 'ogromna trująca chmura goni wroga'], swiatlo: ['bije ten sam cel coraz mocniej', 'szeroko, coraz mocniej bije cel', 'bardzo szeroko, coraz mocniej bije'], smierc: ['rani z bliska bez przerwy', 'mocno rani z bliska bez przerwy', 'rani z bliska dwóch naraz'], kamien: ['przesuwa wrogów głazem', 'toczy głaz, z którego leci kamyk', 'toczy głaz i sypie kamykami'], wiatr: ['wciąga wrogów w wir', 'wciąga wrogów w duży wir', 'wciąga wrogów w ogromny wir'] }; // co robi strzał różdżki: siła I, II i III
+const LEG = { ogien: ['wybucha przy trafieniu', 'robi duży wybuch', 'robi ogromny wybuch'], piorun: ['skacze po 3 wrogach', 'skacze po 4 wrogach', 'skacze po 5 wrogach'], natura: ['strzela i woła duszka', 'strzela i woła dużego duszka', 'strzela i woła dwa duszki'], zimno: ['strzela dwoma soplami', 'strzela trzema soplami', 'strzela czterema soplami'], woda: ['zamyka wroga w bańce', 'zamyka wroga w dużej bańce', 'puszcza dwie bańki na wrogów'], trucizna: ['trująca chmura goni wroga', 'duża trująca chmura goni wroga', 'ogromna trująca chmura goni wroga'], swiatlo: ['bije ten sam cel coraz mocniej', 'bije szerzej i coraz mocniej', 'bije bardzo szeroko i coraz mocniej'], smierc: ['rani z bliska bez przerwy', 'mocno rani z bliska bez przerwy', 'rani z bliska dwóch naraz'], kamien: ['przesuwa wrogów głazem', 'toczy głaz, z którego leci kamyk', 'toczy głaz i sypie kamykami'], wiatr: ['wciąga wrogów w wir', 'wciąga wrogów w duży wir', 'wciąga wrogów w ogromny wir'] }; // co robi strzał różdżki: siła I, II i III
 const trzy = o => { for (const k in o) if (o[k].length < 3) o[k].push('bardzo ' + o[k][1]); return o; }; // trzeci opis to siła III
 const SKROT = trzy({ ogien: ['podpala', 'mocno podpala'], piorun: ['zwiększa obrażenia', 'mocno zwiększa obrażenia'], natura: ['oplątuje', 'mocno oplątuje'], zimno: ['spowalnia', 'mocno spowalnia'], woda: ['pryska na innych', 'mocno pryska na innych', 'bardzo mocno pryska'], trucizna: ['zatruwa', 'mocno zatruwa'], swiatlo: ['czasem bije podwójnie', 'często bije podwójnie'], smierc: ['leczy maga', 'mocno leczy maga'], kamien: ['odpycha', 'mocno odpycha'], wiatr: ['dobija słabych', 'częściej dobija słabych', 'dużo częściej dobija słabych'] }); // co runa dodaje różdżce
 const CO_ROBI = trzy({ ogien: ['podpala wroga', 'mocno podpala wroga'], piorun: ['trafiony wróg mocniej obrywa', 'trafiony wróg dużo mocniej obrywa', 'trafiony wróg obrywa najmocniej'], natura: ['łapie wroga w pnącza', 'długo trzyma wroga w pnączach'], zimno: ['spowalnia wroga', 'mocno spowalnia wroga'], woda: ['pryska na wrogów obok', 'mocno pryska na wrogów obok'], trucizna: ['zatruwa wroga', 'mocno zatruwa wroga'], swiatlo: ['czasem bije podwójnie', 'często bije podwójnie'], smierc: ['leczy maga', 'mocno leczy maga'], kamien: ['odpycha wroga', 'mocno odpycha wroga'], wiatr: ['dobija ledwo żywych, oprócz bossów', 'częściej dobija ledwo żywych wrogów', 'dużo częściej dobija ledwo żywych'] }); // opis runy jednym zdaniem
@@ -35,6 +35,7 @@ const Stolik = (() => {
     rozdzki().forEach((q, i) => { if (q && b[i] !== q) setTimeout(() => { if (S === st0) iskry(i); }, 420 + 170 * i); }); /* błyskają dopiero, gdy krąg się zamknie */ S.duszki = []; S.mag.co = {}; S.kom = {}; S.trwa = []; S.wabik = null; for (const w of S.wrogowie) w.mor = 0;
     postawKukle(); if (PDR.okno || !PDR.ulO.includes(idOgniska())) { if (!PDR.okno) PDR.ulO.push(idOgniska()); /* w testach stół też gaśnie, ale można do niego wrócić */ if (S.ogn && S.ogn.gas === null) { S.ogn.gas = S.t + .8; setTimeout(() => { if (S === st0) dzw('gasnie'); }, 800); } } zapisz();
   }
+  function schowaj() { if (!v) return; K.pol = v.pol.map(o => o.x); v = null; $('stolik').hidden = true; } // wyjście do menu prosto ze stołu: po powrocie stół czeka taki, jaki był
   const poz_ = (s, f) => v.za.push({ t: 0, d: s, f }); // drobne odliczanie na wspólnym zegarze
 
   /* ---------- rzut ---------- */
@@ -103,7 +104,7 @@ const Stolik = (() => {
 
   /* ---------- nauka: tylko w Podróży, każda rzecz raz ---------- */
   function para() { const l = [...v.pol.filter(o => !o.ukr).map(o => ({ o })), ...Kosci.otwarteM().map(g => ({ g }))]; for (const s of l) for (const d of l) if (akcja(s, d) === 'lacz' && !(s.g && d.g && s.g[0] === 'r' && d.g[0] === 'r')) return s.g && d.o ? [d, s] : [s, d]; return null; }
-  const ZAM = 'Zmień strzał różdżki';
+  const ZAM = 'Zmień czar w różdżce';
   function zamianaR() { // raz w życiu: różdżka nie ma swojego żywiołu na stałe; nie psuje przy tym comba i nie namawia na słabszy
     if (v.zam ??= store.get('fig_zamr') ? 1 : 0) return null; for (const g of Kosci.otwarteM()) { const x = g[0] === 'r' && !reR(+g[1]) && Kosci.co(g), o = x && v.pol.filter(o => !o.ukr && o.x[0] !== x[0] && o.x[1] >= x[1]).pop(); if (o) return [o, g]; } return null;
   }
@@ -299,7 +300,7 @@ const Stolik = (() => {
     e.addEventListener('pointermove', rusz);
     const pusc = z => { const g = v && v.cg; if (!g || g.id !== z.pointerId) return; if (g.leci) rusz(z); v.cg = null; v.dot = T; if (!g.leci) { if (z.type !== 'pointercancel') stuknij(g.s); return; } const malo = g.dal < 26; /* palec prawie nie ruszył: to stuknięcie, a nie łączenie z sąsiadem */ if (z.type !== 'pointercancel' && !malo && g.nad && wykonaj(g.s, g.nad, [g.px, g.py])) return;
       if (g.s.o) { g.s.o.px = g.px; g.s.o.py = g.py; } else { const [x, y] = gdzie(g.s.g); v.wpadl = { g: g.s.g, t: 0, x0: g.px - x, y0: g.py - y }; } if (malo && z.type !== 'pointercancel') return stuknij(g.s); dzw('stuk', .6); teksty(); }; e.addEventListener('pointerup', pusc); e.addEventListener('pointercancel', pusc); // puszczony obok wraca na swoje miejsce
-    $('sk_dalej').onclick = dalej_; $('sk_comba').onclick = () => { if (!v || v.faza !== 'polka' || v.lacz.length) return; v.sel = null; K.nau.combo = 1; Logi.licz('ksiega'); otworzOferte('ksiega', () => { tryb = 'stolik'; }); };
+    $('sk_dalej').onclick = dalej_; $('sk_kolo').onclick = otworzOpcje; $('sk_comba').onclick = () => { if (!v || v.faza !== 'polka' || v.lacz.length) return; v.sel = null; K.nau.combo = 1; Logi.licz('ksiega'); otworzOferte('ksiega', () => { tryb = 'stolik'; }); };
     addEventListener('resize', () => { if (v) rozmiar_(); }); // stół zostaje pod księgą, więc przy powrocie nic nie rysuje się od nowa
   }
   function dalej_() {
@@ -326,5 +327,5 @@ const Stolik = (() => {
     const s = stanNa(3, 4); Object.assign(s, { okno: 1, p: [null, null], roz: 3, ob: 3, guz: 0, czysta: 0, prz: [], prp: {}, ile: 999, ksiega: [], ulO: [] }); Kosci.dobierz(s, 9, 1); s.kosci.kub = [0, 1, 2, 3].map(i => Kosci.kosc(s.runy[floor(random() * 7)], Math.random, i > 2 ? 1 : 0, s.runy));
     podroz(s).then(() => { const t = setInterval(() => { if (PDR !== s) return clearInterval(t); if (tryb === 'gra' && S.ogn && !S.pokaz && !S.stoj) { clearInterval(t); otworz(); } }, 200); });
   }
-  return { otworz, uloz, dalej: dalej_, naPlanszy, cieplo, sam, podepnij, get v() { return v; }, _: { stuknij, ruch, teksty, wykonaj, akcja, przestaw, otwieraj } };
+  return { otworz, schowaj, uloz, dalej: dalej_, naPlanszy, cieplo, sam, podepnij, get v() { return v; }, _: { stuknij, ruch, teksty, wykonaj, akcja, przestaw, otwieraj } };
 })();

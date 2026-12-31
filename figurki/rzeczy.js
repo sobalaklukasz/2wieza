@@ -13,7 +13,7 @@ const RZECZY = { // id: [nazwa, miejsce, statystyka, moc, opis mocy]
   oko: ['Trzecie oko', 'kap', 'tempo', { kryt: 15 }, 'niektóre czary biją potrójnie'], pioro: ['Pióro sowy', 'kap', 'krok', { zasieg: 20 }, 'czary lecą dalej'],
 
   medalion: ['Medalion', 'szyja', 'zycie', { blok: 1 }, 'pierwszy cios w walce nie boli'], kropla: ['Czerwona kropla', 'szyja', 'sila', { krew: 10 }, 'co 10. zabity wróg leczy'],
-  slonce: ['Słońce', 'szyja', 'tempo', { powal: 1 }, 'po walce wraca życie'], feniks: ['Łza feniksa', 'szyja', 'krok', { ratuje: 3 }, 'raz ratuje przed śmiercią'],
+  slonce: ['Słońce', 'szyja', 'tempo', { powal: 1 }, 'po walce wraca 1 życie więcej'], feniks: ['Łza feniksa', 'szyja', 'krok', { ratuje: 3 }, 'raz w każdej krainie ratuje życie'],
 
   fiolka: ['Fiolka', 'pas', 'zycie', { trut: 6 }, 'czary trują'], mlotek: ['Młotek', 'pas', 'sila', { pchn: 19 }, 'czary odpychają wrogów'],
   klepsydra: ['Klepsydra', 'pas', 'tempo', { stop: 2 }, 'na starcie walki wrogowie stoją'], butelka: ['Burza w butelce', 'pas', 'krok', { piorun: 3 }, 'co 3 sekundy piorun bije wroga'],

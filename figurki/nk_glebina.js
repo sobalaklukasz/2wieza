@@ -1,8 +1,8 @@
 /* Nowa kraina „Dno morza” (tryb testowy, silnik: nowekr.js, opis pól i haków: robocze/NOWE_KRAINY.md).
-   Mechanika: mag ma powietrza na 14 sekund. Szczeliny w podłodze (p.szcz, układa je hak uklad) wypuszczają bąble (Nk.st.b), które płyną w górę areny. Bąbel, w który wejdzie mag, to oddech; bąbel, w który wejdzie potwór, zamyka go na chwilę.
+   Mechanika: mag ma powietrza na 16 sekund. Szczeliny w podłodze (p.szcz, układa je hak uklad) wypuszczają bąble (Nk.st.b), które płyną w górę areny. Bąbel, w który wejdzie mag, to oddech; bąbel, w który wejdzie potwór, zamyka go na chwilę.
    Nk.st: pow: ile zostało powietrza (1 do 0), b: bąble, pb: drobne bąbelki, m: macki bossa, at: kałuże atramentu. */
 Nk.dodaj((() => {
-  const ZAPAS = 14, MALO = 4 / ZAPAS, DUSI = 2.5, RB = 21, WYS = 30, PLYNIE = 40, ROSNIE = .8; // ZAPAS: na ile sekund starcza powietrza, MALO: od kiedy wszystko drży, DUSI: co ile sekund ubywa życia, RB: promień bąbla, WYS: jak wysoko nad podłogą płynie, PLYNIE: jak szybko, ROSNIE: ile sekund rośnie na szczelinie
+  const ZAPAS = 16, MALO = 4 / ZAPAS, DUSI = 2.5, RB = 21, WYS = 30, PLYNIE = 40, ROSNIE = .8; // ZAPAS: na ile sekund starcza powietrza, MALO: od kiedy wszystko drży, DUSI: co ile sekund ubywa życia, RB: promień bąbla, WYS: jak wysoko nad podłogą płynie, PLYNIE: jak szybko, ROSNIE: ile sekund rośnie na szczelinie
   const wsp = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); }, druga = w => w.hp < w.max / 2, bossTu = () => Nk.szef(), poWalce = () => { const p = S.mapa[S.nr]; return p.fala >= p.fale.length && !S.wrogowie.some(w => !w.pada); };
 
   /* ---------- szczeliny i bąble ---------- */

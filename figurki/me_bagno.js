@@ -77,7 +77,7 @@ Nk.mechanika((() => {
     id: 'bagno', obrazki: ['lisc', 'lodyga', 'otw', 'zam'],
     zrodla: { rosiczka: { img: 'cala', dobil: 'Rosiczka wzięła cię za muchę.' } },
     dzwieki: { klap: () => { ton(170, 55, .1, .16); szmer(1300, 1.4, .04, .16); szmer(420, .9, .09, .12, .02); }, syk: () => wiew(900, 1700, 600, 1.2, .4, .06), mlask: () => { ton(los(190, 240), 120, .06, .035, 'triangle'); szmer(los(700, 1000), 2, .05, .045); } },
-    ang: { 'Rosiczka wzięła cię za muchę.': 'The flytrap thought you were a fly.', 'Zwab wroga do rosiczki,': 'Lure an enemy to the flytrap', 'a ona go zje!': 'and it will eat it!', 'Uciekaj z czerwonego koła!': 'Run out of the red circle!' },
+    ang: { 'Rosiczka wzięła cię za muchę.': 'The flytrap thought you were a fly.', 'Zwab potwora do rosiczki,': 'Lure a monster to the flytrap', 'a ona go zje!': 'and it will eat it!', 'Uciekaj z czerwonego koła!': 'Run out of the red circle!' },
     haki: {
       uklad,
       plansza() { Object.assign(Nk.st, { r: [], cisza: 0 }); },
@@ -89,7 +89,7 @@ Nk.mechanika((() => {
       },
       walka(dt, p) { // dwie rady, każda raz na egzamin i tylko w ciszy
         const s = Nk.st; if (S.napisy.length || !s.r.length || s.r.some(o => o.f === 'rosnie') || S.wrogowie.every(w => !zywy(w))) { s.cisza = .4; return; } if ((s.cisza -= dt) > 0) return;
-        if (s.ugryzla) { s.ugryzla = 0; mowi('szop', ['Uciekaj z czerwonego koła!'], 2.6); } else if (!p.boss) mowi('mag', ['Zwab wroga do rosiczki,', 'a ona go zje!'], 3.4); // bossa nie zje, tylko ugryzie
+        if (s.ugryzla) { s.ugryzla = 0; mowi('szop', ['Uciekaj z czerwonego koła!'], 2.6); } else if (!p.boss) mowi('mag', ['Zwab potwora do rosiczki,', 'a ona go zje!'], 3.4); // bossa nie zje, tylko ugryzie
       },
       wrog(w) { const d = !w.m.boss && !zajety(w) && jadalny(w) && Nk.st.r.some(o => (o.f === 'znak' || o.f === 'skok') && wKole(o, w)); if (d) { w.drzyR = 1; w.a = 3.5 * sin(S.t * 48 + w.waga * 40); } else if (w.drzyR) w.drzyR = w.a = 0; return d; }, // kto wszedł pod otwartą paszczę, ten ze strachu stoi: tak gracz może go tam zwabić
       wolno: (x, y, r) => !przyPniu(x, y, PIEN + r * .45),

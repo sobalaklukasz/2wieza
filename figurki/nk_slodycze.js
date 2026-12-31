@@ -142,7 +142,7 @@ Nk.dodaj((() => {
     const [bx, by, br] = FIG.tort, k = skala(w), s = 1 + z / 900, ob = (abs(a) < .1 ? 0 : sign(a) * min(1, abs(a) / 6)) * br * k; return { z, a, bx, by, k, s, ob };
   }
   function punktT(w, [px, py]) { const { z, a, bx, by, k, s, ob } = ukladT(w), c = cos(a * PI / 180), n = sin(a * PI / 180), x = ((px - bx) * k - ob) * s, y = (py - by) * k * s; return { x: w.x + ob + x * c - y * n, y: w.y - z + x * n + y * c }; }
-  function gas(w) { const n = KOLEJ.find(i => w.sw[i].p); if (n === undefined) return; const q = w.sw[n]; q.p = 0; q.t = 0; w.swL = 0; Nk.st.dym.push({ ...punktT(w, [SW[n][0], SW[n][1] - 95]), t: 0 }); dzw('gasnie', .8); bujnij(w, 9); if (!pala(w)) { w.swT = druga(w) ? 5.5 : 8.5; w.atCd = max(w.atCd || 0, 1.2); powiedz('mag', ['Świeczki zgasły!', 'Teraz mocno go boli!'], 2.8); } }
+  function gas(w) { const n = KOLEJ.find(i => w.sw[i].p); if (n === undefined) return; const q = w.sw[n]; q.p = 0; q.t = 0; w.swL = 0; Nk.st.dym.push({ ...punktT(w, [SW[n][0], SW[n][1] - 95]), t: 0 }); dzw('gasnie', .8); bujnij(w, 9); if (!pala(w)) { w.swT = druga(w) ? 5.5 : 8.5; w.atCd = max(w.atCd || 0, 1.2); powiedz('mag', ['Świeczki zgasły!', 'Teraz go zaboli!'], 2.8); } }
   function krokSw(w, dt) {
     for (const q of w.sw) q.t += dt; if (pala(w) || w.zap) { if (w.zap && (w.zapT -= dt) <= 0) { const n = KOLEJ.find(i => !w.sw[i].p); if (n === undefined) { w.zap = 0; return; } w.sw[n] = { p: 1, t: 0 }; w.zapT = .2; dzw('ogien', .5); const c = punktT(w, [SW[n][0], SW[n][1] - 95]); for (let i = 0; i < 4; i++) S.okruchy.push({ x: c.x, y: w.y + 1, z: w.y - c.y, vx: los(-40, 40), vy: 0, vz: los(30, 90), o: 0, vo: 0, r: los(.8, 1.5), kol: '#ffd060', t: .6 }); } return; }
     if ((w.swT -= dt) <= 0 && !Nk.wLocie(w)) { w.zap = 1; w.zapT = 0; bujnij(w, 10); }
@@ -213,7 +213,7 @@ Nk.dodaj((() => {
       'Kraina słodyczy': 'Land of Sweets', 'Galaretki wyrzucają cię wysoko w górę.': 'Jellies throw you high into the air.', 'Tort zjedzony': 'The cake is eaten',
       'Piernik': 'Gingerbread', 'Lewa połówka': 'Left half', 'Prawa połówka': 'Right half', 'Żelek': 'Gummy', 'Lizak': 'Lollipop', 'Król Tort': 'King Cake',
       'Piernik biegł i nie umiał skręcić.': 'The gingerbread ran and could not turn.', 'Lewa połówka szukała prawej.': 'The left half was looking for the right one.', 'Prawa połówka szukała lewej.': 'The right half was looking for the left one.', 'Żelek wylądował prosto na tobie.': 'The gummy landed right on you.', 'Lizakowi zakręciło się w głowie.': 'The lollipop got dizzy.', 'Król Tort nie lubi się dzielić.': 'King Cake does not like to share.',
-      'Wejdź na galaretkę,': 'Step on a jelly', 'a polecisz!': 'and you will fly!', 'Ląduj na potworach!': 'Land on the monsters!', 'Świeczki chronią tort.': 'The candles protect the cake.', 'Spadnij obok i zgaś je!': 'Land nearby to put them out!', 'Świeczki zgasły!': 'The candles are out!', 'Teraz mocno go boli!': 'Now hit him hard!', 'Król Tort się zagotował!': 'King Cake is boiling mad!'
+      'Wejdź na galaretkę,': 'Step on a jelly', 'a polecisz!': 'and you will fly!', 'Ląduj na potworach!': 'Land on the monsters!', 'Świeczki chronią tort.': 'The candles protect the cake.', 'Spadnij obok i zgaś je!': 'Land nearby to put them out!', 'Świeczki zgasły!': 'The candles are out!', 'Teraz go zaboli!': 'Now hit him hard!', 'Król Tort się zagotował!': 'King Cake is boiling mad!'
     },
     haki: {
       uklad,

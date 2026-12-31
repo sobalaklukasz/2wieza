@@ -4,10 +4,11 @@
 const RUNY = ['ogien', 'piorun', 'natura', 'zimno', 'woda', 'trucizna', 'swiatlo', 'smierc', 'kamien', 'wiatr'];
 const OBOK = { ogien: 'podpala wroga', piorun: 'trafiony wróg mocniej obrywa', natura: 'łapie wroga w pnącza', zimno: 'spowalnia wroga', woda: 'pryska na wrogów obok', trucizna: 'zatruwa wroga', swiatlo: 'czasem bije podwójnie', smierc: 'leczy maga', kamien: 'odpycha wroga', wiatr: 'dobija ledwo żywych, oprócz bossów' }; // co runa daje obu sąsiednim różdżkom
 let KRAINA = KRAINY[0].m; // miejsca krainy, w której teraz jest mag
+if (window.DEMO) Demo.mapa();
 
 /* ---------- postęp ---------- */
 let PDR = null; // null = zwykły tryb testowy
-const nowaPdr = () => ({ kr: 0, nr: 0, runy: zywiolyP(), r: [null, null, null], m: [null, null, null], s: [null], p: [null, null], roz: 1, ob: 0, guz: 0, mie: {}, ulO: [], skl: {}, kup: Kupcy.losuj(), zet: 0, kap: '', czysta: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], por: 0, koniec: 0, wer: 5, kosci: Kosci.nowe(), c1: 1 }); // c1: od v241 trzecia różdżka jest w jaskini, a czar na cmentarzu; mie: poziomy miejsc na tabliczce, ulO: ogniska, przy których już coś ulepszono
+const nowaPdr = () => ({ kr: 0, nr: 0, runy: zywiolyP(), r: [null, null, null], m: [null, null, null], s: [null], p: [null, null], roz: 1, ob: 0, guz: 0, mie: {}, ulO: [], skl: {}, kup: Kupcy.losuj(), zet: 0, kap: '', czysta: 0, uzyte: 0, ksiega: [], dary: [], skrz: [], ile: 0, prz: [], por: 0, koniec: 0, wer: 5, kosci: Kosci.nowe(), c1: 1, ...(window.DEMO ? Demo.nowa() : null) }); // c1: od v241 trzecia różdżka jest w jaskini, a czar na cmentarzu; mie: poziomy miejsc na tabliczce, ulO: ogniska, przy których już coś ulepszono
 const monetZa = p => Math.round(monF(p.fale.flat()) * (p.monM ?? 1));
 function stanNa(kr, nr) { // test: wszystko, co gracz miałby w tym miejscu; kości zdobyte po ostatnim stole czekają w kubku
   const s = PDR = nowaPdr(), kub = [], rzecz = () => { const k = losZ(Object.keys(RZECZY).filter(k => uzyteczna(k) && !s.prz.some(q => GDZIE[q] === GDZIE[k]))); if (k) s.prz.push(k); }; s.kr = kr; s.nr = nr; s.test = 1; s.zet = 999; let ile = 0, zl = 0, st = 0; s.r[0] = 'ogien'; // ile zwykłych i złotych kości gracz już rzucił i przy ilu stołach
@@ -24,7 +25,7 @@ function czytaj() { // Podróż z kośćmi miała kiedyś osobny zapis; liczy si
 }
 function zapisany(n) { return Zapis.czytaj(n, odczyt); }
 function odczyt(t, k) { // t: tekst zapisu, k: jego kopia, z której zapis.js bierze popsute pola
-  let s = JSON.parse(t.replace(/pustka\+swiatlo/g, 'swiatlo+wiatr').replace(/pustka/g, 'wiatr')); /* Pustkę zastąpił Wiatr */ if (!(s = Zapis.ksztalt(s, k))) return null; s = na4(na3(s)); s.kup ||= Kupcy.losuj(); s.zet ||= 0; if (s.koniec && s.dal) Dalej.nast(s); if (s.koniec && s.kr < 4) { s.kr++; s.nr = s.koniec = s.por = 0; } if (!s.kr && s.nr > 9 && !s.egz && !s.tu) { s.kr = 1; s.nr = s.por = 0; s.roz = max(2, s.roz); } /* golem stał kiedyś za bossem lasu */ s.kap = ''; /* darmowych kapeluszy już nie ma */ Kosci.stary(s); if (!s.c1 && !s.egz) { if (s.kr === 2 && s.roz === 3) (s.kosci.nau ||= {}).srod = 1; s.c1 = 1; } /* w jaskini miał już czar, więc go nie traci */ return Zapis.napraw(s, k); // zapis z czasów, gdy był tylko las, prowadzi dalej do bagna
+  let s = JSON.parse(t.replace(/pustka\+swiatlo/g, 'swiatlo+wiatr').replace(/pustka/g, 'wiatr')); /* Pustkę zastąpił Wiatr */ if (!(s = Zapis.ksztalt(s, k))) return null; s = na4(na3(s)); s.kup ||= Kupcy.losuj(); s.zet ||= 0; if (s.koniec && s.dal) Dalej.nast(s); if (s.koniec && s.kr < 4 && !window.DEMO) { s.kr++; s.nr = s.koniec = s.por = 0; } if (!s.kr && s.nr > 9 && !s.egz && !s.tu && !window.DEMO) { s.kr = 1; s.nr = s.por = 0; s.roz = max(2, s.roz); } /* golem stał kiedyś za bossem lasu */ s.kap = ''; /* darmowych kapeluszy już nie ma */ Kosci.stary(s); if (!s.c1 && !s.egz) { if (s.kr === 2 && s.roz === 3) (s.kosci.nau ||= {}).srod = 1; s.c1 = 1; } /* w jaskini miał już czar, więc go nie traci */ return Zapis.napraw(s, k); // zapis z czasów, gdy był tylko las, prowadzi dalej do bagna
 }
 function na3(s) { // starsze zapisy: ulepszenia run przechodzą na miejsca, w których te runy leżą
   const st = s.wer || 0, u = s.ulep || {}, bezS = !Array.isArray(s.s); s = { ...nowaPdr(), kosci: null, ...s }; if (bezS) delete s.s; /* zapis sprzed v252: żywioł na środek daje mu Srodek.stary */ /* bez tego zapis sprzed kości dostawał pustą półkę zamiast przeróbki w Kosci.stary */ if (st > 2) return s; s.runy = [...new Set(s.runy)]; s.mie = {}; ['r', 'm', 'p'].forEach((t, i) => (s[t] || []).forEach((k, n) => { const q = k && u[k] ? st ? u[k][+!!i] : Math.ceil((u[k][0] + u[k][1]) / 2) : 0; if (q) s.mie[t + n] = min(2, q); }));
@@ -103,7 +104,7 @@ function opowiesc(dt) { // kamera zjeżdża z czubka Wieży do maga, a na pergam
 function wstep(dt) {
   const w = S.wst, m = S.mag, p = w.p; if (w.op) return opowiesc(dt); if (m.t < .34 || p.stan !== 'walka') return; if (w.cale) return bezWstepu();
   if (w.szybko && w.t < 3.2) { for (const o of S.rzeczy) if (o.krag !== undefined) o.t += dt * 4; dt *= 5; } /* do kichnięcia pięć razy szybciej, więc nic po drodze nie wypada */ const q = w.t; w.t += dt; const min_ = t => q < t && w.t >= t;
-  if (min_(.15)) { PDR.runy.forEach((r, i, l) => S.rzeczy.push({ runa: r, krag: i / l.length * 2 * PI, x: m.x, y: m.y, z: 50, t: -.3 - i * .06 })); dzw('dar'); }
+  if (min_(.15)) { PDR.runy.filter(r => !PDR.r.includes(r) /* w demo dwie różdżki są już pełne */).forEach((r, i, l) => S.rzeczy.push({ runa: r, krag: i / l.length * 2 * PI, x: m.x, y: m.y, z: 50, t: -.3 - i * .06 })); dzw('dar'); }
   for (const o of S.rzeczy) if (o.krag !== undefined && !o.lot && !o.kost) { const a = o.krag + w.t * .9, R = 86 * min(1, max(0, (w.t - .15) * 2)); o.x = m.x + cos(a) * R; o.y = m.y + 6 + sin(a) * R * .5; o.z = 46 + 5 * sin(w.t * 3 + o.krag * 3); }
   if (min_(2.1)) { napis(m, 'A… a…', 1.1); dzw('wdech'); }
   if (w.t > 2.1 && w.t < 3.2) m.a = -11 * min(1, (w.t - 2.1) / .8) + sin(S.t * 55) * 1.1;
@@ -204,12 +205,13 @@ function dymekSzopa(w, h, q, dol) { // dwa futrzane końce i rozciągany środek
 }
 function podSzopem(f, x, y, w, h) { // dymek nad szopem zakryłby maga: wtedy pokazuje się pod szopem, o ile tam nie zasłoni kości ani dołu ekranu
   const m = S.mag, na = (X, Y0, Y1, a, b, c) => abs(X - x) < w / 2 + a && Y0 < c && Y1 > b; if (m.pada || !na(m.x, m.y - 92, m.y, 24, y - h, y)) return 0; const a = f.y + 8, b = f.y + 26 + h;
-  return b < kam.y + wid.h / 2 - 150 && !na(m.x, m.y - 92, m.y, 24, a, b) && !(S.zdob && S.zdob.l.some(o => na(o.G.x, o.G.y - 70, o.G.y + 92, 44, a, b))) ? 1 : 0;
+  const cz = $('srodek').hidden ? 0 : $('srodek').getBoundingClientRect(), dol = cz && cz.width && abs(kam.x + ((cz.left + cz.right) / 2 - innerWidth / 2) / wid.s - x) < w / 2 + cz.width / 2 / wid.s + 8 ? 150 : 34; // dymek omija guzik czaru; gdy guzik jest z boku albo go nie ma, może zejść prawie na sam dół
+  return b < kam.y + wid.h / 2 - dol && !na(m.x, m.y - 92, m.y, 24, a, b) && !(S.zdob && S.zdob.l.some(o => na(o.G.x, o.G.y - 70, o.G.y + 92, 44, a, b))) ? 1 : 0;
 }
 function rysNapisy() {
   for (const n of S.napisy) {
     if (n.t < 0 || n.f.pada) continue; const f = n.f, H = f.k ? FIG[f.k][1] * FIG[f.k][3] * (f.sk || 1) : 0, sk = min(1, n.t / .12) * min(1, (n.d - n.t) / .15), y = f.y - (f.z || 0) - H - (f === S.szop ? 18 : 12), r = n.duzy ? 32 : 21; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${r + 2}px ${CZCION}`; let w = g.measureText(n.txt[0]).width; if (n.txt[1]) { g.font = '600 17px Texturina,Georgia,serif'; w = max(w, g.measureText(n.txt[1]).width); }
-    const szop = f === S.szop; const dw = szop && n.txt[1] ? 12 : 0 /* dwie linie szopa potrzebują zapasu, żeby nie wchodziły na futro */, h = r + 18 + (n.txt[1] ? 19 : 0) + dw; w += szop ? (dw ? 22 : 12) + (dw ? 2 * DS.l : 224) * h / DS.wys : 26; const lim = wid.w / 2 - w / 2 - 6, x = max(kam.x - lim, min(kam.x + lim, f.x)); if (szop && n.dol === undefined) n.dol = podSzopem(f, x, y, w, h); g.translate(x, n.dol ? f.y + 26 + h : y); g.scale(.6 + .4 * sk, .6 + .4 * sk); g.globalAlpha = sk; if (n.duzy) g.rotate(-.06 + .02 * sin(S.t * 60));
+    const szop = f === S.szop; const dw = szop && n.txt[1] ? 12 : 0 /* dwie linie szopa potrzebują zapasu, żeby nie wchodziły na futro */, h = r + 18 + (n.txt[1] ? 19 : 0) + dw; w += szop ? (dw ? 22 : 12) + (dw ? 2 * DS.l : 224) * h / DS.wys : 26; const lim = wid.w / 2 - w / 2 - 6, x = max(kam.x - lim, min(kam.x + lim, f.x)); if (szop && n.dol === undefined) n.dol = podSzopem(f, x, y, w, h); g.translate(x, n.dol ? f.y + 26 + h : y); g.scale(.6 + .4 * sk, .6 + .4 * sk); g.globalAlpha = sk * (szop && S.kregi.some(k => k.typ === 'uwaga' && abs(k.x - x) < w / 2 + k.r && abs(k.y - (n.dol ? f.y + 26 + h / 2 : y - h / 2)) < h / 2 + k.r * .7) ? .5 : 1) /* przez dymek ma być widać czerwone koło */; if (n.duzy) g.rotate(-.06 + .02 * sin(S.t * 60));
     const karta = (d, kol) => { g.fillStyle = kol; g.beginPath(); g.roundRect ? g.roundRect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d, 7 + d) : g.rect(-w / 2 - d, -h - d, w + 2 * d, h + 2 * d); g.fill(); }; if (!szop) { g.save(); g.translate(2, 5); karta(1, '#02030e99'); g.restore(); } if (szop) dymekSzopa(w, h, f.x - x, n.dol); else { karta(1.5, '#8a6f47'); karta(0, '#e9dcc0'); }
     if (f.k && !szop) { g.fillStyle = '#e9dcc0'; const q = f.x - x; g.beginPath(); g.moveTo(q - 7, -1); g.lineTo(q + 7, -1); g.lineTo(q, 9); g.fill(); }
     g.fillStyle = szop ? '#ffeed8' : '#2a1d33'; g.font = `800 ${r + 2}px ${CZCION}`; g.fillText(n.txt[0], 0, -h + 9 + r / 2 + 1 + dw / 2); if (n.txt[1]) { g.font = '600 17px Texturina,Georgia,serif'; g.fillText(n.txt[1], 0, -15 - dw / 2); } g.restore();
@@ -233,7 +235,7 @@ let logoMenu = null; const pokazTesty = () => store.get('fig_miejsca') ? store.g
 /* Karta otwarta od dawna ma stary kod i szuka obrazków, których już nie ma. Dlatego w menu gra sprawdza, czy na stronie jest nowsza wersja, i sama ją wczytuje. */
 const WERSJA = +WYDANIE; let sprawdzone = 0;
 async function nowaWersja() {
-  if ($('start').hidden || Date.now() - sprawdzone < 15000) return; sprawdzone = Date.now();
+  if (window.DEMO || $('start').hidden || Date.now() - sprawdzone < 15000) return; sprawdzone = Date.now();
   try { const h = await (await fetch('index.html?t=' + sprawdzone, { cache: 'no-store' })).text(), n = +(h.match(/gra\.js\?v=(\d+)/) || [])[1]; if (!(n > WERSJA) || Q.get('w') === String(n) || $('start').hidden || !$('opcje').hidden) return; const q = new URLSearchParams(location.search); q.set('w', n); location.replace(location.pathname + '?' + q); } catch (e) {}
 }
 addEventListener('visibilitychange', () => { if (document.hidden) return; nowaWersja(); if (!$('start').hidden && logoMenu) menuEgz(); /* o północy zmienia się wyzwanie dnia */ }); addEventListener('pageshow', nowaWersja);
@@ -255,11 +257,11 @@ function ukladHtml() { // koniec krainy: różdżki i runy, z którymi mag skoń
   }).join('') + '</span>';
 }
 function koniecPodrozy() {
-  Logi.koniec();
+  Logi.koniec(); if (window.DEMO && S.wygrana) return Demo.koniec();
   if (PDR.nk) return Nk.koniec(); if (PDR.egz) return Egz.koniec(); if (PDR.dal) return Dalej.koniec(); if (S.wygrana && PDR.kr === 4 && !S.nast && !PDR.test) store.set('fig_egzamin', '1'); // skończona Podróż otwiera Egzamin
   const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !PDR.test) { if (!S.nast) Nowi.boss(PDR.kr + 1); Nowi.pokaz(); } /* bossowie Przygody to też zadania magów */ if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_e').hidden = !Egz.otwarty(); $('fin_e').firstElementChild.src = adr('g/eg_komisja.webp'); /* komisja: Egzamin się otworzył */ $('fin_o').src = adr('g/final.webp'); } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = adr(`g/${BOSSY[KRAINY.indexOf(K)]}_z.webp`);
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do stołu' : 'Jeszcze raz'; $('inna').textContent = 'Do menu'; $('inna').hidden = fin; $('wynik').hidden = true;
-  z.hidden = !w || fin; z.innerHTML = w && !fin ? ukladHtml() : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i ulepszenia zostają' : n ? 'Dalej: ' + n.nazwa : 'Żywioły wróciły. Ktoś musi je odkurzyć.';
+  z.hidden = !w || fin; z.innerHTML = w && !fin ? ukladHtml() : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i rzeczy zostają' : n ? 'Dalej: ' + n.nazwa : 'Żywioły wróciły. Ktoś musi je odkurzyć.';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   Nowi.stan(); /* najpierw, zanim cokolwiek zapisze */ Dalej.przenies(); $('fin_e').onclick = () => { wybor(); Zapis.egzamin(); };
@@ -269,5 +271,5 @@ function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystk
   $('miejsca').innerHTML = '<button id="t_nk">Nowe krainy</button><button id="t_stol">Stół z kośćmi</button><button id="t_muz">Muzyka</button><button id="t_odnowa">Przygoda od nowa</button>' + TESTY.map(([k, n, i]) => `<button data-k="${k}" data-e="${n}" aria-label="Test: ${KRAINY[k].nazwa}, miejsce ${n + 1}"><img src="${adr(`g/${i}.webp`)}" alt="" loading="lazy" decoding="sync"></button>`).join('') + Kupcy.KUPCY.map(k => `<button data-s="${k.id}" aria-label="Test kupca: ${k.n}"><img src="${adr(`g/ps_${k.id}.webp`)}" alt="" loading="lazy" decoding="sync"></button>`).join('');
   $('miejsca').onclick = e => { const k = e.target.closest('button'); if (k) k.dataset.s ? Kupcy.sam(k.dataset.s) : k.id === 't_nk' ? Nk.lista() : k.id === 't_stol' ? Stolik.sam() : k.id === 't_muz' ? location.href = 'muzyka.html' : k.id === 't_odnowa' ? k.textContent !== tl('Na pewno?') ? (k.textContent = 'Na pewno?', dzw('stuk')) : podroz(nowaPdr()) : podroz(stanNa(+k.dataset.k, +k.dataset.e)); };
   $('wybierz').onclick = e => { const k = e.target.closest('button'); if (!k || !of_) return; if (of_.co === 'ksiega') return ulozZKsiegi(k.dataset.u); const q = k.dataset.k; of_.wyb = of_.co !== 'kapelusz' && of_.wyb === q ? null : q; dzw('kulka'); rysOferte(); }; $('wez').onclick = wezOferte;
-  podepnijTablice(); Kupcy.podepnij(); Stolik.podepnij();
+  podepnijTablice(); Kupcy.podepnij(); Stolik.podepnij(); if (window.DEMO) Demo.gotowe();
 }

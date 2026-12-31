@@ -61,7 +61,7 @@ const Klatki = (() => {
   const zej = n => (RUCHY[n] || [0, 0, 0, 0, .25])[4];
   /* wir widziany z góry: rozkręca się od środka, środek kręci się szybciej niż brzeg, a na końcu się rozplata. w: szerokość na ekranie, splaszcz: wysokość względem szerokości */
   function wir(i, x, y, w, t, z = 0, al = 1, splaszcz = .57, v = 4.5, wej = .5) {
-    if (!i) return; const e = o1(t / wej), s = max(.03, odb(e)) * (1 + .3 * z), k = v * t - 5 * (1 - e) ** 2 - v * .6 * z * z * .4; g.save(); g.translate(x, y); g.scale(1, splaszcz); g.globalAlpha = al * o1(e * 3) * (1 - z) ** 1.2;
+    if (!i) return; z = min(1, max(0, z)); const e = o1(t / wej), s = max(.03, odb(e)) * (1 + .3 * z), k = v * t - 5 * (1 - e) ** 2 - v * .6 * z * z * .4; g.save(); g.translate(x, y); g.scale(1, splaszcz); g.globalAlpha = al * o1(e * 3) * (1 - z) ** 1.2;
     g.save(); g.rotate(k); g.drawImage(i, -w / 2 * s, -w / 2 * s, w * s, w * s); g.restore(); const s2 = s * (.6 + .03 * sin(t * 7)) * (1 - .5 * z); g.globalAlpha *= .8; g.save(); g.beginPath(); g.arc(0, 0, w * .5 * s2, 0, 7); g.clip(); g.rotate(k * 1.7 + 1); g.drawImage(i, -w / 2 * s2, -w / 2 * s2, w * s2, w * s2); g.restore(); g.restore();
   }
   function stoi_(n, x, y, w, t, z = 0, al = 1, k = 1) { const i = laz(n); if (!i || al <= 0) return; g.save(); g.globalAlpha = al; g.translate(x, y); rys(n, i, w, w * i.height / i.width, t, z, 0, k); g.restore(); } // stoi na ziemi w x, y

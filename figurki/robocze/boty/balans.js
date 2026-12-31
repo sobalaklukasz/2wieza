@@ -4,12 +4,14 @@ window.REKI = { // co: co ile sekund podejmuje decyzję; reakcja: po ilu sekunda
   dziecko: { co: .34, reakcja: .62, slepy: .62, wyprz: .3, zapas: 3, dystans: 40, stoi: 20, drzy: .5, blaka: .28, ped: 14, srodek: .07 },
   sredni: { co: .26, reakcja: .46, slepy: .54, wyprz: .35, zapas: 6, dystans: 50, stoi: 17, drzy: .38, blaka: .22, ped: 18, srodek: .07 },
   autor: { co: .18, reakcja: .34, slepy: .45, wyprz: .4, zapas: 8, dystans: 60, stoi: 14, drzy: .28, blaka: .18, ped: 21, srodek: .07 }, // dopasowany do zapisanych walk autora w Jaskini i na Cmentarzu (balans.mjs wzor)
+  dobry: { co: .14, reakcja: .27, slepy: .25, wyprz: .62, zapas: 11, dystans: 80, stoi: 11, drzy: .17, blaka: .09, ped: 21, srodek: .08 }, // w połowie drogi od autora do mistrza; nie gra, jeśli się o niego nie poprosi (--kto dobry)
   mistrz: { co: .1, reakcja: .2, slepy: .08, wyprz: .8, zapas: 14, dystans: 100, stoi: 8, drzy: .08, blaka: .02, ped: 21, srodek: .1 }
 };
 window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0: tylko wkłada w puste miejsca); laczy: jak często widzi parę do połączenia; przerzuca: jak często przerzuca kości; sklep: do ilu kupców na dziesięciu wchodzi; gry: ile razy najwyżej gra u jednego; zet: ile żetonów daje mu jedna gra; pod: statystyka, pod którą się ubiera; czar: po ilu sekundach od naładowania rzuca czar ze środka; czarN: jaką część naładowań w ogóle zauważa
   dziecko: { uklad: 0, laczy: .5, przerzuca: 0, sklep: 7, gry: 2, zet: 3.5, czar: 5, czarN: .5 },
   sredni: { uklad: 2, laczy: .85, przerzuca: .4, sklep: 8, gry: 2, zet: 5, czar: 3, czarN: .8 },
   autor: { uklad: 5, laczy: 1, przerzuca: .5, sklep: 9, gry: 2, zet: 6, czar: 1.6, czarN: 1 },
+  dobry: { uklad: 20, laczy: 1, przerzuca: .6, sklep: 10, gry: 4, zet: 7, pod: 'sila', czar: .8, czarN: 1 },
   mistrz: { uklad: 60, laczy: 1, przerzuca: .7, sklep: 10, gry: 9, zet: 8, pod: 'sila', czar: .2, czarN: 1 }
 };
 (() => { // rysowanie i dźwięk nic nie zmieniają w walce, a zabierają dziewięć dziesiątych czasu
@@ -19,28 +21,28 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
 
   /* ---------- ręka: dokąd iść w walce ---------- */
   function reka(h, wid) {
-    const p = S.mapa[S.nr], m = S.mag, v = 178 * (S.lepi || 1) * (1 + rz('krok') / 100);
+    const p = S.mapa[S.nr], m = S.mag, U = PDR.egz && window.OKOLICA ? OKOLICA(h, wid) : null /* Egzamin: mechaniki krain i magów (balans_egz.js); w Przygodzie nic nie zmienia */, v = 178 * (S.lepi || 1) * (1 + rz('krok') / 100) * (U ? U.szyb : 1), zas = U ? U.zas : 235, dys = U ? U.dys : h.dystans;
     const widzi = (o, malo = 1) => { let q = wid.get(o); if (!q) wid.set(o, q = { od: S.t + h.reakcja * (.75 + R() * .5), nie: R() < h.slepy * malo }); return !q.nie && S.t >= q.od; };
     if (R() < h.blaka) { const a = R() * 2 * PI; return [cos(a), sin(a)]; }
     const wr = S.wrogowie.filter(w => !w.pada && !w.ukr && w.t > .2), kul = S.kulki.filter(k => widzi(k) && hypot(k.x - m.x, k.y - m.y) < 300), pola = S.kregi.filter(k => k.t >= 0 && (k.typ === 'uwaga' || k.typ === 'pas') && widzi(k, .6)), sieci = S.sieci.filter(q => q.t > -.3 && q.d - q.t > .3 && widzi(q)), skok = wr.filter(w => w.skacze && widzi(w.skacze, .7)), S_ = H.filter(s => s <= h.wyprz + .01);
     let nb = -1e9, naj = [0, 0];
     for (let q = 0; q <= 16; q++) {
-      const a = q / 16 * 2 * PI, cx = q === 16 ? 0 : cos(a), cy = q === 16 ? 0 : sin(a); let o = q === 16 ? h.stoi : 0, dalej = 1, X = m.x, Y = m.y, bylo = 0;
+      const a = q / 16 * 2 * PI, cx = q === 16 ? 0 : cos(a), cy = q === 16 ? 0 : sin(a); let o = q === 16 ? U ? U.stoi : h.stoi : 0, dalej = 1, X = m.x, Y = m.y, bylo = 0;
       if (q < 16) { if (!wolno(m.x + cx * 26, m.y + cy * 26)) continue; if (!wolno(m.x + cx * 58, m.y + cy * 58)) o -= 26; if (wid.kier) o += h.ped * (cx * wid.kier[0] + cy * wid.kier[1]); }
       for (const s of S_) {
-        const x = m.x + cx * v * s, y = m.y + cy * v * s; if (dalej && (q === 16 || wolno(x, y))) { X = x; Y = y; } else dalej = 0; // przed ścianą staje
+        const x = m.x + (U ? U.dokad(cx, U.dx, U.vx, v, s) : cx * v * s), y = m.y + (U ? U.dokad(cy, U.dy, U.vy, v, s) : cy * v * s); if (dalej && (q === 16 || wolno(x, y))) { X = x; Y = y; } else dalej = 0; // przed ścianą staje
         for (const k of kul) { const d = hypot(X - k.x - k.vx * s, (Y - k.y - k.vy * s) * FL); if (d < 30) o -= 260 * (1.2 - s); else if (d < 30 + h.zapas) o -= 70 * (1.2 - s); }
-        for (const w of wr) { const c = w.skacze && skok.includes(w) ? w.skacze : w, d = hypot(X - c.x, (Y - c.y) * FL) - (w.r + m.r) * .88; if (d < 4) o -= 150 * (1.2 - s); bylo += d < h.dystans ? (h.dystans - d) * .5 : 0; }
+        for (const w of wr) { const c = w.skacze && skok.includes(w) ? w.skacze : w, d = hypot(X - c.x, (Y - c.y) * FL) - (w.r + m.r) * .88; if (d < 4) o -= 150 * (1.2 - s); bylo += d < dys ? (dys - d) * .5 : 0; }
       }
       o -= bylo; const kon = S_[S_.length - 1];
       for (const k of pola) { // liczy się miejsce, w którym mag będzie w chwili ciosu
-        const zost = max(0, k.d - k.t), s = min(kon, zost), x = dalej ? m.x + cx * v * s : X, y = dalej ? m.y + cy * v * s : Y; let g = 0;
+        const zost = max(0, k.d - k.t), s = min(kon, zost), x = dalej ? m.x + (U ? U.dokad(cx, U.dx, U.vx, v, s) : cx * v * s) : X, y = dalej ? m.y + (U ? U.dokad(cy, U.dy, U.vy, v, s) : cy * v * s) : Y; let g = 0;
         if (k.typ === 'uwaga') g = k.r + 14 + h.zapas - hypot(x - k.x, (y - k.y) * FL); else { const a_ = x - k.x, b_ = y - k.y, w = a_ * cos(k.kat) + b_ * sin(k.kat), e = abs(a_ * sin(k.kat) - b_ * cos(k.kat)); g = w > -20 && w < k.dl + 24 ? k.szer + 12 + h.zapas - e : 0; }
         if (g > 0) o -= (140 + g * 3) * (zost < 1 ? 1 : .5);
       }
       for (const z of sieci) if (hypot(X - z.x, (Y - z.y) * FL) < z.r + 10) o -= 45;
-      const bl = wr.reduce((a, w) => min(a, odl(w, { x: X, y: Y })), 999); if (wr.length && bl > 235) o -= (bl - 235) * .8; // dalej różdżki nie sięgają
-      o -= hypot(X - p.sr.x, (Y - p.sr.y) * 1.4) * h.srodek; if (o > nb) { nb = o; naj = [cx, cy]; }
+      const bl = wr.reduce((a, w) => min(a, odl(w, { x: X, y: Y })), 999); if (wr.length && bl > zas) o -= (bl - zas) * .8; // dalej różdżki nie sięgają
+      if (U) o -= U.kara(X, Y); o -= hypot(X - p.sr.x, (Y - p.sr.y) * 1.4) * h.srodek; if (o > nb) { nb = o; naj = [cx, cy]; }
     }
     wid.kier = naj[0] || naj[1] ? naj : null; if (!wid.kier) return naj; const d = (R() + R() - 1) * h.drzy, c = cos(d), s = sin(d); return [naj[0] * c - naj[1] * s, naj[0] * s + naj[1] * c];
   }
@@ -58,7 +60,7 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
     const T = Stolik._, ru = n => { for (let i = 0; i < n && Stolik.v; i++) T.ruch(1 / 30); }, D = () => { $('sk_dalej').disabled = false; Stolik.dalej(); }; ru(20);
     for (let n = 0; n < 60 && Stolik.v; n++) {
       const v = Stolik.v, f = v.faza;
-      if (f === 'kubek') { D(); ru(20); } else if (f === 'wybor') { if (R() < g.przerzuca && v.ko.length) { for (const o of v.ko) if (R() < .5) T.stuknij({ k: o }); ru(5); D(); ru(90); if (Stolik.v && Stolik.v.faza === 'wybor') { D(); ru(30); } } else { D(); ru(30); } }
+      if (f === 'kubek') { D(); ru(20); } else if (f === 'wybor') { const zle = g.madry && v.ko.filter(g.madry); if (zle ? zle.length : R() < g.przerzuca && v.ko.length) { for (const o of zle || v.ko) if (zle || R() < .5) T.stuknij({ k: o }); ru(5); D(); ru(90); if (Stolik.v && Stolik.v.faza === 'wybor') { D(); ru(30); } } else { D(); ru(30); } }
       else if (f === 'polka') {
         ru(60); const poz = new Set(); // par, których nie zauważył, nie ogląda drugi raz przy tym samym stole
         for (let q = 0; q < 60 && Stolik.v; q++) { let ok = 0; const P = Stolik.v.pol, G = ['r0', 'r1', 'r2', 'm0', 'm1', 'm2'], proba = (s, d, k) => { if (T.akcja(s, d) !== 'lacz' || poz.has(k)) return 0; if (R() > g.laczy) { poz.add(k); return 0; } return T.wykonaj(s, d); };
@@ -74,6 +76,8 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
     for (let i = 0; i < q.length && i < 2600; i++) { const [a, b] = q[i], d = hypot(m.x + a * gest - c.x, m.y + b * gest - c.y); if (d < nd) { nd = d; naj = q[i]; if (d < gest) break; } for (const [e, f] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const n = [a + e, b + f], k = n.join(); if (z.has(k) || !wolno(m.x + n[0] * gest, m.y + n[1] * gest)) continue; z.set(k, q[i]); q.push(n); } }
     const r = []; for (let n = naj; n; n = z.get(n.join())) r.unshift({ x: m.x + n[0] * gest, y: m.y + n[1] * gest }); return r;
   }
+
+  window._bal = { cisza, losy, reka, stol, droga, siej: z => { R = losy(z); }, los: () => R() }; // dla balans_egz.js
 
   /* ---------- cała Przygoda albo jedno miejsce ----------
      o: ziarno, reka, glowa, poddaje: po ilu śmierciach w jednym miejscu dostaje pomoc (nie ginie), żeby dalsze krainy też były zmierzone;

@@ -48,7 +48,7 @@ const Nowi = (() => {
   }
   function monety() { if (!liczy()) return; stan(); if (S.ile > s.m) { s.m = floor(S.ile); pisz(); } } // przy każdym zapisie gry i od ostatniego ciosu do ekranu końca (gra.js), bo wyzwanie dnia i poprawka kończą się bez zapisu
   function warunek(p) { // co zrobić, żeby go mieć: zdanie, a obok obrazek comba albo ile już jest
-    const z = ZADANIA[p], [a, b] = (stan(), ile(z)); return z.t + (z.combo ? `<img src="${adr(`g/re_${z.combo}.webp`)}" alt="">` : b > 1 && !z.boss ? `<em>${min(a, b)}/${b}</em>` : '');
+    const z = ZADANIA[p], [a, b] = (stan(), ile(z)); return z.combo ? `<i>${z.t}<u>${z.combo.split('_').map(e => `<img src="${adr(`g/zy_${e}.webp`)}" alt="">`).join('')}</u></i><img src="${adr(`g/re_${z.combo}.webp`)}" alt="">` : z.t + (b > 1 && !z.boss ? `<em>${min(a, b)}/${b}</em>` : ''); // przepis: pierwszy żywioł idzie w różdżkę
   }
 
   /* ---------- okno „Nowy mag!”: ciemna figurka, kłódka się trzęsie i odpada, mag wychodzi z cienia ---------- */

@@ -19,9 +19,9 @@ export default async ({ ev, foto, zz, c }) => {
 
   /* ---------- pierwsza zamiana w różdżce ---------- */
   await ev(`store.usun('fig_zamr')`); await stol(['ogien', null, null], [null], [['wiatr', 0]]); n = await nap(); ok(n.op === 'Przeciągnij żywioł w puste miejsce', 'najpierw puste miejsce: ' + n.op);
-  await stol(['ogien', null, null], ['wiatr', null, null], [['ogien', 1]]); n = await nap(); ok(n.op !== 'Zmień strzał różdżki', 'ten sam żywioł na półce: bez lekcji zamiany');
-  await stol(['ogien', null, null], ['wiatr', null, null], [['zimno', 0]], 0, { r0: 1 }); n = await nap(); ok(n.op !== 'Zmień strzał różdżki', 'słabszego nie poleca');
-  await stol(['ogien', null, null], ['wiatr', null, null], [['zimno', 0]]); await ev('krokS(45)'); n = await nap(); await obraz('zamiana'); ok(n.op === 'Zmień strzał różdżki' && n.lapa, 'łapa pokazuje zamianę: ' + n.op); await ciag(await naP('zimno0'), R0); n = await nap(); ok(n.r.startsWith('zimno') && n.pol === 'ogien0' && n.op !== 'Zmień strzał różdżki' && await ev(`store.get('fig_zamr')==='1'`), 'po zamianie lekcja znika na zawsze');
+  await stol(['ogien', null, null], ['wiatr', null, null], [['ogien', 1]]); n = await nap(); ok(n.op !== 'Zmień czar w różdżce', 'ten sam żywioł na półce: bez lekcji zamiany');
+  await stol(['ogien', null, null], ['wiatr', null, null], [['zimno', 0]], 0, { r0: 1 }); n = await nap(); ok(n.op !== 'Zmień czar w różdżce', 'słabszego nie poleca');
+  await stol(['ogien', null, null], ['wiatr', null, null], [['zimno', 0]]); await ev('krokS(45)'); n = await nap(); await obraz('zamiana'); ok(n.op === 'Zmień czar w różdżce' && n.lapa, 'łapa pokazuje zamianę: ' + n.op); await ciag(await naP('zimno0'), R0); n = await nap(); ok(n.r.startsWith('zimno') && n.pol === 'ogien0' && n.op !== 'Zmień czar w różdżce' && await ev(`store.get('fig_zamr')==='1'`), 'po zamianie lekcja znika na zawsze');
 
   await stol(['ogien', null, null], ['wiatr', null, null], [['ogien', 1]]); await guzik(); ok(await ev(`tryb!=='stolik'`), 'pełne miejsca: wychodzi od razu, także gdy na półce leży mocniejszy (decyzja autora)');
 

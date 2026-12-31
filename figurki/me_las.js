@@ -59,7 +59,7 @@ Nk.mechanika((() => {
 
   return {
     id: 'las', obrazki: ['kula', 'skora', 'chmura'],
-    ang: { 'Nadepnij purchawkę,': 'Step on a puffball', 'a uśpi potwory!': 'to put monsters to sleep!', 'W tej chmurze zwalniam!': 'This cloud slows me down!' },
+    ang: { 'Nadepnij na purchawkę,': 'Step on a puffball', 'a uśpi potwory!': 'to put monsters to sleep!', 'W tej chmurze zwalniam!': 'This cloud slows me down!' },
     haki: {
       plansza() { Object.assign(Nk.st, { p: [], ch: [], co: 0, ost: null, mowi: 0, wCh: 0, uspil: 0 }); },
       start(p) { Object.assign(Nk.st, { co: p.boss ? 3 : .5, mowi: !p.boss && !!store.get('fig_czas') }); }, // na zupełnie pierwszej arenie szop tłumaczy klepsydrę, więc o purchawkach mag mówi na drugiej
@@ -70,7 +70,7 @@ Nk.mechanika((() => {
         if ((s.co -= dt) <= 0) { const n = s.p.filter(b => b.f !== 'skora' && b.f !== 'znika').length; s.co = n < ile && !(n + s.ch.length >= ile) && rosnij(p) && n + 1 < ile ? .45 : .5; }
         for (const b of s.p) if (b.f === 'stoi' && Nk.naZiemi(m) && odl(b, m) < STOPA) { zmien(b, 'puchnie'); s.co = max(s.co, p.boss ? 12 : 6); dzw('wdech'); Nk.znakKola(b.x, b.y, R, ZA, () => b.f === 'puchnie' && Nk.trwa ? b.t : 99); }
         for (const c of s.ch) if (c.t < CHM) for (const w of S.wrogowie) if (!c.byl.has(w) && odl(c, w) < zasieg(c) && moze(w)) { c.byl.add(w); uspij(w); }
-        s.wCh = wChmurze(m) ? s.wCh + dt : 0; if (S.napisy.length || !p.fala) return; if (s.mowi && s.p.some(b => b.f === 'stoi')) { s.mowi = 0; Nk.mow('mag', ['Nadepnij purchawkę,', 'a uśpi potwory!']); } else if (s.wCh > .3) Nk.mow('mag', 'W tej chmurze zwalniam!', 2.4);
+        s.wCh = wChmurze(m) ? s.wCh + dt : 0; if (S.napisy.length || !p.fala) return; if (s.mowi && s.p.some(b => b.f === 'stoi')) { s.mowi = 0; Nk.mow('mag', ['Nadepnij na purchawkę,', 'a uśpi potwory!']); } else if (s.wCh > .3) Nk.mow('mag', 'W tej chmurze zwalniam!', 2.4);
       },
       wrog: w => spi(w),
       tempo: o => o === S.mag && wChmurze(o) ? .5 : 1,

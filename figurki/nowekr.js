@@ -101,7 +101,7 @@ const Nk = (() => {
   function koniec() { // zwykły ekran końca (podroz.js), tylko z własnymi napisami
     const K = kraina(krW()), w = S.wygrana, n = w && nast(K.id), e = $('koniec'); if (w) PDR.koniec = 1; else PDR.por++; zapisz(); $('pokonany').hidden = !w; if (w) { const o = $('pokonany'); o.onerror = () => { o.onerror = null; o.src = zabojca(K.boss); }; o.src = K.potwory[K.boss].img ? adr(`g/${K.potwory[K.boss].z || K.potwory[K.boss].img}.webp`) : adr(`g/${K.id}/${K.boss}_z.webp`); }
     e.querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do stołu' : 'Jeszcze raz'; $('inna').textContent = 'Do menu'; $('inna').hidden = w && !n; $('wynik').hidden = true; $('zebrane').hidden = !w; $('zebrane').innerHTML = w ? ukladHtml() : '';
-    $('cdn').hidden = w ? !n : !S.ile; $('cdn').textContent = w ? '' : 'Monety i ulepszenia zostają'; if (n) wczytaj(n).then(q => { if (q && !e.hidden) $('cdn').textContent = 'Dalej: ' + q.nazwa; });
+    $('cdn').hidden = w ? !n : !S.ile; $('cdn').textContent = w ? '' : 'Monety i rzeczy zostają'; if (n) wczytaj(n).then(q => { if (q && !e.hidden) $('cdn').textContent = 'Dalej: ' + q.nazwa; });
   }
   async function dalej_() { // złoty guzik na ekranie końca
     const n = nast(PDR.nk.id), e = $('cdn'); if (!S.wygrana) return graj(PDR.nr); if (!n) return wybor(); if (czeka === proba) return; /* już wczytuje */ if (!DANE[n]) e.textContent = 'Wczytuję…';

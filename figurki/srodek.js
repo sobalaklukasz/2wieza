@@ -49,7 +49,7 @@ const Srodek = (() => {
   const wczytaj = u => { for (const n of [OBR[u.k][0], ...EF[u.k], 'gn_duze']) laz(n); };
 
   /* ---------- guzik w walce ---------- */
-  let ost = '', byl = 1, dotkn = 0;
+  let ost = '', byl = 1;
   const lad = () => PDR.lad ?? 1, czas = () => CZAS * (1 - min(60, rz('tempo')) / 200); // szybsze różdżki trochę skracają ładowanie
   function guzik() { // co klatkę, razem z innymi przyciskami walki
     const e = $('srodek'); if (!e.pod) { e.pod = 1; e.addEventListener('pointerdown', z => { z.preventDefault(); rzuc(); }); } const u = PDR && (tryb === 'gra' || Przej.wchodzi) && S && !S.koniec && !S.pokaz ? uklad() : null; if (e.hidden === !!u) e.hidden = !u; if (!u) { ost = ''; lapaCzaru(e, u); return; } const q = lad(), go = q >= 1, id = u.id + '|' + floor(q * 60);
@@ -98,7 +98,7 @@ const Srodek = (() => {
     PDR.lad = 0; store.set('fig_czar1', '1'); /* dopiero rzut znaczy, że gracz to umie */ m.ts = 0; bujnij(m, 9); trzes = max(trzes, 3); Moce.atak(9); Moce.czar(); const e = $('srodek'); e.classList.add('wcisk'); setTimeout(() => e.classList.remove('wcisk'), 140); if (!l) return 1; m.ks = sign((l[0].w ? l[0].w.x : l[0].x) - m.x) || 1;
     l.forEach((c, i) => { const s = moc(u.k, u.l), b = bron(u, s), po = c.j * JESZCZE[u.k] + (c.j ? 0 : i * .14); st_().po.push({ t: po, u, c, s: s * MOC[u.k][0], b, i }); }); krok(0); return 1;
   }
-  const nie = () => { const e = $('srodek'); if (S.t < dotkn) return 0; dotkn = S.t + .4; e.classList.remove('nie'); void e.offsetWidth; e.classList.add('nie'); dzw('stuk', .7); return 0; }; // nie ma w kogo rzucić
+  const nie = () => { const e = $('srodek'); if (S.t < S.srDotkn) return 0; S.srDotkn = S.t + .4; e.classList.remove('nie'); void e.offsetWidth; e.classList.add('nie'); dzw('stuk', .7); return 0; }; // nie ma w kogo rzucić
   function odpal(q) { // cel mógł się ruszyć albo zginąć, zanim przyszła kolej na ten czar
     const { c, u, b, s, i } = q, m = S.mag; if (m.pada) return; const ma = c.w && zywy(c.w); if (!ma) { const zaj = new Set(st_().po.map(o => o.c.w)), n = S.wrogowie.filter(w => zywy(w) && odl(w, m) < ZASIEG).sort((x, y) => zaj.has(x) - zaj.has(y) || y.hp - x.hp)[0]; if (!n) { if (!c.x) return; } else c.w = n; } if (c.w && zywy(c.w)) { c.x = c.w.x; c.y = c.w.y; c.kat = atan2(c.y - m.y, c.x - m.x); } else if (u.k === 'piorun' || u.k === 'smierc') return; RZUT[u.k](m, c, s, b, i);
   }

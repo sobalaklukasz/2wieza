@@ -1530,9 +1530,9 @@ g/slodycze/tort.webp 902e5c77
 g/slodycze/tort_p1.webp c371e3c6
 g/slodycze/tort_p2.webp e933c9c3
 g/slodycze/tort_z.webp 7d9012d0
-g/slodycze/trampolina.webp 116d70d0
-g/slodycze/trampolina_g.webp 081bd9b3
-g/slodycze/trampolina_w.webp ba75998c
+g/slodycze/trampolina.webp 75f86f99
+g/slodycze/trampolina_g.webp 6a8c05b3
+g/slodycze/trampolina_w.webp 842241af
 g/slodycze/zelek.webp 3dccc697
 g/slodycze/zelek_p1.webp 8bac576b
 g/slodycze/zelek_p2.webp 4ee45751
@@ -1671,15 +1671,15 @@ muz/7.m4a df1cfa6b
 muz/8.m4a 0694341e
 muz/9.m4a 4177823d
 muz/disco.m4a 36c35d33
-me_bagno.js bb3478f6
-me_cmentarz.js 7633e6e6
-me_jaskinia.js e486d4b2
-me_las.js 734886cc
+me_bagno.js 1d3fbd13
+me_cmentarz.js 767d48b8
+me_jaskinia.js f0ec3bf1
+me_las.js 3daea72d
 me_swiatynia.js 67a084a6
 nk_biblioteka.js 26844951
 nk_cyrk.js de2148fd
-nk_glebina.js bbb1c512
+nk_glebina.js 259e9f95
 nk_kopalnia.js 2acd0220
 nk_piaski.js b56443ed
-nk_slodycze.js fb70535c
+nk_slodycze.js e73a9db9
 nk_wulkan.js 9cbf6c64`.split('\n').map(l => l.split(' ')));

@@ -7,7 +7,7 @@
    Reszta gry woła: start, bieg, wstep, krok, klatka, cios, stol, kram, licz, koniec, lacze. */
 const Logi = (() => {
   const BAZA = 'https://wizzzrd-307f0-default-rtdb.europe-west1.firebasedatabase.app/fig', NAJ = 400, NAJ_B = 600000, TEKST = 2900; // ile zapisów i ile znaków może czekać, żeby zostało miejsce na zapis gry
-  const h = location.hostname, lt = /[?&]logtest=(\d+)/.exec(location.search), U = lt && /^(localhost|127\.0\.0\.1)$/.test(h) ? `http://127.0.0.1:${lt[1]}/fig` : /\.github\.io$/.test(h) && !navigator.webdriver && !/Headless/.test(navigator.userAgent) && !/[?&]nolog/.test(location.search) ? BAZA : '';
+  const h = location.hostname, lt = /[?&]logtest=(\d+)/.exec(location.search), U = window.DEMO ? '' : lt && /^(localhost|127\.0\.0\.1)$/.test(h) ? `http://127.0.0.1:${lt[1]}/fig` : /\.github\.io$/.test(h) && !navigator.webdriver && !/Headless/.test(navigator.userAgent) && !/[?&]nolog/.test(location.search) ? BAZA : '';
   const WER = lt || /^\/2wieza\//.test(location.pathname) ? 't1' : 'v1', NR = WYDANIE; // t1: strona testowa, v1: wydana
   if (!U) { const n = () => {}; return { on: 0, start: n, bieg: n, wstep: n, krok: n, klatka: n, cios: n, stol: n, kram: n, licz: n, koniec: n, lacze: n, blad: n, zwolnij: n }; }
 
