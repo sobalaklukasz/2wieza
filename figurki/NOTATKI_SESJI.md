@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v264**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-31, na stronie jest **v273**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -28,6 +28,15 @@ Stan na 2026-12-31, na stronie jest **v264**. Dokument jest dla kolejnej sesji n
 - sprzątanie (napis „Tu będzie reklama”, ukrycie Testów) dopiero w ostatniej chwili przed wydaniem;
 - zapisy z gry mogą leżeć w bazie bardzo długo, bo zajmują mało. Nie ma w nich nic o graczach, służą tylko do szukania błędów i statystyk;
 - strona studia i adres są gotowe: hoshibit.com, kontakt contact@hoshibit.com (osobne repo, obok). Gra ma tam opis i obrazek.
+
+**Reklamy i lista przed premierą: analiza z 2026-12-31 (autor: „gdzie można potem dodać reklamy, żeby zarabiać, ale nie wybijać z gry”). To propozycje, nic nie jest zbudowane ani wybrane**
+
+- Reklama tylko z woli gracza, z nagrodą, zawsze obok zwykły guzik bez reklamy: (1) Poprawka w Egzaminie, raz na bieg, miejsce już jest; (2) po bossie krainy podwojenie monet z tej krainy; (3) zagranie zamkniętym magiem na próbę, jeden bieg Egzaminu; (4) wstanie u bossa Przygody z połową życia, raz na krainę, dopiero po drugiej porażce.
+- Przy rozpoczęciu Egzaminu (autor zapytał 2026-12-31): nie sama z siebie, bo to początek poziomu (Google Play podaje to jako przykład niespodziewanej), tylko z wyboru: dodatkowa kość na start za reklamę, obok zwykłego „Zagraj”.
+- Sama z siebie (na później, najwcześniej po sprawdzeniu, czy gracze wracają): tylko po zakończonym biegu Egzaminu od trzeciego biegu, najwyżej raz na 10 minut, nigdy obok reklamy z nagrodą.
+- Nigdy: w walce, przy kościach i stole, u kupca (los za reklamę), przed bossem, przy każdej śmierci, na starcie, w lesie, w grze we dwoje, paski na ekranie.
+- Zasady z zewnątrz (czytane 2026-12-31): CrazyGames najwyżej 1500 plików (gra ma ok. 1740 bez `robocze`) i do 20 MB na start dla strony głównej na telefonie, bez reklam z innych źródeł, nie wolno proponować reklamy przy każdej śmierci ani nagradzać, gdy reklama się nie wczytała; Poki woli wyłączność w przeglądarce, zwykle 5 lat, i bez żadnych zapytań na zewnątrz; Google Play: reklama na cały ekran tylko w naturalnej przerwie, nie na początku poziomu, a gdy wśród graczy są dzieci, tylko sieci z listy Families, bez profilowania. GitHub Pages: 100 GB na miesiąc, czyli ok. 8 tysięcy pierwszych wejść po 12,8 MB.
+- Przed premierą zostało technicznie: decyzja reklama albo Poprawka za darmo, „Testy”, `noindex`, `og:url` i `og:image` na nowy adres, gra we dwoje i statystyki działają tylko na `*.github.io`, nowe reguły bazy i 6 cyfr w kodzie pokoju (rozdział 1h), `roundRect` bez zastępstwa w `nk_glebina.js`, próba na iPhonie.
 
 **Na ocenę autora po zagraniu**
 
@@ -259,6 +268,16 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **Po dziesiątym egzaminie** rośnie głównie szybkość wrogów (`KROK_T`), nie życie: przy samym życiu mag, który umie się leczyć, dochodził do 48. egzaminu.
 - **Rzeczy, comba, czary, żywioły**: nic nie odstaje 2 razy (rzeczy 0,63–1,04, comba 0,56–1,12, czary 0,94–1,05 straty wobec przeciętnej), więc bez zmian.
 - **Zasady rzutu komisji** (błędy z krytyki, pilnuje ich `rzut_komisji.mjs`): fala ma naprawdę do 13 wrogów (Horda i „2 razy więcej wrogów” dawały od 7. egzaminu 7), klątwy dokładające wrogów nie wypadają z Hordą ani z Pojedynkiem, przerzut nigdy nie daje tego samego, kraina się nie powtarza, także w poprawce. Hrabia leczy się tylko swoimi ciosami, a szał nie dokłada życia do dużego ciosu.
+
+## 1h. Przed premierą, część „bardzo warto” (v273, autor 2026-12-31: „Zrób to co bardzo warto”)
+
+- **Przeniesienie zapisu** (Opcje w menu, „Przenieś zapis”): `zapis.js` robi z postępu jeden tekst `WIZZZRD1.<spakowane>.<suma>`, na drugim telefonie wkleja się go i potwierdza. Przenosi tylko postęp (Przygoda, Egzamin, magowie, ranking), bez ustawień i statystyk. Ucięty albo zmieniony tekst nic nie zmienia, a gdy brakuje miejsca, wraca stary zapis. Gra prosi też telefon, żeby sam nie kasował zapisu.
+- **Start bez internetu**: `sw.js` bierze stronę z sieci, a bez sieci, przy błędzie serwera albo po 5 s ciszy ostatnią dobrą. Nowe wydanie dalej przychodzi od razu. Działa od drugiego wejścia, nie w demo.
+- **Kod pokoju**: gra umie już 6 cyfr, ale pokazuje 4, dopóki autor nie wklei w konsoli Firebase nowych reguł z `robocze/firebase/reguly.json` (przyjmują 4 i 6). Potem w `siec.js` zmienić `CYFR` na 6 i wydać. Test z sześcioma: `KOD6=1` w `duo.mjs`.
+- **Comba**: łapa szopa przy stole prowadzi do Księgi, a w niej do pierwszego złotego „Ułóż”; najwyżej trzy razy i tylko do pierwszego ułożonego comba, bez nowych słów (`Stolik.uczyComba`).
+- **Pierwszy egzamin** (`LATWE` w `komisja.js`): dopóki gracz nie zdał żadnego, pierwszy egzamin biegu wypada w świątyni, piaskach, na dnie morza, w bibliotece albo w cyrku, bez Hordy, Pośpiechu i Pojedynku. Pomiar (150 biegów): słaby gracz oblewa go w 31% zamiast 52%, średni w 17% zamiast 33%. Wyzwanie dnia i gra we dwóch bez zmian.
+- **Śmierć bossa**: 1,2 s, świat zwalnia, boss drży i od dołu robi się złoty, błysk, monety lecą łukiem, a potem do maga; własne dźwięki. We dwóch bez zwolnienia. Ostatni boss Przygody dalej nie daje monet.
+- **Koniec Przygody** pokazuje trzy różdżki gracza z nazwami comb i „Znasz comba: 4 z 10”.
 
 ## 2. Jak pracować z autorem
 

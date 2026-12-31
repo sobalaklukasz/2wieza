@@ -32,7 +32,7 @@ const wstrzyk = `try { localStorage.fig_jezyk ||= 'pl'; } catch {} /* testy są 
   G.__zapisy ||= {}; const z = G.__zapisy[N] ||= new G.Map(), pam = { getItem: k => z.has(String(k)) ? z.get(String(k)) : null, setItem: (k, v) => { z.set(String(k), String(v)); }, removeItem: k => { z.delete(String(k)); }, clear: () => z.clear(), key: i => [...z.keys()][i] ?? null, get length() { return z.size; } };
   Object.defineProperty(window, 'localStorage', { configurable: true, get: () => pam });
   const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(o) { super(o); super.suspend().catch(() => {}); } resume() { return Promise.resolve(); } };
-  const temat = u => (String(u).match(/^(?:https?|wss?):\\/\\/ntfy\\.sh\\/([^\\/?]+)/) || [])[1], WS = window.WebSocket, F = window.fetch, gniazda = new Set(); window.__ntfyTest = 1; let off = false;
+  const temat = u => (String(u).match(/^(?:https?|wss?):\\/\\/ntfy\\.sh\\/([^\\/?]+)/) || [])[1], WS = window.WebSocket, F = window.fetch, gniazda = new Set(); window.__ntfyTest = 1; ${process.env.KOD6 ? 'window.__kod6 = 1;' : ''} let off = false;
   Object.defineProperty(window, '__ntfyOff', { get: () => off, set: v => { off = !!v; if (off) for (const g of [...gniazda]) g.pad(); } });
   class Gniazdo extends EventTarget {
     constructor(u) {
@@ -48,7 +48,7 @@ const wstrzyk = `try { localStorage.fig_jezyk ||= 'pl'; } catch {} /* testy są 
     send() {} close() { if (this.readyState === 3) return; this.zamk(); setTimeout(() => this.daj('close', { code: 1000, wasClean: true })); }
   }
   window.WebSocket = new Proxy(WS, { construct: (T, l) => temat(l[0]) ? new Gniazdo(l[0]) : new T(...l) });
-  const pokoj = u => /firebasedatabase\\.app\\/fig\\/[tv]1\\/pokoj\\/(\\d{4})(?:\\/([^.]+))?\\.json/.exec(String(u)), Bz = G.__baza ||= {}, Bs = G.__bazaS ||= new G.Set(); let nrB = 0;
+  const pokoj = u => /firebasedatabase\\.app\\/fig\\/[tv]1\\/pokoj\\/(\\d{4,6})(?:\\/([^.]+))?\\.json/.exec(String(u)), Bz = G.__baza ||= {}, Bs = G.__bazaS ||= new G.Set(); let nrB = 0;
   const wBazie = (k, n, w) => { const p = Bz[k] ||= {}; if (w) p[n] = w; else delete p[n]; for (const s of [...Bs]) if (s.kod === k) s.put('/' + n, w); };
   class Strumien extends EventTarget {
     constructor(u) {

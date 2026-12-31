@@ -56,7 +56,8 @@ const Kom = (() => {
   const ileN = (f, t) => NOWOSCI.slice(1, f + 1).filter(q => q === t).length, kosci = f => ({ w: 5 + ileN(f, 'wrog'), b: 1 + ileN(f, 'boss'), r: 1 + ileN(f, 'rodzaj') }), jest = s => !!(s && s.egz && s.egz.w === null);
   const klatwa = (k, n) => k === 4 && n === 3 ? SZAL_E : k === 4 && n === 1 ? BOSSY_E : KLATWY[k][n]; // dwie najgorsze klątwy mają tu swoje liczby
   const wiecej = (k, n) => { const e = klatwa(k, n)[1]; return !!(e.ile || e.wrog); }, PELNE = [0, 5]; // klątwy, które dokładają wrogów, nie wypadają razem z Hordą (arena jest już pełna, więc ubywałoby tylko życia) ani z Pojedynkiem (zawsze jeden wróg)
-  const rodzaj = (R, E, inny, bez = []) => wez([0, 1, 2, 3, 4, 5].filter(q => !bez.includes(q) && !(PELNE.includes(q) && E.kl.some(([a, b]) => wiecej(a, b))) && (inny === undefined || q !== inny && !(LICZBA.includes(q) && LICZBA.includes(inny)))), R);
+  const LATWE = { kr: [4, 101, 104, 105, 106], ro: [1, 3, 4] }, nowicjusz = E => { if (E.f || E.duo || E.w !== null) return 0; try { return !JSON.parse(store.get('fig_rank2') || '[]').some(q => q.oc > 0); } catch (e) { return 0; } }; // kto nie zdał jeszcze ani jednego egzaminu, temu pierwszy wypada w łatwiejszej krainie i z łatwiejszą walką (pomiar v273: najtrudniejsze są Horda i Pojedynek)
+  const rodzaj = (R, E, inny, bez = []) => wez([0, 1, 2, 3, 4, 5].filter(q => (!nowicjusz(E) || LATWE.ro.includes(q)) && !bez.includes(q) && !(PELNE.includes(q) && E.kl.some(([a, b]) => wiecej(a, b))) && (inny === undefined || q !== inny && !(LICZBA.includes(q) && LICZBA.includes(inny)))), R);
   const nowaKl = (E, k, R, bez) => { const l = KLATWY[k].map((_, i) => i).filter(i => i !== bez && !E.kl.some(([a, b]) => a === k && b === i) && !(wiecej(k, i) && E.rz && E.rz.ro.some(q => PELNE.includes(q)))); return [k, wez(l, R)]; };
 
   /* ---------- kraina z kości: 0-4 z Przygody, od 100 nowe; na obrazku ścianek i wśród bossów nowe idą zaraz za starymi ---------- */
@@ -66,7 +67,7 @@ const Kom = (() => {
   const sciankiKr = z => { const n = miejsceK(z.kr); return z.kr > 99 || !PDR.egz.duo ? [0, 5, 10, 3, 8, 1].map(q => (n + q) % 12) : [0, 1, 2, 3, 4].map(q => (n + q) % 5).concat((n + 2) % 5); }, sciankiB = (z, i) => { const l = [0, 1, 2, 3, 4]; return z.kr > 99 && !i ? [miejsceK(z.kr), ...l] : [...l, (z.bo[i] + 2) % 5]; }; // co jest na pozostałych ściankach
 
   /* ---------- rzut komisji ---------- */
-  const losKr = (E, R, bez) => wez([0, 1, 2, 3, 4, ...E.duo ? [] : KRAJE_N.map((_, i) => 100 + i)].filter(k => !bez.includes(k)), R); // bez: kraina poprzedniego egzaminu, a przy przerzucie także ta, która leży na stole
+  const losKr = (E, R, bez) => wez([0, 1, 2, 3, 4, ...E.duo ? [] : KRAJE_N.map((_, i) => 100 + i)].filter(k => !bez.includes(k) && (!nowicjusz(E) || LATWE.kr.includes(k))), R); // bez: kraina poprzedniego egzaminu, a przy przerzucie także ta, która leży na stole
   function scianki(kr, zlote, R) { // sześć ścianek kości jednej krainy: każdy jej potwór, a najczęstsi po dwa razy; od piątego egzaminu dwie są złote
     const p = PULA_E[kr], l = Object.keys(p).sort((a, b) => p[b] - p[a]), s = tas([...l, ...l].slice(0, 6), R); if (zlote) for (const i of [0, 1]) s[i] = '+' + s[i]; return s;
   }

@@ -9,6 +9,7 @@
    Przy wczytaniu nic się nie dzieje: gniazda i zegar powstają dopiero w zaloz() i dolacz(). Plik nie korzysta z innych. */
 const Siec = (() => {
   const NTFY = 'ntfy.sh/figegz-k4t9-', BAZA = 'https://wizzzrd-307f0-default-rtdb.europe-west1.firebasedatabase.app/fig/' + (/^\/2wieza\//.test(location.pathname) ? 't1' : 'v1') + '/pokoj/', ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+  const CYFR = window.__kod6 ? 6 : 4, DOBRY = RegExp(`^\\d{${CYFR}}$`); // ile cyfr ma kod pokoju. Baza przyjmuje dziś tylko 4: na 6 zmienia się tutaj, gdy autor wklei nowe reguły (robocze/firebase/reguly.json). __kod6: próba w testach
   const T_HELLO = 8e3, T_ZNOWU = 2500, T_LACZ = 30e3, T_CISZA = 20e3, T_PING = 1e3, T_CAND = 400, T_GNIAZDO = 6e3, T_BEZ_SIECI = 20e3, T_OFFLINE = 4e3, T_KASUJ = 5e3, SPAL = 3e3; // wszystko w milisekundach
   const KAWALEK = 15000, NAJW = 2e6; // znaków w ramce i w całej wiadomości
   let stan = 'brak', gosp = false, kod = '', ja = '', on = '', precz = '', nr = 0, zegar = 0, tyk = 0; // ja, on: losowe imiona na jedną próbę; precz: kto się ostatnio pożegnał; nr: numer próby, po nim spóźnione odpowiedzi poznają, że nikt na nie nie czeka
@@ -160,10 +161,10 @@ const Siec = (() => {
   }
   const proba = wynik => api.poProbie?.({ rola: gosp ? 'gospodarz' : 'gosc', wynik, sek: Math.round((Date.now() - zacz) / 1000), ...Object.fromEntries(SKRZ.map(q => [q.n, q.jest() ? (q.bylo ? 'sluchala' : 'nie') + ' ' + q.wpadek + ' ' + q.kod : 'brak'])), pokoj: kod, dziennik: JSON.stringify(dz) }); // do zapisów z gry: którędy się udało, co odmówiło i co działo się po kolei; bez adresów
   const api = {
-    zaloz: () => zacznij(true, String(1000 + los() % 9000)),
-    dolacz(k) { k = String(k ?? '').trim(); if (/^\d{4}$/.test(k)) return zacznij(false, k); if (stan !== 'brak') sprzatnij('', true); ustaw('brak', 'niema'); }, // z takim kodem nie ma żadnego pokoju
+    zaloz: () => zacznij(true, String(10 ** (CYFR - 1) + los() % (9 * 10 ** (CYFR - 1)))),
+    dolacz(k) { k = String(k ?? '').trim(); if (DOBRY.test(k)) return zacznij(false, k); if (stan !== 'brak') sprzatnij('', true); ustaw('brak', 'niema'); }, // z takim kodem nie ma żadnego pokoju
     koniec: powod => skoncz(typeof powod === 'string' ? powod : '', true), // można podpiąć prosto pod przycisk, wtedy przychodzi tu zdarzenie
-    wyslij, poStanie: null, poWiad: null, poProbie: null, // poStanie(stan, powod), poWiad(obj), poProbie(opis): ustawia je gra
+    CYFR, wyslij, poStanie: null, poWiad: null, poProbie: null, // poStanie(stan, powod), poWiad(obj), poProbie(opis): ustawia je gra
     get zaleglo() { return dc?.bufferedAmount || 0; }, get stan() { return stan; }, get gosp() { return gosp; }, get kod() { return kod; },
     get cisza() { return stan === 'gra' ? Math.max(0, czas() - slyszane) / 1000 : 0; }, get rtt() { return Math.max(0, Math.round(rtt)); }
   };

@@ -4,7 +4,7 @@ Zamówienie autora z 2026-12-29: „Zaimplementuj grę w kooperacji egzamin. Zap
 
 ## Co widzi gracz
 1. Ekran Egzaminu, zakładka **Ze znajomym**: ten sam wybór postaci, a pod nim **Stwórz pokój** i **Mam kod**.
-2. Pierwszy telefon pokazuje 4 cyfry, drugi je wpisuje. Potem obaj stoją obok siebie, można jeszcze zmienić postać, każdy stuka **Gotowe**.
+2. Pierwszy telefon pokazuje kod (dziś 4 cyfry, po nowych regułach bazy 6, `CYFR` w `siec.js`), drugi je wpisuje. Potem obaj stoją obok siebie, można jeszcze zmienić postać, każdy stuka **Gotowe**.
 3. Komisja rzuca raz dla obu (te same kości na obu telefonach). Darmowy przerzut ma raz jeden, raz drugi (egzamin 1 ten, kto stworzył pokój). Gdy obaj stukną **Do stołu**, zaczyna się wspólna mapa.
 4. Każdy ma własny stół, własne kości, runy, rzeczy, monety i kupca. Kto skończył, idzie dalej i czeka na arenie.
 5. Walka na arenie i z bossem zaczyna się dopiero, gdy obaj są w środku.

@@ -7,6 +7,7 @@ const f = n => path.join(B, n), foto = (n, s, env, dobrze, czas = 240) => ({n, a
 const magowie = [...fs.readFileSync(path.join(K, 'figurki/kosci.js'), 'utf8').matchAll(/const BRAK = \{([\s\S]*?)\n\s*\}/g)].flatMap(m => [...m[1].matchAll(/(\w+): ?\[/g)].map(q => q[1]));
 if (magowie.length < 5) { console.log('ŹLE: nie znam listy magów'); process.exit(1); }
 const L = [ // dobrze: co musi być w wyniku; najdłuższe na początku, żeby na końcu nie czekać na jeden
+  {n: 'lacze_6cyfr', a: [f('duo.mjs'), K, path.join(CEL, 'lacze6_'), f('lacze.mjs')], env: {KOD6: 1, KTORE: 'działa'}, dobrze: /ŁĄCZE DOBRZE/, czas: 420},
   {n: 'lacze', a: [f('duo.mjs'), K, path.join(CEL, 'lacze_'), f('lacze.mjs')], dobrze: /ŁĄCZE DOBRZE/, czas: 420},
   foto('czary', 'czary_srodka.mjs', {KROTKO: 1}, /CZARY DOBRZE/),
   {n: 'duo', a: [f('duo.mjs'), K, path.join(CEL, 'duo_'), f('dwa_boty.mjs')], env: {CEL: 1, SEK: 200}, dobrze: /DOSZLI/, czas: 260},
@@ -22,7 +23,7 @@ const L = [ // dobrze: co musi być w wyniku; najdłuższe na początku, żeby n
   ...['probna', ...fs.readdirSync(path.join(K, 'figurki')).filter(q => /^nk_\w+\.js$/.test(q)).map(q => q.slice(3, -3))].map(k => foto('nk_' + k, 'nowe_krainy.mjs', {KTORA: k}, /NOWE KRAINY DOBRZE/, 600)), // tryb testowy „Nowe krainy”: każda kraina od stołu do bossa, a stare tryby bez zmian
   foto('wyzwania', 'wyzwania.mjs', {}, /WYZWANIA DOBRZE/), ...['ciemno', 'slisko', 'panc', 'wstaje', 'wiatr', 'odwrot', 'parzy', 'wybuch', 'glazy', 'kurczy', 'goni'].map(k => foto('wyzwanie_' + k, 'wyzwania.mjs', {KTORA: k}, /WYZWANIA DOBRZE/)),
   foto('rzut_komisji', 'rzut_komisji.mjs', {}, /RZUT KOMISJI DOBRZE/), foto('nk_rzuty', 'nk_egzamin.mjs', {}, /KRAINY W EGZAMINIE DOBRZE/), ...[['kopalnia', 0], ['piaski', 4], ['wulkan', 4], ['slodycze', 2], ['glebina', 5], ['biblioteka', 5], ['cyrk', 6], ['las', 3], ['bagno', 1], ['jaskinia', 4], ['cmentarz', 5], ['swiatynia', 2]].map(([k, F]) => foto('nk_egz_' + k, 'nk_egzamin.mjs', {KTORA: k, F}, /KRAINY W EGZAMINIE DOBRZE/, 400)), // nowe krainy na kościach komisji, a potem w każdej cały egzamin, za każdym razem inny z kolei
-  foto('menu', 'menu.mjs', {}, /WSZYSTKO DOBRZE/), foto('nowi', 'nowi.mjs', {}, /WSZYSTKO DOBRZE/), {n: 'wczytanie', a: [f('wczytanie.mjs'), K, path.join(CEL, 'wczytanie_')], env: {}, dobrze: /WCZYTANIE DOBRZE/, czas: 400}, {n: 'messenger', a: [f('messenger.mjs'), K, path.join(CEL, 'messenger_')], env: {}, dobrze: /MESSENGER DOBRZE/, czas: 900},
+  foto('menu', 'menu.mjs', {}, /WSZYSTKO DOBRZE/), foto('nowi', 'nowi.mjs', {}, /WSZYSTKO DOBRZE/), foto('przenies', 'przenies.mjs', {}, /WSZYSTKO DOBRZE/), {n: 'wczytanie', a: [f('wczytanie.mjs'), K, path.join(CEL, 'wczytanie_')], env: {}, dobrze: /WCZYTANIE DOBRZE/, czas: 400}, {n: 'messenger', a: [f('messenger.mjs'), K, path.join(CEL, 'messenger_')], env: {}, dobrze: /MESSENGER DOBRZE/, czas: 900},
   {n: 'reguly', a: [f('reguly.mjs')], env: {}, dobrze: /REGUŁY DOBRZE/, czas: 30},
   ...fs.readdirSync(path.join(K, 'figurki')).filter(q => q.endsWith('.js')).map(q => ({n: 'pisownia ' + q, a: ['--check', path.join(K, 'figurki', q)], env: {}, dobrze: /^/, czas: 30, cicho: 1}))].filter(t => WZ.test(t.n));
 const ZLE = /^(EXC|ERR|BLAD (?!KLATKI DOBRZE)|BŁĄD|ODRZUCONE)|ZACIET|ŹLE|"wyj":|"utknal":|"zablokowana":|"nieDaRady":|"bledy":\[[^\]]|"brak":1|ROZLACZONE|STOI/m, zle = [];

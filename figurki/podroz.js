@@ -256,12 +256,17 @@ function ukladHtml() { // koniec krainy: różdżki i runy, z którymi mag skoń
     return im_(`gn_${r ? 'd' : 'm'}${l + 1}`, x, y, D) + (!q ? '' : r ? im_(`gl_${q[0]}${l + 1}`, x, y - 8, 80, 110) : im_(l === 1 ? 'zy_' + q[0] : `zw_${q[0]}${l + 1}`, x, y - (l > 1 ? 2 : 0), [31, 40, 56][l]));
   }).join('') + '</span>';
 }
+WZORY.push([/^Znasz comba: (\d+) z (\d+)$/, 'Combos you know: $1 of $2']);
+function finalHtml() { // koniec Przygody: trzy różdżki, z którymi gracz wygrał, nazwy ich comb i ile comb z Księgi już zna
+  const im_ = (n, k) => `<img src="${adr(`g/${n}.webp`)}" class="${k}" alt="" decoding="sync">`, m = Object.values(REAKCJE).filter(R => [R.k, R.a, R.b].every(q => PDR.runy.includes(q))), zna = new Set([...znaneR(), ...PDR.ksiega]);
+  return `<span class="fin_r">${[0, 1, 2].map(i => { const q = Kosci.co('r' + i), l = q ? q[1] : 0, R = i < PDR.roz && reR(i); return `<span><i>${im_(`gn_d${l + 1}`, 'o')}${q ? im_(`gl_${q[0]}${l + 1}`, 'z') : ''}</i><b>${R ? R.nazwa : q ? W[q[0]].nazwa : ''}</b></span>`; }).join('')}</span><span class="fin_k">Znasz comba: ${m.filter(R => zna.has(R.id)).length} z ${m.length}</span>`;
+}
 function koniecPodrozy() {
   Logi.koniec(); if (window.DEMO && S.wygrana) return Demo.koniec();
   if (PDR.nk) return Nk.koniec(); if (PDR.egz) return Egz.koniec(); if (PDR.dal) return Dalej.koniec(); if (S.wygrana && PDR.kr === 4 && !S.nast && !PDR.test) store.set('fig_egzamin', '1'); // skończona Podróż otwiera Egzamin
   const K = KRAINY[PDR.kr], n = KRAINY[PDR.kr + 1]; if (S.wygrana && !PDR.test) { if (!S.nast) Nowi.boss(PDR.kr + 1); Nowi.pokaz(); } /* bossowie Przygody to też zadania magów */ if (S.wygrana && !S.nast) { PDR.por = 0; if (n) { PDR.kr++; PDR.nr = PDR.koniec = 0; S.nast = 1; } else PDR.koniec = 1; } else if (!S.wygrana) PDR.por++; zapisz(); const w = S.wygrana, z = $('zebrane'), fin = w && !n; if (fin) { $('koniec').className = 'final'; $('fin_e').hidden = !Egz.otwarty(); $('fin_e').firstElementChild.src = adr('g/eg_komisja.webp'); /* komisja: Egzamin się otworzył */ $('fin_o').src = adr('g/final.webp'); } $('pokonany').hidden = !w || fin; if (w && !fin) $('pokonany').src = adr(`g/${BOSSY[KRAINY.indexOf(K)]}_z.webp`);
   $('koniec').querySelector('h2').textContent = w ? K.koniec : 'Mag leży'; $('jeszcze').textContent = w ? n ? 'Dalej' : 'Do menu' : KRAINA[PDR.nr].ognisko ? 'Do stołu' : 'Jeszcze raz'; $('inna').textContent = 'Do menu'; $('inna').hidden = fin; $('wynik').hidden = true;
-  z.hidden = !w || fin; z.innerHTML = w && !fin ? ukladHtml() : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i rzeczy zostają' : n ? 'Dalej: ' + n.nazwa : 'Żywioły wróciły. Ktoś musi je odkurzyć.';
+  z.hidden = !w; z.innerHTML = fin ? finalHtml() : w ? ukladHtml() : ''; $('cdn').hidden = !w && !S.ile; $('cdn').textContent = !w ? 'Monety i rzeczy zostają' : n ? 'Dalej: ' + n.nazwa : 'Żywioły wróciły. Ktoś musi je odkurzyć.';
 }
 function podrozStart() { // podpięcie przycisków; woła to gra.js, gdy wszystko jest już wczytane
   Nowi.stan(); /* najpierw, zanim cokolwiek zapisze */ Dalej.przenies(); $('fin_e').onclick = () => { wybor(); Zapis.egzamin(); };

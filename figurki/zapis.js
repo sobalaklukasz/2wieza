@@ -103,6 +103,23 @@ const Zapis = (() => {
     const t = s.tu; if (t !== undefined) { if (E || !ob(t) || !lb(t.nr, s.nr, ile - 1)) { nap.push('tu'); delete s.tu; } else { if (!(licz_(t.hp) && t.hp > 0)) { nap.push('tu.hp'); t.hp = 99; } if (!licz_(t.ile)) { nap.push('tu.ile'); t.ile = s.ile; } if (!(licz_(t.lad) && t.lad <= 1)) t.lad = 1; } } // 99: pełne życie
     if (s.zd !== undefined && s.zd !== (E ? 1000 + E.f * 100 : s.dal ? (s.dal.n - 1) * 100 : s.kr * 100) + (s.tu ? s.tu.nr : s.nr)) { nap.push('zd'); delete s.zd; } return s;
   }
+  /* ---------- przenoszenie na inny telefon ---------- */
+  const PRZENOS = /^fig_(?!(log|nk|test|miejsca|ster|glos|dzwiek|jezyk|muz|ratunek)(_|$)|\w*_(zly0?|brak)$)[a-z0-9_]{1,30}$/; // sam postęp: bez ustawień tego telefonu, zapisów dla autora i odłożonych zepsutych zapisów
+  const suma = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0'); }, moje = () => { const d = {}; try { for (const k of Object.keys(localStorage)) if (PRZENOS.test(k)) d[k] = localStorage.getItem(k); } catch (e) {} return d; };
+  const przez = async (b, S_) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S_)).arrayBuffer()), na64 = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''); }, z64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  async function kod() { // cały postęp jako jeden tekst: WIZZZRD, 1 = ściśnięty albo 0 = zwykły (stary telefon), treść, suma kontrolna
+    const t = JSON.stringify(moje()), b = new TextEncoder().encode(t), sc = typeof CompressionStream === 'function'; return `WIZZZRD${+sc}.${na64(sc ? await przez(b, new CompressionStream('gzip')) : b)}.${suma(t)}`;
+  }
+  async function zKodu(q) { // null: to nie jest cały zapis; '<' nie ma w żadnym prawdziwym zapisie, a cudzy tekst nie może wstawić niczego na stronę
+    try {
+      const w = q.length < 6e5 && /WIZZZRD([01])\.([\w-]+)\.([0-9a-f]{8})/.exec(q.replace(/\s+/g, '')); if (!w) return null; const b = z64(w[2]), t = new TextDecoder().decode(+w[1] ? await przez(b, new DecompressionStream('gzip')) : b); if (suma(t) !== w[3] || t.includes('<')) return null;
+      const d = JSON.parse(t), l = ob(d) ? Object.entries(d) : []; return l.length && l.every(([k, v]) => PRZENOS.test(k) && typeof v === 'string') ? d : null;
+    } catch (e) { return null; }
+  }
+  function wstaw(d) { // cały stary postęp znika, cały nowy wchodzi; gdy coś się nie zmieści, wraca stary
+    const st = moje(); try { for (const k in st) localStorage.removeItem(k); for (const k in d) if (!store.set(k, d[k])) throw Error('brak miejsca'); return true; } catch (e) { for (const k in d) usunSam(k); for (const k in st) store.set(k, st[k]); zglos('nie przeniesiono zapisu'); return false; }
+  }
+  const trwaly = () => { try { if (!window.DEMO && store.get('fig_podroz') && !/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); } catch (e) {} }; // prosi przeglądarkę, żeby nie kasowała zapisu, gdy brakuje miejsca; Firefox pokazałby przy tym okienko, więc jego nie pytamy
   Object.assign(ANG, { [PYTANIE]: 'Your save broke. Start over?' });
-  return { pelno, pisz, czytaj, start, odNowa, podroz: podrozD, egzamin, miejsce, lezy, ksztalt, napraw, KOPIA, ZLY, BRAK };
+  return { pelno, pisz, czytaj, start, odNowa, podroz: podrozD, egzamin, miejsce, lezy, kod, zKodu, wstaw, trwaly, jest: () => Object.keys(moje()).some(k => /^fig_(podroz|egz2|egzamin|rank2|podroz_final)$/.test(k)), ksztalt, napraw, KOPIA, ZLY, BRAK };
 })();

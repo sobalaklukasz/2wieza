@@ -218,7 +218,7 @@ const Egz = (() => {
       <div class="opis"><p><b>${P.n}</b>${P.plus && `<span class="plus">${P.plus}</span>`}<span class="${P.plus ? 'minus' : ''}">${P.minus}</span></p>${naStart(P)}</div>
       <button class="glowny" data-a="gotow"${jest && !ja.g && !zle ? '' : ' disabled'}>${ja.g ? 'Czekamy…' : 'Gotowe'}</button>`;
     },
-    kod() { return gora('Wpisz kod', 'zKodu') + `<div class="cztery">${[0, 1, 2, 3].map(i => `<b>${kodW[i] || ''}</b>`).join('')}</div><p class="slowo">${Siec.stan === 'laczy' ? 'Łączę…' : blad}</p><div class="cyfry">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'c'].map(n => n === '' ? '<i></i>' : n === 'c' ? '<button class="cof" data-n="c" aria-label="Skasuj cyfrę"></button>' : `<button data-n="${n}">${n}</button>`).join('')}</div>`; },
+    kod() { return gora('Wpisz kod', 'zKodu') + `<div class="cztery${Siec.CYFR > 4 ? ' szesc' : ''}">${Array.from({ length: Siec.CYFR }, (_, i) => `<b>${kodW[i] || ''}</b>`).join('')}</div><p class="slowo">${Siec.stan === 'laczy' ? 'Łączę…' : blad}</p><div class="cyfry">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'c'].map(n => n === '' ? '<i></i>' : n === 'c' ? '<button class="cof" data-n="c" aria-label="Skasuj cyfrę"></button>' : `<button data-n="${n}">${n}</button>`).join('')}</div>`; },
     rzut() { // co wyrzuciła komisja: kraina, rodzaj walki, bossowie, klątwa i potwory
       const E = PDR.egz, z = E.rz, K = Kom.kraj(z.kr, PDR), co = NOWOSCI[E.f], kl = z.kl ? E.kl.length - 1 : -1, W_ = min(66, (416 - 8 * (z.wr.length - 1)) / z.wr.length), stare = E.kl.length - (z.kl ? 1 : 0), rz = 1 + z.ro.length + (z.kl ? 1 : 0);
       return lada(`Egzamin ${zIlu(E.f + 1)}`, co ? 'Nowe: ' + NOWE_T[co][0] : '', E.f ? `<p class="zdrow">${img('w_serce0')}<b>${min(E.hp ?? 99, pelnia_())}</b></p><p class="zdrow">${img('moneta3')}<b>${PDR.ile}</b></p>` : '', E.f ? ocena(E.f, 'kart') : '') + `<button class="wstecz" data-a="cofnij" aria-label="Wróć">${img('ik_dom')}</button>
@@ -296,7 +296,7 @@ const Egz = (() => {
   function przyjmij() { if (!przC || ek !== 'rzut' || leca || przC.k !== klucz()) return; const l = przC.l; przC = null; wziete.clear(); leca = new Set(Kom.przerzuc(PDR, l)); przelicz(); dzw('kulka'); pokaz('rzut'); }
   function obaj() { if (!Duo.gosc && ek === 'rzut' && !leca && zGot && zGot === onGot && zGot === klucz()) Duo.wyslijMape(); } // mapę losuje gospodarz, gdy obaj są gotowi
   function wspolnie(co) { const q = { t: Duo.gosc ? 'q' : 'o', co, k: kluczO() }; Siec.wyslij(q); if (!Duo.gosc) return AKCJE[co](); for (const b of $('egz').querySelectorAll('button')) b.disabled = true; } // poprawka albo koniec dotyczy obu; rozstrzyga gospodarz
-  function cyfraK(n) { if (Siec.stan === 'laczy') return; blad = ''; kodW = n === 'c' ? kodW.slice(0, -1) : (kodW + n).slice(0, 4); dzw('stuk', n === 'c' ? .6 : 1); if (kodW.length === 4) { Duo.pokoj.wejdz(moj()); Siec.dolacz(kodW); } if (ek === 'kod') pokaz('kod'); }
+  function cyfraK(n) { if (Siec.stan === 'laczy') return; blad = ''; kodW = n === 'c' ? kodW.slice(0, -1) : (kodW + n).slice(0, Siec.CYFR); dzw('stuk', n === 'c' ? .6 : 1); if (kodW.length === Siec.CYFR) { Duo.pokoj.wejdz(moj()); Siec.dolacz(kodW); } if (ek === 'kod') pokaz('kod'); }
   const duo = {
     stan(s, powod) {
       if (s === 'gra') { if (ek === 'pokoj' || ek === 'kod') { dzw('dar'); pokaz('pokoj'); } return; } if (s !== 'brak') { if (ek === 'pokoj' || ek === 'kod') pokaz(ek); return; }

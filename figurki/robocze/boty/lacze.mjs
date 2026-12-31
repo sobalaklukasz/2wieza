@@ -12,7 +12,7 @@ const PROBY = [ // nazwa, A, B, stan i powód u B, od ilu i do ilu sekund
   ['ntfy odmawia tylko wiadomości, bazy nie ma', '', '__ntfyKod=429', 'brak', 'serwer', 15, 26],
   ['telefon wie, że nie ma internetu', '', `__ntfyOff=true;Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false})`, 'brak', 'siec', 3, 8],
   ['nie działa nic, a telefon o tym nie wie', '', `__ntfyOff=true;window.__f0=window.fetch;window.fetch=()=>Promise.reject(new TypeError('x'))`, 'brak', 'siec', 15, 28],
-  ['zły kod', '', '', 'brak', 'niema', 7, 12, '0000'],
+  ['zły kod', '', '', 'brak', 'niema', 7, 12, process.env.KOD6 ? '000000' : '0000'],
 ];
 export default async ({ evA, evB, ev, foto, zz }) => {
   let zle = 0; const sprawdz = (ok, co) => { if (!ok) zle++; console.log((ok ? 'dobrze ' : 'ŹLE ') + co); };

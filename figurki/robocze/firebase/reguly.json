@@ -53,9 +53,9 @@
       "$wersja": {
         "pokoj": {
           "$kod": {
-            ".read": "$wersja.matches(/^(t1|v1)$/) && $kod.matches(/^[0-9]{4}$/)",
+            ".read": "$wersja.matches(/^(t1|v1)$/) && $kod.matches(/^([0-9]{4}|[0-9]{6})$/)",
             "$id": {
-              ".write": "$wersja.matches(/^(t1|v1)$/) && $kod.matches(/^[0-9]{4}$/) && $id.length <= 40 && (!data.exists() || !newData.exists())",
+              ".write": "$wersja.matches(/^(t1|v1)$/) && $kod.matches(/^([0-9]{4}|[0-9]{6})$/) && $id.length <= 40 && (!data.exists() || !newData.exists())",
               ".validate": "newData.hasChildren(['m', 't'])",
               "m": { ".validate": "newData.isString() && newData.val().length <= 8000" },
               "t": { ".validate": "newData.val() == now" },
