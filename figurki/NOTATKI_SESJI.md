@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v263**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-31, na stronie jest **v264**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -230,14 +230,20 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - Mierzyć zawsze na nowych losowaniach (`--od`), bo na tych samych liczby wychodzą za ładne. 24 przejścia na gracza dają błąd około 15 punktów przy bossach.
 - Dziecko, średni i mistrz są wymyśleni, tylko „autor” jest dopasowany do zapisów autora. Hrabia zabrał autorowi 70% życia w 70 s, a botowi „autor” około 60% w 50 s.
 
-## 1g. Balans Egzaminu (v263, noc 2026-12-31)
+## 1g. Balans Egzaminu i wyzwań dnia (v263 i ostatnie liczby w v264, noc 2026-12-31)
 
-- **Cel autora**: „bardzo dobry gracz ma być w stanie zrobić co najmniej 10 egzaminów”. Reszta to mój wybór: dziecko 1, średni 2, gracz taki jak autor około 5–6, żadna kraina ani boss nie odstaje więcej niż o jedną piątą.
-- **Miernik**: `robocze/boty/balans_egz.mjs` (gracze w `balans_egz.js`): całe biegi, osobno krainy, bossowie, magowie i wyzwania dnia. Gracze naprawdę giną. Na każdy pomiar brać nowe losowania.
-- **Ile egzaminów zdają (60 nowych biegów, mediana, bez poprawki i z poprawką)**: dziecko 0/1, średni 1/2, autor 5/6, dobry 8/10, mistrz 9/11 (73% biegów mistrza to 10 albo więcej). Przed zmianą: 0/0, 0/0, 1/2, 8/10, a na egzaminie 9 i 10 stał mur.
-- **Gdzie liczby**: `komisja.js`: `ROSNIE_K` i `ROSNIE_KB` (życie potworów i bossów na kolejnych egzaminach), `TEMPO_K`, `LECZY_K`, `KRAJE_T` (krainy), `RODZ` (rodzaje walki); `krainy.js`: `TRUDNE_E` (bossowie); `egzamin.js`: `TRUD_W` (jedna liczba na wyzwanie dnia). Przygody nie ruszano.
-- **Magowie**: Żarosław do +40% zamiast +75% (był prawie trzy razy lepszy od innych), Zmarzlina, Lunetta i Neonidas trochę słabsi.
-- Czary, comba i rzeczy zostały bez zmian: nic nie odstaje dwa razy.
+- **Zlecenie autora**: „zbalansuj całą grę po dodaniu krain. Niech bardzo dobry gracz będzie w stanie co najmniej 10 egzaminów zrobić”. Cele szczegółowe (mediana 10–12, poniżej 20% biegów kończy się przed 7., krainy i bossowie w granicach ±20%, mag 0,75–1,3 Kichota) to wybór Claude'a, nie autora.
+- **Miernik**: `robocze/boty/balans_egz.mjs` (`mierz`, `krainy`, `bossowie`, `dzienne`, `pokaz`, `porownaj`), gracze w `balans.js`, zachowanie w Egzaminie w `balans_egz.js`. Mistrza trafiają ok. 4 razy rzadziej niż gracza dopasowanego do autora, więc mało kto tak gra; dlatego doszedł `dobry`, w połowie drogi między nimi (gra tylko, gdy się go poda w `--kto`).
+- **Wynik** (60 nowych biegów, Kichot, mediana zdanych bez poprawki / z poprawką): dziecko 0/1, średni 1/2, autor 4/6, dobry 8/9, mistrz 9/11 (6% biegów poniżej 7, 71% co najmniej 10, najdłuższy 18). Dziesięć egzaminów mistrz robi więc z poprawką; bez niej mediana to 9. Pierwszy egzamin za pierwszym razem zdaje 42 / 67 / 94 / 99 / 100% (przed: 20 / 30 / 60 / - / 100%): inaczej średnio 2 egzaminy dla zwykłego gracza były niemożliwe.
+- **Przed** (v262, 40 biegów): dziecko 0/0, średni 0/0, autor 1/2, mistrz 8/10; ściana na 9.–10. egzaminie. Walki są tak samo długie jak przedtem (od −7% do +6%).
+- **Gdzie liczby**: `komisja.js`: `ROSNIE_K` (życie potworów), `ROSNIE_KB` (życie bossów, teraz osobno), `TEMPO_K` (szybkość, wcześniej wspólna z wyzwaniem dnia), `LECZY` (po arenie wracają 2 życia, jak w Przygodzie), `KRAJE_T` (kraina), `RODZ` (rodzaj walki). `krainy.js`: `TRUDNE_E` (każdy boss w Egzaminie i w wyzwaniu dnia; Przygoda ma dalej swoje `TRUDNE`). `egzamin.js`: `TRUD_W` (jedna liczba na każde wyzwanie dnia).
+- **Krainy i bossowie**: strata tego samego gracza wobec średniej: krainy 0,83 (Jaskinia) – 1,20 (Cmentarz), było 0,62–1,28; bossowie 0,82–1,22, było 0,32–2,06. Hrabia w Egzaminie leczy się słabiej (0,018 zamiast 0,03 życia za cios, `czary.js`), bo późne walki z nim trwały po 10 minut. Powietrza na Dnie morza jest na 16 s (było 14).
+- **Magowie** (zdane wobec Kichota, autor / mistrz): dla mistrza wszyscy od 1,00 do 1,36. Dla autora dalej za mocni są Żarosław (1,70, było 2,90) i Neonidas (1,57), a najsłabsi Blefomir (0,72) i Drzemisława (0,73); błąd ok. 0,1–0,2. Dźwignie: `ZAR_MAX` 15 → 8 i `DISCO_D` 3 → 2,3 s (`magowie.js`), mróz Zmarzliny 135 → 105 (`egzamin.js`), „z bliska” Lunetty 120 → 150 (`czary.js`). Zmieniony tekst: Żarosław „do +75%” → „do +40%”.
+- **Wyzwania dnia** (jedna próba): średni wygrywa 10–75% prób, razem 35%, mistrz 95–100%; przed strojeniem średni 0–100%. Najtrudniejsze: 0, 7 i 23 (po 10%), najłatwiejsze 20 (75%). Błąd jednego wyzwania ok. 10 punktów.
+- **Przygoda**: liczby bez zmian, 24 przejścia na gracza dały to samo co v262 (te same losowania). Nic wyraźnie nie odstawało.
+- **Po dziesiątym egzaminie** rośnie głównie szybkość wrogów (`KROK_T`), nie życie: przy samym życiu mag, który umie się leczyć, dochodził do 48. egzaminu.
+- **Rzeczy, comba, czary, żywioły**: nic nie odstaje 2 razy (rzeczy 0,63–1,04, comba 0,56–1,12, czary 0,94–1,05 straty wobec przeciętnej), więc bez zmian.
+- **Zasady rzutu komisji** (błędy z krytyki, pilnuje ich `rzut_komisji.mjs`): fala ma naprawdę do 13 wrogów (Horda i „2 razy więcej wrogów” dawały od 7. egzaminu 7), klątwy dokładające wrogów nie wypadają z Hordą ani z Pojedynkiem, przerzut nigdy nie daje tego samego, kraina się nie powtarza, także w poprawce. Hrabia leczy się tylko swoimi ciosami, a szał nie dokłada życia do dużego ciosu.
 
 ## 2. Jak pracować z autorem
 

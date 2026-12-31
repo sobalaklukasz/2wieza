@@ -11,7 +11,7 @@ const LYSI = ['sztormir']; // nie noszą kapeluszy, więc nie dostają rzeczy na
 const Moce = (() => {
   const BRODA = .05, ZAR_MAX = 8 /* tekst: do +40% */, STYGNIE = 3, ZAR_CO = .6; // o ile mocniejsze są czary za jeden stopień żaru, ile jest stopni, co ile sekund bez ataku ubywa jeden i jak często może przybyć od śmierci, która rani bez przerwy
   const ROSNA = 10, POMOC = 9; // ile sekund walki rosną włosy i jak długo potworek pomaga (tyle samo co duszek natury)
-  const DISCO_CO = 12, DISCO_D = 2.6; // co ile sekund i jak długo gra muzyka
+  const DISCO_CO = 12, DISCO_D = 2.3; // co ile sekund i jak długo gra muzyka
   const CZAROW = 10, DL = 205, SZER = 32, TOPOR = .16, SCIETE = .5, LEZY = 1.08, ZNIKA = 2.3, KONIEC = 2.7; // drzewo: długość, połowa szerokości i kolejne chwile: leci topór, trafia, drzewo leży, znika
   const SKALA_D = DL / 562, POZY = { dr_1: [118, 560], dr_2: [140, 546], dr_3: [552, 146] }; // czubek pnia na każdym obrazku: wokół niego drzewo się przewraca
   const kto = () => PDR && PDR.egz ? PDR.egz.p : '', walka = () => S.wrogowie.some(w => zywy(w) && !w.kukla);

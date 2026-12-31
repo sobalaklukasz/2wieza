@@ -281,7 +281,7 @@ function tarczaB(w, kto) { // tarcza trzyma się, dopóki stoją pomocnicy
 function faza2(w) {
   if (w.straz && !S.wrogowie.some(q => q.pilnuje && !q.pada)) { w.straz = 0; dzw('rozpad'); bujnij(w, 12); iskierki(w, ['#9fb2c8', '#e0b85a'], 16); }
   const F = FAZA2[w.k]; if (!F || w.t < .34 || w.pada || w.ukr || w.skacze || w.cel || S.pokaz) return; const f = w.hp < w.max * (F.drugi || 0) ? 2 : w.hp < w.max / 2 ? 1 : 0; if (f <= (w.faza || 0)) return;
-  if (!w.faza) { const m = w.m = { ...w.m, ...F.m, czeka: w.m.czeka / 1.3 }; w.szyb = 1.3; if (F.m) w.strzal = 1.4; if (F.co) m.co *= F.co; if (F.atak) { m.ataki = [F.atak, ...m.ataki]; w.atN = -1; } if (F.zly) w.zly = 1; if (F.pije) w.pije = F.pije; if (F.lod) w.skorupa = w.max * F.lod; napis(S.szop, F.mow, 2.8); }
+  if (!w.faza) { const m = w.m = { ...w.m, ...F.m, czeka: w.m.czeka / 1.3 }; w.szyb = 1.3; if (F.m) w.strzal = 1.4; if (F.co) m.co *= F.co; if (F.atak) { m.ataki = [F.atak, ...m.ataki]; w.atN = -1; } if (F.zly) w.zly = 1; if (F.pije) w.pije = F.pije * (PDR && PDR.egz ? .6 : 1) /* w Egzaminie ma dużo więcej życia, więc ta sama część leczyłaby go bez końca (v263) */; if (F.lod) w.skorupa = w.max * F.lod; napis(S.szop, F.mow, 2.8); }
   w.faza = f; w.at = null; w.niewid = 1; w.z = w.a = 0; w.atCd = 1.3; if (F.tarcza) tarczaB(w, F.tarcza); dzw('bum'); wstrzas(8); bujnij(w, 14);
 }
 function boss(w, dt, wol, d) {
