@@ -130,7 +130,7 @@ function ustawZestaw(nr) { // podmienia kafle i drzewa na zestaw krainy i przyci
 }
 async function wejdzDo(nr) { // ekran ładowania z tytułem gry i nazwą krainy
   const K = krN(nr); if (dociagniete && zestaw === nr && potworyKrainy(nr).every(n => V[n]) && potrzeba(nr).every(n => I[n])) return Areny.wloz(nr); wczytuje = 1; const e = $('ladowanie'), ob = $('lad_kr'); const lad_ = nr > 99 ? Nk.lad(K) : adr(`g/lad${nr}.webp`); e.classList.toggle('kraina', !!lad_); ob.style.opacity = 0; ob.onload = () => { ob.style.opacity = 1; }; if (lad_) ob.src = lad_; e.hidden = false; e.classList.remove('znika'); $('laduje').hidden = false; $('laduje').textContent = K.nazwa; cel_lad = lad = 0; const pasek = ladowanie();
-  for (let n = 0; ; n++) { try { await wczytajKraine(nr, postep); break; } catch (x) { if (n > 2) { $('laduje').textContent = 'Nie udało się wczytać krainy. Odśwież stronę.'; throw x; } await new Promise(r => setTimeout(r, 900)); } }
+  for (let n = 0; ; n++) { try { await wczytajKraine(nr, postep); break; } catch (x) { if (n > 2) { $('laduje').textContent = 'Nie udało się wczytać krainy. Odśwież stronę.'; e.onclick = () => location.reload(); /* gra z ikony na ekranie telefonu nie ma guzika odświeżania */ throw x; } await new Promise(r => setTimeout(r, 900)); } }
   ustawZestaw(nr); Areny.wloz(nr); await pasek; wczytuje = 0; koniecLadowania(); if (nr < 4 && !window.DEMO) new Image().src = adr(`g/lad${nr + 1}.webp`);
 }
 

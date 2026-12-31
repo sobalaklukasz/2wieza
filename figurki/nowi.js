@@ -55,7 +55,7 @@ const Nowi = (() => {
   const czekaj = ms => new Promise(ok => setTimeout(ok, ms));
   async function pokaz(potem) { // pokazuje wszystkich, których gracz jeszcze nie poznał, po jednym, a potem woła potem()
     if (skonczona()) boss(Z_B); stan(); const p = Duo.trwa || okno ? null : czeka(); if (!p) return potem && potem(); // we dwóch nikt nie czeka na cudze okno: mag przedstawi się później
-    const e = $('nowy'), P = POST_[p], c = e.querySelector('canvas'), kt = okno = ++nrO; od = Infinity; if (tryb === 'gra' && S && $('start').hidden && $('egz').hidden) { stoi_ = 1; tryb = 'pauza'; puscSter(); } e.className = ''; $('nw_n').textContent = P.n; $('nw_t').textContent = $('egz').hidden && !(PDR && PDR.egz) ? 'Czeka w Egzaminie' : P.plus; c.kl = ''; e.hidden = false; $('nw_ok').focus({ preventScroll: true });
+    const e = $('nowy'), P = POST_[p], c = e.querySelector('canvas'), kt = okno = ++nrO; od = Infinity; if (tryb === 'gra' && S && $('start').hidden && $('egz').hidden) { stoi_ = 1; tryb = 'pauza'; puscSter(); } e.className = ''; $('nw_n').textContent = P.n; $('nw_t').textContent = $('egz').hidden && !(PDR && PDR.egz) ? Egz.otwarty() ? 'Czeka w Egzaminie' : 'Czeka po Przygodzie' : P.plus; c.kl = ''; e.hidden = false; $('nw_ok').focus({ preventScroll: true });
     await Promise.race([Egz.naPlotno(c, p, P.r1), czekaj(4000)]); if (okno !== kt) return; e.className = 'gra'; dzw('stuk', .7); setTimeout(() => { if (okno === kt) dzw('stuk', .5); }, 330); await czekaj(800); if (okno !== kt) return; dzw('dar'); od = performance.now();
     $('nw_ok').onclick = async () => { if (performance.now() - od < 450) return; od = Infinity; dzw('karta'); s.o.push(p); pisz(); e.className = 'gra idzie'; await czekaj(260); if (okno !== kt) return; zamknij(); pokaz(potem); };
   }
@@ -71,6 +71,6 @@ const Nowi = (() => {
     if (okno) return; stan(); const p = czeka(); if (!p) { grz = null; return; } if (grz !== p) { grz = p; gotow = 0; Promise.race([Egz.naPlotno($('nowy').querySelector('canvas'), p, POST_[p].r), czekaj(4000)]).then(() => { if (grz === p) gotow = 1; }); }
     if (!spokojnie()) { spok = 0; return; } if ((spok += dt) > ($('koniec').hidden && $('egz').hidden ? .8 : .25) && gotow) { spok = 0; pokaz(); } /* na ekranie końca od razu, zanim palec sięgnie do guzika */
   }
-  Object.assign(ANG, { 'Nowy mag!': 'New mage!', 'Czeka w Egzaminie': 'Waiting in the Exam', 'zamknięty': 'locked' }, Object.fromEntries(Object.values(ZADANIA).map(z => [z.t, z.en])));
+  Object.assign(ANG, { 'Nowy mag!': 'New mage!', 'Czeka w Egzaminie': 'Waiting in the Exam', 'Czeka po Przygodzie': 'Waiting after the Adventure', 'jeszcze zablokowane': 'locked' }, Object.fromEntries(Object.values(ZADANIA).map(z => [z.t, z.en])));
   return { ma, odNowa, boss, egzamin, padl, wygrana, monety, warunek, pokaz, zamknij, stan, tik, _: { zeruj() { s = null; }, ile: p => { stan(); return ile(ZADANIA[p]); }, czeka: () => { stan(); return czeka(); } } };
 })();

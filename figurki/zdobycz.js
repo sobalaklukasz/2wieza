@@ -55,6 +55,11 @@ const Zdobycz = (() => {
   function pamietaj(p) { // walka jest wygrana już teraz: po odświeżeniu strony mag stoi na tej arenie, wrogów nie ma, a na ziemi leżą te same kości (PDR.zd, czyta to gra.js)
     S.zdob.nr0 = PDR.nr; PDR.nr = p.nr; PDR.zd = kluczM(p); zapisz(); // monety, które jeszcze leżą, też są już w zapisie (Zapis.lezy)
   }
+  function kadr([x, y]) { // dopóki mag wybiera, wszystkie kości, które jeszcze leżą, zostają na ekranie; najważniejszy jest dalej sam mag
+    const Z = S.zdob; if (!Z || Z.p.zdob !== 1) return [x, y]; const m = S.mag, { w, h, s } = wid, gora = ($('zycie').getBoundingClientRect().bottom || 69) / s + 8, l = Z.l.filter(o => o.zn === undefined).map(o => o.G), miedzy = (a, b, v) => a > b ? (a + b) / 2 : max(a, min(b, v)); if (!l.length) return [x, y];
+    const X = l.map(q => q.x), Y = l.map(q => q.y); x = miedzy(max(...X) + 52 - w / 2, min(...X) - 52 + w / 2, x); y = miedzy(max(...Y) + 128 - h / 2, min(...Y) - 62 - gora + h / 2, y);
+    return [max(m.x - w / 2 + 60, min(m.x + w / 2 - 60, x)), max(m.y - h / 2 + 110, min(m.y + h / 2 - 74 - gora, y))];
+  }
   const trwa = () => !!(S.zdob && S.zdob.p.zdob === 1); // wygranej areny nic już nie odbierze: do wzięcia kości mag nie dostaje ciosów
   function mow(zl) { // szop mówi to najwyżej raz na arenę, tylko w Podróży i tylko dopóki gracz ani razu nie wziął takich kości
     const n = zl ? 'fig_kosc2' : 'fig_kosc1'; if (PDR.egz || store.get(n)) return 1; if (S.napisy.some(q => q.f === S.mag)) return 0; /* najpierw niech dokończy mag */ napis(S.szop, zl ? ['Złota kość!', 'Żywioł z niej jest mocniejszy.'] : [Kosci.ile() > 2 ? 'Weź trzy kości!' : 'Weź dwie kości!', 'Rzucisz nimi przy stole.'], 4.4); S.szop.czeka = max(S.szop.czeka, 3); dzw('szop'); return 1;
@@ -124,5 +129,5 @@ const Zdobycz = (() => {
     const Z = S.zdob; if (!trwa() || tryb !== 'gra' || Z.l.some(o => !o.kon)) return; let c = null, d = 1e9; for (const o of Z.l) { if (o.zn !== undefined) continue; const X = o.G.x + tx, Y = o.G.y + ty; if (X > 0 && X < w && Y > 40 && Y < h - 10) return; const q = odl(o.G, S.mag); if (q < d) { d = q; c = o; } } if (!c) return;
     const x = max(30, min(w - 30, c.G.x + tx)), y = max(134, min(h - 150, c.G.y + ty)) + 2 * sin(S.t * 5); g.save(); g.beginPath(); g.arc(x, y, 23, 0, 7); g.fillStyle = '#221b38'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffcf6a'; g.stroke(); Kostka.rys(g, c.d, c.R, x, y - 1, 0, 23); g.restore();
   }
-  return { czeka, trwa, krok, rys, rysKubek, pelny, wylot: (n, ile) => WK[min(5, ile) - 1][min(4, n)], miejsca, scianki, zywioly };
+  return { czeka, trwa, kadr, krok, rys, rysKubek, pelny, wylot: (n, ile) => WK[min(5, ile) - 1][min(4, n)], miejsca, scianki, zywioly };
 })();

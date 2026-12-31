@@ -13,7 +13,7 @@ const L = [ // dobrze: co musi być w wyniku; najdłuższe na początku, żeby n
   foto('zapisy', 'zapisy.mjs', {}, /ZAPISY DOBRZE/, 400),
   foto('nowa_gra', 'nowa_gra.mjs', {}, /WSTĘP DOBRZE[\s\S]*BLAD KLATKI DOBRZE[\s\S]*bez błędów/),
   {n: 'logi', a: [f('logi_test.mjs'), K, path.join(CEL, 'logi.json')], env: {LIM: 120}, dobrze: /odrzucone 0 zostało w kolejce \[0[^]*SAME STATYSTYKI/, czas: 240},
-  foto('bez_konca', 'bez_konca.mjs', {DO: 8}, /s kraina 8 /), foto('droga', 'droga.mjs', {}, /DROGA DOBRZE/), foto('prowadzi', 'prowadzi.mjs', {}, /PROWADZI DOBRZE/), ...[0, 1, 2, 3, 4].map(k => foto('kraina' + (k + 1), 'cala_podroz.mjs', {OD: `${k},0,.25`, LIM: 420}, /"(limit|ok)":1/)),
+  foto('bez_konca', 'bez_konca.mjs', {DO: 8}, /s kraina 8 /), foto('droga', 'droga.mjs', {}, /DROGA DOBRZE/), foto('kadr', 'kadr.mjs', {}, /WSZYSTKO DOBRZE kadr/), foto('prowadzi', 'prowadzi.mjs', {}, /PROWADZI DOBRZE/), ...[0, 1, 2, 3, 4].map(k => foto('kraina' + (k + 1), 'cala_podroz.mjs', {OD: `${k},0,.25`, LIM: 420}, /"(limit|ok)":1/)),
   ...magowie.map(m => foto('egzamin_' + m, 'caly_egzamin.mjs', {KTO: m, LIM: 120}, /"(limit|ok)":1/)), ...['pl', 'en'].map(j => foto('ekrany_' + j, 'ekrany.mjs', {JEZYK: j}, /WSZYSTKO DOBRZE/)), foto('smierc_podroz', 'smierc.mjs', {CO: 'podroz', SEED: 12}, /WSZYSTKO DOBRZE/), foto('smierc_egzamin', 'smierc.mjs', {CO: 'egzamin'}, /WSZYSTKO DOBRZE/), ...['kupcy', 'comba', 'moce', 'dotyk'].map(n => foto(n, n + '.mjs', {}, /WSZYSTKO DOBRZE/)),
   foto('stol', 'stol.mjs', {}, /WSZYSTKO DOBRZE/),
   foto('drobne_egz', 'drobne_egz.mjs', {}, /DROBNE DOBRZE/),
