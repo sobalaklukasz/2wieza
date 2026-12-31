@@ -15,7 +15,6 @@ h1,h2,nav{font-family:Texturina,serif;color:#f0d9a6;font-weight:700}h1{font-size
 p,ul{margin:6px 0 10px}ul{padding-left:22px}li{margin:4px 0}
 nav{display:flex;justify-content:space-between}nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:18px;color:#f0d9a6;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:2px solid #f0d9a6;outline-offset:4px}
-.kod{font-family:ui-monospace,Consolas,monospace;font-size:19px;color:#fff;letter-spacing:.06em;user-select:all;-webkit-user-select:all}
 small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{display:none}
 </style>
 </head>
@@ -28,26 +27,21 @@ small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{displa
 <h2>Co zostaje w telefonie</h2>
 <p>Twój postęp i ustawienia. Znikają, gdy wyczyścisz dane tej strony w przeglądarce.</p>
 <h2>Co gra wysyła</h2>
-<p>Krótkie zapisy z gry. Dzięki nim autor widzi, co jest za trudne i co się psuje. W zapisach są:</p>
+<p>Krótkie zapisy z gry. To same statystyki. Dzięki nim autor widzi, co jest za trudne, za łatwe i co się psuje. W zapisach są:</p>
 <ul>
-<li>kod gracza: 12 losowych znaków, które telefon wymyśla przy pierwszym uruchomieniu,</li>
-<li>przebieg gry: areny, ruch maga, ciosy, kości, zakupy, wyniki i czas,</li>
-<li>ile czasu i ile dotknięć było na każdym ekranie,</li>
-<li>rodzaj telefonu, wielkość ekranu, język, sterowanie i głośność,</li>
-<li>jak szybko gra się wczytała i błędy, które się w niej pojawiły,</li>
-<li>przebieg łączenia z drugim telefonem i kod pokoju. Kto zna ten kod, może przeczytać ten zapis.</li>
+<li>przebieg gry: areny, ciosy, kości, zakupy, wyniki i czas,</li>
+<li>ile czasu gra była na każdym ekranie,</li>
+<li>jak szybko i jak płynnie działa gra i jakie pojawiły się w niej błędy,</li>
+<li>czy udało się połączyć z drugim telefonem,</li>
+<li>dzień i godzina.</li>
 </ul>
-<p>Nie ma w nich imion, wpisanych tekstów ani miejsca, w którym jesteś.</p>
+<p>Nie ma w nich nic o Tobie ani o Twoim telefonie: imienia, kodu gracza, modelu telefonu ani miejsca, w którym jesteś. Losowy numer łączy zapisy z jednego włączenia gry. Przy następnym jest już inny.</p>
 <h2>Gdzie trafiają zapisy</h2>
-<p>Do bazy Firebase firmy Google, na serwery w Europie. Wszystkie zapisy widzi tylko autor gry. Nie sprzedaje ich i nie używa ich do reklam. Kto zna Twój kod gracza, może przeczytać Twoje zapisy, więc nie podawaj go obcym.</p>
+<p>Do bazy Firebase firmy Google, na serwery w Europie. Mogą tam leżeć bardzo długo. Autor ich nie sprzedaje i nie używa do reklam. Te statystyki można odczytać z bazy, ale nie widać w nich, kto grał.</p>
 <h2>Gra na dwa telefony</h2>
 <p>Telefony odnajdują się przez bazę Firebase i serwer Google. Potem łączą się ze sobą i znają swoje adresy w internecie. Te adresy leżą w bazie tylko na czas łączenia, potem telefon je kasuje.</p>
 <h2>Strona gry</h2>
 <p>Gra leży na serwerach GitHub. GitHub i Google widzą adres internetowy telefonu, jak przy każdej stronie.</p>
-<h2>Jak usunąć zapisy</h2>
-<p>Zapisy mogą leżeć w bazie bardzo długo. Żeby je usunąć, napisz na adres na dole strony i podaj swój kod gracza.</p>
-<p class="mam" hidden>Twój kod: <span class="kod"></span></p>
-<p class="brak">Kod pojawi się tutaj, gdy uruchomisz grę na tym telefonie.</p>
 <h2>Dzieci</h2>
 <p>Jeśli nie masz 16 lat, pokaż tę stronę rodzicowi albo opiekunowi.</p>
 <h2>Kontakt</h2>
@@ -61,26 +55,21 @@ small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{displa
 <h2>What stays on your phone</h2>
 <p>Your progress and settings. They are gone when you clear this site's data in your browser.</p>
 <h2>What the game sends</h2>
-<p>Short records of play. They show the author what is too hard and what breaks. The records hold:</p>
+<p>Short records of play. They are only statistics. They show the author what is too hard, too easy and what breaks. The records hold:</p>
 <ul>
-<li>a player code: 12 random characters your phone makes up on the first start,</li>
-<li>how the game went: arenas, the mage's moves, hits, dice, shopping, results and time,</li>
-<li>how long you spent and how many times you tapped on each screen,</li>
-<li>the kind of phone, screen size, language, controls and volume,</li>
-<li>how fast the game loaded and any errors it had,</li>
-<li>how connecting to the other phone went, and the room code. Anyone who knows that code can read this record.</li>
+<li>how the game went: arenas, hits, dice, shopping, results and time,</li>
+<li>how long the game was on each screen,</li>
+<li>how fast and how smoothly the game runs and any errors it had,</li>
+<li>whether connecting to another phone worked,</li>
+<li>the day and the hour.</li>
 </ul>
-<p>They hold no names, no typed text and not where you are.</p>
+<p>They hold nothing about you or your phone: no name, no player code, no phone model and not where you are. A random number joins the records of one start of the game. The next time it is a different one.</p>
 <h2>Where the records go</h2>
-<p>To Google's Firebase database, on servers in Europe. Only the author of the game can see all the records. They are never sold or used for ads. Anyone who knows your player code can read your records, so don't give it to strangers.</p>
+<p>To Google's Firebase database, on servers in Europe. They may stay there for a very long time. They are never sold or used for ads. These statistics can be read from the database, but they do not show who played.</p>
 <h2>Playing on two phones</h2>
 <p>The phones find each other through the Firebase database and a Google server. Then they connect to each other and know each other's internet address. These addresses stay in the database only while the phones connect, then the phone deletes them.</p>
 <h2>The game's page</h2>
 <p>The game is hosted by GitHub. GitHub and Google see your phone's internet address, as with any page.</p>
-<h2>How to delete your records</h2>
-<p>Records may stay in the database for a very long time. To have them deleted, write to the address at the bottom of this page and give your player code.</p>
-<p class="mam" hidden>Your code: <span class="kod"></span></p>
-<p class="brak">The code will show here once you start the game on this phone.</p>
 <h2>Children</h2>
 <p>If you are under 16, show this page to a parent or guardian.</p>
 <h2>Contact</h2>
@@ -93,7 +82,6 @@ small{display:block;margin-top:30px;color:#a39db5;font-size:15px}[hidden]{displa
 const daj = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }; let j = daj('fig_jezyk') || (/^pl/i.test(navigator.language) ? 'pl' : 'en');
 function pokaz() { document.documentElement.lang = j; for (const a of document.querySelectorAll('article')) a.hidden = a.lang !== j; document.getElementById('jez').textContent = j === 'pl' ? 'English' : 'Polski'; document.getElementById('wroc').textContent = j === 'pl' ? 'Wróć do gry' : 'Back to the game'; document.title = j === 'pl' ? 'WIZZZRD: prywatność' : 'WIZZZRD: privacy'; }
 document.getElementById('jez').onclick = () => { j = j === 'pl' ? 'en' : 'pl'; pokaz(); scrollTo(0, 0); };
-const kod = daj('fig_log_p'); if (/^[a-z0-9]{12}$/.test(kod || '')) { for (const e of document.querySelectorAll('.kod')) e.textContent = kod; for (const e of document.querySelectorAll('.mam')) e.hidden = false; for (const e of document.querySelectorAll('.brak')) e.hidden = true; }
 pokaz();
 </script>
 </body></html>

@@ -245,7 +245,7 @@ h1{font-size:28px}h2{font-size:38.5px}
 #dobil{max-width:320px;min-height:52px;text-align:center;text-wrap:balance;font-size:21px;line-height:1.200}
 
 #o_dol button:not(.pewny){white-space:nowrap}
-#o_deska #o_kod{display:block;min-height:44px;padding:4px 2px;font-size:min(16px,4.1vw);color:#d9c39a;opacity:.8;text-shadow:0 2px 3px #000}#o_deska #o_kod[hidden]{display:none}#o_kon{display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}#o_pryw{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:min(16px,4.1vw);color:#d9c39a;opacity:.8;text-underline-offset:4px;text-shadow:0 2px 3px #000}#o_pryw[hidden]{display:none}
+#o_kon{display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}#o_pryw{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:min(16px,4.1vw);color:#d9c39a;opacity:.8;text-underline-offset:4px;text-shadow:0 2px 3px #000}#o_pryw[hidden]{display:none}
 #start:has(#miejsca:not([hidden])){padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 /* w menu głównym pętla gry stoi, więc elementy z planszy chowa sam arkusz, niezależnie od tego, w którym momencie gracz wyszedł */
 #start:not([hidden])~#zycie,#start:not([hidden])~#monety,#start:not([hidden])~#reakcja,#start:not([hidden])~#ratunek,#start:not([hidden])~#atak,#start:not([hidden])~#galka,#start:not([hidden])~#strzalki,#start:not([hidden])~#opowiesc,#start:not([hidden])~#gora #droga{display:none!important}

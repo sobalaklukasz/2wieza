@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v261**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-31, na stronie jest **v262**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -121,7 +121,9 @@ Słowa autora: „kostki się otwierają i siedzą w nich te żywioły, ten żyw
 - **Guzika „Najmocniejsze” nie ma i nie ma go być** (autor, 2026-12-29: „Usuń guzik najmocniejsze, nie implementuj go”). Gracz sam układa żywioły, na stole został tylko guzik „Comba”.
 - **Od krytyka, do decyzji autora:** środek polany w Mrocznym lesie jest jaśniejszy niż ziemia w innych krainach.
 - **Przed każdą publikacją puścić `robocze/boty/nowa_gra.mjs`** (nowy gracz od dotknięcia „Podróż”, z prawdziwym rysowaniem). Od v222 do v229 nowa Podróż stawała na kichnięciu, bo otwierana kość nie dostawała koloru żywiołu, a pozostałe boty zaczynają po wstępie. Od v230 błąd w jednej klatce nie zatrzymuje już obrazu (`rysuje` w `gra.js`).
-- **Zapisy gier w Firebase** (autor, 2026-12-29: „żebyś mógł widzieć, jak gracz gra”; w grze od v231, opis w `robocze/LOGI.md`, czytanie `robocze/logi.py KOD`): autor podał bazę `wizzzrd-307f0`, z której korzysta też Wieża Maga (ranking, zapisy w chmurze). Dlatego `robocze/firebase/reguly.json` to reguły Wieży bez zmian i osobny folder `fig` dla Figurek. Wklejać tylko cały plik, inaczej Wieża traci ranking i chmurę.
+- **Same statystyki** (autor, 2026-12-31: „chcę same statystyki, żeby użyć je do balansowania”): od v262 zapisy bez kodu gracza i bez czegokolwiek o telefonie, wspólna teczka na dzień, czytanie `robocze/staty.py`. Nie dodawać z powrotem niczego, co odróżnia graczy. Nie da się więc obejrzeć gry jednej osoby, także autora.
+- **Zlecenie autora na noc 2026-12-31**: „zbalansuj całą grę po dodaniu krain. Niech bardzo dobry gracz będzie w stanie co najmniej 10 egzaminów zrobić”; „sprawdź sensowność polskiego tłumaczenia każdego słowa”; „odpal krytyka holistycznie, niech sprawdzi każdy aspekt, bugi popraw”; strona gry na hoshibit.com „żeby wyglądała jak gotowa”.
+- (do v261) **Zapisy gier w Firebase** (autor, 2026-12-29: „żebyś mógł widzieć, jak gracz gra”; w grze od v231, opis w `robocze/LOGI.md`, czytanie `robocze/logi.py KOD`): autor podał bazę `wizzzrd-307f0`, z której korzysta też Wieża Maga (ranking, zapisy w chmurze). Dlatego `robocze/firebase/reguly.json` to reguły Wieży bez zmian i osobny folder `fig` dla Figurek. Wklejać tylko cały plik, inaczej Wieża traci ranking i chmurę.
 - **Boty, które grają całą grę bez okna** (`robocze/boty/`): `cala_podroz.mjs`, `caly_egzamin.mjs`, `bez_konca.mjs`. Po większej zmianie puścić wszystkie trzy.
 
 ## 1b. Cztery statystyki, 27 rzeczy i czar na środku stołu (v221, 2026-12-29)

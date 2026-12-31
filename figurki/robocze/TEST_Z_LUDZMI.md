@@ -34,6 +34,6 @@ Zaznacz tylko to, co **nie** działa.
 2. Co było najfajniejsze, a co najgłupsze?
 3. Do czego służą kości? A guzik na środku? (pytaj tylko o to, co dziecko widziało)
 
-**Potem** w Opcjach stuknij kod gracza i wklej mi go razem z notatkami.
+**Potem** wklej mi notatki. Statystyki dochodzą same, ale nie widać w nich, kto grał.
 
 Poprawiamy to, na czym stanęło co najmniej dwoje dzieci. Drugą piątkę bierzemy dopiero po poprawkach, bo te same dzieci już wszystko wiedzą.
