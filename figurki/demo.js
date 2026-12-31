@@ -1,7 +1,7 @@
 'use strict';
-/* Demo na stronę studia: sam Mroczny las, od razu z trzema różdżkami i z jednym stołem więcej tuż przed bossem (autor, 2026-12-31).
+/* Demo na stronę studia: sam Mroczny las, od razu z trzema różdżkami i z trzema otwartymi miejscami obok nich; po golemie nie ma już kości ani stołu, od razu jest boss (autor, 2026-12-31).
    Działa tylko z window.DEMO = 1, które wpisuje do strony robocze/demo.py. W zwykłej grze ten plik niczego nie zmienia: Demo jest wtedy puste, a reszta gry pyta o window.DEMO.
-   Mapa: 0 Wieża, 1 i 2 slime'y, 3 ropucha (dwie kości), 4 stół, 5 grzyby, 6 sowy (dwie kości), 7 stół i kupiec, 8 golem (dwie kości), 9 stół, 10 królowa.
+   Mapa: 0 Wieża, 1 i 2 slime'y, 3 ropucha (dwie kości), 4 stół, 5 grzyby, 6 sowy (dwie kości), 7 stół i kupiec, 8 golem (bez kości, za to oddaje całe życie), 9 królowa.
    Demo niczego nigdzie nie wysyła, a postęp trzyma pod własnymi nazwami, więc nie miesza się z grą z tej samej strony.
    Ładuje się jako pierwszy, przed adres.js; mapa() woła podroz.js, gotowe() też podroz.js, gdy wszystko jest już wczytane, a koniec() ekran po bossie. */
 const Demo = !window.DEMO ? null : (() => {
@@ -20,10 +20,13 @@ const Demo = !window.DEMO ? null : (() => {
   const j = /[?&](pl|en)\b/.exec(location.search); if (j) try { localStorage.setItem('fig_jezyk', j[1]); } catch (e) {}
   if (location.search || location.hash) try { history.replaceState(null, '', location.pathname); } catch (e) {} // bez tego odświeżenie cofałoby język zmieniony w opcjach
 
-  const nowa = () => ({ roz: 3, ob: 1, r: [...ROZDZKI] }); // co ma nowa gra ponad zwykły początek
+  const nowa = () => ({ roz: 3, ob: 3, r: [...ROZDZKI] }); // co ma nowa gra ponad zwykły początek
   function mapa() { // przed gra.js, które wydłuża areny
-    const m = KRAINY[0].m; m.splice(7, 0, { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 3 }); m[4].ob = 2; m[10].ost = 1; /* po królowej nie ma już stołu, więc nie ma i kości */ SKLEPY[0] = [7];
-    delete TRUDNE.miejsce[7]; TRUDNE.miejsce[8] = { tempo: 1.8 }; TRUDNE.boss.krolowa = { tempo: 1.35 }; // golem stoi o jedno miejsce dalej; z trzema różdżkami las jest za łatwy, więc golem zabiera średniemu graczowi około jednej trzeciej życia, a królowa około połowy (mierzy boty/demo.mjs gracze); życia nie dokładamy, żeby walki nie były dłuższe
+    const m = KRAINY[0].m; m.splice(8, 1) /* bez stołu przed bossem */; m.splice(7, 0, { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 }); m[8].pelne = 1; Object.assign(m[9], { ost: 1, zapis: 1 /* po śmierci u bossa golema nie bije się drugi raz */ }); /* po królowej nie ma już stołu, więc nie ma i kości */ SKLEPY[0] = [7];
+    // las jest zrobiony pod jedną różdżkę, więc z trzema pierwsze areny nikomu nie robiły krzywdy (autor, 2026-12-31): potworów przychodzi więcej naraz, żyją dłużej i są szybsze
+    const w = (k, n) => Array(n).fill(k); m[1].fale = [['!slime'], w('slime', 5)]; m[2].fale = [w('slime', 4), w('slime', 6)]; m[3].fale = [['!ropucha'], ['ropucha', 'ropucha', 'slime', 'slime']]; m[5].fale = [['!grzyb'], ['grzyb', 'ropucha', 'slime', 'slime']]; m[5].druga = [['grzyb', 'grzyb', 'slime'], ['grzyb', 'ropucha', 'slime', 'slime'], ['grzyb', 'grzyb', 'ropucha', 'slime']]; m[6].fale = [['!sowa'], ['sowa', 'sowa', 'grzyb', 'slime']];
+    Object.assign(TRUDNE.miejsce, { 1: { zycie: 1.6, tempo: 1.5 }, 2: { zycie: 1.6, tempo: 1.65 }, 3: { zycie: 1.2, tempo: .9 }, 5: { zycie: 1.2, tempo: .8 }, 6: { zycie: 1.5, tempo: 1.45 } });
+    delete TRUDNE.miejsce[7]; TRUDNE.miejsce[8] = { tempo: 1.7 }; TRUDNE.boss.krolowa = { tempo: 1.35 }; // golem stoi o jedno miejsce dalej; z trzema różdżkami las jest za łatwy, więc golem zabiera średniemu graczowi około jednej trzeciej życia, a królowa około połowy (mierzy boty/demo.mjs gracze); życia nie dokładamy, żeby walki nie były dłuższe
     const sa = zywiolyP(); RUNY.splice(0, 99, ...sa); for (const k in REAKCJE) if (k.split('_').some(q => !sa.includes(q))) delete REAKCJE[k]; // trzech żywiołów ten mag nie ma wcale, więc demo nie pobiera ich obrazków
     Object.assign(ANG, { 'Zagraj w demo': 'Play the demo', 'Wróć do gry': 'Back to the game', 'To koniec demo': 'That is the end of the demo', 'W całej grze czekają nowe krainy, bossowie i magowie.': 'New lands, bosses and mages are waiting in the full game.', 'O grze': 'About the game', 'Jeszcze\u00a0raz': 'Play again' /* twarda spacja: po przegranej ten sam napis znaczy „Try again” */, 'Zacznij demo od nowa': 'Start the demo over' });
   }

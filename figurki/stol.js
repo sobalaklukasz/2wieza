@@ -312,13 +312,38 @@ const Stolik = (() => {
   /* Nieużyty stół żyje: im bliżej jest mag, tym wyżej podskakują kości, kubek się trzęsie, a świeca świeci mocniej. Z daleka co jakiś czas podskakuje jedna kość. */
   const CZ = { k: [36, 24, 120, 145, 0], a: [70, 132, 80, 80, 124], b: [104, 164, 76, 76, 208], c: [147, 138, 80, 82, 288] }, CYKL = 1.9, zywy_ = o => o.gas === null && o.t > .5, blisko_ = o => min(1, max(0, (400 - odl(S.mag, o)) / 150)) * min(1, (o.t - .5) * 2);
   function cieplo(o) { if (o.t <= .5) return; const b = blisko_(o), m = (1 + .05 * sin(S.t * 9) + .04 * sin(S.t * 23)) * min(1, (o.t - .5) * 2) * swieciOg(o); blaskP(o.x, o.y + 6, 250, '#ffb04a', (.12 + .22 * b) * m); blaskP(o.x, o.y + 6, 120, '#ffc868', (.12 + .24 * b) * m); g.globalAlpha = 1; }
+  /* Autor (2026-12-31): „jak gracz podchodzi do stołu, niech będzie pierw animacja, że rzuca kości, które zebrał, na stół”. Mag staje, kości lecą z jego ręki na blat, odbijają się, wskakują do kubka i dopiero wtedy otwiera się stół.
+     o.rz = { t, l: [{ d, x0, y0, x, y, t: ile sekund leci, stuk }], kon }; póki kości czekają u maga, na blacie stoi sam kubek. */
+  const NA = [[118, 206], [184, 214], [226, 184], [70, 186], [168, 178]], LEC = .42, ODB = .24, CZEKA = .3, WPADA = .3, BL = 23, zebrane = () => PDR && PDR.kosci && !PDR.okno ? PDR.kosci.kub : [], lap = o => [o.x - 56, o.y + 26 - 112 * 420 / 297]; // punkty na obrazku stołu; BL: bok kości na blacie
+  function rzucNa(o) { // true: rzucać nie ma już czego, stół może się otworzyć
+    const l = zebrane(); if (!l.length || !I.sk_stol2) return true; if (o.rz) return !!o.rz.kon; const m = S.mag, k = o.x < m.x ? -1 : 1, [X, Y] = lap(o), s = 112 / 297; laz('sk_kubek');
+    o.rz = { t: 0, l: l.map((d, n) => { const q = NA[n % 5]; return { d, k, x0: m.x + 16 * k, y0: m.y - 50, x: X + q[0] * s + (n > 4 ? 8 : 0), y: Y + q[1] * s, t: -.12 - n * .14, st: 0 }; }) }; S.idz = null; return false;
+  }
+  const rzuca = () => !!(S.ogn && S.ogn.rz && !S.ogn.rz.kon);
+  function rzutKrok(o, dt) {
+    const z = o.rz; if (!z || z.kon) return; z.t += dt; const n = z.l.length, leza = .12 + (n - 1) * .14 + LEC + ODB + CZEKA;
+    z.l.forEach((q, i) => { const p = q.t; q.t += dt; if (p < 0 && q.t >= 0) { dzw('kulka'); bujnij(S.mag, 8); } if (p < LEC && q.t >= LEC) { dzw('kostki'); o.drg = S.t; } if (p < LEC + ODB && q.t >= LEC + ODB) dzw('stuk', .9); const w = z.t - leza - i * .07; if (w >= WPADA && q.st < 2) { q.st = 2; o.drg = S.t; dzw('stuk', .75 + .06 * i); } });
+    if (z.t > leza + (n - 1) * .07 + WPADA + .22) z.kon = 1;
+  }
+  function rzutRys(o, wLocie) { // wLocie: kości w powietrzu są nad magiem i nad stołem, a te, które leżą, rysuje sam stół
+    const z = o.rz; if (!z) return; const n = z.l.length, leza = .12 + (n - 1) * .14 + LEC + ODB + CZEKA, [X, Y] = lap(o), s = 112 / 297;
+    z.l.map((q, i) => [q, i]).sort((a, b) => a[0].y - b[0].y).forEach(([q, i]) => {
+      if (q.t < 0 || q.st === 2) return; const w = z.t - leza - i * .07, leci = q.t < LEC, R0 = Kostka.Rf(q.d.g), obr = a => Kostka.razy(Kostka.przewrot([q.k, 0], a), R0);
+      if (w > 0) { if (!wLocie) return; const f = o1(w / WPADA), [px, py] = Zdobycz.wylot(i, n), x1 = X + 96 * s + px * .49, y1 = Y + 92 * s + py * .49; return Kostka.rys(g, q.d, obr(-f * 2 * PI), q.x + (x1 - q.x) * f, q.y - 8 + (y1 - q.y + 8) * f - 74 * f * (1 - f), 0, BL + (17 - BL) * f); }
+      if (leci !== wLocie) return; if (leci) { const f = q.t / LEC, e = .45 + .55 * o1(f / .35); return Kostka.rys(g, q.d, obr(-PI - (1 - f) * 2.5 * PI), q.x0 + (q.x - q.x0) * f, q.y0 + (q.y - 8 - q.y0) * f - 4 * 62 * f * (1 - f), 0, BL * 1.15 * e); }
+      const u = o1((q.t - LEC) / ODB), H = 4 * 15 * u * (1 - u); Kostka.cien(g, q.x, q.y - 8, H, BL, .8); Kostka.rys(g, q.d, obr(-PI * (1 - u)), q.x, q.y - 8, H, BL);
+    });
+  }
   function naPlanszy(o) { // stół spada na polanę tak jak ognisko; po odejściu świeca gaśnie, a kubek leży do góry dnem
     if (o.t < 0) return; const q = min(1, o.t / .34), z = (1 - q * q) * 330, i = laz('sk_stol0'), j = laz('sk_stol1'), pu = laz('sk_stol2'), cz = laz('sk_zywe'), zg = o.gas === null || !j ? 0 : min(1, max(0, S.t - o.gas) / .35); if (!i) return; const w = 112, h = w * i.height / i.width, al = min(1, o.t / .12), daj = (q, a) => { if (a > 0) { g.globalAlpha = al * a; g.drawImage(q, o.x - w / 2, o.y + 26 - z - h, w, h); } };
     if (zywy_(o) && pu && cz) { const b = blisko_(o), n = floor((o.t - .5) / CYKL), t = (o.t - .5) / CYKL - n, s = w / 297, X = o.x - w / 2, Y = o.y + 26 - h, hop = (a, c, w) => t > a && t < c ? w * 4 * (t - a) * (c - t) / (c - a) ** 2 : 0, obr = (a, c, w) => t > a && t < c ? w * sin((t - a) / (c - a) * PI) : 0, A = max(b, n % 2 ? 0 : .6);
       const cien_ = (x, y, d) => { if (d < 1) return; g.globalAlpha = min(.4, d * .05); g.fillStyle = '#05080c'; g.beginPath(); g.ellipse(X + x * s, Y + y * s, 27 * s, 12 * s, 0, 0, 7); g.fill(); g.globalAlpha = 1; };
       const kaw = (k, dy, kat, ox, oy) => { const [x, y, w, h, u] = CZ[k]; g.save(); g.translate(X + ox * s, Y + (oy - dy) * s); g.rotate(kat * PI / 180); g.drawImage(cz, u, 0, w, h, (x - ox) * s, (y - oy) * s, w * s, h * s); g.restore(); };
       const c = A * (hop(.14, .4, 34) + hop(.4, .52, 9)), d = b * (hop(.05, .29, 24) + hop(.29, .4, 7)), kub = b * (t > .52 && t < .9 ? 6 * sin((t - .52) * CYKL * 34) * (1 - (t - .52) / .38) : 0);
-      daj(pu, 1); g.globalAlpha = 1; cien_(140, 222, d); cien_(190, 203, c); kaw('k', 0, kub, 88, 160); kaw('a', 0, 0, 106, 170); kaw('c', c, A * obr(.14, .4, 13), 188, 180); kaw('b', d, b * obr(.05, .29, -11), 140, 202);
+      daj(pu, 1); g.globalAlpha = 1; const zb = zebrane(); if (zb.length && laz('sk_kubek')) { // jego kości są jeszcze u maga
+        const z = o.rz, D = max(0, 1 - (S.t - (o.drg ?? -9)) / .3), sq = .12 * D * sin((S.t - (o.drg ?? 0)) * 26); g.save(); g.translate(X + 96 * s, Y + 160 * s); g.rotate(z ? 0 : kub * PI / 180); g.scale(.49 * (1 + sq * .6), .49 * (1 - sq)); g.translate(0, -56); Zdobycz.pelny(z ? z.l.filter(q => q.st === 2).map(q => q.d) : []); g.restore(); rzutRys(o, false);
+        g.save(); g.globalCompositeOperation = 'lighter'; blaskP(X + 227 * s, Y + 62 * s, 34 + 16 * b, '#ffb648', (.2 + .28 * b) * (1 + .08 * sin(S.t * 9) + .05 * sin(S.t * 23)), 1); g.restore(); g.globalAlpha = 1; return; }
+      cien_(140, 222, d); cien_(190, 203, c); kaw('k', 0, kub, 88, 160); kaw('a', 0, 0, 106, 170); kaw('c', c, A * obr(.14, .4, 13), 188, 180); kaw('b', d, b * obr(.05, .29, -11), 140, 202);
       if (o.cyk !== n) { o.cyk = n; o.stuk = 0; } if (!o.stuk && t > .4) { o.stuk = 1; if (b > .5 && tryb === 'gra') dzw('kostki'); }
       g.save(); g.globalCompositeOperation = 'lighter'; blaskP(X + 227 * s, Y + 62 * s, 34 + 16 * b, '#ffb648', (.2 + .28 * b) * (1 + .08 * sin(S.t * 9) + .05 * sin(S.t * 23)), 1); g.restore(); g.globalAlpha = 1; return; }
     daj(i, zg < 1 ? 1 : 0); daj(j, zg); g.globalAlpha = 1;
@@ -327,5 +352,5 @@ const Stolik = (() => {
     const s = stanNa(3, 4); Object.assign(s, { okno: 1, p: [null, null], roz: 3, ob: 3, guz: 0, czysta: 0, prz: [], prp: {}, ile: 999, ksiega: [], ulO: [] }); Kosci.dobierz(s, 9, 1); s.kosci.kub = [0, 1, 2, 3].map(i => Kosci.kosc(s.runy[floor(random() * 7)], Math.random, i > 2 ? 1 : 0, s.runy));
     podroz(s).then(() => { const t = setInterval(() => { if (PDR !== s) return clearInterval(t); if (tryb === 'gra' && S.ogn && !S.pokaz && !S.stoj) { clearInterval(t); otworz(); } }, 200); });
   }
-  return { otworz, schowaj, uloz, dalej: dalej_, naPlanszy, cieplo, sam, podepnij, get v() { return v; }, _: { stuknij, ruch, teksty, wykonaj, akcja, przestaw, otwieraj } };
+  return { otworz, schowaj, uloz, dalej: dalej_, naPlanszy, rzucNa, rzuca, rzutKrok, rzutRys, cieplo, sam, podepnij, get v() { return v; }, _: { stuknij, ruch, teksty, wykonaj, akcja, przestaw, otwieraj } };
 })();
