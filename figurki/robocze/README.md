@@ -49,6 +49,8 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - **`wszystko.mjs`**: wszystkie testy gry naraz, po 8, na kopii gry; sam wzór nazw puszcza część, np. `node wszystko.mjs . "kraina|duo"`
 - `nowa_gra.mjs`: nowy gracz od menu przez wstęp aż za pierwszy stół, z rysowaniem w prawdziwym czasie; puszczać przed każdą publikacją
 - `droga.mjs`: pierwsze kroki gracza: pomijanie wstępu, lekcja czaru i kości, zasady u kupców, kasowanie postępu, koniec Podróży
+- `statystyki.mjs`: statystyki za monety u kupca (cena, za każdym razem inna, zapis) i monety z areny tylko raz
+- `messenger.mjs FOLDER`: gra (folder repo) albo gotowe demo w warunkach z przeglądarki Messengera, Facebooka i Instagrama: ich skrypt na naszej stronie, `fbclid` w adresie, obce błędy, brak pamięci, brak nowszych funkcji, wolna sieć; gra ma wstać, a napis o błędzie pokazać się tylko przy prawdziwej awarii. Puszczać też na demo przed wysłaniem go na stronę. To Chrome, który tylko udaje, więc na koniec sprawdzić na telefonie
 - `glosnosc.mjs`: czy strzały, monety i kości słychać przy muzyce i czy wiele dźwięków naraz nie trzeszczy (`WYPISZ=1`: cała lista)
 - `kadr.mjs`: czy przy wyborze kości po walce wszystkie, które jeszcze leżą, są całe na ekranie razem z magiem
 - `wczytanie.mjs`: js albo css nie przyszedł, przyszedł stary albo stara jest strona: jedno samoczynne odświeżenie, potem guzik, nigdy pętla (strażnik w `index.html`)

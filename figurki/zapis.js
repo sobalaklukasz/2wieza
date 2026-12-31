@@ -57,7 +57,10 @@ const Zapis = (() => {
     if (!S || S.pokaz || !S.mapa) return; const m = S.mag, p = S.mapa[S.nr], q = S.mapa[S.nr - 1], stoi_ = o => !!o && !!(o.ognisko || o.kupiec), wyg = p.fale.length && PDR.zd === kluczM(p); if (m.pada || m.hp <= 0 || S.wygrana) { delete PDR.tu; if (!S.wygrana) delete PDR.zd; return; } // po porażce liczy się tylko PDR.nr
     if (!wchodzi && p.fale.length && p.stan === 'walka' && !wyg) return; // w środku walki nic się nie zmienia
     const t = wchodzi || /walka|zdobycz/.test(p.stan) ? p : p.stan === 'gotowe' ? stoi_(p) ? p : S.mapa[S.nr + 1] || p : stoi_(q) ? q : p; // od stołu i od kupca odchodzi się dopiero, wchodząc na następną arenę
-    PDR.tu = { nr: t.nr, hp: m.hp, ile: S.ile + lezy(), lad: Srodek.lad() };
+    PDR.tu = { nr: t.nr, hp: m.hp, ile: S.ile + lezy(), lad: Srodek.lad(), zeb: zebraneTu() };
+  }
+  function zebraneTu() { // PDR.zeb razem z monetami, które jeszcze leżą, bo tu.ile też je liczy
+    const z = { ...PDR.zeb }; for (const q of S.monety) if (!q.zab && q.zeb) z[q.zeb] = (z[q.zeb] || 0) + q.ile; if (!PDR.egz && !PDR.nk && !PDR.dal) for (const w of S.wrogowie) if (w.pada && !w.wydal && w.zam) { const k = kluczM(S.mapa[S.nr]); for (const n of w.zam) z[k] = (z[k] || 0) + n; } return z;
   }
   const lezy = () => S.monety.reduce((a, q) => a + (q.zab ? 0 : q.ile), 0) + S.wrogowie.reduce((a, w) => a + (w.pada && !w.wydal && w.zam ? w.zam.reduce((x, y) => x + y, 0) : 0), 0); // monety na ziemi i te, w które pokonani dopiero się zamieniają
 
@@ -92,6 +95,7 @@ const Zapis = (() => {
     if (s.s !== undefined && !(L(s.s) && (s.s[0] === null || zna(s.s[0])))) { nap.push('s'); s.s = [k && L(k.s) && zna(k.s[0]) ? k.s[0] : null]; }
     const id = Kupcy.KUPCY.map(q => q.id); pole(s, k, 'kup', q => L(q) && q.length === id.length && id.every(i => q.includes(i)), L(s.kup) ? [...new Set([...s.kup.filter(i => id.includes(i)), ...Kupcy.losuj()])] : Kupcy.losuj()); for (const n of Object.keys(s.skl)) { const q = s.skl[n]; if (!ob(q) || !id.includes(q.id) || !L(q.pol) || !licz_(q.gry)) { nap.push('skl.' + n); delete s.skl[n]; } else for (const x of ['bank', 'dar']) if (q[x] !== undefined && !licz_(q[x])) q[x] = 0; } // sklep bez stanu otworzy się od nowa
     if (s.ile === null && ob(s.tu) && licz_(s.tu.ile)) { nap.push('ile'); s.ile = s.tu.ile; } for (const n of ['ile', 'zet', 'por', 'guz']) kolej(n);
+    for (const n of ['dok', 'zeb']) if (s[n] !== undefined) s[n] = ob(s[n]) ? Object.fromEntries(Object.entries(s[n]).filter(([q, v]) => licz_(v) && (n === 'zeb' || STATY[q]))) : {}; // statystyki za monety i monety już zebrane z każdej areny
     { const l = []; for (const q of s.prz) if (RZECZY[q] && !l.some(x => GDZIE[x] === GDZIE[q])) l.push(q); else { nap.push('prz'); s.zet += Kupcy.CENA / 2; } s.prz = l; } s.ksiega = s.ksiega.filter(q => REAKCJE[q]); for (const n of ['ulO', 'dary', 'skrz']) s[n] = s[n].filter(Number.isFinite);
     pole(K, kK, 'n', lb, 0); pole(K, kK, 'z', q => typeof q === 'string' && !!q, Math.random().toString(36).slice(2)); for (const n of ['dn', 'uz']) if (K[n] !== undefined && !lb(K[n])) K[n] = 0; if (K.nau !== undefined && !ob(K.nau)) delete K.nau;
     K.pol = K.pol.map(x => { const d = L(x) && zna(x[0]); if (d && lb(x[1], 0, 2)) return x; nap.push('pol'); return [d ? x[0] : nowy(), L(x) && lb(x[1], 0, 2) ? x[1] : 0]; }); K.kub = K.kub.map(d => { if (ob(d) && L(d.f) && d.f.length === 6 && d.f.every(zna) && lb(d.g, 0, 5)) return d; nap.push('kub'); const o = ob(d) ? d : {}, q = Kosci.kosc(nowy(), Math.random, o.z ? 1 : 0, s.runy); if (L(o.f) && o.f.length === 6 && o.f.every(zna)) q.f = o.f; if (Number.isFinite(o.n)) q.n = o.n; return q; });

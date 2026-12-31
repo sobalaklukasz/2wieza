@@ -483,9 +483,11 @@ function ozlocona(i) { // złoty odlew figurki: zmienia się sam kolor, cienie i
   const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.width; c.height = i.height; k.drawImage(i, 0, 0); k.globalCompositeOperation = 'color'; k.fillStyle = '#e8a01c'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'soft-light'; k.fillStyle = '#ffd873'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); return c;
 }
 function zamien(w) { // monety wypadają dopiero, gdy figurka zniknie
-  w.st = 2; w.a = 0; w.zam = []; const mon0 = w.m.mon * (w.mnM || (w.zl || w.du ? 3 : 1)) * (S.mapa[S.nr]?.monM ?? 1), mon = floor(mon0) + (random() < mon0 % 1), /* w egzaminie arena daje podobnie dużo bez względu na to, ilu jest wrogów */ st = mon < 7 ? 1 : 3; for (let q = mon; q > 0; q -= st) w.zam.push(min(st, q)); /* silniejszy potwór to więcej monet na ziemi; dopiero duże wypłaty lecą w stosikach po trzy */ dzw('rozpad', .7 * min(1.5, w.waga ** .5)); if (w.m.boss) trzes = max(trzes, 5);
+  w.st = 2; w.a = 0; w.zam = []; const mon0 = w.m.mon * (w.mnM || (w.zl || w.du ? 3 : 1)) * (S.mapa[S.nr]?.monM ?? 1), mon = floor(mon0) + (random() < mon0 % 1), /* w egzaminie arena daje podobnie dużo bez względu na to, ilu jest wrogów */ st = mon < 7 ? 1 : 3; for (let q = mon; q > 0; q -= st) w.zam.push(min(st, q)); if (nowaKasa()) { let b = S.bylo[kluczM(S.mapa[S.nr])]; while (b > 0 && w.zam.length) { const q = min(b, w.zam[0]); b -= q; w.zam[0] -= q; if (!w.zam[0]) w.zam.shift(); } S.bylo[kluczM(S.mapa[S.nr])] = b; } /* silniejszy potwór to więcej monet na ziemi; dopiero duże wypłaty lecą w stosikach po trzy */ dzw('rozpad', .7 * min(1.5, w.waga ** .5)); if (w.m.boss) trzes = max(trzes, 5);
 }
-function krokZamiany(w) { if (w.wydal || w.pada < czasZamiany(w)) return; w.wydal = 1; w.zam.forEach((ile, i) => S.monety.push({ ile, x: w.x, y: w.y, vx: i ? los(-85, 85) : 0, vy: i ? los(-40, 40) : 0, z: 0, vz: i ? los(90, 170) : 60, t: 0 })); }
+const nowaKasa = () => { if (!PDR || PDR.egz || PDR.nk || PDR.dal || PDR.okno) return 0; const k = kluczM(S.mapa[S.nr]); (S.bylo ||= {})[k] ??= (PDR.zeb || {})[k] || 0; return 1; }; // w Przygodzie arena daje swoje monety tylko raz: gdy gra się ją jeszcze raz po porażce, pierwsi pokonani nie dają tylu, ile gracz już tam zebrał (PDR.zeb)
+const zebrane = (q, n = q.ile) => { if (q.zeb && PDR) (PDR.zeb ||= {})[q.zeb] = (PDR.zeb[q.zeb] || 0) + n; };
+function krokZamiany(w) { if (w.wydal || w.pada < czasZamiany(w)) return; w.wydal = 1; w.zam.forEach((ile, i) => S.monety.push({ ile, zeb: nowaKasa() ? kluczM(S.mapa[S.nr]) : 0, x: w.x, y: w.y, vx: i ? los(-85, 85) : 0, vy: i ? los(-40, 40) : 0, z: 0, vz: i ? los(90, 170) : 60, t: 0 })); }
 function rysZamiane(w) {
   const p = w.pada / czasZamiany(w); if (p >= 1) return; const [bx, by] = FIG[w.k], n = V[(w.img || w.k) + '_p2'], q = malej(w), k = skala(w) * (1 - .72 * q), y = w.y - w.z * (1 - min(1, p / .3)), al = 1 - max(0, (p - .75) / .25), i = n.n, zl = n.g ??= ozlocona(i);
   for (const [o, a] of [[i, al], [zl, al * min(1, p / .3)]]) { g.globalAlpha = a; g.drawImage(o, w.x - bx * k, y - by * k, i.width * k, i.height * k); }
@@ -744,7 +746,7 @@ function krok(dt) {
   for (const q of S.monety) {
     q.t += dt; if (q.t < .7) { const x = q.x + q.vx * dt, y = q.y + q.vy * dt; if (stoi(x, y)) { q.x = x; q.y = y; } } q.vz -= 520 * dt; q.z = max(0, q.z + q.vz * dt); if (!q.z) q.vz = abs(q.vz) > 50 ? -q.vz * .4 : 0;
     if (q.t > 1 && !q.spr) { q.spr = 1; const c = Nk.wolneObok(q.x, q.y); if (hypot(c.x - q.x, c.y - q.y) > 34) q.do = c; } if (q.do) { const u = 1 - exp(-6 * dt); q.x += (q.do.x - q.x) * u; q.y += (q.do.y - q.y) * u; } /* moneta, do której nie da się dojść, wytacza się na wolne miejsce */
-    if (q.t > .5 && (odl(q, m) < 46 || odl(q, S.szop) < 34) && !q.zab) { q.zab = 1; const mn = q.ile * max(-90, rz('mon')) / 100 + (S.monU || 0), ile = q.ile + floor(mn); S.ile += ile; S.zar = (S.zar || 0) + ile; S.monU = mn - floor(mn); dzw('moneta'); }
+    if (q.t > .5 && (odl(q, m) < 46 || odl(q, S.szop) < 34) && !q.zab) { q.zab = 1; zebrane(q); const mn = q.ile * max(-90, rz('mon')) / 100 + (S.monU || 0), ile = q.ile + floor(mn); S.ile += ile; S.zar = (S.zar || 0) + ile; S.monU = mn - floor(mn); dzw('moneta'); }
   }
   S.monety = S.monety.filter(q => !q.zab);
   ruszSzopa(dt, p); if (PDR) { krokPodrozy(dt, p); Zdobycz.krok(dt, p); }
@@ -1193,4 +1195,4 @@ function petla(t) { requestAnimationFrame(petla); let dt = min(.05, (t - bylo) /
 const poLadowaniu = ladowanie();
 const czcionki = document.fonts && document.fonts.load ? Promise.race([Promise.all(['600', '700', '800'].map(w => document.fonts.load(w + ' 18px Texturina', 'Podróż ąęłż'))).catch(() => {}), new Promise(r => setTimeout(r, 4000))]) : 0; // bez czcionki gra też ruszy
 laduj().then(() => rozpakuj(MENU)).then(() => czcionki).then(() => { robCien(); rozmiar(); zaznacz(); podrozStart(); dociagnij().catch(() => {}); if (Q.has('pokoj')) dociagnij().then(() => graj(start)); else { wybor(); pokazStart(); } requestAnimationFrame(petla); return poLadowaniu; }).then(koniecLadowania).then(() => { Logi.start(); magazyn(); })
-  .catch(e => { console.error(e); figStraz.nie(); }); // napis i guzik: strażnik w index.html
+  .catch(e => { console.error(e); figStraz.nie(e); }); // napis i guzik: strażnik w index.html
