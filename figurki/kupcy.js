@@ -181,7 +181,7 @@ function wymien() { // żetony za rzecz: stan zmienia się od razu, a lot na mag
   zaloz(k); Logi.licz('kup', [k]); st.pol[wyb] = null; wyb = st.pol.findIndex(q => q); /* pusta półka: zostaje statystyka za monety */ ek = 'ubiera'; P.dn = 0; dzw('moneta'); zapisz(); magObraz(); szopObraz();
 }
 /* ---------- statystyka za monety: stoi pierwsza na półce u każdego kupca; po kupieniu wskakuje inna, już droższa ---------- */
-const MO_P = [40, 20], MO_E = [100, 50], cenaMo = () => { const [a, b] = PDR.egz ? MO_E : MO_P; return max(5, Math.round((a + b * dokupione()) * (1 + (PDR.egz ? egz('cena') : 0) / 100))); }; // pierwsza i o ile droższa każda następna; w Egzaminie monet jest dużo więcej
+const MO_P = [40, 20], MO_E = [100, 80], cenaMo = () => { const [a, b] = PDR.egz ? MO_E : MO_P; return max(5, Math.round((a + b * dokupione()) * (1 + (PDR.egz ? egz('cena') : 0) / 100))); }; // pierwsza i o ile droższa każda następna; w Egzaminie monet jest dużo więcej
 const nowaMo = () => { const l = Object.keys(STATY).filter(e => e !== st.mo && e !== PDR.moO && !(e === 'tempo' && rz('tempo') >= 60 || e === 'krok' && rz('krok') >= 60)); return l[floor(random() * l.length)] || 'zycie'; };
 let mo = null; // { e: co kupione, t, od: ile klejnotów było, x: gdzie lecą monety }: kupiona statystyka leci z półki do swoich klejnotów, a potem na półkę spada następna
 function kupMo() { const c = cenaMo(), e = st.mo; if (mo || S.ile < c) return; mo = { e, t: 0, od: klej(e) }; S.ile -= c; zmienZycie(() => { (PDR.dok ||= {})[e] = (PDR.dok[e] || 0) + 1; }); PDR.moO = e; st.mo = nowaMo(); Logi.licz('kup', ['+' + e]); dzw('moneta'); zapisz(); P.dn = 0; }

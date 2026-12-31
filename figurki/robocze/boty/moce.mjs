@@ -28,8 +28,8 @@ export default async ({ ev, zz }) => {
   }
   // Łza feniksa: zapis taki jak w prawdziwej Podróży
   const umrzyj = `(()=>{const m=S.mag;S.wrogowie=[];S.bije=null;S.pokaz=0;S.stopDo=0;m.t=9;m.pada=0;m.hp=1;m.nietyk=0;boli(1,1);return m.pada?0:m.hp})()`, wejdz = s => start(`pauza=false;delete RZECZY.__t;podroz(${s}).then(()=>{pauza=true});1`);
-  await wejdz(`(()=>{const s=stanNa(1,1);delete s.test;s.prz=['feniks'];return s})()`); const a = await j(`[${umrzyj},JSON.parse(store.get('fig_podroz')).wskrz]`); ok(a[0] === 3 && a[1] === 2, `Łza feniksa ratuje i od razu się to zapisuje (${a})`);
-  await wejdz(`czytaj()`); x = await j(umrzyj); ok(x === 0, `po odświeżeniu strony nie ratuje drugi raz (${x})`); ok(await ev(`!('wskrz' in JSON.parse(store.get('fig_podroz')))`), 'po porażce Łza wraca do zapisu'); await wejdz(`czytaj()`); x = await j(umrzyj); ok(x === 3, `po porażce znowu ratuje (${x})`);
-  await wejdz(`(()=>{const s=czytaj();s.kr=2;s.nr=0;delete s.tu;return s})()`); x = await j(umrzyj); ok(x === 3, `w nowej krainie znowu ratuje (${x})`);
+  await wejdz(`(()=>{const s=stanNa(1,1);delete s.test;s.prz=['feniks'];return s})()`); const a = await j(`[${umrzyj},JSON.parse(store.get('fig_podroz')).wskrz]`); ok(a[0] === 6 && a[1] === 2, `Łza feniksa ratuje i od razu się to zapisuje (${a})`);
+  await wejdz(`czytaj()`); x = await j(umrzyj); ok(x === 0, `po odświeżeniu strony nie ratuje drugi raz (${x})`); ok(await ev(`!('wskrz' in JSON.parse(store.get('fig_podroz')))`), 'po porażce Łza wraca do zapisu'); await wejdz(`czytaj()`); x = await j(umrzyj); ok(x === 6, `po porażce znowu ratuje (${x})`);
+  await wejdz(`(()=>{const s=czytaj();s.kr=2;s.nr=0;delete s.tu;return s})()`); x = await j(umrzyj); ok(x === 6, `w nowej krainie znowu ratuje (${x})`);
   ok.koniec('moce');
 };

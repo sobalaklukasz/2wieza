@@ -70,20 +70,21 @@ const KRAINY = [
 ];
 const TRUD = [1, 1.7, 5.5, 10, 14.5, 18], TEMPO = [1, 1.1, 1.25, 1.45, 1.55], trud = nr => PDR.egz || PDR.dal ? S.mapa[S.nr].hpM || 1 : PDR.kr ? TRUD[PDR.kr] + (TRUD[PDR.kr + 1] - TRUD[PDR.kr]) * (PDR.nk ? nr + Nk.OD : nr) / 10 : 1; // o ile więcej życia mają potwory w kolejnych krainach i o ile są szybsze
 const TRUDNE = { // dźwignie trudności, tylko w Przygodzie (Egzamin i „Gram dalej” mają własne listy); 1 = bez zmiany, mierzy je robocze/boty/balans.mjs
-  arena: [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]], // kraina: ile razy więcej życia na pierwszej i na ostatniej arenie, ile razy szybsze potwory na pierwszej i na ostatniej
-  miejsce: { 3: { tempo: .7 }, 5: { zycie: .9, tempo: .7 }, 7: { tempo: .65 },
-    101: { zycie: .8, tempo: .6 }, 103: { tempo: 1.35 }, 105: { tempo: .9 }, 106: { zycie: .88, tempo: .6 }, 107: { zycie: .85, tempo: .82 },
-    202: { tempo: 1.1 }, 203: { zycie: 1.1, tempo: 1.2 }, 301: { tempo: .85 }, 302: { tempo: 1.2 },
+  arena: [[1, 1, 1, 1], [1, 1, 1, 1], [1.1, 1.12, .88, .92], [1.05, 1.05, .9, .93], [1.12, 1.15, .93, .92]], // kraina: ile razy więcej życia na pierwszej i na ostatniej arenie, ile razy szybsze potwory na pierwszej i na ostatniej
+  miejsce: { 1: { tempo: .75 }, 2: { tempo: .85 }, 3: { tempo: .52 }, 5: { zycie: .92, tempo: .5 }, 6: { tempo: .85 }, 7: { tempo: .48 },
+    101: { zycie: .8, tempo: .42 }, 102: { tempo: .92 }, 103: { tempo: 1.2 }, 105: { tempo: .84 }, 106: { zycie: .88, tempo: .47 }, 107: { zycie: .9, tempo: .68 },
+    202: { tempo: 1.1 }, 203: { zycie: 1.1, tempo: 1.1 }, 301: { tempo: .8 }, 302: { tempo: 1.15 }, 303: { tempo: .84 },
     401: { tempo: .85 }, 402: { zycie: 1.05 }, 403: { zycie: 1.3, tempo: 1.2 }, 405: { zycie: 1.35, tempo: 1.05 }, 406: { zycie: 1.3, tempo: 1.1 }, 407: { zycie: 1.1 } }, // jedna arena osobno, dokładane do liczb krainy, np. 105: { zycie: .9, tempo: .9 } (numer = kraina * 100 + miejsce)
-  boss: { krolowa: { tempo: .7 }, krolzab: { zycie: .77, tempo: .7 }, kroltroli: { tempo: 1.3, co: .7 }, wampir: {}, kolos: {} } // zycie, tempo: ile razy więcej; co: ile razy dłuższa przerwa między atakami; ataki: cała nowa kolejka ataków
+  boss: { krolowa: { tempo: .42, co: 1.9 }, krolzab: { zycie: .85, tempo: .42, co: 2 }, kroltroli: { zycie: 1.1, tempo: .63, co: 1.4 }, wampir: { zycie: 1.15, tempo: .78, co: 1.1 }, kolos: { zycie: 1.25, tempo: .68, co: 1.1 } } // zycie, tempo: ile razy więcej; co: ile razy dłuższa przerwa między atakami; ataki: cała nowa kolejka ataków
 };
 const TRUDNE_E = { // to samo dla bossów w Egzaminie i w wyzwaniu dnia, żeby każdy był tak samo trudny, kto by nie wypadł (v263, mierzy balans_egz.mjs bossowie); zycie, tempo: ile razy więcej, co: ile razy dłuższa przerwa między atakami
   krolowa: { tempo: .62 }, krolzab: { zycie: .9, tempo: .54, co: 1.5 }, kroltroli: { tempo: .76, co: 1.25 }, wampir: { tempo: .8, co: 1.2 }, kolos: { tempo: .66, co: 1.3 },
   wiertlo: { zycie: 1.05, tempo: 1.5, co: .55 }, sfinks: { tempo: 1.3, co: .75 }, piecuch: { zycie: 1.2, tempo: 1.65, co: .32 }, tort: { zycie: .92, tempo: 1.3, co: .8 }, osmiornica: { tempo: 1.12, co: .9 }, mol: { tempo: 1.3, co: .8 }, dyrektor: { zycie: 1.25, tempo: 1.65, co: .38 }
 };
+const LZEJ_B = [.7, .75], LZEJ_A = [.88, .9]; // v271: cios bossa zabiera trzecią część życia już od pierwszego egzaminu (dawniej szóstą), więc na pierwszym i drugim egzaminie są wolniejsi; dalej .85 i .95
 function dzwig(k, m) { // m: cechy potwora z M; oddaje to samo, gdy dźwignie są obojętne
-  if (PDR && PDR.egz && m.boss) { const { zycie = 1, tempo = 1, co = 1 } = TRUDNE_E[k] || {}; return { ...m, hp: m.hp * zycie, tempo, co: m.co && m.co * co }; }
-  if (PDR && PDR.egz && (S.mapa[S.nr].tempoA || 1) !== 1 && !/kukla/.test(k)) return { ...m, tempo: S.mapa[S.nr].tempoA }; // arena Egzaminu (komisja.js)
+  if (PDR && PDR.egz && m.boss) { const { zycie = 1, tempo = 1, co = 1 } = TRUDNE_E[k] || {}, l = PDR.egz.w === null ? LZEJ_B[PDR.egz.f] ?? .85 : .85; return { ...m, hp: m.hp * zycie, tempo: tempo * l, co: m.co && m.co * co }; }
+  if (PDR && PDR.egz && !/kukla/.test(k)) return { ...m, tempo: (S.mapa[S.nr].tempoA || 1) * (PDR.egz.w === null ? LZEJ_A[PDR.egz.f] ?? .95 : .95) }; // arena Egzaminu (komisja.js)
   if (!PDR || PDR.egz || PDR.dal || PDR.nk || /kukla/.test(k)) return m; const nr = S.od + S.nr, a = TRUDNE.arena[PDR.kr], f = min(1, max(0, nr - 1) / 6), q = TRUDNE.miejsce[PDR.kr * 100 + nr] || {}, d = m.boss ? TRUDNE.boss[k] || {} : { zycie: (a[0] + (a[1] - a[0]) * f) * (q.zycie ?? 1), tempo: (a[2] + (a[3] - a[2]) * f) * (q.tempo ?? 1) }, { zycie = 1, tempo = 1, co = 1, ataki } = d; if (zycie === 1 && tempo === 1 && co === 1 && !ataki) return m;
   const n = { ...m, hp: m.hp * zycie, tempo }; if (m.co) n.co = m.co * co; if (ataki) n.ataki = ataki; return n;
 }

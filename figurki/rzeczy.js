@@ -4,16 +4,17 @@
    W każdym z sześciu miejsc jest po jednej rzeczy z każdej statystyki, więc da się ubrać maga pod jedną. Jedna rzecz to jeden klejnot. Rzeczy się nie łączą i nie mają poziomów: nowa zastępuje starą.
    Grę zmieniają miejsca, które pytają rz('efekt'). Ładuje się przed sklep.js. Obrazek rzeczy: g/t_<id>.webp. Obrazki rzeczy, których już nie ma w grze, zostały w g/. */
 const STATY = { // o: ile daje jeden klejnot (procent, a przy życiu punkty), ik: obrazek, kol: poświata na półce kupca
-  zycie: { n: 'Życie', o: 2, ik: 'w_serce0', kol: '#ff8a2c' }, sila: { n: 'Obrażenia', o: 20, ik: 'sy_sila', kol: '#f0563c' },
+  zycie: { n: 'Życie', o: 3, ik: 'w_serce0', kol: '#ff8a2c' }, sila: { n: 'Obrażenia', o: 20, ik: 'sy_sila', kol: '#f0563c' },
   tempo: { n: 'Szybkość ataku', o: 10, ik: 't_zegar', kol: '#ffd84a' }, krok: { n: 'Szybkość chodzenia', o: 10, ik: 'sy_krok', kol: '#5cc8ff' }
 };
+const ZYC = 12; // tyle życia ma mag na starcie Przygody i Egzaminu
 const KLEJ = 6; // tyle klejnotów mieści statystyka, bo tyle jest miejsc na rzeczy
 const RZECZY = { // id: [nazwa, miejsce, statystyka, moc, opis mocy]
   korona: ['Korona', 'kap', 'zycie', { reak: 40, reakZ: 30 }, 'comba są większe i mocniejsze'], swieczka: ['Świeczka', 'kap', 'sila', { zar: 5 }, 'wrogowie obok maga płoną'],
   oko: ['Trzecie oko', 'kap', 'tempo', { kryt: 15 }, 'niektóre czary biją potrójnie'], pioro: ['Pióro sowy', 'kap', 'krok', { zasieg: 20 }, 'czary lecą dalej'],
 
   medalion: ['Medalion', 'szyja', 'zycie', { blok: 1 }, 'pierwszy cios w walce nie boli'], kropla: ['Czerwona kropla', 'szyja', 'sila', { krew: 10 }, 'co 10. zabity wróg leczy'],
-  slonce: ['Słońce', 'szyja', 'tempo', { powal: 1 }, 'po walce wraca 1 życie więcej'], feniks: ['Łza feniksa', 'szyja', 'krok', { ratuje: 3 }, 'raz w każdej krainie ratuje życie'],
+  slonce: ['Słońce', 'szyja', 'tempo', { powal: 1 }, 'po walce wracają 2 życia więcej'], feniks: ['Łza feniksa', 'szyja', 'krok', { ratuje: 6 }, 'raz w każdej krainie ratuje życie'],
 
   fiolka: ['Fiolka', 'pas', 'zycie', { trut: 6 }, 'czary trują'], mlotek: ['Młotek', 'pas', 'sila', { pchn: 19 }, 'czary odpychają wrogów'],
   klepsydra: ['Klepsydra', 'pas', 'tempo', { stop: 2 }, 'na starcie walki wrogowie stoją'], butelka: ['Burza w butelce', 'pas', 'krok', { piorun: 3 }, 'co 3 sekundy piorun bije wroga'],
@@ -35,7 +36,7 @@ const GDZIE = { kula: 'pas', papryczka: 'pas', buty: 'buty', bursztyn: 'szyja' }
 for (const k in RZECZY) [, GDZIE[k], STAT[k], , OPR[k]] = RZECZY[k];
 const SZYBKA = { kaczka: { skok: 1 }, kula: { sila: 25, zycie: -1 }, papryczka: { tempo: 20 }, buty: { krok: 15 }, klepsydra: { guz: 30 }, bursztyn: { zycie: 2 } }; // rzeczy w szybkiej walce
 const rz = e => { let s = 0; for (const k of przedmioty) { const r = PDR && RZECZY[k]; s += PDR ? r ? (r[3][e] || 0) + (r[2] === e ? STATY[e].o : 0) : 0 : SZYBKA[k]?.[e] || 0; } if (PDR && PDR.dok && STATY[e]) s += (PDR.dok[e] || 0) * STATY[e].o; if (PDR && PDR.egz && efE[e]) s = ODSTEP.includes(e) && s ? min(s, efE[e]) : s + efE[e]; return s; }; // ile danego efektu daje wszystko, co mag i szop mają na sobie, a w Egzaminie też klątwy, postać i kraina
-const klej = e => max(-KLEJ, (e === 'zycie' ? pelnia() - (PDR.egz ? 6 : 8) : rz(e)) / STATY[e].o); // ile klejnotów ma teraz statystyka; klątwa albo wada bohatera może zejść poniżej zera, a statystyki za monety mogą dać więcej niż sześć
+const klej = e => max(-KLEJ, (e === 'zycie' ? pelnia() - ZYC : rz(e)) / STATY[e].o); // ile klejnotów ma teraz statystyka; klątwa albo wada bohatera może zejść poniżej zera, a statystyki za monety mogą dać więcej niż sześć
 const dokupione = () => PDR && PDR.dok ? Object.values(PDR.dok).reduce((a, b) => a + b, 0) : 0; // ile statystyk gracz kupił za monety w tej Przygodzie albo w tym Egzaminie (kupcy.js)
 const klejPo = (e, k) => { const a = przedmioty; przedmioty = [...a.filter(q => GDZIE[q] !== GDZIE[k]), k]; const v = klej(e); przedmioty = a; return v; }; // ile by miała po założeniu rzeczy k
 const ileStat = e => { const v = Math.round(rz(e)); return e === 'zycie' ? String(pelnia()) : (v < 0 ? '−' : '+') + abs(e === 'tempo' ? min(60, v) : v) + '%'; };

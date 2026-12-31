@@ -10,7 +10,7 @@ const ZADANIA = { // boss: ile krain Przygody za sobą, egz: kim zdać egzamin, 
   drzemislawa: { boss: 1, t: 'Pokonaj bossa lasu w Przygodzie', en: 'Beat the forest boss in the Adventure' },
   blefomir: { egz: 'kichot', t: 'Zdaj egzamin Kichotem', en: 'Pass an exam as Kichot' },
   mogilka: { combo: 'wiatr_trucizna_trucizna', t: 'Zrób combo Trujący tuman', en: 'Make the Toxic whirl combo' },
-  pechoslaw: { zycie: 1, t: 'Pokonaj bossa, mając 1 życie', en: 'Beat a boss on your last life' },
+  pechoslaw: { zycie: 1, t: 'Pokonaj bossa, mając najwyżej 4 życia', en: 'Beat a boss with 4 lives or fewer' },
   zmarzlina: { boss: 3, t: 'Pokonaj bossa Lodowej jaskini w Przygodzie', en: 'Beat the Ice cave boss in the Adventure' },
   glazimir: { egz: 'drzemislawa', t: 'Zdaj egzamin Drzemisławą', en: 'Pass an exam as Drzemisława' },
   lunetta: { egz: 'zmarzlina', t: 'Zdaj egzamin Zmarzliną', en: 'Pass an exam as Zmarzlina' },
@@ -42,7 +42,7 @@ const Nowi = (() => {
   const liczy = () => !!(PDR && S && !S.pokaz && !PDR.test && !PDR.okno && !PDR.nk && !PDR.dal && (S.egz || 0) === (PDR.egz || 0)); // prawdziwa gra, a nie miejsce testowe ani nowa kraina
   function boss(n) { stan(); if (n > s.b) { s.b = min(Z_B, n); pisz(); } } // ile krain Przygody jest za graczem
   function egzamin(E) { stan(); if (E.w === null && !(PDR && PDR.test) && Kom.zdane(E) > 0 && !s.e.includes(E.p)) { s.e.push(E.p); pisz(); } } // woła to każdy zapis Egzaminu
-  function padl() { S.ostZ = S.mag.hp > 0 && S.mag.hp <= 1 && !S.mag.pada ? 1 : 0; } // padł boss: czy mag miał wtedy ostatnie życie; przy kilku bossach decyduje ostatni
+  function padl() { S.ostZ = S.mag.hp > 0 && S.mag.hp <= 4 && !S.mag.pada ? 1 : 0; } // padł boss: czy mag miał wtedy ostatnie życie; przy kilku bossach decyduje ostatni
   function wygrana(p) { // koniec wygranej walki; losowe combo Bulgota się nie liczy, bo nikt go nie ułożył
     if (!liczy() || !p.fale.length) return; stan(); const n = egz('bezcomb') ? [] : reakcjeU(uklad()).filter(R => R && !s.k.includes(R.id)).map(R => R.id), j = p.boss && S.ostZ && !s.j; if (!n.length && !j) return; s.k = jedne([...s.k, ...n]); if (j) s.j = 1; pisz();
   }

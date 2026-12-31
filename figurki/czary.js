@@ -4,7 +4,7 @@
 
 /* ---------- wspólne ---------- */
 function znak(w, k) { if (k === 'piorun') for (const q of S.kaluze) if (!(q.prad > 0) && odl(w, q) < q.r + w.r * .4) { q.prad = .45; for (const o of wZasiegu(q, q.r)) if (o !== w) { o.porazenie = max(o.porazenie, o.m.boss ? .1 : .35); traf(o, 12 * TRUD[KR()], sign(o.x - w.x) || 1); } } } // prąd idzie po całej kałuży
-function lecz(q) { const m = S.mag; if (m.pada || m.hp >= m.max) return; m.lek = (m.lek || 0) + q; if (m.lek < 1) return; m.lek -= 1; m.hp++; iskierki(m, ['#ffb84a', '#ffdf95']); }
+function lecz(q) { const m = S.mag; if (m.pada || m.hp >= m.max) return; m.lek = (m.lek || 0) + q * (PDR ? 2 : 1); /* q w małych ciosach, a mały cios to dwa życia */ if (m.lek < 1) return; const n = floor(m.lek); m.lek -= n; m.hp = min(m.max, m.hp + n); iskierki(m, ['#ffb84a', '#ffdf95']); }
 function iskierki(f, kol, ile = 6) { for (let i = 0; i < ile; i++) S.okruchy.push({ x: f.x + los(-20, 20), y: f.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: kol[i % kol.length], t: 0 }); }
 function pchnij(w, kat, ile) { const s = w.m.boss ? .15 : 1 / w.waga ** .4; w.px = (w.px || 0) + cos(kat) * ile * s; w.py = (w.py || 0) + sin(kat) * ile * s * .8; }
 function rani(w, ile) { if (w.pada || w.ukr) return; if (S.nk) ile = Nk.trafiony(w, ile, 0); w.hp -= oslona(w, ile * (w.klat > S.t ? 2 : 1)); peka(w); if (w.hp <= 0) traf(w, 1, 1); } // cicha rana: jad, żar
@@ -67,14 +67,14 @@ function czystaMagia(w, b) { // co kilka trafień żywioł wybucha dookoła celu
 /* ---------- kapelusze: każdy ma plus i minus ---------- */
 const KAP = {
   '':       { nazwa: 'Kapelusz ucznia', plus: 'zwykły, wygodny', minus: '' },
-  ogien:    { nazwa: 'Kapelusz ognia', plus: 'czary +25%', minus: 'życie −2', sila: 1.25, hp: -2 },
+  ogien:    { nazwa: 'Kapelusz ognia', plus: 'czary +25%', minus: 'życie −3', sila: 1.25, hp: -3 },
   piorun:   { nazwa: 'Kapelusz burzy', plus: 'czary 20% szybsze', minus: 'zasięg −18%', tempo: .8, zasieg: .82 },
   natura:   { nazwa: 'Kapelusz natury', plus: 'co 11 s wraca życie', minus: 'czary −12%', regen: 11, sila: .88 },
   woda:     { nazwa: 'Kapelusz fal', plus: 'mag biega 22% szybciej', minus: 'czary −10%', krok: 1.22, sila: .9 },
   trucizna: { nazwa: 'Kapelusz jadu', plus: 'zasięg +30%', minus: 'czary 12% wolniejsze', zasieg: 1.3, tempo: 1.12 },
   zimno:    { nazwa: 'Kapelusz lodu', plus: 'mróz dookoła maga', minus: 'mag biega 10% wolniej', mroz: 110, krok: .9 },
   kamien:   { nazwa: 'Kapelusz skały', plus: 'pierwszy cios nie boli', minus: 'mag biega 10% wolniej', blok: 1, krok: .9 },
-  swiatlo:  { nazwa: 'Kapelusz światła', plus: 'co 8. czar bije potrójnie', minus: 'życie −1', kryt: .12, hp: -1 },
+  swiatlo:  { nazwa: 'Kapelusz światła', plus: 'co 8. czar bije potrójnie', minus: 'życie −2', kryt: .12, hp: -2 },
   smierc:   { nazwa: 'Kapelusz kości', plus: 'zabici leczą', minus: 'walka nie leczy', krew: .25, bezLecz: 1 },
   wiatr:    { nazwa: 'Kapelusz wichru', plus: 'monety same lecą', minus: 'przyciski wracają 25% wolniej', magnes: 1, cd: 1.25 }
 };

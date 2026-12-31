@@ -7,12 +7,12 @@ const POSTACIE = [ // id, imię, trzy główne żywioły (null: losowe), zaleta,
   ['drzemislawa', 'Drzemisława', ['woda', 'zimno', 'natura'], ['Gdy stoi, czary biją 2 razy mocniej', 'Spells hit twice as hard while she stands'], ['Gdy idzie, nie czaruje', 'She casts nothing while walking'], {}],
   ['blefomir', 'Blefomir', null, ['2 przerzuty więcej przy stole', '2 more rerolls at the table'], ['U kupców płaci 2 razy więcej', 'Pays merchants twice as much'], { rzuty: 2, cena: 100 }],
   ['mogilka', 'Mogiłka', ['smierc', 'trucizna', 'kamien'], ['Śmierć bije o 40% mocniej, a co 6. wróg leczy', 'Death hits 40% harder, every 6th kill heals'], ['Każdy cios boli 2 razy mocniej, a stół nie leczy', 'Every hit hurts twice as much, the table does not heal'], {}],
-  ['pechoslaw', 'Pechosław', ['piorun', 'wiatr', 'ogien'], ['Każde stracone życie to czary +25%', 'Each lost life gives spells +25%'], ['Ma tylko 4 życia', 'Only 4 lives'], { zycie: -2 }],
+  ['pechoslaw', 'Pechosław', ['piorun', 'wiatr', 'ogien'], ['Każde 2 stracone życia to czary +25%', 'Every 2 lost lives give spells +25%'], ['Ma tylko 8 żyć', 'Only 8 lives'], { zycie: -4 }],
   ['zmarzlina', 'Zmarzlina', ['zimno', 'woda', 'swiatlo'], ['Wrogowie blisko niej zwalniają', 'Enemies near her slow down'], ['Czaruje o 25% wolniej', 'Casts 25% slower'], { mroz: 105, tempo: -33 }],
-  ['glazimir', 'Głazimir', ['kamien', 'natura', 'ogien'], ['Ma 9 żyć', '9 lives'], ['Chodzi o 30% wolniej', 'Walks 30% slower'], { zycie: 3, krok: -30 }],
+  ['glazimir', 'Głazimir', ['kamien', 'natura', 'ogien'], ['Ma 18 żyć', '18 lives'], ['Chodzi o 30% wolniej', 'Walks 30% slower'], { zycie: 6, krok: -30 }],
   ['lunetta', 'Lunetta', ['swiatlo', 'piorun', 'wiatr'], ['Zasięg czarów +35%', 'Spell range +35%'], ['Z bliska bije 3 razy słabiej', 'Hits 3 times weaker up close'], { zasieg: 35 }],
   ['bulgot', 'Bulgot', ['trucizna', 'natura', 'woda'], ['W każdej walce jedna różdżka dostaje losowe combo', 'In every fight one wand gets a random combo'], ['Pozostałe różdżki biją 2 razy słabiej', 'The other wands hit half as hard'], {}],
-  ['dukata', 'Dukata', ['wiatr', 'swiatlo', 'smierc'], ['Zbiera o połowę więcej monet', 'Collects 50% more coins'], ['Ma 4 życia, a każdy cios zabiera jej 5 monet', '4 lives, and every hit costs 5 coins'], { zycie: -2, mon: 50 }],
+  ['dukata', 'Dukata', ['wiatr', 'swiatlo', 'smierc'], ['Zbiera o połowę więcej monet', 'Collects 50% more coins'], ['Ma 8 żyć, a każdy cios zabiera jej 5 monet', '8 lives, and every hit costs 5 coins'], { zycie: -4, mon: 50 }],
   /* czterej nowi magowie: umiejętności w magowie.js */
   ['zaroslaw', 'Żarosław', ['ogien', 'kamien', 'smierc'], ['Każdy atak główną różdżką: czary +5%, do +40%', 'Each main wand attack: spells +5%, up to +40%'], ['Bez ataku broda siwieje: -5% co 3 sekundy', 'When idle, his beard greys: -5% every 3 seconds'], {}],
   ['sztormir', 'Sztormir', ['woda', 'wiatr', 'piorun'], ['Rosną mu rude włosy, a potem zeskakują i biją wrogów', 'Red hair grows on him, then jumps off and fights enemies'], ['Po ciosie włosy wypadają. Nie nosi kapeluszy', 'A hit makes the hair fall out. He wears no hats'], {}],
@@ -23,12 +23,12 @@ const POST_ = Object.fromEntries(POSTACIE.map(p => [p.id, p])), KOSCI_E = 3; // 
 
 const KLATWY = { // cztery kości, na każdej tyle klątw, ile ma ścianek
   12: [
-    [['Wrogowie mają 20% więcej życia', 'Enemies have 20% more health'], { hp: 20 }], [['Boss ma 30% więcej życia', 'The boss has 30% more health'], { bossHp: 30 }], [['Wrogowie są 15% szybsi', 'Enemies are 15% faster'], { wtempo: 15 }], [['1 życie mniej', '1 fewer life'], { zycie: -1 }],
+    [['Wrogowie mają 20% więcej życia', 'Enemies have 20% more health'], { hp: 20 }], [['Boss ma 30% więcej życia', 'The boss has 30% more health'], { bossHp: 30 }], [['Wrogowie są 15% szybsi', 'Enemies are 15% faster'], { wtempo: 15 }], [['2 życia mniej', '2 fewer lives'], { zycie: -2 }],
     [['30% mniej monet', '30% fewer coins'], { mon: -30 }], [['Gry u kupców o połowę droższe', 'Merchant games cost 50% more'], { cena: 50 }], [['Czary o 10% słabsze', 'Spells 10% weaker'], { sila: -10 }], [['Po arenie 1 kość mniej do wyboru', '1 fewer die to pick from after an arena'], { wybor: -1 }],
     [['Pociski wrogów lecą o 30% szybciej', 'Enemy shots fly 30% faster'], { kulV: 30 }], [['Zasięg czarów mniejszy o 12%', 'Spell range 12% shorter'], { zasieg: -12 }], [['Mag chodzi o 10% wolniej', 'The mage walks 10% slower'], { krok: -10 }], [['1 wróg więcej w każdej fali', '1 more enemy in every wave'], { wrog: 1 }]
   ],
   8: [
-    [['1 przerzut mniej przy stole', '1 fewer reroll at the table'], { rzuty: -1 }], [['Co drugi cios zabiera o 1 życie więcej', 'Every second hit takes 1 more life'], { cios2: 1 }], [['Comba o 30% słabsze', 'Combos 30% weaker'], { reak: -30 }], [['Wrogowie mają 45% więcej życia', 'Enemies have 45% more health'], { hp: 45, bossHp: 45 }],
+    [['1 przerzut mniej przy stole', '1 fewer reroll at the table'], { rzuty: -1 }], [['Co drugi cios zabiera o 2 życia więcej', 'Every second hit takes 2 more lives'], { cios2: 1 }], [['Comba o 30% słabsze', 'Combos 30% weaker'], { reak: -30 }], [['Wrogowie mają 45% więcej życia', 'Enemies have 45% more health'], { hp: 45, bossHp: 45 }],
     [['W każdej fali jest złoty wróg', 'Every wave has a golden enemy'], { zloty: 1 }], [['Po walce nie wraca życie', 'No healing after fights'], { bezlecz: 1 }], [['Czary o 20% słabsze', 'Spells 20% weaker'], { sila: -20 }], [['U kupca tylko 1 gra', 'Only 1 game at each merchant'], { gier: -2 }]
   ],
   6: [
@@ -85,7 +85,7 @@ const wSzale = () => { const p = PDR.egz && egz('szal') && S.mapa && S.mapa[S.nr
 const tempoW = w => PDR.egz ? (Kom.jest(PDR) ? Kom.tempo(PDR.egz.f) : (1.12 + .06 * PDR.egz.f) * Egz.tempoD(PDR.egz.w)) * (1 + egz('wtempo') / (w && w.m.boss && egz('wtempo') > 0 ? 250 : 100)) /* boss przyspiesza mniej, żeby było widać, co szykuje */ * (wSzale() ? 1.25 : 1) * (w && w.m.tempo || 1) : TEMPO[PDR.kr] * (w && w.m.tempo || 1);
 function mocE(nr, k, R) { // ile razy mocniejszy jest czar tej postaci
   const E = PDR && PDR.egz, m = S.mag; if (!E) return 1; if (E.p === 'drzemislawa') return m.idzie ? R && R.krok ? .05 : 1 : 2; if (E.p === 'mogilka') return k === 'smierc' || R && (R.a === 'smierc' || R.b === 'smierc') ? 1.4 : 1;
-  if (E.p === 'zaroslaw') return Moce.mocne(); if (E.p === 'pechoslaw') return 1 + .25 * max(0, m.max - m.hp); if (E.p === 'bulgot') return S.bulg ? S.bulg.nr === nr ? 1 : .5 : .5; return 1;
+  if (E.p === 'zaroslaw') return Moce.mocne(); if (E.p === 'pechoslaw') return 1 + .125 * max(0, m.max - m.hp); if (E.p === 'bulgot') return S.bulg ? S.bulg.nr === nr ? 1 : .5 : .5; return 1;
 }
 const bezCzaru = () => PDR && PDR.egz && (PDR.egz.p === 'drzemislawa' && S.mag.idzie > .12 || Moce.disco());
 const egzRe = i => egz('bezcomb') ? null : S && S.bulg && S.bulg.nr === i ? S.bulg.R : undefined; // combo narzucone przez klątwę albo Bulgota
@@ -102,7 +102,7 @@ const Egz = (() => {
   function przelicz(s = PDR) { // wszystkie efekty zebrane w jedno miejsce
     efE = {}; efR = {}; const E = s && s.egz; if (!E) return; if (Kom.jest(s)) { dodaj(efE, POST_[E.p].ef); for (const [k, n] of E.kl) dodaj(efE, Kom.klatwa(k, n)[1]); dodaj(efE, Kom.kraj(s.kr, s).ef); for (const r of E.rz.ro) dodaj(efR, RODZAJE[r].ef); const n = max(1, 3 + (efE.roz || 0)); /* klątwa zabiera trzecią różdżkę dopiero w trakcie biegu, a przerzut może ją oddać */ if (n < s.roz) { E.r3 = s.r[2]; s.r[2] = null; } else if (n > s.roz && E.r3) { s.r[2] = E.r3; E.r3 = null; } s.roz = n; return; } dodaj(efE, POST_[E.p].ef); const z = Dzienne.zasada(s); if (z) dodaj(efE, z.ef); // wyzwanie dnia: mag i jedna zasada
   }
-  const pelnia_ = () => { const v = 6 + rz('zycie'); return max(1, efE.pol ? Math.ceil(v / 2) : v); };
+  const pelnia_ = () => { const v = ZYC + rz('zycie'); return max(1, efE.pol ? Math.ceil(v / 2) : v); };
   function zestaw_(P, z, R) { // ograniczone żywioły: startowe różdżki i takie, z których da się ułożyć najwięcej comb
     const RN = zywiolyP(P.id); if (z > 6) return RN; let naj = null, ile_ = -1; for (let n = 0; n < 260; n++) { const s = P.r ? tas(P.r, R).slice(0, z) : [], l = [...s, ...tas(RN.filter(r => !s.includes(r)), R)].slice(0, z), c = Object.values(REAKCJE).filter(q => l.includes(q.k) && l.includes(q.a) && l.includes(q.b)).length + R() * .5; if (c > ile_) { ile_ = c; naj = l; } } return naj;
   }
@@ -126,7 +126,7 @@ const Egz = (() => {
   }
 
   /* ---------- w trakcie walki ---------- */
-  function cios(duzy) { const E = PDR.egz; Moce.cios(); let n = 1 + (duzy && E.f > 1 ? 1 : 0) + egz('cios') + (egz('cios2') && (E.c2 = (E.c2 || 0) + 1) % 2 < 1 ? 1 : 0) /* liczy ciosy z całego Egzaminu, nie od nowa w każdej walce */ + (wSzale() && !(duzy && E.f > 1) ? 1 : 0) /* duży cios zabiera już dwa życia, szał nic do niego nie dodaje */; if (E.p === 'mogilka') n *= 2; if (E.p === 'dukata' && S.ile) S.ile = max(0, S.ile - 5); E.bol = (E.bol || 0) + 1; return n; }
+  function cios(n) { const E = PDR.egz; Moce.cios(); /* n: silaCiosu z gra.js */ n += 2 * egz('cios') + (egz('cios2') && (E.c2 = (E.c2 || 0) + 1) % 2 < 1 ? 2 : 0) /* liczy ciosy z całego Egzaminu, nie od nowa w każdej walce */ + (wSzale() && n < 3 ? 2 : 0) /* mocny cios zabiera już dużo, szał nic do niego nie dodaje */; if (E.p === 'mogilka') n *= 2; if (E.p === 'dukata' && S.ile) S.ile = max(0, S.ile - 5); E.bol = (E.bol || 0) + 1; return n; }
   function zabity(w) { const E = PDR.egz; if (w.kukla) return; Dzienne.zabity(w); if (!Duo.cudzy) { E.zab++; if (E.p === 'mogilka' && E.zab % 6 === 0) lecz(1); } if (Duo.gosc) return; /* kto wstaje, rozstrzyga gospodarz */
     if (egz('wstaje') && !w.m.boss && !w.wst && !w.maly && w.k !== 'szkielet' && w.k !== 'golemik') { wrog((w.zl ? w.du ? '*' : '+' : w.du ? '!' : '') + w.k, w.x, w.y, 1.5); const g_ = S.wrogowie[S.wrogowie.length - 1]; g_.wst = 1; g_.hp = g_.max *= .5; g_.m = { ...g_.m, mon: 0 }; } }
   function fala_(p) { if (PDR.egz.p === 'bulgot' && !p.fala && p.fale.length) { const pel = [0, 1, 2].filter(i => i < PDR.roz && (!Kom.jest(PDR) || PDR.r[i])) /* combo dostaje różdżka, w której jest żywioł */, nr = pel[floor(random() * pel.length)] ?? 0, l = Object.values(REAKCJE); S.bulg = egz('bezcomb') ? { nr, R: null } /* bez comb jedna różdżka bije chociaż z pełną siłą */ : { nr, R: l[floor(random() * l.length)] }; } }
