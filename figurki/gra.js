@@ -765,13 +765,14 @@ function krok(dt) {
   Logi.krok(dt); if (S.widok) { const v = 1 - exp(-7 * dt); kam.x += (S.widok.x - kam.x) * v; kam.y += (S.widok.y - kam.y) * v; } else { kam.x += (cx - kam.x) * q; kam.y += (cy - kam.y) * q; }
 }
 function przyOgniu() { if (PDR) przyOgniuPdr(); else otworzOgien(); }
+const PO_ARENIE = 2; // tyle życia oddaje arena w Przygodzie
 function dalej(p) {
   Nowi.wygrana(p); // zadania magów (nowi.js)
   if (PDR && p.boss && !PDR.kr && !PDR.egz && PDR.roz < 2) { if (!p.dar) { p.dar = 'r1'; polozRozdzke(p); PDR.zd = kluczM(p); zapisz(); /* boss już nie wróci, także po odświeżeniu strony */ } return; } // po królowej na polanę spada druga różdżka; droga otwiera się po jej podniesieniu
   Duo.koniecW(p); if (PDR && Zdobycz.czeka(p)) return; // najpierw mag bierze jedną kość (zdobycz.js)
   p.stan = 'gotowe';
   if (PDR) { // po bossie wraca całe życie, a przy ognisku i po królowej postęp się zapisuje
-    if (PDR.egz) Egz.arena(p); if (p.fale.length) rzPoWalce(); const m = S.mag; if (p.boss && m.hp < m.max) { m.hp = m.max; /* życie wraca dopiero za ukończoną krainę, nie za arenę ani przy stole (autor, 2027-01-01) */ for (let i = 0; i < 9; i++) S.okruchy.push({ x: m.x + los(-20, 20), y: m.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: i % 2 ? '#ffb84a' : '#ffdf95', t: 0 }); }
+    if (PDR.egz) Egz.arena(p); if (p.fale.length) rzPoWalce(); const m = S.mag, ile = p.boss ? m.max : p.fale.length && !PDR.egz ? PO_ARENIE : 0; if (ile && m.hp < m.max) { m.hp = min(m.max, m.hp + ile); /* całe życie wraca za ukończoną krainę, a w Przygodzie każda arena oddaje 2 (autor, 2027-01-01); stół nie leczy */ for (let i = 0; i < (p.boss ? 9 : 6); i++) S.okruchy.push({ x: m.x + los(-20, 20), y: m.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: i % 2 ? '#ffb84a' : '#ffdf95', t: 0 }); }
     if (KRAINA[p.nr + 1]?.zapis && !(PDR.egz && (p.ognisko || p.kupiec))) { /* w Egzaminie stół i kupiec zostają do początku pierwszej areny */ PDR.nr = p.nr + 1; PDR.por = 0; } zapisz(); if (Portal.tu(p)) return Portal.otworz(p);
   } if (S.nr + 1 >= S.mapa.length) { for (const q of S.monety) { const mn = q.ile * (100 + max(-90, rz('mon'))) / 100 + (S.monU || 0); S.ile += floor(mn); S.zar = (S.zar || 0) + floor(mn); S.monU = mn - floor(mn); } S.monety = []; S.koniec = PDR ? S.finB ? -.2 : -1.4 : .001; /* po bossie deszcz monet już się skończył */ S.wygrana = 1; if (PDR && PDR.egz) Egz.biomZa(); else if (PDR) { PDR.koniec = 1; zapisz(); } /* odświeżenie strony nie cofa zwycięstwa */ return; }
   if (p.sklep) { // stragan spada obok maga, w zasięgu wzroku, ale nie pod nogi

@@ -1,4 +1,4 @@
-// Życie wraca dopiero za ukończoną krainę (autor, 2027-01-01), a nie za arenę ani przy stole: Przygoda, Egzamin i wyzwanie dnia, także po odświeżeniu strony.
+// Całe życie wraca za ukończoną krainę, a w Przygodzie każda arena oddaje 2 (autor, 2027-01-01). Stół nie leczy, w Egzaminie i w wyzwaniu dnia arena też nie, także po odświeżeniu strony.
 import { sedzia } from './palec.mjs';
 export default async ({ ev, zz, c }) => {
   const ok = sedzia(), J = async w => JSON.parse(await ev(`(async()=>JSON.stringify(await (${w})))()`));
@@ -11,7 +11,8 @@ export default async ({ ev, zz, c }) => {
   await gotowa(); await ev(`for(const k of ['fig_kosc1','fig_kosc2','fig_zloty','fig_srodek1','fig_egzamin','fig_czas'])store.set(k,'1');1`);
   // ---------- Przygoda ----------
   const pr = (kr, nr, hp) => J(`(async()=>{const s=stanNa(${kr},${nr});delete s.test;await start_(s,${hp});return S.mag.hp})()`);
-  for (const [kr, nr, n] of [[0, 2, 'las'], [1, 2, 'bagno'], [3, 1, 'cmentarz']]) { await pr(kr, nr, 5); const a = await J('arena_()'); ok(a[0] && a[1] === 5, `${n}: po arenie dalej 5 życia ${a}`); }
+  for (const [kr, nr, n] of [[0, 2, 'las'], [1, 2, 'bagno'], [3, 1, 'cmentarz']]) { await pr(kr, nr, 5); const a = await J('arena_()'); ok(a[0] && a[1] === 7, `${n}: po arenie z 5 życia robi się 7 ${a}`); }
+  await pr(0, 2, 11); const pe = await J('arena_()'); ok(pe[0] && pe[1] === pe[2], `arena nie daje więcej niż pełne życie ${pe}`);
   const st = await J(`KRAINY[1].m.findIndex((p,i)=>i&&p.ognisko)`); await pr(1, st, 5); const s1 = await J('stol_()'); ok(s1[0] === 'stolik' && s1[1] === 5, `stół nie leczy ${s1}`);
   await odsw(); await ev(`(async()=>{pauza=false;await Zapis.podroz();pauza=true})()`); ok(await J('S.mag.hp') === 5, 'odświeżenie przy stole też nie ' + await J('S.mag.hp'));
   for (const [kr, n] of [[0, 'Królowa grzybów'], [1, 'Król żab']]) { await pr(kr, await J(`KRAINY[${kr}].m.findIndex(p=>p.boss)`), 3); const a = await J('arena_()'); ok(a[0] && a[1] === a[2], `${n} pokonany: całe życie ${a}`); }

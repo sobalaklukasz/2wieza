@@ -279,9 +279,10 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **Śmierć bossa**: 1,2 s, świat zwalnia, boss drży i od dołu robi się złoty, błysk, monety lecą łukiem, a potem do maga; własne dźwięki. We dwóch bez zwolnienia. Ostatni boss Przygody dalej nie daje monet.
 - **Koniec Przygody** pokazuje trzy różdżki gracza z nazwami comb i „Znasz comba: 4 z 10”.
 
-## 1i. Życie wraca tylko za ukończoną krainę (v274, autor 2027-01-01: „Gracz powinien odzyskiwać hp tylko po ukończeniu krainy, a nie etapu w krainie”)
+## 1i. Życie wraca za ukończoną krainę, a od v286 po 2 za każdą arenę Przygody (v274, autor 2027-01-01: „Gracz powinien odzyskiwać hp tylko po ukończeniu krainy, a nie etapu w krainie”)
 
-- Arena i stół już nie leczą, ani w Przygodzie, ani w Egzaminie, ani w wyzwaniu dnia. Całe życie wraca po pokonaniu bossa krainy; w Egzaminie krainą jest jeden egzamin. Odświeżenie strony i wyjście do menu nie leczą. Pilnuje tego `robocze/boty/leczenie.mjs`.
+- **v286 (autor, 2027-01-01): „Dodaj, żeby po każdej arenie w przygodzie zwrócić 2hp”**: `PO_ARENIE` w `gra.js`, nigdy ponad pełne życie, tylko w Przygodzie. Stół dalej nie leczy. Trudności po tej zmianie nie mierzono.
+- Przed v286: arena i stół nie leczą, ani w Przygodzie, ani w Egzaminie, ani w wyzwaniu dnia. Całe życie wraca po pokonaniu bossa krainy; w Egzaminie krainą jest jeden egzamin. Odświeżenie strony i wyjście do menu nie leczą. Pilnuje tego `robocze/boty/leczenie.mjs`.
 - Moje wybory: **po śmierci w Przygodzie wraca się do ostatniego stołu z całym życiem** (bez tego można by utknąć z jednym punktem), poprawka w Egzaminie też zaczyna z całym; czary, postacie i rzeczy, które leczą w walce (śmierć, Mogiłka, Czerwona kropla, Łza feniksa), zostają; klejnot życia dokłada życie od razu.
 - Opisy, które mówiły o leczeniu po arenie, zmienione: Słońce daje „czary są mocniejsze, gdy masz mało życia” (`ranny: 40`), wada Mogiłki to samo „Każdy cios boli 2 razy mocniej”, a we dwóch las daje szybszy chód, a cmentarz szybszych wrogów.
 - Pomiar Przygody (boty, 12 biegów, wobec v271), porażki na krainę: autor 0,3 → 0,9, średni 2,2 → 5,6, dziecko 10 → 13, mistrz 0. Do bossa dochodzi się teraz średnio z połową życia (autor) albo z jedną trzecią (średni).
