@@ -21,10 +21,10 @@ const KRAJE_M = [ // mechaniki starych krain (me_*.js): tylko Egzamin w pojedynk
   { plus: ['W świetle latarni wrogowie płoną', 'Enemies burn in lantern light'], minus: ['Po ciemku atakują duchy', 'Ghosts attack in the dark'] },
   { plus: ['Połącz trzy gwiazdy, a światło uderzy', 'Link three stars and light strikes'], minus: ['Ciebie też, gdy staniesz na linii', 'You too, if you stand on a line'] }];
 const KRAJE = [ // cecha krainy: zaleta, wada, efekty (ta sama kolejność co KRAINY)
-  { plus: ['Po arenie wraca całe życie', 'All health comes back after an arena'], minus: ['Zasięg czarów mniejszy o 15%', 'Spell range 15% shorter'], ef: { leczA: 99, zasieg: -15 } },
+  { plus: ['Ty chodzisz o 15% szybciej', 'You walk 15% faster'], minus: ['Zasięg czarów mniejszy o 15%', 'Spell range 15% shorter'], ef: { krok: 15, zasieg: -15 } },
   { plus: ['Wrogowie są o 20% wolniejsi', 'Enemies are 20% slower'], minus: ['Ty chodzisz o 15% wolniej', 'You walk 15% slower'], ef: { wtempo: -20, krok: -15 } },
   { plus: ['40% więcej monet', '40% more coins'], minus: ['Wrogowie mają 25% więcej życia', 'Enemies have 25% more health'], ef: { mon: 40, hp: 25, bossHp: 25 } },
-  { plus: ['Czary biją o 25% mocniej', 'Spells hit 25% harder'], minus: ['Po arenie nie wraca życie', 'No healing after an arena'], ef: { sila: 25, bezlecz: 1 } },
+  { plus: ['Czary biją o 25% mocniej', 'Spells hit 25% harder'], minus: ['Wrogowie są 15% szybsi', 'Enemies are 15% faster'], ef: { sila: 25, wtempo: 15 } },
   { plus: ['Czarujesz o 25% szybciej', 'You cast 25% faster'], minus: ['Pociski wrogów lecą o 40% szybciej', 'Enemy shots fly 40% faster'], ef: { tempo: 20, kulV: 40 } }
 ];
 const KRAJE_N = [ // nowe krainy w kolejności Nk.SPIS; cechą każdej jest jej mechanika, więc nie mają innych efektów. Nazwy, potwory i bossowie stoją tu drugi raz (pilnuje tego test nk_egzamin.mjs), bo rzut pokazuje się, zanim przyjdzie plik krainy
@@ -49,7 +49,7 @@ const BOSSY_E = [['Przychodzi o jednego bossa więcej', 'One more boss comes'], 
 
 const Kom = (() => {
   const ROSNIE_K = [.35, .52, .82, 1.5, 2.5, 4, 6, 8.3, 10.8, 13.5], KROK_K = 2.5 /* ile życia mają potwory na kolejnych egzaminach i o ile rośnie ono po dziesiątym */, ROSNIE_KB = [.45, .85, 1.5, 2.4, 3.5, 5, 7, 9, 11, 13], KROK_KB = 2.5 /* to samo dla bossów */, TEMPO_K = [.86, .88, .94, 1.03, 1.12, 1.2, 1.27, 1.33, 1.38, 1.42], KROK_T = .05 /* ile razy szybsi są wrogowie na kolejnych egzaminach i o ile rośnie to dalej; po dziesiątym rośnie głównie szybkość, bo kto umie się leczyć, wytrzymałby samo życie bez końca */;
-  const ZYCIE_P = 2.3, ZYCIE_B = 4200, NARAZ = 13, LECZY = 4; // ile razy więcej życia niż w Podróży ma potwór na pierwszym; życie bossa; ilu wrogów może być naraz; ile życia wraca po arenie (tyle co w Przygodzie). Liczby z pomiaru botami (robocze/boty/balans_egz.mjs, v263)
+  const ZYCIE_P = 2.3, ZYCIE_B = 4200, NARAZ = 13; // ile razy więcej życia niż w Podróży ma potwór na pierwszym; życie bossa; ilu wrogów może być naraz; Liczby z pomiaru botami (robocze/boty/balans_egz.mjs, v263)
   const KRAJE_T = { 0: 1.05, 2: .94, 4: .94, 101: 1.02, 103: 1.06, 104: .9, 105: 1.13, 106: 1.2 }; // ile razy szybsze są potwory na arenach w tej krainie: wyrównuje krainy, których mechanika pomaga albo szkodzi bardziej niż inne
   const RODZ = { 1: [1, 1.2], 2: [.5, 1], 4: [.75, 1], 5: [1.5, 1.7] }; // rodzaj walki: ile razy więcej życia mają potwory i ile razy są szybsze (Pośpiech ma swoje 30% w RODZAJE), żeby żaden nie był dużo trudniejszy ani łatwiejszy niż inne
   const los = (E, t) => Egz._.ziarno(E.z + '/' + t + E.f + '/' + (E.pr || 0)), tas = (l, R) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = floor(R() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, wez = (l, R) => l[floor(R() * l.length)];
@@ -123,5 +123,5 @@ const Kom = (() => {
   }
   const tempo = f => TEMPO_K[f] || TEMPO_K[9] + KROK_T * (f - 9);
   const naArenie = () => { const p = S && S.mapa && S.mapa[S.nr]; return !!(p && p.czasA); };
-  return { jest, tempo, LECZY, kosci, kraj, nowa, miejsceK, boss, obr, wolnoTu, bossTu, sciankiKr, sciankiB, rzuc, przerzuc, potwor, dawny, poziom, poprawka, zdane, mapa, krokA, koniecCzasu, zegar, naArenie, klatwa };
+  return { jest, tempo, kosci, kraj, nowa, miejsceK, boss, obr, wolnoTu, bossTu, sciankiKr, sciankiB, rzuc, przerzuc, potwor, dawny, poziom, poprawka, zdane, mapa, krokA, koniecCzasu, zegar, naArenie, klatwa };
 })();

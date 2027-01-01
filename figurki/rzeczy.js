@@ -14,7 +14,7 @@ const RZECZY = { // id: [nazwa, miejsce, statystyka, moc, opis mocy]
   oko: ['Trzecie oko', 'kap', 'tempo', { kryt: 15 }, 'niektóre czary biją potrójnie'], pioro: ['Pióro sowy', 'kap', 'krok', { zasieg: 20 }, 'czary lecą dalej'],
 
   medalion: ['Medalion', 'szyja', 'zycie', { blok: 1 }, 'pierwszy cios w walce nie boli'], kropla: ['Czerwona kropla', 'szyja', 'sila', { krew: 10 }, 'co 10. zabity wróg leczy'],
-  slonce: ['Słońce', 'szyja', 'tempo', { powal: 1 }, 'po walce wracają 2 życia więcej'], feniks: ['Łza feniksa', 'szyja', 'krok', { ratuje: 6 }, 'raz w każdej krainie ratuje życie'],
+  slonce: ['Słońce', 'szyja', 'tempo', { ranny: 40 }, 'czary są mocniejsze, gdy masz mało życia'], feniks: ['Łza feniksa', 'szyja', 'krok', { ratuje: 6 }, 'raz w każdej krainie ratuje życie'],
 
   fiolka: ['Fiolka', 'pas', 'zycie', { trut: 6 }, 'czary trują'], mlotek: ['Młotek', 'pas', 'sila', { pchn: 19 }, 'czary odpychają wrogów'],
   klepsydra: ['Klepsydra', 'pas', 'tempo', { stop: 2 }, 'na starcie walki wrogowie stoją'], butelka: ['Burza w butelce', 'pas', 'krok', { piorun: 3 }, 'co 3 sekundy piorun bije wroga'],
@@ -39,7 +39,7 @@ const rz = e => { let s = 0; for (const k of przedmioty) { const r = PDR && RZEC
 const klej = e => max(-KLEJ, (e === 'zycie' ? pelnia() - ZYC : rz(e)) / STATY[e].o); // ile klejnotów ma teraz statystyka; klątwa albo wada bohatera może zejść poniżej zera, a statystyki za monety mogą dać więcej niż sześć
 const dokupione = () => PDR && PDR.dok ? Object.values(PDR.dok).reduce((a, b) => a + b, 0) : 0; // ile statystyk gracz kupił za monety w tej Przygodzie albo w tym Egzaminie (kupcy.js)
 const klejPo = (e, k) => { const a = przedmioty; przedmioty = [...a.filter(q => GDZIE[q] !== GDZIE[k]), k]; const v = klej(e); przedmioty = a; return v; }; // ile by miała po założeniu rzeczy k
-const ileStat = e => { const v = Math.round(rz(e)); return e === 'zycie' ? String(pelnia()) : (v < 0 ? '−' : '+') + abs(e === 'tempo' ? min(60, v) : v) + '%'; };
+const pokS = (e, v) => e === 'zycie' ? String(max(1, Math.round(v))) : (v = Math.round(e === 'tempo' ? min(60, v) : v), (v < 0 ? '−' : v ? '+' : '') + abs(v) + '%'), ileStat = e => pokS(e, e === 'zycie' ? pelnia() : rz(e)), zKlej = (e, k) => pokS(e, (e === 'zycie' ? ZYC : 0) + k * STATY[e].o); // liczba przy statystyce: punkty życia albo procent, na starcie 0%; zKlej: z liczby klejnotów
 const uzyteczna = k => { const e = RZECZY[k][3], m = GDZIE[k]; return !(PDR.egz && Object.keys(e).every(q => ODSTEP.includes(q) && efE[q] && efE[q] <= e[q]) /* wyzwanie robi to samo i częściej */ || m === 'kap' && PDR.egz && LYSI.includes(PDR.egz.p) || e.reak && (PDR.ob < 2 || egz('bezcomb')) || m === 'stol' && !PDR.kosci || e.wybor && egz('wybor') > 1 || e.inny && Kosci.rzuty() < 1); }; // nie proponujemy tego, co jeszcze nic nie da
 
 /* ---------- co rzeczy robią w walce ---------- */
@@ -54,7 +54,6 @@ function ratujeRz() { // raz po każdym starcie mag nie umiera
   const v = rz('ratuje'), m = S.mag; const E = PDR.egz, D = E || PDR, kr = (E ? E.f : PDR.dal ? PDR.dal.n : PDR.kr) + 1; if (!v || S.wskrz || D.wskrz === kr) return false; S.wskrz = 1; D.wskrz = kr; /* raz na biom albo krainę, także po odświeżeniu strony; po porażce znowu działa (Dalej.smierc) */ m.hp = min(m.max, v > 7 ? m.max : v); m.nietyk = 3; S.kulki = []; krag(m, 'rea', 150, { a: '#ff9a3c', b: '#fff0b0', d: .7 }); iskierki(m, ['#ffb84a', '#ff7a2c', '#fff0b0'], 22); dzw('dar'); dzw('wybuch'); return true;
 }
 function rzPoWalce() {
-  for (let i = rz('powal'); i > 0; i--) lecz(1); const k = rz('kocyk'); if (k && (PDR.kocN = (PDR.kocN || 0) + 1) % k === 0) lecz(1);
   for (let n = rz('szMon'); n > 0; n -= 3) S.monety.push({ ile: min(3, n), x: S.szop.x, y: S.szop.y, vx: los(-60, 60), vy: los(-40, 40), z: 24, vz: los(90, 170), t: 0 });
 }
 function rzutSzopa(b, cel) { const s = S.szop; bujnij(s, 9); S.zetony.push({ b: { k: 'szop', dl: 17, dod: [], zas: 1, nr: 9, ...b }, x: s.x, y: s.y - 2, z: 30, cel, v: b.v || 320, kat: atan2(cel.y - s.y, cel.x - s.x), byl: [], skoki: b.skoki || 0, przebija: b.przebija || 1, sila: b.sila, t: 0 }); }
@@ -67,7 +66,7 @@ function krokEfektow(dt, p) {
   co('proca', () => { const c = blisko(S.szop, 330); if (!c) return false; rzutSzopa({ img: 'po_skala', sila: 32 * mocRz(), v: 360 }, c); dzw('zryw'); });
   co('bomba', () => { const c = blisko(S.szop, 330); if (!c) return false; rzutSzopa({ img: 't_bomba', dl: 26, sila: 62 * mocRz(), v: 250, wybuch: 66, pali: 2, zar: 3 * (1 + .3 * KR()) }, c); dzw('zryw'); });
   co('szCzar', () => { const c = blisko(S.szop, 330), l = runyMaga(), k = l[(S.szN = (S.szN || 0) + 1) % l.length], o = W[k]; if (!c || !o) return false; rzutSzopa({ img: o.img, kl: o.kl, gl: o.gl, dl: o.dl * .7, toczy: o.toczy, sila: 34 * mocRz(), v: 360, ...SZC[k] }, c); dzw(k); }); // szop powtarza po kolei żywioły maga, w prostszej wersji
-  co('piorun', () => { const c = blisko(m, 330); if (!c) return false; rN = 8; rK = '#ffd84a'; const q = miejsceRe(c, 58); zjawa('re_piorun_swiatlo_wiatr', q.x, q.y, 58, .6, { spada: .1 }); traf(c, 90 * mocRz(), 1); if (!c.pada && raz(c, 'r')) c.porazenie = max(c.porazenie, c.m.boss ? .2 : .6); dzw('piorun'); });
+  co('piorun', () => { const c = blisko(m, 330); if (!c) return false; rN = 8; rK = '#ffd84a'; const q = miejsceRe(c, 58); zjawa('re_piorun_swiatlo_wiatr', q.x, q.y, 58, .6, { spada: .1 }); traf(Zr(c, 'piorun'), 90 * mocRz(), 1); if (!c.pada && raz(c, 'r')) c.porazenie = max(c.porazenie, c.m.boss ? .2 : .6); dzw('piorun'); });
   co('meteor', () => { const c = grupa(); if (!c) return false; rN = 7; rK = '#ff9a3c'; const q = miejsceRe(c, 64), s = 70 * mocRz(); zjawa('re_kamien_ogien_ogien', q.x, q.y, 64, .8, { spada: .34, skos: 1, kon1() { krag(this, 'ogien', 34, { re: 1 }); wkolo(c, 95, s, { pali: 3, zar: 4 * (1 + .3 * KR()) }); dzw('bum'); } }); });
   const z = rz('zar'); if (z && W_ && (T_.zar = (T_.zar || 0) - dt) <= 0) { T_.zar = .5; for (const w of wZasiegu(m, 105)) if (!w.kukla) podpal(w, 1.1, z * (1 + .3 * KR())); }
   const s = rz('slad'); if (s && W_ && m.idzie && (T_.slad = (T_.slad || 0) - dt) <= 0) { T_.slad = .26; dajChmure({ typ: 'zar', x: m.x, y: m.y + 3, r: 30, t: 0, d: 2.2, ogn: 1, sila: 3.4 * s * mocRz() }); }

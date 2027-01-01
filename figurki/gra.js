@@ -507,7 +507,7 @@ function rysZamiane(w) {
   if (p > .7 && w.zam.length) { const s = 1.15 - .15 * p; g.globalAlpha = min(1, (p - .7) / .2); g.drawImage(I['moneta' + w.zam[0]], w.x - 14 * s, w.y - 28 * s, 28 * s, 33.3 * s); } g.globalAlpha = 1;
 }
 function traf(w, ile, kier = 1) {
-  if (w.pada || w.nowy > 0) return; if (S.nk) ile = Nk.trafiony(w, ile, kier); w.hp -= PDR ? oslona(w, ile * mnoznik(w)) : ile; if (!(w.blCd > S.t)) { w.blysk = .06; w.blCd = S.t + (PDR ? .34 : .15); } /* krótko i nie za często, żeby figurka nie znikała pod bielą */ bujnij(w, -kier * 15); peka(w); w.tkn = 1;
+  if (w.pada || w.nowy > 0) return; if (S.nk) ile = Nk.trafiony(w, ile, kier); { const bylo = w.hp, d = PDR ? oslona(w, ile * mnoznik(w)) : ile; w.hp -= d; if (bylo > 0) Liczby.dodaj(w, d); } if (!(w.blCd > S.t)) { w.blysk = .06; w.blCd = S.t + (PDR ? .34 : .15); } /* krótko i nie za często, żeby figurka nie znikała pod bielą */ bujnij(w, -kier * 15); peka(w); w.tkn = 1;
   if (w.hp <= 0) zabij(w, kier);
 }
 function zabij(w, kier) {
@@ -591,8 +591,8 @@ function strzel(roz, nr, drugi) { // drugi: kaczka powtarza czar na drugim wrogu
 const podpal = (o, t, zar) => { o.zar = o.pali > 0 ? max(o.zar || 0, zar) : zar; o.pali = max(o.pali || 0, t); }; // słabszy ogień nie gasi mocniejszego
 const naCel = w => min(2.4, max(1, w.r / 27)); // ile razy cel jest większy od zwykłego potwora; tyle razy większy jest wybuch na nim
 function zetonTrafil(z, w) {
-  const b = z.b, k = sign(cos(z.kat)) || 1; z.byl.push(w); traf(w, z.sila * (b.sopel && w.lod > 0 ? b.sopel : 1), k); if (PDR) znak(w, b.k); dodatki(w, b);
-  if (b.wybuch) { if (!b.re) { dzw('wybuch'); const q = naCel(w); S.kregi.push(PDR ? { x: w.x, y: w.y, r: b.wybuch * .74 * q, t: 0, typ: 'ogien', re: q < 1.25 } : { x: w.x, y: w.y, r: b.wybuch * max(1, q * .8), t: 0, typ: 'ogien' }); } /* przy dużym celu płomienie są też przed figurką, bo za nią by zniknęły */ for (const o of S.wrogowie) if (zywy(o) && odl(o, w) < b.wybuch + o.r * .5 + max(0, w.r - 27)) { if (b.pali && !b.re) podpal(o, b.pali, b.zar); if (o !== w) { traf(o, z.sila * .55, sign(o.x - w.x) || 1); if (PDR) { znak(o, b.k); dodatki(o, b); } } } }
+  const b = z.b, k = sign(cos(z.kat)) || 1; z.byl.push(w); traf(Zr(w, b.k), z.sila * (b.sopel && w.lod > 0 ? b.sopel : 1), k); if (PDR) znak(w, b.k); dodatki(w, b);
+  if (b.wybuch) { if (!b.re) { dzw('wybuch'); const q = naCel(w); S.kregi.push(PDR ? { x: w.x, y: w.y, r: b.wybuch * .74 * q, t: 0, typ: 'ogien', re: q < 1.25 } : { x: w.x, y: w.y, r: b.wybuch * max(1, q * .8), t: 0, typ: 'ogien' }); } /* przy dużym celu płomienie są też przed figurką, bo za nią by zniknęły */ for (const o of S.wrogowie) if (zywy(o) && odl(o, w) < b.wybuch + o.r * .5 + max(0, w.r - 27)) { if (b.pali && !b.re) podpal(o, b.pali, b.zar); if (o !== w) { traf(Zr(o, b.k), z.sila * .55, sign(o.x - w.x) || 1); if (PDR) { znak(o, b.k); dodatki(o, b); } } } }
   if (PDR) { czystaMagia(w, b); if (trafZywiol(z, w)) { z.odbity = 9; return; } }
   if (b.mroz) { w.zimno++; w.wolny = 1.8; if (w.zimno >= b.prog) zamroz(w, b.mroz); }
   if (b.skoki) {
@@ -642,7 +642,7 @@ function ruszWroga(w, dt) {
   if (w.t < .34) { const p = w.t; w.t += dt; if (p < 0 && !w.kukla && !S.pokaz) pilnujSladu(w, p); if (p < .34 && w.t >= .34) { w.t = max(w.t, .341); if (!w.kukla) w.nowy = NOWY; /* równe .34 zostawiało potwora nietykalnym */ bujnij(w, 8); kurz(w.x, w.y, w.waga); dzw(w.m.boss ? 'bum' : laduje(w), w.waga * .8); if (w.m.boss) wstrzas(9); } return; }
   if (w.pada) { w.pada += dt; krokZamiany(w); return; }
   if (PDR && w.m.boss) faza2(w);
-  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { const zar = S.nk ? Nk.trafiony(w, w.zar || 2.5, 0) : w.zar || 2.5; w.hp -= PDR && (w.kam > 0 || w.straz || w.skorupa > 0 || w.skor > 0) ? oslona(w, zar) : zar; /* kamień i skała chronią też przed ogniem */ peka(w); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
+  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { const zar = S.nk ? Nk.trafiony(w, w.zar || 2.5, 0) : w.zar || 2.5; const d = PDR && (w.kam > 0 || w.straz || w.skorupa > 0 || w.skor > 0) ? oslona(w, zar) : zar; w.hp -= d; Liczby.dodaj(Zr(w, 'ogien'), d); /* kamień i skała chronią też przed ogniem */ peka(w); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
   if (w.kukla) { const v = 1 - exp(-1.5 * dt); w.hp = w.max; w.x += (w.x0 - w.x) * v; w.y += (w.y0 - w.y) * v; } // kukła przy stole wraca na miejsce, a te z próby zostają tam, gdzie je przesunięto
   if (PDR && stany(w, dt)) return;
   if (w.m.stoi) { w.lod = max(0, w.lod - dt); w.pnacza = max(0, (w.pnacza || 0) - dt); w.z = 0; return; }
@@ -729,8 +729,9 @@ function krok(dt) {
     if (PDR && p.fale.length && PDR.zd === kluczM(p)) { p.fala = p.fale.length; dalej(p); } // tę walkę wygrał przed odświeżeniem strony, więc zostało tylko wzięcie kości
   } else if (p.stan === 'walka') {
     if (PDR && czekaNaRune(p)) { /* walka zacznie się po podniesieniu runy */ }
+    else if (p.ognisko && zgaszone(p)) { if (S.ogn?.p === p && S.ogn.t > .5) { dalej(p); S.ogn.byl = 2; } } // po powrocie do gry: tego stołu już użył, więc droga jest od razu otwarta (autor, 2027-01-01), a do stołu może wrócić, gdy przy nim stanie
     else if (p.ognisko) { if (S.ogn?.p === p && S.ogn.t > .5 && (odl(m, S.ogn) < 105 || S.rzeczy.some(o => o.dar && o.p === p && o.t > .34 && odl(o, m) < 84)) && (!PDR || Stolik.rzucNa(S.ogn))) { // najpierw mag rzuca na stół zebrane kości, a układ różdżek zostaje, więc zaraz potem stół się otwiera
-      if (!(PDR && PDR.egz && PDR.egz.p === 'mogilka')) m.hp = m.max; S.kregi.push({ x: S.ogn.x, y: S.ogn.y, r: 110, t: 0, typ: 'ogien' }); dzw('moneta'); dalej(p); S.ogn.byl = 1; zycie(); przyOgniu(); } }
+      if (!PDR) m.hp = m.max; /* w Przygodzie i w Egzaminie stół nie leczy */ S.kregi.push({ x: S.ogn.x, y: S.ogn.y, r: 110, t: 0, typ: 'ogien' }); dzw('moneta'); dalej(p); S.ogn.byl = 1; zycie(); przyOgniu(); } }
     else if (Duo.gosc && p.fale.length) Duo.czekaj(dt, p); // falami i końcem walki rządzi gospodarz
     else if (p.czasA) Kom.krokA(dt, p);
     else if (!S.wrogowie.some(w => !w.pada && !w.kukla || w.fin && !w.wydal)) { p.przerwa -= dt; if (p.przerwa <= (p.fala < p.fale.length ? ZNAK : 0) /* ślady widać już w przerwie */ && !Duo.leza()) { if (p.fala < p.fale.length) { fala(p); p.przerwa = .7; } else dalej(p); } }
@@ -787,8 +788,8 @@ function dalej(p) {
   if (PDR && p.boss && !PDR.kr && !PDR.egz && PDR.roz < 2) { if (!p.dar) { p.dar = 'r1'; polozRozdzke(p); PDR.zd = kluczM(p); zapisz(); /* boss już nie wróci, także po odświeżeniu strony */ } return; } // po królowej na polanę spada druga różdżka; droga otwiera się po jej podniesieniu
   Duo.koniecW(p); if (PDR && Zdobycz.czeka(p)) return; // najpierw mag bierze jedną kość (zdobycz.js)
   p.stan = 'gotowe';
-  if (PDR) { // po walce wraca trochę życia, a przy ognisku i po królowej postęp się zapisuje
-    if (PDR.egz) Egz.arena(p); if (p.fale.length) rzPoWalce(); const m = S.mag; if (p.fale.length && m.hp < m.max && !kap().bezLecz && !egz('bezlecz')) { m.hp = min(m.max, m.hp + (p.pelne /* demo: przed bossem nie ma stołu */ ? m.max : PDR.egz ? (Kom.jest(PDR) ? Kom.LECZY : 2) + 2 * egz('leczA') : PDR.kr ? 3 : 5)); for (let i = 0; i < 9; i++) S.okruchy.push({ x: m.x + los(-20, 20), y: m.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: i % 2 ? '#ffb84a' : '#ffdf95', t: 0 }); }
+  if (PDR) { // po bossie wraca całe życie, a przy ognisku i po królowej postęp się zapisuje
+    if (PDR.egz) Egz.arena(p); if (p.fale.length) rzPoWalce(); const m = S.mag; if (p.boss && m.hp < m.max) { m.hp = m.max; /* życie wraca dopiero za ukończoną krainę, nie za arenę ani przy stole (autor, 2027-01-01) */ for (let i = 0; i < 9; i++) S.okruchy.push({ x: m.x + los(-20, 20), y: m.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: i % 2 ? '#ffb84a' : '#ffdf95', t: 0 }); }
     if (KRAINA[p.nr + 1]?.zapis && !(PDR.egz && (p.ognisko || p.kupiec))) { /* w Egzaminie stół i kupiec zostają do początku pierwszej areny */ PDR.nr = p.nr + 1; PDR.por = 0; } zapisz();
   } if (S.nr + 1 >= S.mapa.length) { for (const q of S.monety) { const mn = q.ile * (100 + max(-90, rz('mon'))) / 100 + (S.monU || 0); S.ile += floor(mn); S.zar = (S.zar || 0) + floor(mn); S.monU = mn - floor(mn); } S.monety = []; S.koniec = PDR ? S.finB ? -.2 : -1.4 : .001; /* po bossie deszcz monet już się skończył */ S.wygrana = 1; if (PDR && PDR.egz) Egz.biomZa(); else if (PDR) { PDR.koniec = 1; zapisz(); } /* odświeżenie strony nie cofa zwycięstwa */ return; }
   if (p.sklep) { // stragan spada obok maga, w zasięgu wzroku, ale nie pod nogi
@@ -799,7 +800,7 @@ function dalej(p) {
 }
 /* Gdy na polanie nie ma już nic do zrobienia, szop pokazuje drogę: siada przed magiem po tej stronie, w którą trzeba iść, i podskakuje, dopóki mag za nim nie ruszy. */
 function przewodnik(dt) { // punkt na drodze do następnego miejsca albo null
-  const m = S.mag, n = S.mapa[S.nr]; if (!PDR || !n || !/czeka|lezy/.test(n.stan) || S.stoj || S.pokaz || m.pada || S.monety.some(o => o.t < 5) /* na monetę, której nikt nie podnosi, nie czeka */ || S.wrogowie.some(w => !w.pada && !w.kukla) || Zdobycz.trwa()) { S.prow = null; return null; }
+  const m = S.mag, n = S.mapa[S.nr]; if (!PDR || !n || !/czeka|lezy/.test(n.stan) || S.stoj || S.pokaz || m.pada || S.monety.some(o => o.t < (o.szop ? 15 : 5)) /* na monetę, której nikt nie podnosi, nie czeka */ || S.wrogowie.some(w => !w.pada && !w.kukla) || Zdobycz.trwa()) { S.prow = null; return null; }
   const q = S.prow ||= { t: 0, kiedy: -9 }; q.t += dt; if (q.t < .7) return null;
   const ku = S.rzeczy.find(o => o.sklep && !o.znany && o.p.stan === 'gotowe' && odl(o, m) < 420); /* najpierw do kupca, u którego mag jeszcze nie był */
   if (S.t - q.kiedy > .5 && (!q.p || q.ku !== ku || hypot(m.x - q.x, m.y - q.y) > 34)) { // droga liczona najwyżej dwa razy na sekundę
@@ -811,20 +812,21 @@ function ruszSzopa(dt, p) {
   przewodnik(dt); const s = S.szop, m = S.mag, grozi = (x, y) => S.kregi.some(k => k.typ === 'uwaga' && hypot(x - k.x, (y - k.y) * FL) < k.r + 46), ucieka = grozi(s.x, s.y); s.blysk -= dt; s.tr += dt; if (ucieka) s.czeka = 0;
   if (s.mx !== undefined && !S.pokaz) { const x = m.x - s.mx, y = m.y - s.my, l = hypot(x, y); if (l > .3 && l < 40) { const q = min(1, dt * 7); s.kx = (s.kx || 0) * (1 - q) + x / l * q; s.ky = (s.ky || 0) * (1 - q) + y / l * q; } } s.mx = m.x; s.my = m.y; // dokąd idzie mag
   if (s.t < .34) { const q = s.t; s.t += dt; if (s.t >= .34 && q < .34) { bujnij(s, 7); kurz(s.x, s.y, .9); dzw('stuk'); } return; }
-  const h = s.skacze; if (h) { h.t += dt; const f = min(1, h.t / h.d), e = f * f * (3 - 2 * f); s.x = h.x0 + (h.x - h.x0) * e; s.y = h.y0 + (h.y - h.y0) * e; s.z = h.h * sin(f * PI) ** .75; s.a = 8 * sign(h.x - h.x0) * sin(f * PI); if (f >= 1) { s.skacze = null; s.z = s.a = 0; s.czeka = .1; bujnij(s, 5); } return; }
+  const h = s.skacze; if (h) { h.t += dt; const f = min(1, h.t / h.d), e = f * f * (3 - 2 * f); s.x = h.x0 + (h.x - h.x0) * e; s.y = h.y0 + (h.y - h.y0) * e; s.z = h.h * sin(f * PI) ** .75; s.a = 8 * sign(h.x - h.x0) * sin(f * PI); if (f >= 1) { s.skacze = null; s.z = s.a = 0; s.czeka = s.mon ? .02 : .1; bujnij(s, 5); } return; }
   if ((s.czeka -= dt) > 0 || S.pokaz) return;
   const pr = przewodnik(0);
   // szop trzyma się za plecami maga (chyba że prowadzi) i nigdy nie skacze przez niego
   const mija = (x, y) => { const ax = s.x - m.x, ay = (s.y - m.y) * 1.3, bx = x - m.x, by = (y - m.y) * 1.3, X = bx - ax, Y = by - ay, t = max(0, min(1, -(ax * X + ay * Y) / (X * X + Y * Y || 1))), n = hypot(ax + X * t, ay + Y * t); return ucieka || n > (s.utk > 2 ? 34 : 58) || (hypot(bx, by) > hypot(ax, ay) && t < .05); };
   if (pr && !ucieka && odl(s, m) < 420) { const o = odl(s, pr); if (o < 34) { s.czeka = 1.5; const n = S.prow, ile = +store.get('fig_tedy') || 0; if (!PDR.egz && !n.rzekl && n.t > 1.6 && ile < 3 && !S.napisy.length) { n.rzekl = 1; store.set('fig_tedy', ile + 1); napis(s, 'Tędy!', 2.2); } /* słowo tylko trzy razy w życiu, potem wystarczą podskoki */ return skocz(s, s.x, s.y, .34, 20); } const k = atan2(pr.y - s.y, pr.x - s.x), l = min(95, o); for (const q of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9]) { const x = s.x + cos(k + q) * l, y = s.y + sin(k + q) * l; if (wolno(x, y, 12) && mija(x, y)) { s.utk = 0; return skocz(s, x, y, .3, 24); } } s.utk = (s.utk || 0) + 1; s.czeka = .25; if (s.utk > 6) { s.x = pr.x; s.y = pr.y; s.t = s.utk = 0; } return; } /* utk: w ciasnym miejscu przeciska się tuż obok maga */
-  const bitwa = S.wrogowie.some(w => !w.pada), o0 = odl(s, m); if (!ucieka && bitwa && o0 < 250) return; /* w walce szop siedzi spokojnie */
-  let c = null, d = 200; if (!bitwa) for (const q of S.monety) if (q.t > .6 && !grozi(q.x, q.y) && mija(q.x, q.y)) { const o = odl(q, s); if (o < d) { d = o; c = q; } }
+  const bitwa = S.wrogowie.some(w => !w.pada), o0 = odl(s, m);
+  let c = null, d = 1e9; if (!m.pada) for (const q of S.monety) if (q.t > .45 && !q.zab && !q.lec && wPolanie(p, q) && wolno(q.x, q.y, 12) && !grozi(q.x, q.y)) { q.szop = 1; const o = odl(q, s) + (odl(q, m) < 90 ? 120 : 0) /* tę mag ma pod nogami */; if (o < d) { d = o; c = q; } } // szop zbiera wszystkie monety z areny, także w czasie walki (autor, 2027-01-01)
+  const mon = s.mon = !!c; if (!c && !ucieka && bitwa && o0 < 250) return; /* bez monet w walce siedzi spokojnie */
   if (!c) { const k = hypot(s.kx || 0, s.ky || 0) > .1 ? atan2(-s.ky, -s.kx) : atan2(s.y - m.y, s.x - m.x); for (const o of [0, .5, -.5, 1, -1, 1.5, -1.5, 2.1, -2.1]) { const x = m.x + cos(k + o) * 84, y = m.y + sin(k + o) * 66; if (wolno(x, y, 12) && !grozi(x, y)) { c = { x, y }; break; } } if (c && (hypot(c.x - s.x, c.y - s.y) < 40 || o0 < 135)) c = null; }
   if (ucieka) for (const d of [96, 130, 70]) { for (let i = 0; i < 12; i++) { const a = atan2(s.y - m.y, s.x - m.x) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .52, x = s.x + cos(a) * d, y = s.y + sin(a) * d * .7; if (wolno(x, y, 12) && !grozi(x, y)) return skocz(s, x, y, .28, 26); } }
   if (!c) return;
-  if (odl(s, m) > 420) { s.x = c.x; s.y = c.y; if (!wolno(s.x, s.y, 12)) { s.x = m.x; s.y = m.y; } s.t = 0; return; }
-  const k = atan2(c.y - s.y, c.x - s.x), l = min(odl(s, m) > 230 ? 125 : odl(s, m) > 150 ? 95 : 48, hypot(c.x - s.x, c.y - s.y));
-  for (const o of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9]) { const x = s.x + cos(k + o) * l, y = s.y + sin(k + o) * l; if (wolno(x, y, 12) && !grozi(x, y) && mija(x, y)) return skocz(s, x, y, .3, 24); } s.czeka = .2;
+  if (!mon && odl(s, m) > 420) { s.x = c.x; s.y = c.y; if (!wolno(s.x, s.y, 12)) { s.x = m.x; s.y = m.y; } s.t = 0; return; }
+  const k = atan2(c.y - s.y, c.x - s.x), l = min(mon ? 120 : odl(s, m) > 230 ? 125 : odl(s, m) > 150 ? 95 : 48, hypot(c.x - s.x, c.y - s.y));
+  for (const o of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9]) { const x = s.x + cos(k + o) * l, y = s.y + sin(k + o) * l; if (wolno(x, y, 12) && !grozi(x, y) && (mija(x, y) || mon && s.utk > 2)) { s.utk = 0; return skocz(s, x, y, mon ? .24 : .3, 24); } } if (mon) s.utk = (s.utk || 0) + 1; s.czeka = mon ? .06 : .2;
 }
 
 /* ---------- rysowanie ---------- */
@@ -1075,7 +1077,7 @@ function rysuj() {
   for (const k of S.kurz) lista.push([k.y - 1, () => { const f = k.t / .4; g.fillStyle = 'rgba(158,152,182,' + .3 * (1 - f) + ')'; for (let j = 0; j < 8; j++) { const a = j / 8 * 2 * PI + j, r = (20 + 26 * f ** .5) * k.k ** .45; g.beginPath(); g.ellipse(k.x + r * cos(a), k.y + r * .42 * sin(a) - 6 * f, 4 + 4 * f, 3 + 3 * f, 0, 0, 7); g.fill(); } }]);
   rysCelIdz(lista); for (const f of S.wrogowie) lista.push([f.y + .5, () => ikonki(f)]); /* znaki chowają się za tym, kto stoi bliżej */ lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1](); Moce.rysKula(h);
   for (const q of S.kruki) { const f = q.t % 2.6, n = f > 1.5 ? 2 : [1, 2, 3, 2][floor(q.t * 9) % 4], rys = (i, x, y, a) => { g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(q.k, 1); g.drawImage(i, -q.w / 2, -q.w * .44, q.w, q.w * i.height / i.width); g.restore(); }; rys(I['krukc' + n], q.x + 34, q.y + 95, .35); rys(I['kruk' + n], q.x, q.y + 5 * sin(q.t * 5), 1); } // machają kilka razy, potem szybują
-  if (S.nk) Nk.nad(wi); g.restore(); Areny.nad(w, h); Wyglad.swiatlo(w, h, tx, ty); Dzienne.nad(w, h, tx, ty); rama(w, h); if (S.nk) Nk.hud(w, h, tx, ty); g.save(); g.translate(tx, ty); rysNapisy(); g.restore(); /* nad liśćmi przy brzegach ekranu */ if (tryb === 'gra') { pozaEkranem(w, h, tx, ty); Duo.rysKraj(w, h, tx, ty); } if (PDR) Zdobycz.rysKubek(w, h, tx, ty); rysPodpowiedz(w, h, s); rysTytul(w, h); rysuje = 0;
+  if (S.nk) Nk.nad(wi); g.restore(); Areny.nad(w, h); Wyglad.swiatlo(w, h, tx, ty); Dzienne.nad(w, h, tx, ty); rama(w, h); if (S.nk) Nk.hud(w, h, tx, ty); g.save(); g.translate(tx, ty); Liczby.rys(); rysNapisy(); g.restore(); /* nad liśćmi przy brzegach ekranu */ if (tryb === 'gra') { pozaEkranem(w, h, tx, ty); Duo.rysKraj(w, h, tx, ty); } if (PDR) Zdobycz.rysKubek(w, h, tx, ty); rysPodpowiedz(w, h, s); rysTytul(w, h); rysuje = 0;
 }
 
 function rysKregi(lista) {

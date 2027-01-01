@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="wydanie" content="gra.js?v=273"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
+<meta name="wydanie" content="gra.js?v=274"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
 <title>WIZZZRD</title>
 <meta name="description" content="Wkładaj żywioły do różdżek, układaj comba i walcz z potworami. Grasz od razu w przeglądarce.">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ const figStraz = (() => {
   return { nie: e => { if (e) notuj(String(e.message || e)); return po.then(pokaz); } }; // nie: gra.js nie doczekała się swoich obrazków
 })();
 </script>
-<link rel="stylesheet" href="styl.css?v=13826c9f">
+<link rel="stylesheet" href="styl.css?v=c116efc1">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -174,6 +174,7 @@ const figStraz = (() => {
   <p id="o_opis" aria-live="polite"></p>
   <h2>Język</h2>
   <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img src="g/fl_pl.webp?v=a2be1390" alt=""></button><button role="radio" data-j="en" aria-label="English"><img src="g/fl_en.webp?v=4ed95765" alt=""></button></div>
+  <button id="o_liczby"></button>
   <button id="o_menu" class="plyta drewno">Do menu</button>
   <div id="o_dol"><button id="o_reset" hidden></button><button id="o_testy"></button></div>
   <div id="o_kon"><button id="o_prz">Przenieś zapis</button><a id="o_pryw" href="prywatnosc.html">Prywatność</a></div>
@@ -203,48 +204,49 @@ const figStraz = (() => {
 <div id="ladowanie"><div class="scena"><img class="tlo" src="g/menu5.webp?v=0a633951" alt="" fetchpriority="high"><i class="blask ogien"></i><i class="blask piorun"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
   <img id="lad_kr" alt=""><div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
-<script src="demo.js?v=4542441d"></script>
+<script src="demo.js?v=0aeba46b"></script>
 <script src="wersje.js?v=2eed81bd"></script>
 <script src="adres.js?v=a0e5ec04"></script>
-<script src="jezyk.js?v=1487f501"></script>
+<script src="jezyk.js?v=eb21c9a1"></script>
 <script src="bokiem.js?v=60548d47"></script>
 <script src="logo.js?v=2bbef0ba"></script>
 <script src="kafle.js?v=5e4de9f3"></script>
-<script src="krainy.js?v=b76c3412"></script>
+<script src="krainy.js?v=0399b32a"></script>
 <script src="woda.js?v=4577fcb8"></script>
 <script src="lod.js?v=77e10706"></script>
 <script src="skraj.js?v=9a36edcb"></script>
 <script src="areny.js?v=e17c7c61"></script>
 <script src="barwy.js?v=0c49d20d"></script>
 <script src="klatki.js?v=b18cd8e9"></script>
-<script src="czary.js?v=c677abe5"></script>
-<script src="reakcje.js?v=a1e1b649"></script>
+<script src="czary.js?v=e021ec2c"></script>
+<script src="reakcje.js?v=d13ac58a"></script>
 <script src="kostka.js?v=80d5d17c"></script>
 <script src="kosci.js?v=48e2d0b5"></script>
 <script src="zdobycz.js?v=89ee47d4"></script>
 <script src="tablica.js?v=1bc36ee6"></script>
 <script src="przejscie.js?v=0fe2538e"></script>
-<script src="srodek.js?v=76731ad0"></script>
-<script src="stol.js?v=f76a866e"></script>
-<script src="rzeczy.js?v=acdf4d92"></script>
+<script src="srodek.js?v=564a9f93"></script>
+<script src="stol.js?v=e8c2d7c3"></script>
+<script src="rzeczy.js?v=dc0f6928"></script>
 <script src="sklep.js?v=839c16fa"></script>
-<script src="kupcy.js?v=92db69e6"></script>
+<script src="kupcy.js?v=70974cba"></script>
 <script src="zapis.js?v=7db4e6b8"></script>
-<script src="podroz.js?v=40a22e43"></script>
+<script src="podroz.js?v=56505bd1"></script>
 <script src="magowie.js?v=653682fe"></script>
-<script src="komisja.js?v=4beeb1a6"></script>
+<script src="komisja.js?v=26e64dd4"></script>
 <script src="dalej.js?v=9b620ea9"></script>
 <script src="nowekr.js?v=dfb53714"></script>
 <script src="bryly.js?v=444dea46"></script>
 <script src="dzienne.js?v=23ec926e"></script>
-<script src="egzamin.js?v=cf7e08c1"></script>
+<script src="egzamin.js?v=46a458f1"></script>
 <script src="nowi.js?v=8c26bf31"></script>
 <script src="siec.js?v=c7bc8bab"></script>
 <script src="duo.js?v=4e9291dc"></script>
+<script src="liczby.js?v=24645f21"></script>
 <script src="wyglad.js?v=2f467a33"></script>
 <script src="logi.js?v=793557c9"></script>
-<script src="gra.js?v=1c721360"></script>
-<script src="opcje.js?v=f5ffa8b1"></script>
+<script src="gra.js?v=f91eb259"></script>
+<script src="opcje.js?v=bf36dec3"></script>
 <script src="muz_lista.js?v=4c1dcbe9"></script>
 <script src="muzyka.js?v=2e1efa27"></script>
 </body>

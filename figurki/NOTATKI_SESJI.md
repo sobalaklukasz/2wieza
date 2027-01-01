@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v273**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2026-12-31, na stronie jest **v274**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -278,6 +278,22 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **Pierwszy egzamin** (`LATWE` w `komisja.js`): dopóki gracz nie zdał żadnego, pierwszy egzamin biegu wypada w świątyni, piaskach, na dnie morza, w bibliotece albo w cyrku, bez Hordy, Pośpiechu i Pojedynku. Pomiar (150 biegów): słaby gracz oblewa go w 31% zamiast 52%, średni w 17% zamiast 33%. Wyzwanie dnia i gra we dwóch bez zmian.
 - **Śmierć bossa**: 1,2 s, świat zwalnia, boss drży i od dołu robi się złoty, błysk, monety lecą łukiem, a potem do maga; własne dźwięki. We dwóch bez zwolnienia. Ostatni boss Przygody dalej nie daje monet.
 - **Koniec Przygody** pokazuje trzy różdżki gracza z nazwami comb i „Znasz comba: 4 z 10”.
+
+## 1i. Życie wraca tylko za ukończoną krainę (v274, autor 2027-01-01: „Gracz powinien odzyskiwać hp tylko po ukończeniu krainy, a nie etapu w krainie”)
+
+- Arena i stół już nie leczą, ani w Przygodzie, ani w Egzaminie, ani w wyzwaniu dnia. Całe życie wraca po pokonaniu bossa krainy; w Egzaminie krainą jest jeden egzamin. Odświeżenie strony i wyjście do menu nie leczą. Pilnuje tego `robocze/boty/leczenie.mjs`.
+- Moje wybory: **po śmierci w Przygodzie wraca się do ostatniego stołu z całym życiem** (bez tego można by utknąć z jednym punktem), poprawka w Egzaminie też zaczyna z całym; czary, postacie i rzeczy, które leczą w walce (śmierć, Mogiłka, Czerwona kropla, Łza feniksa), zostają; klejnot życia dokłada życie od razu.
+- Opisy, które mówiły o leczeniu po arenie, zmienione: Słońce daje „czary są mocniejsze, gdy masz mało życia” (`ranny: 40`), wada Mogiłki to samo „Każdy cios boli 2 razy mocniej”, a we dwóch las daje szybszy chód, a cmentarz szybszych wrogów.
+- Pomiar Przygody (boty, 12 biegów, wobec v271), porażki na krainę: autor 0,3 → 0,9, średni 2,2 → 5,6, dziecko 10 → 13, mistrz 0. Do bossa dochodzi się teraz średnio z połową życia (autor) albo z jedną trzecią (średni).
+
+**Reszta v274 (życzenia autora z 2027-01-01):**
+- Statystyki w pauzie i u kupca to liczby (życie 12, reszta od 0%), bez klejnotów: `ileStat` w `rzeczy.js`, `wierszS` w `kupcy.js`.
+- Liczby zadanych obrażeń w kolorze żywiołu, znikają po 0,6 s (`liczby.js`); wyłącznik w opcjach, zapis `fig_liczby`.
+- Na malowanym stole nie ma kości z obrazka, kiedy gracz jeszcze swoich nie rzucił (`naPlanszy` w `stol.js`).
+- Po powrocie do gry (i po śmierci) droga od użytego stołu jest otwarta od razu, a do stołu można podejść jeszcze raz.
+- Szop zbiera wszystkie monety, także w czasie walki, i omija czerwone pola (`ruszSzopa`).
+- Rzecz u kupca zawsze kosztuje 10 żetonów, a za zdjętą oddaje **monety**, nie żetony: tyle, ile kosztuje u niego jedna gra (`cenaGry`).
+- Trudność po zmianie leczenia: potwory na arenach Przygody o 16% wolniejsze (`TRUDNE.arena`), w zwykłym Egzaminie tempo .8, .82, potem .86 (`LZEJ_A`). Bossów i siły ciosów nie ruszano.
 
 ## 2. Jak pracować z autorem
 

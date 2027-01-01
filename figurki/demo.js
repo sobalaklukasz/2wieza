@@ -22,7 +22,7 @@ const Demo = !window.DEMO ? null : (() => {
 
   const nowa = () => ({ roz: 3, ob: 3, r: [...ROZDZKI] }); // co ma nowa gra ponad zwykły początek
   function mapa() { // przed gra.js, które wydłuża areny
-    const m = KRAINY[0].m; m.splice(8, 1) /* bez stołu przed bossem */; m.splice(7, 0, { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 }); m[8].pelne = 1; Object.assign(m[9], { ost: 1, zapis: 1 /* po śmierci u bossa golema nie bije się drugi raz */ }); /* po królowej nie ma już stołu, więc nie ma i kości */ SKLEPY[0] = [7];
+    const m = KRAINY[0].m; m.splice(8, 1) /* bez stołu przed bossem */; m.splice(7, 0, { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 }); Object.assign(m[9], { ost: 1, zapis: 1 /* po śmierci u bossa golema nie bije się drugi raz */ }); /* po królowej nie ma już stołu, więc nie ma i kości */ SKLEPY[0] = [7];
     // las jest zrobiony pod jedną różdżkę, więc z trzema pierwsze areny nikomu nie robiły krzywdy (autor, 2026-12-31): potworów przychodzi więcej naraz, żyją dłużej i są szybsze
     const w = (k, n) => Array(n).fill(k); m[1].fale = [['!slime'], w('slime', 5)]; m[2].fale = [w('slime', 4), w('slime', 6)]; m[3].fale = [['!ropucha'], ['ropucha', 'ropucha', 'slime', 'slime']]; m[5].fale = [['!grzyb'], ['grzyb', 'ropucha', 'slime', 'slime']]; m[5].druga = [['grzyb', 'grzyb', 'slime'], ['grzyb', 'ropucha', 'slime', 'slime'], ['grzyb', 'grzyb', 'ropucha', 'slime']]; m[6].fale = [['!sowa'], ['sowa', 'sowa', 'grzyb', 'slime']];
     Object.assign(TRUDNE.miejsce, { 1: { zycie: 1.6, tempo: 1.15 }, 2: { zycie: 1.6, tempo: 1.4 }, 3: { zycie: 1.2, tempo: .68 }, 5: { zycie: 1.2, tempo: .62 }, 6: { zycie: 1.5, tempo: 1.22 } });

@@ -6,7 +6,7 @@ const POSTACIE = [ // id, imię, trzy główne żywioły (null: losowe), zaleta,
   ['kichot', 'Kichot', ['ogien', 'piorun', 'zimno'], ['', ''], ['Żadnych sztuczek', 'No tricks'], {}],
   ['drzemislawa', 'Drzemisława', ['woda', 'zimno', 'natura'], ['Gdy stoi, czary biją 2 razy mocniej', 'Spells hit twice as hard while she stands'], ['Gdy idzie, nie czaruje', 'She casts nothing while walking'], {}],
   ['blefomir', 'Blefomir', null, ['2 przerzuty więcej przy stole', '2 more rerolls at the table'], ['U kupców płaci 2 razy więcej', 'Pays merchants twice as much'], { rzuty: 2, cena: 100 }],
-  ['mogilka', 'Mogiłka', ['smierc', 'trucizna', 'kamien'], ['Śmierć bije o 40% mocniej, a co 6. wróg leczy', 'Death hits 40% harder, every 6th kill heals'], ['Każdy cios boli 2 razy mocniej, a stół nie leczy', 'Every hit hurts twice as much, the table does not heal'], {}],
+  ['mogilka', 'Mogiłka', ['smierc', 'trucizna', 'kamien'], ['Śmierć bije o 40% mocniej, a co 6. wróg leczy', 'Death hits 40% harder, every 6th kill heals'], ['Każdy cios boli 2 razy mocniej', 'Every hit hurts twice as much'], {}],
   ['pechoslaw', 'Pechosław', ['piorun', 'wiatr', 'ogien'], ['Każde 2 stracone życia to czary +25%', 'Every 2 lost lives give spells +25%'], ['Ma tylko 8 żyć', 'Only 8 lives'], { zycie: -4 }],
   ['zmarzlina', 'Zmarzlina', ['zimno', 'woda', 'swiatlo'], ['Wrogowie blisko niej zwalniają', 'Enemies near her slow down'], ['Czaruje o 25% wolniej', 'Casts 25% slower'], { mroz: 105, tempo: -33 }],
   ['glazimir', 'Głazimir', ['kamien', 'natura', 'ogien'], ['Ma 18 żyć', '18 lives'], ['Chodzi o 30% wolniej', 'Walks 30% slower'], { zycie: 6, krok: -30 }],
@@ -137,7 +137,7 @@ const Egz = (() => {
   function wpisz(wyg) { const E = PDR.egz; if (E.duo) { E.kon = 1; return 0; } /* gra we dwóch nie rusza zapisu ani rankingu */ if (!E.kon) { E.kon = 1; store.usun(E.w === null ? 'fig_egz2' : 'fig_egzd'); E.m = doRankingu(E, wyg).m; } return E.m; } // koniec biegu od razu trafia do rankingu, więc odświeżenie strony go nie cofnie
   function biomZa() { const E = PDR.egz; E.nast = 1; if (E.f + 1 < ileBiomow(PDR)) zapisz(); else if (Kom.jest(PDR)) { E.m = E.duo ? 0 : doRankingu(E, 1).m; E.bk = E.sw = 1; /* sw: świadectwo jeszcze czeka na pokazanie */ zapisz(); } /* najlepsza ocena jest już w rankingu, a bieg trwa dalej */ else wpisz(1); } // zapis od razu, żeby odświeżenie strony nie cofało zwycięstwa
   const ostatni = () => !Kom.jest(PDR) && PDR.egz.f + 1 >= ileBiomow(PDR); // ostatni biom wyzwania dnia
-  function nastepny(s) { const E = s.egz; if (!E.nast) return; E.nast = 0; E.f++; s.nr = 0; if (E.f >= ileBiomow(s)) return; if (Kom.jest(s)) Kom.poziom(s); else s.kr = E.ko[E.f]; przelicz(s); }
+  function nastepny(s) { const E = s.egz; if (!E.nast) return; E.nast = 0; E.f++; E.hp = null; /* zdany egzamin to ukończona kraina: całe życie wraca */ s.nr = 0; if (E.f >= ileBiomow(s)) return; if (Kom.jest(s)) Kom.poziom(s); else s.kr = E.ko[E.f]; przelicz(s); }
   function smierc() { const E = PDR.egz; if (!Kom.jest(PDR) || E.pop) return wpisz(0); E.obl = 1; E.kto = S.zab; zapisz(); } // oblany egzamin można raz poprawić, więc do rankingu trafia dopiero potem
 
   /* ---------- zapis, ranking i wyzwanie dnia ---------- */
