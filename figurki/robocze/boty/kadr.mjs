@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import { sedzia } from './palec.mjs';
 export default async ({ ev, foto, zz }) => {
   const ok = sedzia(), ILE = +(process.env.ILE || 2);
-  await ev(fs.readFileSync(new URL('./cala_podroz.js', import.meta.url), 'utf8') + `;store.set('fig_czas','1');window.requestAnimationFrame=()=>0;$('start').hidden=true;window.kk=(n,x=0,y=0)=>{for(let i=0;i<n;i++){S.mag.hp=S.mag.max=14;ster.x=x;ster.y=y;krok(1/60)}};
+  await ev(fs.readFileSync(new URL('./cala_podroz.js', import.meta.url), 'utf8') + `;store.set('fig_czas','1');Kosci.naTargu=()=>false;window.requestAnimationFrame=()=>0;$('start').hidden=true;window.kk=(n,x=0,y=0)=>{for(let i=0;i<n;i++){S.mag.hp=S.mag.max=14;ster.x=x;ster.y=y;krok(1/60)}};
     window.poza=()=>{const {w,h,s}=wid,gora=($('zycie').getBoundingClientRect().bottom||69)/s,z=(x0,x1,y0,y1)=>x0-kam.x+w/2<0||x1-kam.x+w/2>w||y0+h/2+26-kam.y<gora||y1+h/2+26-kam.y>h,m=S.mag;return[S.zdob.l.filter(o=>o.zn===undefined&&z(o.G.x-42,o.G.x+42,o.G.y-76,o.G.y+86)).length,+z(m.x-22,m.x+22,m.y-88,m.y+8)]};1`);
   let proby = 0, uciete = 0, mag = 0, bez = 0;
   const gdzie = JSON.parse(await ev(`JSON.stringify(KRAINY.flatMap((K,kr)=>K.m.map((q,nr)=>[kr,nr]).filter(([a,nr])=>K.m[nr].fale.length&&!K.m[nr].boss&&Kosci.daje(nr,K.m))))`));

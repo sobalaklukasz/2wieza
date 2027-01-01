@@ -105,7 +105,7 @@ function sciezka(a, b) {
   const l = []; for (let q = naj; q; q = P.get(id(...q))) l.unshift({ x: a.x + q[0] * K, y: a.y + q[1] * K }); if (nd < 2) l.push(b); const w = []; let o = a; for (let i = 0; i < l.length; ) { let j = l.length - 1; while (j > i && !prosto(o, l[j])) j--; w.push(o = l[j]); i = j + 1; } return w;
 }
 function krokIdz(dt) {
-  const i = S.idz, m = S.mag; if (sterTyp !== 'idz' || !i) return; i.t += dt; if (S.stoj || m.pada || !i.tr.length) { S.idz = null; ster.x = ster.y = 0; return; }
+  const i = S.idz, m = S.mag; if (!i || sterTyp !== 'idz' && !i.sam) return; if (i.sam && (palec || klaw.l || klaw.p || klaw.g || klaw.d)) { S.idz = null; if (!palec) ster.x = ster.y = 0; return; } /* sam: idzie do stukniętej kości na targu, dopóki gracz sam nie ruszy */ i.t += dt; if (S.stoj || m.pada || !i.tr.length) { S.idz = null; ster.x = ster.y = 0; return; }
   let c = i.tr[0], x = c.x - m.x, y = (c.y - m.y) / .85, l = hypot(x, y); if (l < (i.tr.length > 1 ? 16 : 7)) { i.tr.shift(); if (!i.tr.length) { S.idz = null; ster.x = ster.y = 0; return; } c = i.tr[0]; x = c.x - m.x; y = (c.y - m.y) / .85; l = hypot(x, y) || 1; }
   i.stoi = hypot(m.x - (i.mx ?? 1e9), m.y - (i.my ?? 0)) < 20 * dt ? i.stoi + dt : 0; i.mx = m.x; i.my = m.y; if (i.stoi > .5) { S.idz = null; ster.x = ster.y = 0; return; } ster.x = x / l; ster.y = y / l;
 }

@@ -762,6 +762,7 @@ g/sk_blat.webp 1e295f2e
 g/sk_bryly.webp 416cdd14
 g/sk_etapy.webp 4f182dcd
 g/sk_farby.webp b13da2e5
+g/sk_koc.webp adaf1e1e
 g/sk_kosci.webp 522f5f93
 g/sk_kosci_zl.webp 7064948c
 g/sk_kubek.webp 4423afc9

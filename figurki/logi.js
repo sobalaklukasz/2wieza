@@ -58,8 +58,8 @@ const Logi = (() => {
       if (a.o.srod) { const q = Srodek.lad(); if (a.lad >= 1 && q < .5) a.cz.push(r1(a.t)); else if (q >= 1 && n) a.got += dt; a.lad = q; } if (n) { a.bl += bl * dt; a.bn += dt; }
       if (S.koniec && !S.wygrana) { a.kto = S.zab || (S.bije && S.bije.k); a.zost = J(S.wrogowie.filter(w => !w.pada && !w.kukla).map(w => [w.k, Math.round(100 * w.hp / w.max)])); koniecA('smierc'); } else if (p.stan === 'zdobycz' || p.stan === 'gotowe') koniecA('wygrana');
     }
-    const zd = S.zdob; if (zd && zd.p.zdob === 1 && (!Z || Z.zd !== zd)) Z = { zd, l: zd.l.map(o => o.d.f[o.d.g]), od: performance.now(), nr: zd.p.nr }; // z których kości gracz wybiera
-    if (Z && Z.zd.p.zdob === 2) { const w = PDR.kosci.kub.slice(-Z.zd.ile - (Z.zd.zl ? 1 : 0)); dodaj({ e: 'kosc', ...gdzie(), nr: Z.nr, zlota: Z.zd.zl ? true : undefined, dane: J(Z.l), wzieta: w.length ? w.map(d => d.f[d.g] + (d.z ? '*' : '')).join(' ') : undefined, sek: Math.round((performance.now() - Z.od) / 1000) }); Z = null; }
+    const zd = S.zdob; if (zd && zd.p.zdob === 1 && (!Z || Z.zd !== zd)) Z = { zd, l: zd.targ ? zd.targ.of.map(o => o.d.f[o.d.g]) : zd.l.map(o => o.d.f[o.d.g]), od: performance.now(), nr: zd.p.nr }; // z których kości gracz wybiera
+    if (Z && Z.zd.p.zdob === 2) { const w = Z.zd.targ ? (Z.zd.w || []).map(q => q.d) : PDR.kosci.kub.slice(-Z.zd.ile - (Z.zd.zl ? 1 : 0)); dodaj({ e: 'kosc', ...gdzie(), nr: Z.nr, zlota: Z.zd.zl ? true : undefined, dane: J(Z.l), wzieta: w.length ? w.map(d => d.f[d.g] + (d.z ? '*' : '')).join(' ') : undefined, sek: Math.round((performance.now() - Z.od) / 1000) }); Z = null; }
   }
   function klatka(ms) { if (A && ms > 0 && ms < 2000 && !document.hidden) { A.kl++; A.sumK += ms / 1000; if (ms > 34) A.wol++; if (ms > 100) A.sza++; } } // płynność prawdziwego ekranu
   function cios(ile, kula, duzy) { if (A && A.ci.length < 90) A.ci.push([r1(A.t), S.bije && S.bije.k || '?', ile, kula ? 'pocisk' : duzy ? 'pole' : 'dotyk']); }

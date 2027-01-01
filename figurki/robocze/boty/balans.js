@@ -106,7 +106,7 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
         if (bitwa && !A && !S.koniec && !m.pada && p.fala < p.fale.length) { zasiej(2100 + proby.length); A = { p, id, t0: t, tz: 0, hp0: m.hp, max: m.max, c: [], ru: 0, n: 0, bl: [], cz: 0, got: 0, pom: o.niesm || (smierci[id] || 0) >= (o.poddaje || 8) ? 1 : 0, uk: uk() }; wid = new WeakMap(); widz = -1; }
         if (A && (A.p !== p || p.stan === 'gotowe' || p.stan === 'zdobycz')) { zamknij('w'); if (o.jedno) return { proby, stoly }; }
         // dokąd iść
-        const kosc = Zdobycz.trwa() && S.zdob.l.every(q => q.kon) && S.zdob.l.filter(q => q.zn === undefined).sort((a, b) => odl(a.G, m) - odl(b.G, m))[0], rzecz = kosc ? kosc.G : S.rzeczy.find(q => (q.runa || q.dar && !q.wziety) && q.krag === undefined && !q.lot && (!q.p || q.p === p));
+        const kosc = koscB(), rzecz = kosc ? kosc.G : S.rzeczy.find(q => (q.runa || q.dar && !q.wziety) && q.krag === undefined && !q.lot && (!q.p || q.p === p));
         if (A && !rzecz) { if (t >= nd) { nd = t + h.co * (.8 + R() * .4); [ster.x, ster.y] = reka(h, wid); } }
         else {
           const kram = S.rzeczy.find(q => q.sklep && !q.bylBot && q.p === p); if (kram && !wchodzi.has(kram)) { wchodzi.set(kram, 1); if (R() * 10 >= g.sklep) kram.bylBot = 1; }
