@@ -716,6 +716,7 @@ g/ps_zet1.webp e9506846
 g/ps_zet2.webp df9e2194
 g/ps_zet3.webp 4de0d613
 g/ps_zet4.webp 3811dbbf
+g/ps_zwoj.webp 605443ff
 g/pudlo.webp 0584cb35
 g/pyt_ramka.webp 2ed1c61b
 g/r_natura.webp 3cec4410
