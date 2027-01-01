@@ -237,7 +237,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - Egzamin i kupcy: monety leżące na ziemi liczy `Zapis.lezy` w `zapisz()`, więc nikt inny nie może ich dodawać; wyzwanie z wczoraj można dokończyć (`ktoreD()`); `egz.sw` = świadectwo jeszcze czeka; szop u kreta trzyma rzeczy do 26 od liny (`SRODEK`), po przemalowaniu `ps_szoplina` zmierzyć łapy od nowa; licznik żetonów jest jeden, bez „/12”.
 - Trzy zapisy Podróży: `fig_podroz`, `fig_podroz_final` (ostatnia skończona), `fig_dalej_bieg` („Gram dalej”). Nie kasują się nawzajem. „Gram dalej” jest od v241 wyłączone, dawny bieg leży w zapisie nietknięty; gdyby wróciło, to przez `Dalej.zMenu()`, które wraca do trwającego biegu; `Dalej.graj()` zaczyna nowy i kasuje stary.
 - Wczytywanie: strażnik `figStraz` w `index.html` pobiera od nowa plik, który nie przyszedł albo jest stary, i raz odświeża grę; potem napis i „Jeszcze raz”. Nie dodawać `integrity`. Pierwsza linia `jezyk.js` ratuje strony z v238 i musi zostać pierwsza; nie zmieniać nazwy `poLadowaniu`. Test `wczytanie.mjs`.
-- „Testy” w opcjach widać z `?test`, na telefonie, który już ich używał, albo po pięciu szybkich dotknięciach słowa „Sterowanie”.
+- „Testy” w opcjach widać zawsze w pełnej wersji, nigdy w demo (autor, 2027-01-01). Przed wydaniem trzeba je schować.
 - Pytanie „Wyjść do menu?” to słowa autora, nic nie dopisywać. Potworów nie przemalowywać.
 
 **Lodowa jaskinia S1 (v243, autor: „S1, ale daj więcej drzew i skał”)**: przepis na „luzem stojące” otoczenie jest teraz wspólny dla bagna i jaskini (`Woda.silnik`). Sprawdzać trzy rzeczy, które wyszły dopiero u recenzenta: zamknięte dziury ziemi w środku podłogi, rzeczy dotykające bram i pusta ziemia tam, gdzie spadnie następna arena.
@@ -322,6 +322,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
   **Golem pęka na dwa** („niech nie daje złota, jak się rozbija na 2 małe, niech będzie animacja”): `krokPodzialu`, `rysPodzial` w `gra.js`. Duży nie złocieje i nie daje monet, jego monety są w małych golemach, więc suma się nie zmieniła.
   Różdżka maga w pauzie jest wczytana wcześniej (`rozdzkiP` w `zaraz.js`); z pauzy zniknął napis o kupcach.
   Sprawdzona, niezmieniona szybkość ropuch i grzybów: patrz raport w rozmowie; w lesie chodzą mniej więcej 2–3 razy wolniej niż przed v239 (`TRUDNE` w `krainy.js`).
+- **v292 (autor, 2027-01-01):** przełącznik „Testy” widać od razu w ustawieniach pełnej wersji („do wersji nie demo pokaż przełącznik testy w ustawienia”); odsłanianie pięcioma dotknięciami usunięte. Strona z animacjami ataków: `robocze/ataki/`.
 - **v291 (autor, 2027-01-01):**
   **Rynna od ulepszonej runy też jest ulepszona**: „niech rura, która idzie, animacja od niej do różdżki, też będzie ulepszona”. Ten sam metal co oprawa runy: siła II mosiądz (`sk_rynna2`), III złoto z bursztynami (`sk_rynna3`, robi je `robocze/grafiki/rynny.py`), szersza, płyn szybszy, a do różdżki biegnie światło (`drogi` w `stol.js`).
   **Gra niedźwiedzia o 15% łatwiejsza**: niedźwiedź 15% dłużej śpi i się budzi, a krócej patrzy (`LZEJ` w `kupcy.js`). Pomiar botem (`gry.js`, po 150 gier): średni gracz wynosił ok. 7 żetonów, teraz ok. 11, słaby bez zmian (ok. 8), dobry 12 z 12.
