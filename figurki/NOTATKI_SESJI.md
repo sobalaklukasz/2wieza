@@ -322,6 +322,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
   **Golem pęka na dwa** („niech nie daje złota, jak się rozbija na 2 małe, niech będzie animacja”): `krokPodzialu`, `rysPodzial` w `gra.js`. Duży nie złocieje i nie daje monet, jego monety są w małych golemach, więc suma się nie zmieniła.
   Różdżka maga w pauzie jest wczytana wcześniej (`rozdzkiP` w `zaraz.js`); z pauzy zniknął napis o kupcach.
   Sprawdzona, niezmieniona szybkość ropuch i grzybów: patrz raport w rozmowie; w lesie chodzą mniej więcej 2–3 razy wolniej niż przed v239 (`TRUDNE` w `krainy.js`).
+- **v287 (autor, 2027-01-01): „Zmniejsz minimalną szybkość przeciwników z 60 na 50”**: `NAJWOLNIEJ = .5`. Reszta zasad z v283 (niżej) bez zmian.
 - **v283, szybkość potworów (autor, 2027-01-01):** „Potwory muszą mieć conajmniej 60% prędkości podstawowej maga.” `chodz` i `NAJWOLNIEJ` w `krainy.js`: każdy zwykły potwór, we wszystkich krainach i w Egzaminie, także przy `TRUDNE.tempo` poniżej 1. Zmienia się krok i postój, nie tempo ataków. Topielec chodzi po swojemu (stoi, nurkuje i płynie 93%). Bez testów i bez balansu na życzenie autora; przy następnym balansie dolna granica zostaje.
 - **v284, pociski wrogów (autor, 2027-01-01):** „Zwiększ szybkość pocisków o 15 punktów procentowych”. `KUL_PLUS` w `krainy.js`, dodawane na końcu w `kulka` i przy piłce foki, więc każdy pocisk zyskuje tyle samo, 15% szybkości maga, także u bossów i w Egzaminie.
 - **v285 (autor, 2027-01-01):**

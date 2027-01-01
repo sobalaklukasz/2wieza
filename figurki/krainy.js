@@ -91,10 +91,10 @@ function bossem(k, m, du) { // nadaje bossowi szybkość i zegar ataków
   const n = { ...m, v: b.v, dSk: b.d, bl: b.bl, coB: b.co || BOSS_CO, gub: b.gub, ost: b.ost || 1, czeka: b.p, krok: b.v * MAG_V * cykl / .93 }; if (k === 'krolowa') { n.skok = 0; n.ataki = ['hop']; } if (k === 'golem') n.skok = b.co[0]; return n;
 }
 const dzwig = (k, m, du) => bossem(k, dzwig_(k, m), du);
-/* Zwykły potwór idzie najmniej z 60% podstawowej szybkości maga, wszędzie (autor, 2027-01-01). Krótszy postój i dłuższy krok, a tempo ataków i pocisków zostaje.
+/* Zwykły potwór idzie najmniej z 50% podstawowej szybkości maga, wszędzie (autor, 2027-01-01; przez chwilę było 60%). Krótszy postój i dłuższy krok, a tempo ataków i pocisków zostaje.
    Bez spowolnień z lodu i plam na ziemi oraz bez postojów na atak. Bossowie mają swoje SZEFY. k0: krok sprzed zmiany. */
 const KUL_PLUS = .15 * MAG_V; // każdy pocisk wroga leci o 15 punktów procentowych szybkości maga szybciej, niż wychodzi z tempa (autor, 2027-01-01)
-const NAJWOLNIEJ = .6, WLASNY_KROK = { balonik: 1, krab: .78, meduza: .69 }; // ci trzej suną sami: jaka część krok to ich średnia szybkość
+const NAJWOLNIEJ = .5, WLASNY_KROK = { balonik: 1, krab: .78, meduza: .69 }; // ci trzej suną sami: jaka część krok to ich średnia szybkość
 function chodz(k, m, du) {
   if (m.v || m.stoi || !m.krok || /^kukla/.test(k)) return m;
   const tempo = (PDR ? tempoW_({ m }) * (du && !PDR.kr ? .65 : 1) : 1) || 1, cel = NAJWOLNIEJ * MAG_V / tempo / .93;
