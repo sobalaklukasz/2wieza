@@ -91,6 +91,17 @@ function bossem(k, m, du) { // nadaje bossowi szybkość i zegar ataków
   const n = { ...m, v: b.v, dSk: b.d, bl: b.bl, coB: b.co || BOSS_CO, gub: b.gub, ost: b.ost || 1, czeka: b.p, krok: b.v * MAG_V * cykl / .93 }; if (k === 'krolowa') { n.skok = 0; n.ataki = ['hop']; } if (k === 'golem') n.skok = b.co[0]; return n;
 }
 const dzwig = (k, m, du) => bossem(k, dzwig_(k, m), du);
+/* Zwykły potwór idzie najmniej z 60% podstawowej szybkości maga, wszędzie (autor, 2027-01-01). Krótszy postój i dłuższy krok, a tempo ataków i pocisków zostaje.
+   Bez spowolnień z lodu i plam na ziemi oraz bez postojów na atak. Bossowie mają swoje SZEFY. k0: krok sprzed zmiany. */
+const NAJWOLNIEJ = .6, WLASNY_KROK = { balonik: 1, krab: .78, meduza: .69 }; // ci trzej suną sami: jaka część krok to ich średnia szybkość
+function chodz(k, m, du) {
+  if (m.v || m.stoi || !m.krok || /^kukla/.test(k)) return m;
+  const tempo = (PDR ? tempoW_({ m }) * (du && !PDR.kr ? .65 : 1) : 1) || 1, cel = NAJWOLNIEJ * MAG_V / tempo / .93;
+  if (WLASNY_KROK[k]) return { ...m, krok: max(m.krok, cel / WLASNY_KROK[k]) };
+  const n = m.seria || 1, c0 = CZAS[m.ruch] * m.waga ** .3, c = c0 * min(1, tempo) /* wolne tempo nie spowalnia samego kroku */ * (m.ruch === 'zawis' ? .6 : 1), st = m.ruch === 'zryw' ? .38 : (n - 1) * .1; let ile = 0, cz = 0; for (let i = 0; i < n; i++) { ile += m.seria ? .8 + .4 * i : 1; cz += .85 + .15 * i; }
+  if (m.krok * ile >= cel * (c0 * cz + st + m.czeka * 1.075)) return m; // i tak idzie dość szybko
+  const q = cel * (c * cz + st + m.czeka * 1.075) / (m.krok * ile), czeka = max(min(m.czeka, .1), m.czeka / max(1, q)); return { ...m, czeka, dSk: c, k0: m.krok, krok: max(m.krok, cel * (c * cz + st + czeka * 1.075) / ile) };
+}
 function dzwig_(k, m) { // m: cechy potwora z M; oddaje to samo, gdy dźwignie są obojętne
   if (PDR && PDR.egz && m.boss) { const { zycie = 1, tempo = 1, co = 1 } = TRUDNE_E[k] || {}, l = PDR.egz.w === null ? LZEJ_B[PDR.egz.f] ?? .85 : .85; return { ...m, hp: m.hp * zycie, tempo: tempo * l, co: m.co && m.co * co }; }
   if (PDR && PDR.egz && !/kukla/.test(k)) return { ...m, tempo: (S.mapa[S.nr].tempoA || 1) * (PDR.egz.w === null ? LZEJ_A[PDR.egz.f] ?? .86 : .95) }; // arena Egzaminu (komisja.js)
