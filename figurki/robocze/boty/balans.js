@@ -84,7 +84,7 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
      stan: gotowy stan zamiast nowej Przygody, jedno: 1 = tylko to jedno miejsce, niesm: 1 = nie ginie; zr: co zmienić tuż po wejściu */
   window.graBalans = async o => {
     cisza(); const zasiej = n => window.__ziarno(o.ziarno * 7919 + 13 + n * 101); zasiej(0); // ładowanie obrazków trwa raz dłużej, raz krócej i zużywa inną liczbę losów, więc każda kraina, walka, stół i kupiec zaczyna losy od nowa; dzięki temu to samo ziarno daje tę samą grę
-    R = losy(o.ziarno * 104729 + 7); for (const k of ['fig_podroz', 'fig_test', 'fig_ksiega']) store.usun(k);
+    R = losy(o.ziarno * 104729 + 7); for (const k of ['fig_podroz', 'fig_test', 'fig_ksiega']) store.usun(k); store.set('fig_wstep', '1'); store.set('fig_zyw', '["x"]'); /* żywioły Przygody losują się jak u gracza, który już grał (v278) */
     const h = typeof o.reka === 'string' ? REKI[o.reka] : o.reka, g = typeof o.glowa === 'string' ? GLOWY[o.glowa] : o.glowa, proby = [], stoly = []; let A = null, wid = new WeakMap(), t = 0, cel = null, tr = [], nd = 0, tst = 0, ost = -1, gdzie = '', gl = 0, smierci = {}, wchodzi = new Map(), widz = 0, zac = 0;
     const byl = Logi.cios; Logi.cios = (ile, kula, duzy) => { if (A) A.c.push([+(t - A.t0).toFixed(1), S.bije && S.bije.k || '?', ile, kula ? 'pocisk' : duzy ? 'pole' : 'dotyk']); };
     const zamknij = wyn => { if (!A) return; const w = S.wrogowie.filter(w => !w.pada && !w.kukla), p = A.p, n = p.fale.length, ub = p.boss ? 1 - w.filter(q => q.m.boss).reduce((a, q) => a + max(0, q.hp) / q.max, 0) : p.fala ? (p.fala - 1 + 1 - min(1, w.length / p.fale[p.fala - 1].length)) / n : 0; proby.push({ id: A.id, b: p.boss ? 1 : 0, wyn, t: +A.tz.toFixed(1), hp0: A.hp0, max: A.max, c: A.c, post: wyn === 'w' ? 1 : +max(.02, min(1, ub)).toFixed(3), ruch: Math.round(100 * A.ru / max(1, A.n)), bl: A.bl.length ? Math.round(A.bl.sort((a, b) => a - b)[A.bl.length >> 1]) : 0, cz: A.cz, got: +A.got.toFixed(1), pom: A.pom, por: PDR.por || 0, uk: A.uk }); A = null; };
@@ -110,12 +110,12 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
         if (A && !rzecz) { if (t >= nd) { nd = t + h.co * (.8 + R() * .4); [ster.x, ster.y] = reka(h, wid); } }
         else {
           const kram = S.rzeczy.find(q => q.sklep && !q.bylBot && q.p === p); if (kram && !wchodzi.has(kram)) { wchodzi.set(kram, 1); if (R() * 10 >= g.sklep) kram.bylBot = 1; }
-          const c = rzecz || (p.stan === 'walka' && S.ogn && S.ogn.p === p ? S.ogn : p.stan === 'czeka' ? p.we : kram && !kram.bylBot ? kram : p.sr); if (cel !== c || i % 45 === 0) { cel = c; tr = droga(c, t - tst > 40 ? 17 + R() * 14 : 28); } while (tr.length > 1 && hypot(tr[0].x - m.x, tr[0].y - m.y) < 16) tr.shift(); const n = tr[0] || c, x = n.x - m.x, y = n.y - m.y, l = hypot(x, y); ster.x = l > 5 ? x / l : 0; ster.y = l > 5 ? y / l : 0;
+          const c = rzecz || (p.stan === 'walka' && S.ogn && S.ogn.p === p ? S.ogn : S.portal && !S.portal.wy ? S.portal : p.stan === 'czeka' ? p.we : kram && !kram.bylBot ? kram : p.sr); if (cel !== c || i % 45 === 0) { cel = c; tr = droga(c, t - tst > 40 ? 17 + R() * 14 : 28); } while (tr.length > 1 && hypot(tr[0].x - m.x, tr[0].y - m.y) < 16) tr.shift(); const n = tr[0] || c, x = n.x - m.x, y = n.y - m.y, l = hypot(x, y); ster.x = l > 5 ? x / l : 0; ster.y = l > 5 ? y / l : 0;
         }
         for (const q of S.rzeczy) if (q.sklep && !q.bylBot && hypot(q.x - m.x, q.y - m.y) < 70) q.bylBot = 1; if (S.stoj) ster.x = ster.y = 0;
         // czar ze środka: najpierw musi zauważyć, że jest gotowy
         if (A && Srodek.uklad() && S.wrogowie.some(zywy)) { if (Srodek.lad() >= 1) { A.got += DT; if (widz < 0) widz = R() < g.czarN ? t + g.czar * (.5 + R()) : t + 25; if (t >= widz) { const n0 = Srodek.lad(); srodekBot(); if (Srodek.lad() < n0) { A.cz++; widz = -1; } else widz = t + .3; } } else widz = -1; }
-        const s0 = S; krok(DT); t += DT; if (S !== s0) continue;
+        const s0 = S; if (S.portal && S.portal.ide) { await new Promise(r => setTimeout(r, 0)); continue; } krok(DT); t += DT; if (S !== s0) continue;
         if (A) { A.n++; if (ster.x || ster.y) A.ru++; let n = 0, bl = 1e9; for (const w of S.wrogowie) if (!w.pada && !w.kukla) { n++; bl = min(bl, hypot(w.x - m.x, w.y - m.y)); } if (n) A.tz = t - A.t0; if (n && i % 30 === 0) A.bl.push(bl); if (A.pom && !m.pada) m.hp = m.max; if (S.koniec && !S.wygrana) { smierci[id] = (smierci[id] || 0) + 1; zamknij('s'); if (o.jedno) return { proby, stoly }; } }
       }
     } catch (e) { return { blad: String(e.stack || e).slice(0, 500), gdzie: ost, proby }; } finally { Logi.cios = byl; pauza = true; }

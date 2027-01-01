@@ -661,6 +661,7 @@ g/po_nietoperz.webp 45d00319
 g/po_pioro.webp d5b54ad0
 g/po_siec.webp c8ed240f
 g/po_skala.webp ef46a79c
+g/portal.webp 10b7ef4f
 g/pr_smierc1.webp cc408cea
 g/pr_smierc2.webp c877564d
 g/przycisk_ratunek.webp 114c57ba
@@ -925,6 +926,7 @@ g/wieko_m.webp 338acc98
 g/wieza.webp 861778b1
 g/wir1.webp 1e17b33e
 g/wir2.webp 12477181
+g/wir_portal.webp 6a9c31df
 g/wsk_d.webp 5b99ca9f
 g/wsk_k.webp c72c8ef5
 g/wyb_lod.webp 3c4e8bf4

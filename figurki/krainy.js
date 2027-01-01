@@ -107,8 +107,8 @@ async function grzejMale() { // w menu, po cichu: areny lasu, okna, stół, comb
   const wez = l => poKolei(l.filter(n => !I[n]), n => obrazek(n).then(i => { I[n] ||= i; }, () => {})); if (Egz.otwarty()) Egz.grzej(); /* postacie do Egzaminu przed potworami, bo na nie gracz patrzy najpierw */ await dociagnij().catch(() => {}); if (!(czytaj() || {}).kr) await wez(Areny.pliki(0)); await okna().catch(() => {}); await wez([...SK_IM, ...MALE()]); await wez([...Object.keys(REAKCJE).map(k => 're_' + k), 're_pien', 'e_jad', 'e_kolce']); await wez(Object.keys(RZECZY).map(k => 't_' + k)); await wez(Object.keys(NOS).map(k => 'no_' + k)); for (const k of RUNY) await wez(mrRuny(k)); magazyn();
 }
 const nowyG = () => PDR && !(PDR.egz || PDR.dal || PDR.okno || PDR.test || PDR.kr || PDR.nr); // sam początek Podróży: do stołu daleko, więc jego obrazki i okna dociągną się w czasie wstępu
-const potrzeba = nr => [...new Set([...efektyKr(nr), ...(nowyG() ? [] : [...male(), ...OKNA]), ...Areny.pliki(nr)])]; // bez tego gra się nie zaczyna
-const efektyKr = nr => PDR && (PDR.egz || PDR.dal) ? [...EFEKTY, 'siec_z', 'wsk_d', 'wsk_k'] : [...(nr ? EFEKTY : []), ...(nr === 2 ? ['siec_z'] : nr === 4 ? ['wsk_d', 'wsk_k'] : [])]; // sieć pająka i wskazówki kolosa
+const potrzeba = nr => [...new Set([...efektyKr(nr), ...(nowyG() ? PDR.zst && PDR.zst !== 'ogien' ? ['l', 'p', 'u'].map(h => `mn_${h}_${PDR.zst}`) : [] : [...male(), ...OKNA]), ...Areny.pliki(nr)])]; // bez tego gra się nie zaczyna
+const efektyKr = nr => PDR && (PDR.egz || PDR.dal) ? [...EFEKTY, 'siec_z', 'wsk_d', 'wsk_k'] : [...(nr ? EFEKTY : []), ...(nr === 2 ? ['siec_z'] : nr === 4 ? ['wsk_d', 'wsk_k', 'portal', 'wir_portal'] : [])]; // sieć pająka i wskazówki kolosa
 async function wczytajKraine(nr, post = () => {}) {
   const cz = dociagniete ? 0 : .75; naD = f => post(cz * f); await dociagnij(); naD = null;
   const K = krN(nr), nk = nr > 99, obr = {}, pot = potworyKrainy(nr).filter(n => !V[n]), l = [...(ZES[nr] ? [] : nk ? Nk.pliki(K, obr) : PLIKI.filter(n => !(nr === 2 && /^c_/.test(n)) /* w jaskini cienie rysuje lod.js */ && (!K.rz || !/^[lc]_[dks]/.test(n) || K.rz.some(z => z[n.slice(2)]))).map(n => [K.id + '/', n, obr])), ...pot.flatMap(n => nk && Nk.figPliki(n) || (/^ps_/.test(n) ? [n] : [n, n + '_p1', n + '_p2', ...(n === 'krolzab' ? ['krolzab_u', 'jezyk', 'pas_slina'] : [])]).map(q => Array.isArray(q) ? q : ['', q, I])), ...potrzeba(nr).filter(n => !I[n]).map(n => ['', n, I])];
@@ -130,7 +130,7 @@ function ustawZestaw(nr) { // podmienia kafle i drzewa na zestaw krainy i przyci
   robWiniete(); for (const k in SYL) delete SYL[k]; gotowe.clear(); kamDane = null; for (const k in ZES) if (+k && +k !== nr) delete ZES[k]; zestaw = nr;
 }
 async function wejdzDo(nr) { // ekran ładowania z tytułem gry i nazwą krainy
-  const K = krN(nr); if (dociagniete && zestaw === nr && potworyKrainy(nr).every(n => V[n]) && potrzeba(nr).every(n => I[n])) return Areny.wloz(nr); wczytuje = 1; const e = $('ladowanie'), ob = $('lad_kr'); const lad_ = nr > 99 ? Nk.lad(K) : adr(`g/lad${nr}.webp`); e.classList.toggle('kraina', !!lad_); ob.style.opacity = 0; ob.onload = () => { ob.style.opacity = 1; }; if (lad_) ob.src = lad_; e.hidden = false; e.classList.remove('znika'); $('laduje').hidden = false; $('laduje').textContent = K.nazwa; cel_lad = lad = 0; const pasek = ladowanie();
+  const K = krN(nr); if (dociagniete && (zestaw === nr || PDR && PDR.las && S && S.portal && ZES[nr]) && potworyKrainy(nr).every(n => V[n]) && potrzeba(nr).every(n => I[n])) { ustawZestaw(nr); return Areny.wloz(nr); } /* portal: bez ekranu ładowania, bo wszystko już jest, a wir zakrywa ekran */ wczytuje = 1; const e = $('ladowanie'), ob = $('lad_kr'); const lad_ = nr > 99 ? Nk.lad(K) : adr(`g/lad${nr}.webp`); e.classList.toggle('kraina', !!lad_); ob.style.opacity = 0; ob.onload = () => { ob.style.opacity = 1; }; if (lad_) ob.src = lad_; e.hidden = false; e.classList.remove('znika'); $('laduje').hidden = false; $('laduje').textContent = K.nazwa; cel_lad = lad = 0; const pasek = ladowanie();
   for (let n = 0; ; n++) { try { await wczytajKraine(nr, postep); break; } catch (x) { if (n > 2) { $('laduje').textContent = 'Nie udało się wczytać krainy. Odśwież stronę.'; e.onclick = () => location.reload(); /* gra z ikony na ekranie telefonu nie ma guzika odświeżania */ throw x; } await new Promise(r => setTimeout(r, 900)); } }
   ustawZestaw(nr); Areny.wloz(nr); await pasek; wczytuje = 0; koniecLadowania(); if (nr < 4 && !window.DEMO) new Image().src = adr(`g/lad${nr + 1}.webp`);
 }
@@ -174,7 +174,7 @@ function rysKlucz(lista) { // nad zamkniętą bramą do skrzyni wisi znak żywio
 
 /* ---------- powrót do Wieży ---------- */
 function final(dt) {
-  const w = S.wst, m = S.mag, p = w.p; if (p.stan !== 'walka' || m.t < .34) return; if (!w.idzie) { if (odl(m, w.mistrz) > 188 && odl(m, p.sr) > 70) return; w.idzie = 1; S.stoj = 1; palec = null; ster.x = ster.y = 0; }
+  const w = S.wst, m = S.mag, p = w.p; if (S.portal) return; if (p.stan !== 'walka' || m.t < .34) return; if (!w.idzie) { if (odl(m, w.mistrz) > 188 && odl(m, p.sr) > 70) return; w.idzie = 1; S.stoj = 1; palec = null; ster.x = ster.y = 0; }
   const q = w.t; w.t += dt; const chw = t => q < t && w.t >= t;
   if (chw(.1)) { laz('final'); laz('eg_komisja'); } if (chw(.3)) { PDR.runy.forEach((r, i, l) => S.rzeczy.push({ runa: r, krag: i / l.length * 2 * PI, x: m.x, y: m.y, z: 50, t: -.1 - i * .09 })); dzw('dar'); }
   for (const o of S.rzeczy) if (o.krag !== undefined) { const a = o.krag + w.t * .8, R = 92 * min(1, max(0, (w.t - .3) * 1.4)); o.x = m.x + cos(a) * R; o.y = m.y + 6 + sin(a) * R * .5; o.z = 48 + 5 * sin(w.t * 3 + o.krag * 3); }

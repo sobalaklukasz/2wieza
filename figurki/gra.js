@@ -796,7 +796,7 @@ function dalej(p) {
   p.stan = 'gotowe';
   if (PDR) { // po bossie wraca całe życie, a przy ognisku i po królowej postęp się zapisuje
     if (PDR.egz) Egz.arena(p); if (p.fale.length) rzPoWalce(); const m = S.mag; if (p.boss && m.hp < m.max) { m.hp = m.max; /* życie wraca dopiero za ukończoną krainę, nie za arenę ani przy stole (autor, 2027-01-01) */ for (let i = 0; i < 9; i++) S.okruchy.push({ x: m.x + los(-20, 20), y: m.y, z: los(20, 70), vx: los(-30, 30), vy: los(-10, 10), vz: los(40, 120), o: 0, vo: los(-6, 6), r: los(2, 4), kol: i % 2 ? '#ffb84a' : '#ffdf95', t: 0 }); }
-    if (KRAINA[p.nr + 1]?.zapis && !(PDR.egz && (p.ognisko || p.kupiec))) { /* w Egzaminie stół i kupiec zostają do początku pierwszej areny */ PDR.nr = p.nr + 1; PDR.por = 0; } zapisz();
+    if (KRAINA[p.nr + 1]?.zapis && !(PDR.egz && (p.ognisko || p.kupiec))) { /* w Egzaminie stół i kupiec zostają do początku pierwszej areny */ PDR.nr = p.nr + 1; PDR.por = 0; } zapisz(); if (Portal.tu(p)) return Portal.otworz(p);
   } if (S.nr + 1 >= S.mapa.length) { for (const q of S.monety) { const mn = q.ile * (100 + max(-90, rz('mon'))) / 100 + (S.monU || 0); S.ile += floor(mn); S.zar = (S.zar || 0) + floor(mn); S.monU = mn - floor(mn); } S.monety = []; S.koniec = PDR ? S.finB ? -.2 : -1.4 : .001; /* po bossie deszcz monet już się skończył */ S.wygrana = 1; if (PDR && PDR.egz) Egz.biomZa(); else if (PDR) { PDR.koniec = 1; zapisz(); } /* odświeżenie strony nie cofa zwycięstwa */ return; }
   if (p.sklep) { // stragan spada obok maga, w zasięgu wzroku, ale nie pod nogi
     const m = S.mag, w = atan2(p.wy.y - m.y, p.wy.x - m.x); let c = null; for (const d of [150, 175, 130, 205]) { for (const o of [.7, -.7, 1.2, -1.2, .2, -1.8, 1.8, 2.5, -2.5, 3.1]) { const x = m.x + cos(w + o) * d, y = m.y + sin(w + o) * d * .8; if (wolno(x, y, 40) && wPolanie(p, { x, y })) { c = { x, y }; break; } } if (c) break; }
@@ -806,7 +806,7 @@ function dalej(p) {
 }
 /* Gdy na polanie nie ma już nic do zrobienia, szop pokazuje drogę: siada przed magiem po tej stronie, w którą trzeba iść, i podskakuje, dopóki mag za nim nie ruszy. */
 function przewodnik(dt) { // punkt na drodze do następnego miejsca albo null
-  const m = S.mag, n = S.mapa[S.nr]; if (!PDR || !n || !/czeka|lezy/.test(n.stan) || S.stoj || S.pokaz || m.pada || S.monety.some(o => o.t < (o.szop ? 15 : 5)) /* na monetę, której nikt nie podnosi, nie czeka */ || S.wrogowie.some(w => !w.pada && !w.kukla) || Zdobycz.trwa()) { S.prow = null; return null; }
+  const m = S.mag, n = S.mapa[S.nr], po = PDR && S.portal && Portal.droga(); if (po) { (S.prow ||= { t: 0, kiedy: -9 }).t += dt; return po; } if (!PDR || !n || !/czeka|lezy/.test(n.stan) || S.stoj || S.pokaz || m.pada || S.monety.some(o => o.t < (o.szop ? 15 : 5)) /* na monetę, której nikt nie podnosi, nie czeka */ || S.wrogowie.some(w => !w.pada && !w.kukla) || Zdobycz.trwa()) { S.prow = null; return null; }
   const q = S.prow ||= { t: 0, kiedy: -9 }; q.t += dt; if (q.t < .7) return null;
   const ku = S.rzeczy.find(o => o.sklep && !o.znany && o.p.stan === 'gotowe' && odl(o, m) < 420); /* najpierw do kupca, u którego mag jeszcze nie był */
   if (S.t - q.kiedy > .5 && (!q.p || q.ku !== ku || hypot(m.x - q.x, m.y - q.y) > 34)) { // droga liczona najwyżej dwa razy na sekundę
@@ -1051,6 +1051,7 @@ function podlogaGotowa(tx, ty, w, h, px, wi) {
 }
 let rysuje = 0; // zostaje 1, gdy błąd przerwał rysowanie w połowie
 function rysuj() {
+  if (S && S.portal && S.portal.ide) return; // kafle już się zmieniają, a na ekranie zostaje wir (portal.js)
   if (rysuje) for (let i = 0; i < 40; i++) g.restore(); rysuje = 1; // bez tego przycięcie z przerwanej klatki zasłaniało wszystkie następne i gra wyglądała na zawieszoną
   nowych = 0; teren()?.tik();
   const { w, h, s, d } = wid, dol = tryb === 'wybor' ? min(h * .27, 235) : 0, px = s * d; g.setTransform(px, 0, 0, px, 0, 0);
@@ -1083,7 +1084,7 @@ function rysuj() {
   for (const k of S.kurz) lista.push([k.y - 1, () => { const f = k.t / .4; g.fillStyle = 'rgba(158,152,182,' + .3 * (1 - f) + ')'; for (let j = 0; j < 8; j++) { const a = j / 8 * 2 * PI + j, r = (20 + 26 * f ** .5) * k.k ** .45; g.beginPath(); g.ellipse(k.x + r * cos(a), k.y + r * .42 * sin(a) - 6 * f, 4 + 4 * f, 3 + 3 * f, 0, 0, 7); g.fill(); } }]);
   rysCelIdz(lista); for (const f of S.wrogowie) lista.push([f.y + .5, () => ikonki(f)]); /* znaki chowają się za tym, kto stoi bliżej */ lista.sort((a, b) => a[0] - b[0]); for (const l of lista) l[1](); Moce.rysKula(h);
   for (const q of S.kruki) { const f = q.t % 2.6, n = f > 1.5 ? 2 : [1, 2, 3, 2][floor(q.t * 9) % 4], rys = (i, x, y, a) => { g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(q.k, 1); g.drawImage(i, -q.w / 2, -q.w * .44, q.w, q.w * i.height / i.width); g.restore(); }; rys(I['krukc' + n], q.x + 34, q.y + 95, .35); rys(I['kruk' + n], q.x, q.y + 5 * sin(q.t * 5), 1); } // machają kilka razy, potem szybują
-  if (S.nk) Nk.nad(wi); g.restore(); Areny.nad(w, h); Wyglad.swiatlo(w, h, tx, ty); Dzienne.nad(w, h, tx, ty); rama(w, h); if (S.nk) Nk.hud(w, h, tx, ty); g.save(); g.translate(tx, ty); Liczby.rys(); rysNapisy(); g.restore(); /* nad liśćmi przy brzegach ekranu */ if (tryb === 'gra') { pozaEkranem(w, h, tx, ty); Duo.rysKraj(w, h, tx, ty); } if (PDR) Zdobycz.rysKubek(w, h, tx, ty); rysPodpowiedz(w, h, s); rysTytul(w, h); rysuje = 0;
+  if (S.nk) Nk.nad(wi); g.restore(); Areny.nad(w, h); Wyglad.swiatlo(w, h, tx, ty); Dzienne.nad(w, h, tx, ty); rama(w, h); if (S.nk) Nk.hud(w, h, tx, ty); g.save(); g.translate(tx, ty); Liczby.rys(); rysNapisy(); g.restore(); /* nad liśćmi przy brzegach ekranu */ if (tryb === 'gra') { pozaEkranem(w, h, tx, ty); Duo.rysKraj(w, h, tx, ty); } if (PDR) Zdobycz.rysKubek(w, h, tx, ty); rysPodpowiedz(w, h, s); if (PDR) Portal.zaslona(w, h, tx, ty); rysTytul(w, h); rysuje = 0;
 }
 
 function rysKregi(lista) {

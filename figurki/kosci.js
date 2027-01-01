@@ -1,6 +1,6 @@
 'use strict';
 /* Kości z żywiołami i półka: same zasady, bez rysowania. Stół jest w stol.js, a wybór kości po arenie w zdobycz.js.
-   Zasady autora (2026-12-29): każdy bohater ma od początku siedem żywiołów, a trzech nie ma wcale (BRAK). Po każdej arenie bierze się jedną kość z trzech, a z bossa wypada złota.
+   Zasady autora (2026-12-29): każdy bohater ma od początku siedem żywiołów (od v278 w Przygodzie sześć losowych, zywiolyG), a trzech nie ma wcale (BRAK). Po każdej arenie bierze się jedną kość z trzech, a z bossa wypada złota.
    Przy stole lecą wszystkie kości, raz można przerzucić dowolne z nich, a potem kości się otwierają i żywioły wskakują na półkę. Dwa takie same żywioły tej samej siły łączy się palcem w jeden mocniejszy (siły I, II, III), nic nie łączy się samo i nie da się tego cofnąć.
    Te same żywioły można wkładać do różdżek i do run obok nich, ile razy się chce. Układ zostaje na zawsze, rzut go nie rusza.
    PDR.r i PDR.m: żywioły w różdżkach i obok nich, PDR.s: żywioł na środku, który jest czarem gracza (srodek.js), PDR.mie: ich siła (0, 1, 2), PDR.runy: siedem żywiołów bohatera.
@@ -12,6 +12,16 @@ const BRAK = { // tych trzech żywiołów bohater nie ma wcale; dobrane tak, że
   zaroslaw: ['piorun', 'trucizna', 'wiatr'], sztormir: ['natura', 'smierc', 'kamien'], neonidas: ['zimno', 'kamien', 'wiatr'], rabislaw: ['piorun', 'zimno', 'swiatlo']
 };
 const zywiolyP = (p = 'kichot') => RUNY.filter(r => !(BRAK[p] || []).includes(r));
+/* Żywioły Przygody (autor, 2027-01-01: „niech w każdej przygodzie inne 6 żywiołów się używa w grze, żeby było jakieś urozmaicenie”). Losuje się taka szóstka, z której da się złożyć co najmniej sześć comb na co najmniej pięciu różdżkach
+   (75 z 210 możliwych), a z poprzednią ma najwyżej cztery wspólne; zaczyna się od innej różdżki niż ostatnio. Pierwsza Przygoda w życiu ma stałą, najbogatszą w comba szóstkę i ogień. Ostatnia szóstka (fig_zyw) zapisuje się, gdy mag podniesie pierwszy żywioł. */
+const zywiolyG = () => {
+  if (window.DEMO) return { runy: zywiolyP(), zst: 'ogien' }; const P1 = ['ogien', 'piorun', 'natura', 'woda', 'trucizna', 'wiatr']; if (store.get('fig_wstep') !== '1') return { runy: P1, zst: 'ogien' };
+  let by = []; try { by = JSON.parse(store.get('fig_zyw') || '[]'); } catch (e) {} if (!Array.isArray(by) || !by.length) by = ['ogien', ...P1]; const [zs, ...st] = by, R = Object.values(REAKCJE); let naj = null;
+  for (let i = 0; i < 400; i++) {
+    const l = [...RUNY]; for (let j = 9; j; j--) { const q = Math.floor(Math.random() * (j + 1)); [l[j], l[q]] = [l[q], l[j]]; } const s = l.slice(0, 6), m = R.filter(r => [r.k, r.a, r.b].every(q => s.includes(q))), roz = new Set(m.map(r => r.k)); if (m.length < 6 || roz.size < 5) continue;
+    const start = s.find(q => q !== zs && roz.has(q)); naj = { runy: RUNY.filter(q => s.includes(q)), zst: start }; if (s.filter(q => st.includes(q)).length <= 4) break;
+  } return naj;
+};
 const Kosci = (() => {
   const NAJ_S = 2, BAZA = { ogien: 1.43, piorun: 1.09, natura: .8, zimno: .75, woda: .88, trucizna: 1.05, swiatlo: .98, smierc: .69, kamien: 1.15, wiatr: 1.29 }; // najwyższa siła; ile biją zwykłe różdżki względem średniej, zmierzone w walce
   const nowe = () => ({ wer: 2, kub: [], pol: [], n: 0, z: Math.random().toString(36).slice(2) }); // z: ziarno rzutów w Podróży

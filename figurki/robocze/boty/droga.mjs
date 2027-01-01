@@ -8,10 +8,10 @@ export default async ({ ev, foto, zz }) => {
   // wstęp: zna = już go widział; kiedy: w opowieści (o) albo po niej (w)
   const wstep = async (zna, etap, T, ile = 1) => JSON.parse(await ev(`(async()=>{${zna ? "store.set('fig_wstep','1')" : "store.usun('fig_wstep')"};await podroz(nowaPdr());const w=S.wst,k=()=>S.wst!==w||!S.stoj;
     if('${etap}'==='w')czekaj(20,()=>!w.op);czekaj(20,()=>k()||${etap === 'o' ? 'w.op.t' : 'w.t'}>=${T});for(let i=0;i<${ile};i++){stuk();czekaj(.2)}const t=czekaj(20,k);const wol=!S.stoj&&!S.widok;
-    if(S.wst){const o=S.rzeczy.find(o=>o.runa==='ogien');S.mag.x=o.x;S.mag.y=o.y;}czekaj(2.5,()=>PDR.nr===1&&!S.mag.wsuwa);czekaj(1.5);
-    return JSON.stringify({t:+t.toFixed(1),wol,nr:PDR.nr,r:PDR.r[0],wst:!!S.wst,krazy:S.rzeczy.filter(o=>o.krag!==undefined).length,zna:store.get('fig_wstep'),op:$('opowiesc').hidden})})()`));
+    if(S.wst){const o=S.rzeczy.find(o=>o.runa===PDR.zst);S.mag.x=o.x;S.mag.y=o.y;}czekaj(2.5,()=>PDR.nr===1&&!S.mag.wsuwa);czekaj(1.5);
+    return JSON.stringify({t:+t.toFixed(1),wol,nr:PDR.nr,r:PDR.r[0],zst:PDR.zst,wst:!!S.wst,krazy:S.rzeczy.filter(o=>o.krag!==undefined).length,zna:store.get('fig_wstep'),op:$('opowiesc').hidden})})()`));
   // dotknięcie skraca tylko opowieść; kichnięcie (4,9 s) zawsze leci do końca i w swoim tempie (autor, v267)
-  const dobry = (s, od, d) => s.wol && s.nr === 1 && s.r === 'ogien' && !s.wst && !s.krazy && s.zna === '1' && s.op && s.t >= od && s.t < d;
+  const dobry = (s, od, d) => s.wol && s.nr === 1 && s.r === s.zst && !s.wst && !s.krazy && s.zna === '1' && s.op && s.t >= od && s.t < d;
   for (const zna of [1, 0]) for (const [T, n] of [[.02, 1], [.4, 5], [1.5, 3], [2.8, 1], [3.3, 1], [4.5, 1]]) { const s = await wstep(zna, 'w', T, n); ok(`kichnięcie bez przyspieszania ${zna ? 'znany' : 'nowy'} ${T} x${n}`, dobry(s, 4.6 - T - (n - 1) * .3, 5.7 - T - (n - 1) * .3), JSON.stringify(s)); }
   for (const [T, n] of [[.1, 5], [.7, 1], [3, 1], [8.5, 1]]) { const s = await wstep(1, 'o', T, n); ok(`znana opowieść ${T} x${n}`, dobry(s, 4.6, 7), JSON.stringify(s)); }
   for (const [T, n, d] of [[.7, 1, 11], [.7, 2, 7], [.7, 4, 7]]) { const s = await wstep(0, 'o', T, n); ok(`nowy gracz, opowieść ${T} x${n}`, dobry(s, n > 2 ? 4 : 4.6, d), JSON.stringify(s)); }

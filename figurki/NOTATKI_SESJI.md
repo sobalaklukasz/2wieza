@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2027-01-01, na stronie jest **v277**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2027-01-01, na stronie jest **v278**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -275,7 +275,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **Start bez internetu**: `sw.js` bierze stronę z sieci, a bez sieci, przy błędzie serwera albo po 5 s ciszy ostatnią dobrą. Nowe wydanie dalej przychodzi od razu. Działa od drugiego wejścia, nie w demo.
 - **Kod pokoju**: gra umie już 6 cyfr, ale pokazuje 4, dopóki autor nie wklei w konsoli Firebase nowych reguł z `robocze/firebase/reguly.json` (przyjmują 4 i 6). Potem w `siec.js` zmienić `CYFR` na 6 i wydać. Test z sześcioma: `KOD6=1` w `duo.mjs`.
 - **Comba**: łapa szopa przy stole prowadzi do Księgi, a w niej do pierwszego złotego „Ułóż”; najwyżej trzy razy i tylko do pierwszego ułożonego comba, bez nowych słów (`Stolik.uczyComba`).
-- **Pierwszy egzamin** (`LATWE` w `komisja.js`): dopóki gracz nie zdał żadnego, pierwszy egzamin biegu wypada w świątyni, piaskach, na dnie morza, w bibliotece albo w cyrku, bez Hordy, Pośpiechu i Pojedynku. Pomiar (150 biegów): słaby gracz oblewa go w 31% zamiast 52%, średni w 17% zamiast 33%. Wyzwanie dnia i gra we dwóch bez zmian.
+- **Pierwszy egzamin** (`LATWE` w `komisja.js`): tylko najpierwszy egzamin w życiu (`fig_egz1` pamięta jego ziarno) wypada w świątyni, piaskach, na dnie morza, w bibliotece albo w cyrku, bez Hordy, Pośpiechu i Pojedynku. Do v277 trwało to aż do pierwszego zdanego i autor uznał, że kość „nie losuje wszystkich krain” (2027-01-01). Od drugiego egzaminu wypada 12 krain po równo. Wyzwanie dnia i gra we dwóch bez zmian.
 - **Śmierć bossa**: 1,2 s, świat zwalnia, boss drży i od dołu robi się złoty, błysk, monety lecą łukiem, a potem do maga; własne dźwięki. We dwóch bez zwolnienia. Ostatni boss Przygody dalej nie daje monet.
 - **Koniec Przygody** pokazuje trzy różdżki gracza z nazwami comb i „Znasz comba: 4 z 10”.
 
@@ -304,6 +304,9 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **v277 (autor, 2027-01-01).** Rzecz na stół (`#sk_rzecz`) jest guzikiem między „W drogę” a kółkiem; stuknięta mówi, co robi. Wyłącznik liczb obrażeń to ikonka `ik_liczby` obok języka. Liczby w walce i w opisach są mniejsze, obrys cienki, na pergaminie ciemniejszy odcień koloru żywiołu i bez obrysu.
   Dźwięk po powrocie do Safari: na telefonach Apple pierwsze puszczenie palca po powrocie stawia dźwięk od nowa (`wrociDzwiek`, `odNowaDzwiek`, `Muzyka.zapomnij`), gdzie indziej tylko wtedy, gdy zegar dźwięku stoi. Nie sprawdzone na prawdziwym iPhonie. Logo: telefon w tle czyści płótna, więc warstwy logo powstają po powrocie od nowa, a zgubiony plik pobiera się jeszcze raz (`logo.js`).
   Bestiariusz mówi, co znaczy znak nad głową bossa (`ZNACZY` w `bestia.js`); nowy boss z tarczą musi tam mieć wpis. Sprawdza to `v277.mjs`.
+- **v278 (autor, 2027-01-01).**
+  **W każdej Przygodzie jest inne 6 żywiołów z 10** („żeby było jakieś urozmaicenie, jakby ktoś chciał zagrać kilka”): `zywiolyG` w `kosci.js` losuje szóstkę, z której da się złożyć co najmniej 6 comb na 5 różdżkach, najwyżej 4 wspólne z poprzednią i inna różdżka na start (`PDR.zst`). Pierwsza Przygoda w życiu ma stałą, najbogatszą szóstkę i ogień. Egzamin, demo i miejsca testowe bez zmian (7 żywiołów maga).
+  **Po Kolosie na jego arenie wyrasta portal** (`portal.js`) i przenosi do mrocznego lasu, pod Wieżę: „nie ma sensu, że ona jest tu powtórzona”. Portal ma być animowany (autor): łuk wyrasta z ziemi, znaki zapalają się po kolei, wir się kręci i wciąga iskry, mag wskakuje, wir zakrywa ekran, a w lesie portal się zapada. `PDR.las` mówi, że ostatnie miejsce stoi na kaflach lasu (`krW`). Kto zamknie grę po Kolosie, wraca od razu do lasu.
 
 ## 2. Jak pracować z autorem
 
