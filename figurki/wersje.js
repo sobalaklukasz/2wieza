@@ -1696,7 +1696,7 @@ me_jaskinia.js f0ec3bf1
 me_las.js 3daea72d
 me_swiatynia.js 67a084a6
 nk_biblioteka.js 26844951
-nk_cyrk.js de2148fd
+nk_cyrk.js 7fa75e42
 nk_glebina.js 5fcb3b51
 nk_kopalnia.js 2acd0220
 nk_piaski.js b56443ed

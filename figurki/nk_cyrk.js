@@ -65,7 +65,7 @@ Nk.dodaj((() => {
       q.t += dt * wol; w.a = -7 * strona(q.kat) * wsp(q.t / .5) + 1.5 * sin(q.t * 12); if (!q.stoi) q.zn.dl = doBrzegu(q.zn.x, q.zn.y, q.kat); if (q.t > 1 - STOI) zaprzyj(w); if (q.t < 1) return true; pilka(w, q.kat, q.zn); luz(w); bujnij(w, 14 * strona(q.kat)); w.klask = 1; w.co = los(.7, 1.4); return true;
     }
   };
-  function pilka(w, kat, zn, v = 230 * (1 + egz('kulV') / 100)) { // pierwszy pas jest ten z celowania; pas po odbiciu pokazuje się w chwili rzutu, czyli długo przed piłką
+  function pilka(w, kat, zn, v = 230 * (1 + egz('kulV') / 100) + KUL_PLUS) { // pierwszy pas jest ten z celowania; pas po odbiciu pokazuje się w chwili rzutu, czyli długo przed piłką
     kulka(w, kat, 1); const k = S.kulki[S.kulki.length - 1], f = 1 / hypot(cos(kat), sin(kat) * 1.25), p = k.pil = { o: 0, t: 0, d: 0, s: 0, byl: new Set(), zn, x: zn.x, y: zn.y, vx: cos(kat) * v * f, vy: sin(kat) * v * f }; dzw('nk_pilka');
     const q = { x: p.x, y: p.y, vx: p.vx, vy: p.vy }; let t = 0; while (t < 3 && !Nk.odbij(q, 1 / 60, 6)) { q.x += q.vx / 60; q.y += q.vy / 60; t += 1 / 60; } p.d = t; const jest = () => Nk.trwa && S.kulki.includes(k); zn.za = () => jest() && !p.o ? .82 : 99; k.x = p.x; k.y = p.y; k.vx = k.vy = 0;
     if (t > .7) { const K = atan2(q.vy, q.vx), dl = min(DRUGI, doBrzegu(q.x, q.y, K)); if (dl > 60) { p.q = q; p.d2 = (dl - 8) / hypot(q.vx, q.vy); p.zn2 = Nk.znakPasa(q.x, q.y, K, dl, 15, t, () => jest() ? min(p.o ? 9 : p.s, t * .82) : 99); } }

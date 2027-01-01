@@ -584,7 +584,7 @@ function zetonTrafil(z, w) {
   if ((z.kaczka || 0) < rz('skok') && z.b.k !== 'szop' && z.b.nr !== 9) { let n = null, d = 150; for (const o of S.wrogowie) if (zywy(o) && !z.byl.includes(o)) { const q = odl(o, w); if (q < d) { d = q; n = o; } } if (n) { z.kaczka = (z.kaczka || 0) + 1; z.byl.includes(w) || z.byl.push(w); z.cel = n; z.sila *= .6; z.przebija = 1; z.t = .3; z.kat = atan2(n.y - z.y, n.x - z.x); return; } }
   z.odbity = .001; // po trafieniu pocisk od razu gaśnie, nic nie spada na ziemię
 }
-function kulka(w, kat, v = 135) { if (PDR) v *= tempoW(w) * (1 + egz('kulV') / 100); S.kulki.push({ kto: w, x: w.x, y: w.y, z: 30, vx: cos(kat) * v, vy: sin(kat) * v / 1.25, t: PDR && w.m.gub && (w.nrKuli = (w.nrKuli || 0) + 1) % w.m.gub === 0 ? 99 : 0, img: w.m.poc || 'po_' + (POC[w.k] || 'skala') }); }
+function kulka(w, kat, v = 135) { if (PDR) v = v * tempoW(w) * (1 + egz('kulV') / 100) + KUL_PLUS; S.kulki.push({ kto: w, x: w.x, y: w.y, z: 30, vx: cos(kat) * v, vy: sin(kat) * v / 1.25, t: PDR && w.m.gub && (w.nrKuli = (w.nrKuli || 0) + 1) % w.m.gub === 0 ? 99 : 0, img: w.m.poc || 'po_' + (POC[w.k] || 'skala') }); }
 /* Zasada autora (2026-12-31): „gracz powinien przetrwać max 2 ciosy od bossa 3 powinien zabić. Wyjątkiem mogą być strzały niech będzie 1 więcej pocisk. , od dużych potworów od ataków które mają indykatory tak samo. Od tych mniejszy co potworów 6 ciosów”.
    Mag ma 12 żyć (ZYC), więc: boss i czerwone pole dużego potwora 4, ich pocisk, dotyk dużego i czerwone pole krainy 3, mały potwór i cała reszta 2. */
 const silaCiosu = (kula, duzy) => { const b = S.bije, boss = b && b.m && b.m.boss; return boss ? kula ? 3 : 4 : b && b.du ? duzy ? 4 : 3 : duzy && !(b && b.m) ? 3 : 2; };
