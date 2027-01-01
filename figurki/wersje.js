@@ -805,6 +805,7 @@ g/swiatla.webp 690868ff
 g/sy_dalej.webp ab01637b
 g/sy_dol.webp d52e52f0
 g/sy_gora.webp e27c2388
+g/sy_koniczyna.webp c58006dc
 g/sy_krok.webp cb9e4cb9
 g/sy_pas.webp f8f2a4d6
 g/sy_sila.webp 7f7ed3b2

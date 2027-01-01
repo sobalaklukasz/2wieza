@@ -20,7 +20,7 @@ export const STANY = {
   stol_kosci: { s: `const s=stanNa(3,4);Object.assign(s,{okno:0,roz:3,ob:3,prz:[]});Kosci.dobierz(s,9,1);s.kosci.kub=[0,1,2,3].map(i=>Kosci.kosc(s.runy[i],Math.random,i>2?1:0,s.runy));await podroz(s);`, p: `Stolik.otworz();`, kl: 260, w: `if(i===70)$('sk_dalej').onclick();`, po: ZEJDZ },
   stol_polka: { s: `const s=stanNa(3,4);Object.assign(s,{okno:0,roz:3,ob:3,prz:[]});Kosci.dobierz(s,9,1);s.kosci.kub=[];await podroz(s);`, p: `Stolik.otworz();`, kl: 120, po: ZEJDZ },
   ksiega: { s: `const s=stanNa(3,4);Object.assign(s,{okno:0,roz:3,ob:3,prz:[]});Kosci.dobierz(s,9,1);s.kosci.kub=[];await podroz(s);`, p: `Stolik.otworz();`, kl: 130, w: `if(i===120)$('sk_comba').onclick();`, po: `$('wez').onclick();` + ZEJDZ },
-  kupiec: { s: `const s=stanU(1,3,['ogien','woda','zimno'],['wiatr']);s.ile=500;s.zet=12;await podroz(s);`, p: `Kupcy.nast('goblin');`, kl: 90, po: `Kupcy.schowaj()` },
+  kupiec: { s: `const s=stanU(1,3,['ogien','woda','zimno'],['wiatr']);s.ile=500;await podroz(s);`, p: `Kupcy.nast('goblin');`, kl: 90, po: `Kupcy.schowaj()` },
   gra_lisa: { s: `const s=stanU(1,3,['ogien','woda','zimno'],['wiatr']);s.ile=500;s.zet=0;await podroz(s);`, p: `Kupcy.nast('lis');`, kl: 140, w: `if(i===60){Kupcy._.zagraj(0);Kupcy._.ek='gra'}`, po: `Kupcy.schowaj()` },
   smierc: { ...walka(3, 2, ['ogien', 'natura', 'zimno'], ['wiatr'], 260), w: `if(i===90)S.mag.hp=.001;if(i>90&&!S.koniec&&!S.mag.pada)S.kulki.push({x:S.mag.x,y:S.mag.y,z:20,vx:0,vy:0,t:0,img:'po_skala'});`, po: `$('koniec').hidden=true` },
   egzamin: { s: egz + `$('start').hidden=true;await podroz(s);S.nr=1;`, p: `const p=S.mapa[1];S.nr=1;S.mag.x=p.sr.x;S.mag.y=p.sr.y;`, kl: 160 },

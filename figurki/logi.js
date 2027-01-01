@@ -71,8 +71,8 @@ const Logi = (() => {
     if (!St) return; const s = St; St = null; dodaj({ ...s.o, ...uklad(), polka: polka(v), combo_m: J(Kosci.mozliwe()), padlo: L.padlo ? J(L.padlo) : undefined, przerz: L.przerz || 0, lacz: L.lacz || 0, kow: L.kow, zamian: (L.wloz || 0) + (L.zamien || 0) + (L.odloz || 0), ksiega: L.ksiega, srod: (Srodek.uklad() || {}).id, sek: Math.round((performance.now() - s.od) / 1000) });
   }
   function kram(wszedl, st) {
-    if (wszedl) { L = {}; K = { od: performance.now(), o: { e: 'kram', ...gdzie(), nr: miejsce(), kto: st.id, oferta: J(st.pol.filter(Boolean)), mon0: S.ile, zet0: PDR.zet || 0, gry0: st.gry } }; return; }
-    if (!K) return; const k = K; K = null; dodaj({ ...k.o, mon1: S.ile, zet1: PDR.zet || 0, gier: k.o.gry0 - st.gry, kupil: L.kup ? J(L.kup) : undefined, rzeczy: J(przedmioty), sek: Math.round((performance.now() - k.od) / 1000) });
+    if (wszedl) { L = {}; K = { od: performance.now(), o: { e: 'kram', ...gdzie(), nr: miejsce(), kto: st.id, oferta: J(st.pol.filter(Boolean)), mon0: S.ile, zet0: st.zet || 0, gry0: st.gry } }; return; }
+    if (!K) return; const k = K; K = null; dodaj({ ...k.o, mon1: S.ile, zet1: st.zet || 0, gier: k.o.gry0 - st.gry, kupil: L.kup ? J(L.kup) : undefined, rzeczy: J(przedmioty), sek: Math.round((performance.now() - k.od) / 1000) });
   }
   function bieg() { if (PDR.okno) return; B = performance.now(); Z = null; dodaj({ e: 'bieg', ...gdzie(), nr: PDR.tu ? PDR.tu.nr : PDR.nr, mon: PDR.ile, por: PDR.por || undefined, ...uklad(), polka: PDR.kosci ? polka(PDR.kosci.pol) : undefined, rzeczy: przedmioty.length ? J(przedmioty) : undefined }); }
   function wstep() { dodaj({ e: 'wstep', sek: Math.round((performance.now() - B) / 1000) }); } // ile minęło od „Podróż” do podniesienia ognia

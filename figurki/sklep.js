@@ -10,7 +10,7 @@ function znalezione() { // skrzynia: rzecz na wolne miejsce; gdy wszystkie są z
 }
 const losZ = l => l[floor(random() * l.length)];
 function na4(s) { // starsze zapisy: zostaje jedna rzecz na miejsce, a za te, których już nie ma, kupiec oddaje żetony
-  if (s.wer > 4 && s.prz) return s; const l = []; for (const k of [...(s.prz || [])].reverse()) if (RZECZY[k] && k !== 'kostka' /* dawna kostka była na pas i robiła co innego */ && !l.some(q => GDZIE[q] === GDZIE[k])) l.unshift(k); else s.zet = (s.zet || 0) + Kupcy.CENA / 2;
+  if (s.wer > 4 && s.prz) return s; const l = []; for (const k of [...(s.prz || [])].reverse()) if (RZECZY[k] && k !== 'kostka' /* dawna kostka była na pas i robiła co innego */ && !l.some(q => GDZIE[q] === GDZIE[k])) l.unshift(k); else s.ile = (s.ile || 0) + 20;
   s.prz = l; s.skl = {}; delete s.prp; s.wer = 5; return s;
 }
 
