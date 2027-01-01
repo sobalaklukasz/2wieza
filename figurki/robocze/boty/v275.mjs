@@ -1,6 +1,6 @@
 // v275: liczby w opisach różdżek i run zgadzają się z tym, co widać w walce, a bestiariusz zna każdego potwora i jego prawdziwe życie.
 import { sedzia } from './palec.mjs';
-export default async ({ ev, foto, zz }) => {
+export default async ({ ev, foto, zz, c: cmd }) => {
   const ok = sedzia(), J = async w => JSON.parse(await ev(`(async()=>JSON.stringify(await (${w})))()`));
   for (let i = 0; i < 240; i++) { await zz(250); if (await ev(`typeof dociagniete!=='undefined'&&!!dociagniete&&!$('start').hidden&&$('ladowanie').hidden`).catch(() => 0)) break; }
   await ev(`window.raf0=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;window.start_=async s=>{$('start').hidden=true;pauza=false;await podroz(s);pauza=true;S.mag.nietyk=9};for(const k of ['fig_kosc1','fig_kosc2','fig_zloty','fig_srodek1','fig_czas'])store.set(k,'1');1`);
@@ -21,5 +21,10 @@ export default async ({ ev, foto, zz }) => {
   const kx = await J(`(async()=>{const zle=[];store.set('fig_miejsca','1');$('bestia').hidden=false;for(const j of ['pl','en']){ustawJezyk(j);for(const k in Bestia.PO){Bestia.wybrany(k);await new Promise(r=>setTimeout(r,3));const e=$('be_karta').querySelector('div');if(e.scrollHeight>e.clientHeight+1)zle.push(j+k)}}ustawJezyk('pl');$('bestia').hidden=true;store.set('fig_miejsca','0');return zle})()`); ok(!kx.length, 'opisy potworów mieszczą się na karcie ' + kx);
   // Złote kowadło: po połączeniu losowy żywioł drugiej siły, inny niż łączony
   const kw = await J(`(async()=>{const s=stanNa(1,4);delete s.test;s.prz=['zkowadlo'];s.roz=1;s.ob=1;s.r=['ogien'];s.m=['woda'];s.mie={};s.kosci.kub=[];s.kosci.pol=[['zimno',0],['zimno',0]];await start_(s);tryb='gra';window.requestAnimationFrame=raf0;Stolik.otworz();await new Promise(r=>setTimeout(r,2500));const l=[];for(let i=0;i<60;i++)l.push(Kosci.dorzuc('zimno'));return{d:rz('dorzut'),sila:[...new Set(l.map(q=>q[1]))],inne:l.every(q=>q[0]!=='zimno'),ile:new Set(l.map(q=>q[0])).size,tx:OPR.zkowadlo,en:ANG[OPR.zkowadlo]}})()`); ok(kw.d === 1 && kw.sila.join() === '1' && kw.inne && kw.ile > 2 && kw.en, 'Złote kowadło daje losowy, mocniejszy żywioł ' + JSON.stringify(kw));
+  // w pauzie nic na nic nie wchodzi: wszystkie rzeczy założone, Przygoda i Egzamin, trzy rozmiary telefonu (autor przysłał zdjęcie z książką na kowadle)
+  for (const egz of [0, 1]) for (const [w, h] of [[390, 664], [390, 844], [375, 667]]) {
+    await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true }); await zz(300);
+    const z = await J(`(()=>{tryb='gra';$('bestia').hidden=true;$('pauza').hidden=true;otworzPauze();$('pa_kl').hidden=${!egz};const l=[...document.querySelectorAll('#pauza button')].filter(b=>b.offsetParent).map(b=>[b.id||b.dataset.m||b.textContent,b.getBoundingClientRect()]),zle=[];for(const[i,[n,a]]of l.entries()){if(a.left<-1||a.right>innerWidth+1||a.top<-1||a.bottom>innerHeight+1)zle.push(n+' poza ekranem');for(const[m,b]of l.slice(i+1))if(min(a.right,b.right)-max(a.left,b.left)>2&&min(a.bottom,b.bottom)-max(a.top,b.top)>2)zle.push(n+' na '+m)}return{ile:l.length,zle}})()`); ok(z.ile >= 15 && !z.zle.length, `pauza ${w}x${h}${egz ? ' z klątwami' : ''}: guziki na siebie nie wchodzą ` + JSON.stringify(z));
+  }
   ok.koniec('v275');
 };

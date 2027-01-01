@@ -250,6 +250,7 @@ g/grzyb_zloty_p1.webp 1a401391
 g/grzyb_zloty_p2.webp fa0bfe56
 g/guz0.webp 4e7b57c6
 g/guz1.webp da6edd78
+g/ik_bestia.webp 7e52d665
 g/ik_cisza.webp 94cea330
 g/ik_dom.webp 2754a6b4
 g/ik_glos.webp 5d999cdf
@@ -892,7 +893,7 @@ g/ui_kasa.webp 7323e7e4
 g/ui_krag.webp f933992f
 g/ui_opcje.webp 3fd4d9ac
 g/ui_pauza.webp 8591289c
-g/ui_pergamin.webp 42f0c623
+g/ui_pergamin.webp ce914c46
 g/ui_szyld.webp 8332e3d8
 g/ui_tlo.webp 03540894
 g/ui_torba.webp 36dfe34b

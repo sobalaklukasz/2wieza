@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="wydanie" content="gra.js?v=275"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
+<meta name="wydanie" content="gra.js?v=276"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
 <title>WIZZZRD</title>
 <meta name="description" content="Wkładaj żywioły do różdżek, układaj comba i walcz z potworami. Grasz od razu w przeglądarce.">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ const figStraz = (() => {
   return { nie: e => { if (e) notuj(String(e.message || e)); return po.then(pokaz); } }; // nie: gra.js nie doczekała się swoich obrazków
 })();
 </script>
-<link rel="stylesheet" href="styl.css?v=95f5e666">
+<link rel="stylesheet" href="styl.css?v=a9d0ee84">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -163,8 +163,8 @@ const figStraz = (() => {
 <section id="egz" hidden aria-label="Egzamin"></section>
 
 <section id="pauza" hidden role="dialog" aria-modal="true" aria-label="Pauza"><div id="pa_ek">
-  <h1><span>Pauza</span></h1><canvas id="pa_mag"></canvas><canvas id="pa_szop"></canvas><div id="pa_rz" role="group" aria-label="Rzeczy"></div><div id="pa_pas" role="group" aria-label="Statystyki"></div><p id="pa_op" aria-live="polite"></p><div id="pa_ro"></div><button id="pa_be"><img src="g/ksiega_ik.webp?v=7c968ad3" alt=""><span>Bestiariusz</span></button><button id="pa_kl" hidden><img src="g/ek_4.webp?v=91feb2e0" alt=""><img src="g/ek_12.webp?v=0da1e78c" alt=""><span>Klątwy</span></button><ol id="pa_li" class="klat"></ol><button id="pa_wr" class="glowny">Wróć</button>
-  <div id="pa_dol"><button id="pa_opcje" aria-label="Opcje"><img src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="pa_graj" class="glowny">Graj dalej</button><button id="pa_menu" aria-label="Do menu"><img src="g/ik_dom.webp?v=2754a6b4" alt=""></button></div>
+  <h1><span>Pauza</span></h1><canvas id="pa_mag"></canvas><canvas id="pa_szop"></canvas><div id="pa_rz" role="group" aria-label="Rzeczy"></div><div id="pa_pas" role="group" aria-label="Statystyki"></div><p id="pa_op" aria-live="polite"></p><div id="pa_ro"></div><button id="pa_kl" hidden><img src="g/ek_4.webp?v=91feb2e0" alt=""><img src="g/ek_12.webp?v=0da1e78c" alt=""><span>Klątwy</span></button><ol id="pa_li" class="klat"></ol><button id="pa_wr" class="glowny">Wróć</button>
+  <div id="pa_dol"><button id="pa_opcje" aria-label="Opcje"><img src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="pa_be" aria-label="Bestiariusz"><img src="g/ik_bestia.webp?v=7e52d665" alt=""></button><button id="pa_graj" class="glowny">Graj dalej</button><button id="pa_menu" aria-label="Do menu"><img src="g/ik_dom.webp?v=2754a6b4" alt=""></button></div>
 </div></section>
 <section id="bestia" hidden role="dialog" aria-modal="true" aria-label="Bestiariusz"><div id="be_ek">
   <h2>Bestiariusz</h2><div id="be_karta" aria-live="polite"></div><div id="be_lista"></div><button id="be_wr" class="glowny">Wróć</button>
@@ -208,7 +208,7 @@ const figStraz = (() => {
   <img id="lad_kr" alt=""><div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
 <script src="demo.js?v=0aeba46b"></script>
-<script src="wersje.js?v=2eed81bd"></script>
+<script src="wersje.js?v=631165fa"></script>
 <script src="adres.js?v=a0e5ec04"></script>
 <script src="jezyk.js?v=eb3ab029"></script>
 <script src="bokiem.js?v=60548d47"></script>

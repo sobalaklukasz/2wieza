@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2027-01-01, na stronie jest **v275**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2027-01-01, na stronie jest **v276**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -299,7 +299,8 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 **v275 (życzenia autora z 2027-01-01):**
 - **Liczby przy różdżkach i runach** (`ile.js`), w kolorze żywiołu, takim jak liczby w walce: stół i pauza. Biorą się z tych samych wzorów co walka (`moc` z `podglad`), rosną z poziomem miejsca, krainą i rzeczami. Comba i czar ze środka jeszcze liczb nie mają. Zmiana wzoru w `dodatki`/`dodatkiNowe` wymaga zmiany w `ileRuny`; pilnuje `boty/v275.mjs`.
 - Ogień, trucizna i śmierć: jedna liczba rośnie przez sekundę i kończy na tym, co mówi opis („6 obrażeń na sekundę”). Dlatego rany od nich wypadają równo co pół sekundy.
-- **Bestiariusz** (`bestia.js`) w pauzie, książka po lewej u góry: 50 potworów z 12 krain, życie, obrażenia i najwyżej dwa zdania żartu. Nieznany jest cieniem i odkrywa się przy spotkaniu (`fig_bestie`), „Testy” pokazują wszystkich. Nowy potwór albo nowa liczba życia w `M` musi trafić też do `SPIS`.
+- **Bestiariusz** (`bestia.js`) w pauzie: 50 potworów z 12 krain, życie, obrażenia i najwyżej dwa zdania żartu. Nieznany jest cieniem i odkrywa się przy spotkaniu (`fig_bestie`), „Testy” pokazują wszystkich. Nowy potwór albo nowa liczba życia w `M` musi trafić też do `SPIS`.
+- **v276:** książka bestiariusza stoi w dolnym rzędzie pauzy (`ik_bestia`), bo po lewej u góry zasłaniała rzecz na stół; `v275.mjs` sprawdza, że w pauzie żaden guzik nie wchodzi na inny. **Pergamin nigdy nie ma ćwieków po bokach** (autor 2027-01-01).
 
 ## 2. Jak pracować z autorem
 
