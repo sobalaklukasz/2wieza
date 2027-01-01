@@ -165,15 +165,16 @@ function ruszDuszki(dt) {
     let x = d.x + cos(k) * l, y = d.y + sin(k) * l; if (!bl) for (const q of [0, .6, -.6, 1.2, -1.2]) { const X = d.x + cos(k + q) * l, Y = d.y + sin(k + q) * l; if (wolno(X, Y, 10)) { x = X; y = Y; break; } }
     d.skacze = { x0: d.x, y0: d.y, x, y, t: 0, d: bl ? .24 : .27, h: bl ? 34 : 24, w: bl ? c : null };
   }
-  S.duszki = S.duszki.filter(d => !d.nie); for (const q of S.liscie) q.t += dt;
+  S.duszki = S.duszki.filter(d => !d.nie); for (const q of S.liscie) q.t += dt; S.liscie = S.liscie.filter(q => q.t < LISC_PADA + LISC_LEZY);
 }
 
 /* ---------- rysowanie ---------- */
-function rysLiscie(lista) { // duszek zwija się w liść, liść opada, kołysząc się, i zostaje na ziemi
+const LISC_PADA = 1.25, LISC_LEZY = 2; // ile liść opada i ile leży, w sekundach (autor, 2027-01-01: „niech znikają po 2 sekundach”)
+function rysLiscie(lista) { // duszek zwija się w liść, liść opada, kołysząc się, leży chwilę i łagodnie znika
   const i = laz('e_liscie'); if (!i) return; const sw = i.width / 4, sh = i.height;
   for (const q of S.liscie) { if (q.t < 0 || abs(q.x - kam.x) > 420 || abs(q.y - kam.y) > 620) continue;
-    const f = min(1, q.t / 1.25), z = 34 * (1 - f * f), h = q.w * sh / sw, kol = (1 - f) * sin(q.t * 7), s = min(1, q.t / .22), rys = () => { g.save(); g.translate(q.x + 13 * kol, q.y - z); g.rotate(.55 * kol); g.scale(q.k * s, s); g.drawImage(i, q.n * sw, 0, sw, sh, -q.w / 2, -h / 2, q.w, h); g.restore(); };
-    if (f < 1) { rysCien(q.x + 13 * kol, q.y, z, q.w * .3 * s); lista.push([q.y + 2, rys]); } else { rysCien(q.x, q.y + 1, 0, q.w * .36); rys(); } }
+    const f = min(1, q.t / LISC_PADA), al = min(1, (LISC_PADA + LISC_LEZY - q.t) / .4), z = 34 * (1 - f * f), h = q.w * sh / sw, kol = (1 - f) * sin(q.t * 7), s = min(1, q.t / .22), rys = () => { g.save(); g.translate(q.x + 13 * kol, q.y - z); g.rotate(.55 * kol); g.scale(q.k * s, s); g.drawImage(i, q.n * sw, 0, sw, sh, -q.w / 2, -h / 2, q.w, h); g.restore(); };
+    if (f < 1) { rysCien(q.x + 13 * kol, q.y, z, q.w * .3 * s); lista.push([q.y + 2, rys]); } else { rysCien(q.x, q.y + 1, 0, q.w * .36 * max(0, al)); g.save(); g.globalAlpha = max(0, al); rys(); g.restore(); } }
 }
 const KO_W = 30; function rysKost(o, lista) { // wstęp: żywioł wpada do otwartej kości, wieko się zamyka i kość toczy się przez powietrze poza ekran
   const k = o.kost, uc = k.kat !== undefined, i = I['zy_' + o.runa], o1 = Kostka.o1; if (k.t > 0) { const x = uc ? o.x : k.x, y = uc ? o.y : k.y, z = uc ? o.z : k.t < .24 ? (1 - (k.t / .24) ** 2) * 260 : 0, u = .32 * min(o1((k.t - .24) / .16), k.wsr ? 1 - o1((k.t - k.wsr) / .22) : 1), R = Kostka.Rf(k.d.g); Kostka.cien(g, x, y, z / Kostka.SA, KO_W); lista.push([y, () => z || uc ? Kostka.rys(g, k.d, uc && o.lot ? Kostka.razy(Kostka.przewrot([cos(k.kat), sin(k.kat)], o.lot.t * 11), R) : R, x, y, z / Kostka.SA, KO_W) : Kostka.otworz(g, k.d, x, y, u, KO_W, W[o.runa].kol)]); }

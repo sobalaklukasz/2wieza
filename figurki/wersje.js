@@ -770,6 +770,8 @@ g/sk_pergamin.webp ce914c46
 g/sk_plyn.webp 26a6dc4f
 g/sk_polka.webp 7b9897e8
 g/sk_rynna.webp 01ded351
+g/sk_rynna2.webp 9e9d8898
+g/sk_rynna3.webp c9af00da
 g/sk_srodek.webp 960f7dcb
 g/sk_stol0.webp 9fc554a2
 g/sk_stol1.webp e59bd381

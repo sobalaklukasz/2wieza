@@ -322,6 +322,10 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
   **Golem pęka na dwa** („niech nie daje złota, jak się rozbija na 2 małe, niech będzie animacja”): `krokPodzialu`, `rysPodzial` w `gra.js`. Duży nie złocieje i nie daje monet, jego monety są w małych golemach, więc suma się nie zmieniła.
   Różdżka maga w pauzie jest wczytana wcześniej (`rozdzkiP` w `zaraz.js`); z pauzy zniknął napis o kupcach.
   Sprawdzona, niezmieniona szybkość ropuch i grzybów: patrz raport w rozmowie; w lesie chodzą mniej więcej 2–3 razy wolniej niż przed v239 (`TRUDNE` w `krainy.js`).
+- **v291 (autor, 2027-01-01):**
+  **Rynna od ulepszonej runy też jest ulepszona**: „niech rura, która idzie, animacja od niej do różdżki, też będzie ulepszona”. Ten sam metal co oprawa runy: siła II mosiądz (`sk_rynna2`), III złoto z bursztynami (`sk_rynna3`, robi je `robocze/grafiki/rynny.py`), szersza, płyn szybszy, a do różdżki biegnie światło (`drogi` w `stol.js`).
+  **Gra niedźwiedzia o 15% łatwiejsza**: niedźwiedź 15% dłużej śpi i się budzi, a krócej patrzy (`LZEJ` w `kupcy.js`). Pomiar botem (`gry.js`, po 150 gier): średni gracz wynosił ok. 7 żetonów, teraz ok. 11, słaby bez zmian (ok. 8), dobry 12 z 12.
+  **Liście po stworkach z różdżki natury** znikają 2 sekundy po upadku (`LISC_LEZY` w `podroz.js`).
 - **v290 (autor, 2027-01-01):**
   **Brzeg bagna kończy się tam, gdzie da się stanąć**: „Czemu nie mogę po tej trawie na dole chodzić”, „kres areny, czyli linia brzegowa, sugeruje graczowi, że może chodzić po niej”. Błoto za kaflami miało do 54 jednostek i wyglądało jak trawa, a w przerwie między areną i jej ścieżką zlewało się w jeden ląd. Teraz linia wody leży 1–10 jednostek za kaflem (`szer` w `woda.js`), tylko kąty między kaflami są zaokrąglone. Zasada dla każdej krainy: nic, co wygląda na ląd, nie może leżeć tam, gdzie mag nie wejdzie. Lodowa jaskinia ma lód trochę szerszy niż pole chodzenia (ok. 20 jednostek), nieruszona.
   **Słabsza poświata** złotych potworów (o połowę, `gra.js`, `f.zl`) i runy leżącej na ziemi, czyli ognia na początku Przygody (`rysPodroz`).
