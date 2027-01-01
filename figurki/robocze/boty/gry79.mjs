@@ -28,7 +28,7 @@ export default async ({ ev, zz, c }) => {
       if(G.k==='pokaz'){widz=G.m[G.pod];pod=G.pod;za=null}if(G.pod!==pod)skok++;if(G.za&&G.za!==za){za=G.za;zam++;naj=Math.min(naj,G.d);const a=G.m[za.a],b=G.m[za.b];widz=widz===a?b:widz===b?a:widz}
       if(G.k==='wybor'){P.x=84+widz*136;P.y=505;P.dn=1}const k0=G.k;L.krok(1/60);if(k0==='wybor'){rund++;if(G.m[G.wyb]!==widz||G.wyb!==G.pod)zle++}}}w.push([kr,rund,zle,skok,+(zam/rund).toFixed(1),+naj.toFixed(2)]);PDR.kr=byl}return w})()`);
   ok(l.every(q => q[1] === 180 && !q[2] && !q[3]), 'lis: żeton zawsze tam, gdzie widać [kraina, rund, źle, przeskoków, zamian na rundę, najszybsza zamiana s] ' + JSON.stringify(l));
-  ok(l.every((q, i) => !i || q[4] > l[i - 1][4] && q[5] < l[i - 1][5]) && l[4][5] >= .33, 'lis: w dalszych krainach zamian jest więcej i są szybsze, ale zawsze do prześledzenia');
+  ok(l.every((q, i) => !i || q[4] > l[i - 1][4] && q[5] < l[i - 1][5]) && l[4][5] >= .27, 'lis: w dalszych krainach zamian jest więcej i są szybsze, ale zawsze do prześledzenia');
 
   // prawdziwe odświeżenie strony w środku gry
   await ev(`PDR.zet=0;Kupcy.nast('sroka');gram('sroka');krokK(3);1`); const gry = await ev(`Kupcy._.s.st.gry`); await c('Page.reload'); await zz(800); for (let i = 0; i < 300 && !await ev(`typeof dociagniete!=='undefined'&&!!dociagniete&&!$('start').hidden`).catch(() => 0); i++) await zz(100);

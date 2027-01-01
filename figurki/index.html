@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="wydanie" content="gra.js?v=284"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
+<meta name="wydanie" content="gra.js?v=285"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
 <title>WIZZZRD</title>
 <meta name="description" content="Wkładaj żywioły do różdżek, układaj comba i walcz z potworami. Grasz od razu w przeglądarce.">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ const figStraz = (() => {
   return { nie: e => { if (e) notuj(String(e.message || e)); return po.then(pokaz); } }; // nie: gra.js nie doczekała się swoich obrazków
 })();
 </script>
-<link rel="stylesheet" href="styl.css?v=338cb9a4">
+<link rel="stylesheet" href="styl.css?v=f8441500">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -186,7 +186,7 @@ const figStraz = (() => {
 <section id="przenies" hidden role="dialog" aria-modal="true" aria-labelledby="pz_t"><div id="pz_ok"><button id="pz_x" aria-label="Zamknij"><img loading="lazy" src="g/ik_x.webp?v=3176cc25" alt=""></button><h2 id="pz_t">Przenieś zapis</h2><p id="pz_o" aria-live="polite"></p><textarea id="pz_p" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button id="pz_kop" class="plyta drewno mal"></button><button id="pz_wcz" class="plyta zloto mal">Wczytaj</button></div></div></section>
 <section id="pytanie" hidden role="alertdialog" aria-modal="true" aria-labelledby="py_t"><div id="py_ok"><h2 id="py_t">Wyjść do menu?</h2><div><button id="py_nie" class="plyta drewno mal">Nie</button><button id="py_tak" class="plyta zloto mal">Tak</button></div></div></section>
 
-<section id="nowa" hidden role="dialog" aria-modal="true" aria-labelledby="no_h"><h2 id="no_h">Nowa różdżka!</h2><div><i></i><img id="no_r" alt=""></div><p id="no_t"></p><button id="no_ok" class="plyta zloto mal">Biorę</button></section>
+<section id="nowa" hidden role="dialog" aria-modal="true" aria-labelledby="no_h"><canvas id="no_c" aria-hidden="true"></canvas><h2 id="no_h">Nowa różdżka!</h2><div><i></i><img id="no_r" alt=""></div><p id="no_t"></p><button id="no_ok" class="plyta zloto mal">Biorę</button></section>
 <section id="nowy" hidden role="dialog" aria-modal="true" aria-labelledby="nw_h"><h2 id="nw_h">Nowy mag!</h2><div><i></i><canvas></canvas><s></s></div><b id="nw_n"></b><p id="nw_t"></p><button id="nw_ok" class="plyta zloto mal">Dalej</button></section>
 
 <section id="koniec" hidden>
@@ -208,13 +208,13 @@ const figStraz = (() => {
   <img id="lad_kr" alt=""><div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
 <script src="demo.js?v=98c2bb1a"></script>
-<script src="wersje.js?v=d3d5e676"></script>
+<script src="wersje.js?v=fc52f4b4"></script>
 <script src="adres.js?v=a0e5ec04"></script>
 <script src="jezyk.js?v=83fa7b62"></script>
 <script src="bokiem.js?v=60548d47"></script>
 <script src="logo.js?v=253b851b"></script>
 <script src="kafle.js?v=c4777344"></script>
-<script src="krainy.js?v=01e13129"></script>
+<script src="krainy.js?v=4c5267aa"></script>
 <script src="portal.js?v=62babf8b"></script>
 <script src="woda.js?v=4577fcb8"></script>
 <script src="lod.js?v=77e10706"></script>
@@ -227,15 +227,15 @@ const figStraz = (() => {
 <script src="kostka.js?v=80d5d17c"></script>
 <script src="kosci.js?v=dca1cf41"></script>
 <script src="zdobycz.js?v=7b600126"></script>
-<script src="tablica.js?v=1bc36ee6"></script>
+<script src="tablica.js?v=6bb28904"></script>
 <script src="przejscie.js?v=0fe2538e"></script>
 <script src="srodek.js?v=564a9f93"></script>
-<script src="stol.js?v=657c3329"></script>
+<script src="stol.js?v=549ad2d4"></script>
 <script src="rzeczy.js?v=98c80548"></script>
 <script src="sklep.js?v=839c16fa"></script>
-<script src="kupcy.js?v=2b520183"></script>
+<script src="kupcy.js?v=f9690a9d"></script>
 <script src="zapis.js?v=7db4e6b8"></script>
-<script src="podroz.js?v=e250c04b"></script>
+<script src="podroz.js?v=8097e3f4"></script>
 <script src="magowie.js?v=653682fe"></script>
 <script src="komisja.js?v=0fe54dd0"></script>
 <script src="dalej.js?v=ed05a18d"></script>
@@ -251,7 +251,7 @@ const figStraz = (() => {
 <script src="logi.js?v=793557c9"></script>
 <script src="dzwieki.js?v=6b447d4a"></script>
 <script src="zaraz.js?v=d5584e74"></script>
-<script src="gra.js?v=229544d3"></script>
+<script src="gra.js?v=63f429de"></script>
 <script src="ile.js?v=7324356b"></script>
 <script src="bestia.js?v=aa13d9f0"></script>
 <script src="opcje.js?v=a82b4121"></script>

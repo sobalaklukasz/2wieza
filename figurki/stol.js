@@ -314,7 +314,9 @@ const Stolik = (() => {
   /* ---------- na planszy i w testach ---------- */
   /* Nieużyty stół żyje: im bliżej jest mag, tym wyżej podskakują kości, kubek się trzęsie, a świeca świeci mocniej. Z daleka co jakiś czas podskakuje jedna kość. */
   const CZ = { k: [36, 24, 120, 145, 0], a: [70, 132, 80, 80, 124], b: [104, 164, 76, 76, 208], c: [147, 138, 80, 82, 288] }, CYKL = 1.9, zywy_ = o => o.gas === null && o.t > .5, blisko_ = o => min(1, max(0, (400 - odl(S.mag, o)) / 150)) * min(1, (o.t - .5) * 2);
-  function cieplo(o) { if (o.t <= .5) return; const b = blisko_(o), m = (1 + .05 * sin(S.t * 9) + .04 * sin(S.t * 23)) * min(1, (o.t - .5) * 2) * swieciOg(o); blaskP(o.x, o.y + 6, 250, '#ffb04a', (.12 + .22 * b) * m); blaskP(o.x, o.y + 6, 120, '#ffc868', (.12 + .24 * b) * m); g.globalAlpha = 1; }
+  /* Autor (2027-01-01): „światło od stołu z kośćmi jest za mocne i brzydko wygląda”: jedna miękka poświata, która gaśnie łagodnie i nie ma widocznego brzegu, zamiast trzech nałożonych plam i blasku ogniska. */
+  let sw_ = null; const poswiata = () => { if (sw_) return sw_; const c = document.createElement('canvas'), k = c.getContext('2d'), q = k.createRadialGradient(128, 128, 0, 128, 128, 128); c.width = c.height = 256; for (let n = 0; n <= 12; n++) { const u = n / 12; q.addColorStop(u, `rgba(255,186,104,${((1 - u * u) ** 2.4).toFixed(3)})`); } k.fillStyle = q; k.fillRect(0, 0, 256, 256); return sw_ = c; };
+  function cieplo(o) { if (o.t <= .5) return; const b = blisko_(o), m = (1 + .03 * sin(S.t * 9) + .02 * sin(S.t * 23)) * min(1, (o.t - .5) * 2) * swieciOg(o), r = 175; g.globalAlpha = max(0, (.18 + .1 * b) * m); g.drawImage(poswiata(), o.x - r, o.y - 4 - r * .62, r * 2, r * 1.24); g.globalAlpha = 1; }
   /* Autor (2026-12-31): „jak gracz podchodzi do stołu, niech będzie pierw animacja, że rzuca kości, które zebrał, na stół”. Mag staje, kości lecą z jego ręki na blat, odbijają się, wskakują do kubka i dopiero wtedy otwiera się stół.
      o.rz = { t, l: [{ d, x0, y0, x, y, t: ile sekund leci, stuk }], kon }; póki kości czekają u maga, na blacie stoi sam kubek. */
   const NA = [[118, 206], [184, 214], [226, 184], [70, 186], [168, 178]], LEC = .42, ODB = .24, CZEKA = .3, WPADA = .3, BL = 23, zebrane = () => PDR && PDR.kosci && !PDR.okno ? PDR.kosci.kub : [], lap = o => [o.x - 56, o.y + 26 - 112 * 420 / 297]; // punkty na obrazku stołu; BL: bok kości na blacie
@@ -342,7 +344,7 @@ const Stolik = (() => {
     if (PDR && PDR.kosci && !PDR.okno && pu && zg < 1) { // namalowane kości nie są jego: dopóki stół działa, stoi na nim sam kubek, także gdy spada i zaraz po odejściu (autor, 2027-01-01)
       const b = o.gas === null ? blisko_(o) : 0, s = w / 297, X = o.x - w / 2, Y = o.y + 26 - h - z, zb = zebrane(), r = zb.length ? o.rz : null, t = (o.t - .5) / CYKL % 1, kat = b * (t > .52 && t < .9 ? 6 * sin((t - .52) * CYKL * 34) * (1 - (t - .52) / .38) : 0), D = max(0, 1 - (S.t - (o.drg ?? -9)) / .3), sq = .12 * D * sin((S.t - (o.drg ?? 0)) * 26);
       daj(pu, 1); if (laz('sk_kubek')) { g.save(); g.globalAlpha = al; g.translate(X + 96 * s, Y + 160 * s); g.rotate(r ? 0 : kat * PI / 180); g.scale(.49 * (1 + sq * .6), .49 * (1 - sq)); g.translate(0, -56); Zdobycz.pelny(r ? r.l.filter(q => q.st === 2).map(q => q.d) : []); g.restore(); } g.globalAlpha = 1; if (r) rzutRys(o, false);
-      g.save(); g.globalCompositeOperation = 'lighter'; blaskP(X + 227 * s, Y + 62 * s, 34 + 16 * b, '#ffb648', al * (.2 + .28 * b) * (1 + .08 * sin(S.t * 9) + .05 * sin(S.t * 23)), 1); g.restore(); g.globalAlpha = 1; daj(j, zg); g.globalAlpha = 1; return;
+      g.save(); g.globalCompositeOperation = 'lighter'; blaskP(X + 227 * s, Y + 62 * s, 34 + 16 * b, '#ffb648', al * (.13 + .15 * b) * (1 + .08 * sin(S.t * 9) + .05 * sin(S.t * 23)), 1); g.restore(); g.globalAlpha = 1; daj(j, zg); g.globalAlpha = 1; return;
     }
     if (zywy_(o) && pu && cz) { const b = blisko_(o), n = floor((o.t - .5) / CYKL), t = (o.t - .5) / CYKL - n, s = w / 297, X = o.x - w / 2, Y = o.y + 26 - h, hop = (a, c, w) => t > a && t < c ? w * 4 * (t - a) * (c - t) / (c - a) ** 2 : 0, obr = (a, c, w) => t > a && t < c ? w * sin((t - a) / (c - a) * PI) : 0, A = max(b, n % 2 ? 0 : .6);
       const cien_ = (x, y, d) => { if (d < 1) return; g.globalAlpha = min(.4, d * .05); g.fillStyle = '#05080c'; g.beginPath(); g.ellipse(X + x * s, Y + y * s, 27 * s, 12 * s, 0, 0, 7); g.fill(); g.globalAlpha = 1; };
@@ -351,7 +353,7 @@ const Stolik = (() => {
       daj(pu, 1); g.globalAlpha = 1;
       cien_(140, 222, d); cien_(190, 203, c); kaw('k', 0, kub, 88, 160); kaw('a', 0, 0, 106, 170); kaw('c', c, A * obr(.14, .4, 13), 188, 180); kaw('b', d, b * obr(.05, .29, -11), 140, 202);
       if (o.cyk !== n) { o.cyk = n; o.stuk = 0; } if (!o.stuk && t > .4) { o.stuk = 1; if (b > .5 && tryb === 'gra') dzw('kostki'); }
-      g.save(); g.globalCompositeOperation = 'lighter'; blaskP(X + 227 * s, Y + 62 * s, 34 + 16 * b, '#ffb648', (.2 + .28 * b) * (1 + .08 * sin(S.t * 9) + .05 * sin(S.t * 23)), 1); g.restore(); g.globalAlpha = 1; return; }
+      g.save(); g.globalCompositeOperation = 'lighter'; blaskP(X + 227 * s, Y + 62 * s, 34 + 16 * b, '#ffb648', (.13 + .15 * b) * (1 + .08 * sin(S.t * 9) + .05 * sin(S.t * 23)), 1); g.restore(); g.globalAlpha = 1; return; }
     daj(i, zg < 1 ? 1 : 0); daj(j, zg); g.globalAlpha = 1;
   }
   function sam() { // od razu stół z połowy drogi: pełna półka, wszystkie miejsca i cztery kości w kubku

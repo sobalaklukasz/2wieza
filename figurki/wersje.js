@@ -686,6 +686,7 @@ g/ps_but.webp e671cb38
 g/ps_celownik.webp fcdaf79b
 g/ps_garnek.webp f3a2ca5f
 g/ps_goblin.webp 852a5180
+g/ps_kapelusz.webp 8b5a5d1b
 g/ps_kociol.webp 54497395
 g/ps_kopalnia.webp da2eb1ef
 g/ps_krasnolud.webp 62b95f41
@@ -694,7 +695,7 @@ g/ps_kret.webp be110227
 g/ps_kubas.webp f5e4a2b6
 g/ps_kubek.webp e2a50f5e
 g/ps_lina.webp fafa2d34
-g/ps_lis.webp 4c2ad9a9
+g/ps_lis.webp 78f7bbbc
 g/ps_moneta.webp 249d6c2b
 g/ps_niedzwiedz.webp ebea6abf
 g/ps_niedzwiedz2.webp 0129af73

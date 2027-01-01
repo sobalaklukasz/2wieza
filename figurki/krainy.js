@@ -167,14 +167,14 @@ function kamienOgniska(p) {
 }
 function rozstaw(p) {
   const na = (x, y) => p.zbior.has(poleNa(x, y));
-  if (p.dar && !maDar(p.dar)) { const a = p.we.x - p.sr.x, b = p.we.y - p.sr.y, l = hypot(a, b) || 1, d = p.ognisko ? 128 : 0; S.rzeczy.push({ dar: p.dar, x: p.sr.x + a / l * d, y: p.sr.y + b / l * d, z: 0, p, t: -.7 }); } // przy stole leży na drodze od wejścia
+  if (p.dar && !maDar(p.dar)) { const a = p.we.x - p.sr.x, b = p.we.y - p.sr.y, l = hypot(a, b) || 1, d = p.ognisko ? 128 : 0; S.rzeczy.push({ dar: p.dar, x: p.sr.x + a / l * d, y: p.sr.y + b / l * d, z: 0, p, t: /^r/.test(p.dar) && p.dar !== 'ratunek' ? -.3 - Nowa.WYB : -.7 }); } // przy stole leży na drodze od wejścia
   kamienOgniska(p);
   if (Kupcy.jest(p)) postawKupca(p, na);
   for (let n = 0, t = 0; n < (p.kaluze || 0) && t < 90; t++) { const q = p.pola[floor(random() * p.pola.length)], x = hx(q[0]) + los(-24, 24), y = hy(q[1]) + los(-16, 16); if (![[-56, 0], [56, 0], [0, -34], [0, 34]].every(o => na(x + o[0], y + o[1])) || hypot(x - p.sr.x, (y - p.sr.y) * FL) < 120 || S.kaluze.some(o => hypot(o.x - x, (o.y - y) * FL) < 150)) continue; S.kaluze.push({ x, y, r: los(48, 60), n: (p.nr * 3 + n) % 4 + 1, l: random() < .5 ? -1 : 1, p, prad: 0 }); n++; }
 }
 function polozRozdzke(p) { // spada na widoku, ale nie prosto na maga: trzeba po nią podejść
   const m = S.mag; let c = p.sr, naj = 1e9; for (let i = 0; i < 200; i++) { const a = random() * 2 * PI, r = los(95, 150), q = { x: m.x + cos(a) * r, y: m.y + sin(a) * r * .8 }; if (!wolno(q.x, q.y, 26) || !wPolanie(p, q)) continue; const d = hypot(q.x - p.sr.x, q.y - p.sr.y); if (d < naj) { naj = d; c = q; } }
-  S.rzeczy.push({ dar: 'r1', x: c.x, y: c.y, z: 0, p, t: -.5 });
+  S.rzeczy.push({ dar: 'r1', x: c.x, y: c.y, z: 0, p, t: -.5 - Nowa.WYB });
 }
 function wezDar(o) {
   const m = S.mag, d = o.dar; dzw('dar'); bujnij(m, 9); o.nie = 1; krag({ x: o.x, y: o.y }, 'blysk', 80, { d: .5 });
@@ -186,6 +186,7 @@ function krokRzeczy(p) { // goście odzywają się, gdy mag podejdzie
   for (const o of S.rzeczy) if (o.gosc && !o.rzekl && o.t > .5 && o.p === p && odl(o, S.mag) < 190 && tryb === 'gra') { o.rzekl = 1; const q = Kupcy.mowa(o.k); if (q) { napis(o, q, 2.8); bujnij(o, 7); } }
 }
 function rysDar(o, lista) {
+  if (Nowa.wMapie(o)) { const i = laz('rz_pusta'); if (i) Nowa.naMapie(o, i, 104, lista); return; }
   const spad = o.t < .34 ? (1 - (max(0, o.t) / .34) ** 2) * 260 : 0, kol = '#ffd76a';
   const z = spad + 10 + 4 * sin(S.t * 2.6), i = laz(o.dar[0] === 'r' && o.dar !== 'ratunek' ? 'rz_pusta' : o.dar === 'atak' ? 'guz0' : 'guz1'), w = /^r\d/.test(o.dar) ? 104 : 66; if (o.t > .34) blaskP(o.x, o.y, 78 + 6 * sin(S.t * 3), kol, .8); rysCien(o.x, o.y, z, 20); if (i) lista.push([o.y, () => g.drawImage(i, o.x - w / 2, o.y - z - w * .8, w, w * i.height / i.width)]);
 }

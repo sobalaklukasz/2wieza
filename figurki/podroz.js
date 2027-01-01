@@ -70,8 +70,8 @@ function krokPodrozy(dt, p) {
   for (const n of S.napisy) n.t += dt; S.napisy = S.napisy.filter(n => n.t < n.d);
   if (S.potem && (S.potem.t -= dt) <= 0) { const f = S.potem.f; S.potem = null; f(); }
   for (const o of S.rzeczy) {
-    if (o.p && o.p.stan === 'czeka') continue; const q = o.t; o.t += dt; if (o.tr !== undefined) o.tr += dt; if (o.pod) { o.pod += dt; if (o.pod > .24) o.pod = 0; }
-    if (q < .34 && o.t >= .34) { dzw(o.k === 'wieza' ? 'bum' : 'stuk', 1.1); kurz(o.x, o.y, o.k === 'wieza' ? 5 : 1.2); if (o.k === 'wieza') trzes = 11; else if (o.k) bujnij(o, 6); }
+    if (o.p && o.p.stan === 'czeka') continue; const q = o.t, roz = Nowa.wMapie(o); if (roz && q < -Nowa.WYB && odl(o, m) > 320) continue; /* różdżka czeka z wejściem, aż mag będzie blisko */ o.t += dt; if (o.tr !== undefined) o.tr += dt; if (o.pod) { o.pod += dt; if (o.pod > .24) o.pod = 0; }
+    if (q < .34 && o.t >= .34 && !roz) { dzw(o.k === 'wieza' ? 'bum' : 'stuk', 1.1); kurz(o.x, o.y, o.k === 'wieza' ? 5 : 1.2); if (o.k === 'wieza') trzes = 11; else if (o.k) bujnij(o, 6); }
     if (o.lot) { o.lot.t += dt; const f = min(1, o.lot.t / o.lot.d); o.x = o.lot.x0 + (o.lot.x - o.lot.x0) * f; o.y = o.lot.y0 + (o.lot.y - o.lot.y0) * f; o.z = o.lot.z0 * (1 - f) + o.lot.h * sin(f * PI); if (f >= 1) { if (o.lot.znika) o.nie = 1; else { dzw('stuk', .7); kurz(o.x, o.y, .8); } o.lot = null; o.z = 0; } }
     if (o.wlot) { const l = o.wlot, C = CZUB[l.n]; l.t += dt; const f = min(1, l.t / l.d), e = f * f * (3 - 2 * f); o.x = l.x + (m.x + C[0] - l.x) * e; o.y = l.y + (m.y - l.y) * e; o.z = l.z + (m.z + C[1] - 20 - l.z) * e + 34 * sin(f * PI); if (f >= 1) { o.nie = 1; if (!m.wsuwa) { rozblyskR(l.n, W[o.runa].kol); dzw(o.runa); } } continue; }
     if (o.kuj !== undefined) { const b = o.kuj; o.kuj += dt; for (const t of [.12, .42, .72]) if (b < t && o.kuj >= t) { bujnij(o, t > .5 ? 8 : 5); dzw('kuje'); for (let i = 0; i < 9; i++) S.okruchy.push({ x: o.x + los(-7, 7), y: o.y + 2, z: 40, vx: los(-95, 95), vy: los(-30, 30), vz: los(60, 190), o: 0, vo: los(-6, 6), r: los(1.5, 3), kol: i % 3 ? '#ffb84a' : '#fff0b0', t: 0 }); } if (o.kuj > 1) delete o.kuj; }
@@ -182,7 +182,7 @@ const KO_W = 30; function rysKost(o, lista) { // wstęp: żywioł wpada do otwar
 function rysPodroz(lista) {
   rysKlucz(lista); Portal.rys(lista);
   for (const o of S.rzeczy) {
-    if (o.t < 0) continue; if (o.dar) { rysDar(o, lista); continue; } if (o.kost) { rysKost(o, lista); continue; }
+    if (o.t < 0 && !Nowa.wMapie(o)) continue; if (o.dar) { rysDar(o, lista); continue; } if (o.kost) { rysKost(o, lista); continue; }
     if (o.k) { if (o.k !== 'wieza') cienFig(o); lista.push([o.y - (o.k === 'wieza' ? 12 : 0), () => rysFig(o)]); continue; }
     if (o.rzecz) { const f = min(1, (o.t - .34) / .45), z = o.z * f + 4 * sin(S.t * 3), al = min(1, (o.d + .34 - o.t) * 3); if (al <= 0) { o.nie = 1; continue; } lista.push([o.y + 400, () => zeton(I['t_' + o.rzecz], o.x, o.y - z - 34, 54 * (.4 + .6 * f), al)]); continue; }
     const na = !o.krag && !o.lot && !o.wlot && o.krag === undefined, ws = o.wlot ? min(1, o.wlot.t / o.wlot.d) ** 2 : 0, spad = o.t < .34 ? (1 - (o.t / .34) ** 2) * (o.krag === undefined ? 260 : 0) : 0, z = o.z + spad + (na ? 9 + 4 * sin(S.t * 2.6) : 0), r = 60 * (1 - .5 * ws), kol = W[o.runa]?.kol || '#a7b3d8';

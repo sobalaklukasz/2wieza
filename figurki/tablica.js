@@ -14,13 +14,52 @@ const czynne = () => [...new Set(reakcjeU(uklad()).filter(Boolean))] /* każde c
 
 const wypelnijR = n => Kosci.nowaRozdzka(n);
 const Nowa = (() => { // okno o nowej różdżce (autor, 2026-12-29: „pokaż popup o nowej różdżce, to ważne”): walka stoi, dopóki gracz go nie zamknie, a wtedy różdżka wskakuje magowi do ręki
-  let n = 0, od = 0;
+  let n = 0, od = 0, A = null;
+  /* Wejście różdżki (autor, 2027-01-01: „pojawienie się nowej różdżki jako nagrody niech będzie poprzedzone fajną animacją”, „na mapie, a nie tak nagle”): na arenie drży jej cień, zlatują się do niego iskry,
+     blask bije coraz szybciej, a potem wybucha światłem i dopiero wtedy widać różdżkę (Nowa.naMapie, woła je rysDar). Okno po podniesieniu zaczyna się od razu wybuchem światła w kolorze żywiołu. */
+  const WYB = 2.1, BICIA = [.45, .9, 1.25, 1.52, 1.72, 1.88];
+  const plama = (kol, r = 64) => { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = c.height = r * 2; const q = k.createRadialGradient(r, r, 0, r, r, r); q.addColorStop(0, kol + 'ff'); q.addColorStop(.25, kol + '9c'); q.addColorStop(.55, kol + '30'); q.addColorStop(1, kol + '00'); k.fillStyle = q; k.fillRect(0, 0, r * 2, r * 2); return c; };
+  const smuga = kol => { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 160; c.height = 320; const o = k.createImageData(160, 320), [a, b, d] = [1, 3, 5].map(i => parseInt(kol.slice(i, i + 2), 16)); for (let y = 0; y < 320; y++) for (let x = 0; x < 160; x++) { const u = y / 319, w = 8 + 62 * u, z = max(0, 1 - ((x - 79.5) / w) ** 2), i = (y * 160 + x) * 4; o.data[i] = a; o.data[i + 1] = b; o.data[i + 2] = d; o.data[i + 3] = 255 * z * z * (1 - u) ** 1.4 * min(1, u * 9); } k.putImageData(o, 0, 0); return c; }; // promień o miękkich brzegach
+  const cienR = (i, kol) => { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = i.naturalWidth || 1; c.height = i.naturalHeight || 1; if (i.naturalWidth) k.drawImage(i, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = kol; k.fillRect(0, 0, c.width, c.height); return c; };
+  const swiatla = (i, kol) => ({ t: 0, p: [], b: 0, zar: plama(kol), zl: plama('#ffe7ae'), pr: smuga('#ffdf9c'), pk: smuga(kol), cz: cienR(i, '#07050f'), bi: cienR(i, '#fff3cf') });
+  const zbiera = (a, R) => { for (let n = 0; n < 64; n++) a.p.push({ k: random() * 2 * PI, r: R * (.63 + random() * .87), od: random() ** .8 * 1.35, d: .55 + random() * .35, z: a.rh * (.018 + random() * .03), g: random() < .4, o: 1 + random() * 1.1 }); };
+  const sypie = a => { a.byl = 1; a.t = max(a.t, WYB); a.p = []; for (let n = 0; n < 54; n++) { const k = random() * 2 * PI, v = a.rh * (.45 + random() * 1.5); a.p.push({ x: 0, y: 0, vx: cos(k) * v, vy: sin(k) * v - a.rh * .3, z: a.rh * (.018 + random() * .038), g: random() < .5, l: .7 + random() * .8 }); } };
+  function wejscie(kol) {
+    const c = $('no_c'), i = $('no_r'), a = A = { ost: 0 }, e = $('nowa'); e.classList.add('czeka'); e.classList.remove('jest');
+    const rusz = () => { if (A !== a) return; const s = min(2, devicePixelRatio || 1), r = c.getBoundingClientRect(), q = i.getBoundingClientRect(); c.width = r.width * s; c.height = r.height * s; Object.assign(a, swiatla(i, kol), { s, w: r.width, h: r.height, x: q.left + q.width / 2 - r.left, y: q.top + q.height / 2 - r.top, rw: q.width, rh: q.height }); sypie(a); e.classList.remove('czeka'); e.classList.add('jest'); dzw('swiatlo'); requestAnimationFrame(klatka_); };
+    const gotowy = i.decode ? i.decode().catch(() => 0) : Promise.resolve(); Promise.race([gotowy, new Promise(r => setTimeout(r, 700))]).then(rusz);
+  }
+  function klatka_(teraz) {
+    const a = A; if (!a || $('nowa').hidden) return; const dt = a.ost ? min(.05, (teraz - a.ost) / 1000) : 0, k = $('no_c').getContext('2d'); a.ost = teraz; a.t += dt; k.setTransform(a.s, 0, 0, a.s, 0, 0); k.clearRect(0, 0, a.w, a.h); k.translate(a.x, a.y); rys_(k, a, dt); requestAnimationFrame(klatka_);
+  }
+  const wMapie = o => /^r\d/.test(o.dar || ''); // tylko różdżki; guziki spadają po staremu
+  function naMapie(o, i, w, lista) { // różdżka na arenie: o.t od -WYB do 0 to zbieranie światła, potem wybuch i unosi się, aż mag ją weźmie
+    const h = w * i.height / i.width, T_ = o.t + WYB; if (T_ < 0) return; const a = o.wej ||= Object.assign(swiatla(i, '#a98bff'), { rw: w, rh: h }); if (!a.zb) { a.zb = 1; if (o.t < 0) { zbiera(a, 260); dzw('wdech'); } }
+    const dt = max(0, min(.05, T_ - a.t)); a.t = T_; if (!a.byl && a.t >= WYB) { sypie(a); dzw('swiatlo'); dzw('dar'); trzes = max(trzes, 5); krag({ x: o.x, y: o.y }, 'blysk', 120, { d: .5 }); }
+    const u = min(1, a.t / WYB), q = max(0, o.t), wz = a.byl ? 1 : u * u * (3 - 2 * u), z = 10 + 34 * (a.byl ? max(0, 1 - q / .5) ** 2 : wz) + 4 * sin(S.t * 2.6) * (a.byl ? min(1, q) : 0), sr = o.y - z - w * .8 + h / 2;
+    blaskP(o.x, o.y, a.byl ? 78 + 6 * sin(S.t * 3) : 30 + 70 * u, '#ffd76a', a.byl ? .8 : .7 * u); rysCien(o.x, o.y, z, 20 * (.5 + .5 * wz));
+    lista.push([o.y, () => { g.save(); g.translate(o.x, sr); rys_(g, a, dt); if (a.byl) { const f = min(1, q / .5), e = 1 + .45 * (1 - f) ** 2 * cos(f * 9); g.rotate(.5 * (1 - f) ** 2 * sin(f * 12)); g.scale(e, e); g.drawImage(i, -w / 2, -h / 2, w, h); if (q < .3) { g.globalAlpha = 1 - q / .3; g.drawImage(a.bi, -w / 2, -h / 2, w, h); } } g.restore(); }]);
+  }
+  function rys_(k, a, dt) { // środek różdżki leży w punkcie 0, 0
+    const t = a.t, W0 = a.rh, skr = W0 / 300, blask = (o, x, y, rx, ry, al) => { if (al > .004) { k.globalAlpha = min(1, al); k.drawImage(o, x - rx, y - ry, rx * 2, ry * 2); } }; k.globalCompositeOperation = 'lighter';
+    const promienie = (al, dl) => { for (let n = 0; n < 12; n++) { k.save(); k.rotate(n * PI / 6 + (n % 2 ? -.16 : .22) * t); const q = dl * (.8 + .2 * sin(t * 2.3 + n * 2.1)), w = q * (n % 2 ? .22 : .34); k.globalAlpha = al * (n % 2 ? .9 : .6); k.drawImage(n % 2 ? a.pr : a.pk, -w / 2, 0, w, q); k.restore(); } };
+    if (!a.byl) {
+      const u = t / WYB; while (a.b < BICIA.length && t >= BICIA[a.b]) { a.bt = t; dzw('kulka', .7 + .13 * a.b); a.b++; } const b = a.bt === undefined ? 0 : max(0, 1 - (t - a.bt) / .26), R = W0 * (.34 + .42 * u * u + .1 * b);
+      promienie(.5 * max(0, u - .3) / .7 * (1 + .5 * b), W0 * (.7 + .9 * u)); blask(a.zar, 0, 0, R * 1.5, R * 1.5, .25 + .55 * u + .2 * b); blask(a.zl, 0, 0, R * .8, R * .8, .08 + .5 * u * u + .25 * b);
+      for (const p of a.p) { const f = (t - p.od) / p.d; if (f <= 0 || f >= 1) continue; const poz = f => { const r = p.r * (1 - f * f), q = p.k + p.o * f * f * 2; return [cos(q) * r, sin(q) * r]; }; for (let j = 0; j < 12; j++) { const h = f - j * .009; if (h <= 0) break; const [x, y] = poz(h), z = p.z * (1 - j * .07); blask(p.g ? a.zl : a.zar, x, y, z, z, min(1, f * 5) * (.75 - j * .06)); } }
+      const sz = .8 + .2 * u + .07 * b, dr = (1 + 4.5 * u * u) * max(.45, skr), x = sin(t * 47) * dr, y = cos(t * 39) * dr * .6, w = a.rw * sz, h = a.rh * sz; k.globalCompositeOperation = 'source-over'; k.save(); k.translate(x, y); k.rotate(sin(t * 31) * .045 * u); k.globalAlpha = min(1, t / .35); k.drawImage(a.cz, -w / 2, -h / 2, w, h); k.globalAlpha = min(1, max(0, (u - .6) / .3)) ** 1.5; k.drawImage(a.bi, -w / 2, -h / 2, w, h); k.restore(); k.globalCompositeOperation = 'lighter'; blask(a.zl, 0, 0, R * 1.1, R * 1.1, .8 * max(0, (u - .7) / .3) ** 2);
+    } else {
+      const q = t - WYB, f = min(1, q / .6); promienie(.34 + .5 * max(0, 1 - q / .7), W0 * (1.25 + .5 * max(0, 1 - q / .5))); if (f < 1) { const R = W0 * (.5 + 1.5 * (1 - (1 - f) ** 3)); blask(a.zl, 0, 0, R, R, (1 - f) * .95); blask(a.zar, 0, 0, R * 1.3, R * 1.3, (1 - f) * .8); }
+      for (const p of a.p) { if (q > p.l) continue; const v = exp(-1.9 * dt); p.vx *= v; p.vy = p.vy * v + W0 * .7 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const o = 1 - q / p.l; for (let j = 0; j < 3; j++) blask(p.g ? a.zl : a.zar, p.x - p.vx * .014 * j, p.y - p.vy * .014 * j, p.z * (1 - .2 * j), p.z * (1 - .2 * j), o * (1 - j * .3)); }
+      for (let n = 0; n < 12; n++) { const c = (q * .32 + n * .083 * 3.7) % 1, x = sin(n * 7.3 + c * 2.4) * W0 * .52, y = W0 * (.55 - 1.1 * c); blask(n % 3 ? a.zl : a.zar, x, y, W0 * (.014 + n % 4 * .004), W0 * (.014 + n % 4 * .004), .75 * sin(c * PI) * min(1, q / 1.2)); }
+    } k.globalAlpha = 1; k.globalCompositeOperation = 'source-over';
+  }
   function pokaz(i) {
     n = i; od = performance.now(); wypelnijR(n); S.mag.wsuwa = { n, t: 9 }; zapisz(); tryb = 'rozdzka'; palec = null; ster.x = ster.y = 0; for (const q in klaw) klaw[q] = 0;
-    const k = PDR.r[n], e = $('nowa'); e.style.setProperty('--kol', W[k].kol); $('no_r').src = adr(`g/gl_${k}${(PDR.mie['r' + n] || 0) + 1}.webp`); $('no_t').textContent = n > 1 ? 'Masz już trzy. Strzelają razem.' : 'Masz już dwie. Strzelają razem.'; e.hidden = false; $('no_ok').onclick = zamknij; dzw('dar');
+    const k = PDR.r[n], e = $('nowa'); e.style.setProperty('--kol', W[k].kol); $('no_r').src = adr(`g/gl_${k}${(PDR.mie['r' + n] || 0) + 1}.webp`); $('no_t').textContent = n > 1 ? 'Masz już trzy. Strzelają razem.' : 'Masz już dwie. Strzelają razem.'; e.hidden = false; $('no_ok').onclick = zamknij; wejscie(W[k].kol);
   }
-  function zamknij() { if (tryb !== 'rozdzka' || performance.now() - od < 450) return; /* palec, który przed chwilą prowadził maga, nie zamyka okna */ $('nowa').hidden = true; tryb = 'gra'; S.mag.wsuwa = { n, t: .25 }; bujnij(S.mag, 9); dzw('karta'); }
-  return { pokaz, zamknij };
+  function zamknij() { if (tryb !== 'rozdzka' || performance.now() - od < 450) return; /* palec, który przed chwilą prowadził maga, nie zamyka okna */ $('nowa').hidden = true; A = null; $('no_c').width = $('no_c').height = 1; tryb = 'gra'; S.mag.wsuwa = { n, t: .25 }; bujnij(S.mag, 9); dzw('karta'); }
+  return { pokaz, zamknij, naMapie, wMapie, WYB, get A() { return A; } };
 })();
 function otworzTablice(ogn, k = null) {
   kuznia = false; tryb = 'tablica'; przyOgnisku = !!ogn; palec = null; ster.x = ster.y = 0; for (const q in klaw) klaw[q] = 0; wybrana = k; miejsce = swieza = null; przedTym = PDR.r.join(); for (const R of czynne()) if (!PDR.ksiega.includes(R.id)) PDR.ksiega.push(R.id);
