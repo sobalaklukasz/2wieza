@@ -146,7 +146,7 @@ const Zdobycz = (() => {
   function siatka(x, y, n) { const w = Math.ceil(n / 2), dx = w > 3 ? 94 : TX; return Array.from({ length: n }, (_, i) => ({ x: x + (i % w - (w - 1) / 2) * dx, y: y - TH / 2 + 96 + floor(i / w) * TY })); } // dwa rzędy
   function gdzieKoc(p, n) { // koc leży tam, gdzie do każdej kości da się dojść, obok maga i nie na przejściach
     const m = S.mag, W2 = (n > 6 ? TW + 60 : TW) / 2, dojdzie = q => wolno(q.x, q.y, 20) ? 0 : [[0, -22], [0, 22], [-26, 0], [26, 0]].some(([a, b]) => wolno(q.x + a, q.y + b, 18)) ? 1 : 9; let naj = null, ile = 1e9;
-    for (let i = 0; i < 900; i++) { const [c, j] = p.pola[floor(random() * p.pola.length)], x = hx(c) + los(-60, 60), y = hy(j) + los(-45, 45); let k = hypot(x - m.x, (y - m.y) * .8) * .12 + (abs(x - m.x) < W2 + 6 && m.y > y - TH / 2 - 30 && m.y < y + TH / 2 + 22 ? 140 : 0) /* mag nie stoi na towarze */;
+    for (let i = 0; i < 900; i++) { const [c, j] = p.pola[floor(random() * p.pola.length)], x = hx(c) + los(-60, 60), y = hy(j) + los(-45, 45); let k = hypot(x - m.x, (y - m.y) * .8) * .12 + (abs(x - m.x) < W2 + 6 && m.y > y - TH / 2 - 30 && m.y < y + TH / 2 + 22 ? 140 : 0) /* mag nie stoi na towarze */ + max(0, abs(x - m.x) + W2 + 20 - wid.w + 60) * 8 /* cały koc i mag mieszczą się razem w szerokości ekranu */;
       for (const q of siatka(x, y, n)) k += 26 * dojdzie(q); for (const [a, b] of [[-W2, -TH / 2], [W2, -TH / 2], [-W2, TH / 2], [W2, TH / 2], [-W2, 0], [W2, 0], [0, TH / 2]]) if (!stoi(x + a * .94, y + b * .94)) k += 30; if (!wolno(x, y - TH / 2 - 8, 14)) k += 40; for (const d of [p.we, p.wy]) if (d && abs(d.x - x) < W2 && abs(d.y - y) < TH / 2) k += 12; if (k < ile) { ile = k; naj = { x, y }; } }
     return { ...naj, W2, sx: naj.x, sy: naj.y - TH / 2 - 8 };
   }

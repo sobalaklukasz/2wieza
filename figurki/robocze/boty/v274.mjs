@@ -23,6 +23,6 @@ export default async ({ ev, foto, zz, c }) => {
   // zamiana rzeczy u kupca: rzecz kupuje się za monety i za starą wracają monety
   await ev(`window.requestAnimationFrame=raf0;1`); await J(`(async()=>{const k=KRAINY[1].m.findIndex(p=>p.ognisko&&p.zapis&&KRAINY[1].m.indexOf(p)>0);const s=stanNa(1,k);delete s.test;s.prz=['swieczka'];await start_(s);S.ile=100;Kupcy.otworz(S.mapa[S.nr]);const st=Kupcy._.s.st;st.pol[0]='korona';return 1})()`); await zz(1200);
   const kl = async (x, y) => { await ev(`(()=>{const k=Kupcy._;k.P.x=${x};k.P.y=${y};k.P.dn=k.P.d=1;k.klatka(1/60);k.P.dn=k.P.d=0;return 1})()`); await zz(150); }; await ev(`Kupcy._.s.st.zet=6;(()=>{for(let i=0;i<150;i++)Kupcy._.klatka(1/60)})();1`); await foto('zamiana'); await kl(...await J('Kupcy.cena(1)')); await zz(1100); await foto('zamiana2'); await zz(900);
-  const z = await J(`[Kupcy._.s.st.zet,S.ile,[...PDR.prz]]`); ok(z[0] === 6 && z[1] === 65 && z[2].join() === 'korona', 'zamiana: rzecz za 70 monet, za starą wraca 35, żetony nietknięte ' + JSON.stringify(z));
+  const z = await J(`[Kupcy._.s.st.zet,S.ile,[...PDR.prz]]`); ok(z[0] === 6 && z[1] === 75 && z[2].join() === 'korona', 'zamiana: rzecz za 50 monet, za starą wraca 25, żetony nietknięte ' + JSON.stringify(z));
   ok.koniec('v274');
 };

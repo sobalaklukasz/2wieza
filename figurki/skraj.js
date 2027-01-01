@@ -43,7 +43,7 @@ const Skraj = (() => {
     if (ROW) for (const k of las) if (!wlasna(k)) k.oz = k.oz.filter(q => q.duzy || q.ozd);
     for (const k of las) for (const q of k.oz) { q.h ||= q.w * I['l_' + q.n].height / I['l_' + q.n].width; q.od = SI.od(q.gas ? max(0, q.gas.et - 1) : OST, q.x, srodek(q)); q.da = q.od >= DALEKO && !q.duzy && !q.ozd && !wlasna(k) ? 1 : 0; q.et = k.et; dodaj(q); }
     for (const k of las) for (const q of k.oz) if (q.da && obok_(q.x, srodek(q)).some(o => !o.da && o !== q && o.y < q.y && abs(o.x - q.x) < (o.w + q.w) * .4 && q.y - q.h * .9 < o.y)) q.da = 0; // rzecz z podłogi nie może stać przed rzeczą, która rysuje się nad podłogą
-    const maski = {}, maska = n => maski[n] ||= sylwetka(n), T = teren(), listy = k => T && !Areny.bezTrawy(k) ? T.gaszcz : [DRZ, NIZ, KRZ].map(z => Object.entries(Areny.lista(z, k.wy)).map(([n, v]) => [n, v[0]]));
+    const maski = {}, maska = n => maski[n] ||= sylwetka(n), T = teren(), listy = k => T && !Areny.bezTrawy(k) ? T.gaszcz : [DRZ, NIZ, KRZ].map(z => Object.entries(Areny.lista(z, k.wy)).filter(([n]) => !Areny.JEDNA.test(n)).map(([n, v]) => [n, v[0]]));
     const kolej = (l, t) => l.map(k => [los1(k.c + zi % 997, k.j, t), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
     const zajete = (x, y, s, w, h) => duze.some(o => y > o.y - 20 && y - h * .92 < o.y + 24 && abs(o.x - x) < (o.w + w) * .48) || wolne_.some(o => hypot(o.x - x, (s - o.y) * .9) < o.r + w * .4);
     const wlasciciel = (x, y, e) => { const k = GL.get(poleNa(x, y)); if (k && k.et <= e && !wlasna(k)) return k; let naj = null, od = 420; for (const q of las) if (q.et <= e && !wlasna(q)) { const o = hypot(hx(q.c) - x, hy(q.j) - y); if (o < od) { od = o; naj = q; } } return naj; }; // kafel lasu, z którym ta rzecz spada

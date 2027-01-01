@@ -27,7 +27,7 @@ const Zaraz = (() => {
   function rozdzkiP() { if (!PDR || document.hidden) return; const r = rozdzki().map((k, i) => k ? k + (poz('r' + i) + 1) : ''), id = r + '|' + PDR.runy; if (id === bylyR) return; bylyR = id; ide(adresy([...r.filter(Boolean).flatMap(k => ['gl_' + k, 'gn_d' + k.at(-1)]), ...(PDR.nr || r[0] ? [] : ['gl_' + PDR.zst + 1, 'gn_d1'])]), 1).then(() => ide(adresy(['gn_d1', 'gn_d2', 'gn_d3', ...(PDR && PDR.runy || []).flatMap(wiersz)]))); }
   setInterval(() => { try { rozdzkiP(); } catch (e) {} }, 300);
   async function start() { // woła gra.js, gdy obrazki menu już są, a przed całą resztą gry; logo zapala się jeszcze ponad sekundę, więc pierwsze ekrany zwykle zdążą przed menu
-    try { const p = [ide([...strona('opcje'), ...adresy(['ik_cisza']), ...strona('przenies', 'pytanie'), ...(Egz.otwarty() ? adresy(EGZ()) : [])], 1), ide([...strona(...WALKA), ...adresy(['ui_zetony', 'guz0', 'guz1'])])]; await Promise.all(p); await dociagnij(); await okna();
+    try { const p = [ide([...strona('opcje'), ...adresy(['ik_cisza']), ...strona('przenies', 'pytanie'), ...(Egz.otwarty() ? adresy(EGZ()) : [])], 1), ide([...strona(...WALKA), ...adresy(['ui_zetony', 'guz0', 'guz1'])])]; await Promise.all(p); await ide(strona('pauza'), 1); /* pauzę można otworzyć zaraz po wejściu do lasu, a kupiec stoi dużo dalej */ await dociagnij(); await okna();
       await plotna([...PLOTNA.kupcy(), ...MALE_Z(RUNY)]); await ide([...strona(...EKRANY), ...adresy(['pieczec', 'sk_pergamin', 'klodka', 'znaki_b'])]); } catch (e) { console.warn('zaraz', e); }
   }
 

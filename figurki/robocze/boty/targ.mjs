@@ -25,6 +25,8 @@ export default async ({ ev, foto, zz, c }) => { const CO = new RegExp(process.en
   // odejście bez niczego, brak monet i samo zwinięcie po zakupie
   await ev(`naTarg(${nowy(0, 3, 30)})`); await ev(`$('targ_dalej').click();kr_(40)`); f = await st(); ok(f.kub === 0 && f.stan === 'gotowe', 'można odejść bez kupowania ' + JSON.stringify(f));
   await ev(`naTarg(${nowy(0, 3, 0)})`); await ev(`S.ile=5;kr_(260)`); f = await st(); ok(f.g && f.stan === 'zdobycz', 'bez monet targ czeka na guzik'); await ev(`S.ile=25;S.zdob.targ.szedl=1;na_(0);kr_(260)`); f = await st(); ok(f.kub === 1 && f.stan === 'gotowe' && f.ile === 5, 'gdy po zakupie na nic nie starcza, targ zwija się sam ' + JSON.stringify(f));
+  // moneta w miejscu, do którego nie da się dojść: wołana do maga dolatuje, a nie wisi w połowie drogi (v296), bo inaczej targ sam się nie zwinie
+  await ev(`naTarg(${nowy(0, 3, 0)})`); const mo = await J(`(()=>{const m=S.mag,x=m.x+260,y=m.y;S.ile=20;S.monety.push({x,y,vx:0,vy:0,z:0,vz:0,t:1.1,ile:3,spr:1,lec:1,do:{x:x+20,y}});S.zdob.targ.szedl=1;na_(0);kr_(300);return [S.monety.length,S.ile,S.mapa[0].stan]})()`); ok(!mo[0] && mo[2] === 'gotowe', 'moneta z niedostępnego miejsca dolatuje do maga i targ się zwija ' + JSON.stringify(mo));
   // boss: najpierw złota sama, potem targ
   await ev(`naTarg(${nowy(2, 9, 300)})`); f = await st(); ok(f.kub === 1 && await J(`PDR.kosci.kub[0].z`) === 1 && f.l.length === 6, 'po bossie złota jest już w kubku, a targ leży ' + JSON.stringify(f));
   // prawdziwe stuknięcie w kość: mag idzie i kupuje

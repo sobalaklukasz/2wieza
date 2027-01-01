@@ -456,7 +456,7 @@ g/mb_zaroslaw_s1.webp f707d14d
 g/mb_zaroslaw_s2.webp fcf9c615
 g/mb_zaroslaw_s3.webp df132ace
 g/mb_zmarzlina.webp 461764e7
-g/menu5.webp 0a633951
+g/menu5.webp be49f673
 g/mistrz.webp b1c2a611
 g/mn_l_kamien.webp f528a6f0
 g/mn_l_kamien2.webp a83ba84b

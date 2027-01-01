@@ -60,6 +60,18 @@ const Areny = (() => {
       if (naj) p.ozd = naj;
     }
   }
+  /* Rzeczy, które ktoś tu postawił (pieniek z siekierą, kozioł z kłodą, skrzynie, nagrobny anioł): najwyżej jedna na arenę i nigdy dwie blisko siebie (autor, 2027-01-01: „takie elementy dekoracyjne nie mogą być koło siebie, max 1 na arenę”).
+     Na miejscu reszty rośnie zwykłe drzewo albo skała tej krainy. Stół i sala komisji to same meble, więc ich to nie dotyczy. */
+  const JEDNA = /^ar_(pien_[1-6]|burza_5|oboz_[1-6]|bagno_[2-4]|cmentarz_[1-5]|przepasc_6)$/, OSOBNO = 700;
+  function pojedyncze(mapa, zb) {
+    const { los1 } = Woda.silnik, zost = []; for (const [nr, p] of mapa.entries()) {
+      const l = p.las.flatMap(k => k.oz.filter(q => JEDNA.test(q.n)).map(q => [k, q])); if (!l.length) continue;
+      const traf_ = l.filter(([k, q]) => k.gl === 1 && q.y < p.sr.y + 60 && zost.every(o => hypot(o.x - q.x, o.y - q.y) > OSOBNO)), jest = traf_.length ? traf_[floor(los1(nr, round(p.sr.x), 51) * traf_.length)][1] : null; if (jest) zost.push(jest);
+      for (const [k, q] of l) { if (q === jest) continue; const z = q.z === KRZ ? KRZ : q.z === NIZ ? NIZ : DRZ, n_ = Object.keys(k.wy === 'przepasc' ? lista(z, k.wy) : z).filter(n => !JEDNA.test(n) && I['l_' + n]); let ok = 0;
+        if (!teren()) for (let t = 0; t < 6 && !ok && n_.length; t++) { const n = n_[floor(los1(round(q.x), round(q.y), 60 + t) * n_.length)], i = I['l_' + n], w = q.w * (1.1 - .1 * t), h = w * i.height / i.width; if (sylwetka(n).every(([a, b]) => !zb.has(poleNa(q.x + a * w * q.l, q.y + 8 - b * h)))) { Object.assign(q, { n, w, h }); ok = 1; } }
+        if (!ok) k.oz.splice(k.oz.indexOf(q), 1); }
+    }
+  }
   function lista(z, wy) { // z czego losują się drzewa, skały i krzaki przy tej arenie
     const o = WYG[wy]; if (!o) return z; const t = z === DRZ ? 'd' : z === NIZ ? 'n' : 'k'; return KOSZ[wy + t + zestaw] ||= { ...(o.sam ? {} : z), ...Object.fromEntries(Object.entries(o[t] || {}).map(([i, v]) => [nazwa(wy, i), v])) };
   }
@@ -113,5 +125,5 @@ const Areny = (() => {
     if (S.t > blysk + 1 || blysk > S.t + 20) blysk = S.t + 6 + 8 * los_(floor(S.t), 3, 7); const t = S.t - blysk; if (t > 0) { g.globalAlpha = teraz.a * .13 * (t < .06 ? t / .06 : exp(-(t - .06) * 6)); g.fillStyle = '#aab6ff'; g.fillRect(0, 0, w, h); } g.restore(); // jeden łagodny błysk co kilka sekund, nigdy seria
   }
   const galezie = () => teraz.n && WYG[teraz.n].bez ? 1 - teraz.a : 1;
-  return { WYG, OTO, oto, ma, pliki, ktore, wloz, oznacz, postaw, lista, gesto, wlasne, plaski, podl, podSpodem, kafel, bezLacz, bezTrawy, nakladki, znak, rant, swoj, mrok, bloto, trasaStolu, bezKs, unos, blask, krople, nad, galezie };
+  return { WYG, OTO, oto, ma, pliki, ktore, wloz, oznacz, postaw, pojedyncze, JEDNA, lista, gesto, wlasne, plaski, podl, podSpodem, kafel, bezLacz, bezTrawy, nakladki, znak, rant, swoj, mrok, bloto, trasaStolu, bezKs, unos, blask, krople, nad, galezie };
 })();

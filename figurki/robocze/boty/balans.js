@@ -7,12 +7,12 @@ window.REKI = { // co: co ile sekund podejmuje decyzję; reakcja: po ilu sekunda
   dobry: { co: .14, reakcja: .27, slepy: .25, wyprz: .62, zapas: 11, dystans: 80, stoi: 11, drzy: .17, blaka: .09, ped: 21, srodek: .08 }, // w połowie drogi od autora do mistrza; nie gra, jeśli się o niego nie poprosi (--kto dobry)
   mistrz: { co: .1, reakcja: .2, slepy: .08, wyprz: .8, zapas: 14, dystans: 100, stoi: 8, drzy: .08, blaka: .02, ped: 21, srodek: .1 }
 };
-window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0: tylko wkłada w puste miejsca); laczy: jak często widzi parę do połączenia; przerzuca: jak często przerzuca kości; sklep: do ilu kupców na dziesięciu wchodzi; gry: ile razy najwyżej gra u jednego; zet: ile żetonów daje mu jedna gra; pod: statystyka, pod którą się ubiera; czar: po ilu sekundach od naładowania rzuca czar ze środka; czarN: jaką część naładowań w ogóle zauważa
-  dziecko: { uklad: 0, laczy: .5, przerzuca: 0, sklep: 7, gry: 2, zet: 3.5, czar: 5, czarN: .5 },
-  sredni: { uklad: 2, laczy: .85, przerzuca: .4, sklep: 8, gry: 2, zet: 5, czar: 3, czarN: .8 },
-  autor: { uklad: 5, laczy: 1, przerzuca: .5, sklep: 9, gry: 2, zet: 6, czar: 1.6, czarN: 1 },
-  dobry: { uklad: 20, laczy: 1, przerzuca: .6, sklep: 10, gry: 4, zet: 7, pod: 'sila', czar: .8, czarN: 1 },
-  mistrz: { uklad: 60, laczy: 1, przerzuca: .7, sklep: 10, gry: 9, zet: 8, pod: 'sila', czar: .2, czarN: 1 }
+window.GLOWY = { // rez: ile na targu zostawia na kupca, który stoi zaraz obok (1 = cena jednej rzeczy); uklad: ile układów porównuje w głowie, zanim wybierze (0: tylko wkłada w puste miejsca); laczy: jak często widzi parę do połączenia; przerzuca: jak często przerzuca kości; sklep: do ilu kupców na dziesięciu wchodzi; gry: ile razy najwyżej gra u jednego; zet: ile żetonów daje mu jedna gra; pod: statystyka, pod którą się ubiera; czar: po ilu sekundach od naładowania rzuca czar ze środka; czarN: jaką część naładowań w ogóle zauważa
+  dziecko: { rez: 0, uklad: 0, laczy: .5, przerzuca: 0, sklep: 7, gry: 2, zet: 3.5, czar: 5, czarN: .5 },
+  sredni: { rez: .5, uklad: 2, laczy: .85, przerzuca: .4, sklep: 8, gry: 2, zet: 5, czar: 3, czarN: .8 },
+  autor: { rez: 1, uklad: 5, laczy: 1, przerzuca: .5, sklep: 9, gry: 2, zet: 6, czar: 1.6, czarN: 1 },
+  dobry: { rez: 1, uklad: 20, laczy: 1, przerzuca: .6, sklep: 10, gry: 4, zet: 7, pod: 'sila', czar: .8, czarN: 1 },
+  mistrz: { rez: 1.2, uklad: 60, laczy: 1, przerzuca: .7, sklep: 10, gry: 9, zet: 8, pod: 'sila', czar: .2, czarN: 1 }
 };
 (() => { // rysowanie i dźwięk nic nie zmieniają w walce, a zabierają dziewięć dziesiątych czasu
   const cisza = () => { window.requestAnimationFrame = () => 0; window.rysuj = window.dzw = window.guziki = () => {}; };
@@ -77,6 +77,8 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
     const r = []; for (let n = naj; n; n = z.get(n.join())) r.unshift({ x: m.x + n[0] * gest, y: m.y + n[1] * gest }); return r;
   }
 
+  const rezT = g => { const T = S.zdob && S.zdob.targ; if (!T) return 0; const p = S.mapa[S.nr], k = p.boss ? (SKLEPY[PDR.kr + 1] || []).includes(0) : SKLEPY[PDR.kr].includes(p.nr + 1); return k ? Math.round((g.rez ?? 1) * 2 * CENY_K[PDR.kr + (p.boss ? 1 : 0)]) : 0; }; // targ: ile monet zostawia na kupca, jeśli stoi przy najbliższym stole (rez razy cena rzeczy)
+
   window._bal = { cisza, losy, reka, stol, droga, siej: z => { R = losy(z); }, los: () => R() }; // dla balans_egz.js
 
   /* ---------- cała Przygoda albo jedno miejsce ----------
@@ -85,7 +87,7 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
   window.graBalans = async o => {
     cisza(); const zasiej = n => window.__ziarno(o.ziarno * 7919 + 13 + n * 101); zasiej(0); // ładowanie obrazków trwa raz dłużej, raz krócej i zużywa inną liczbę losów, więc każda kraina, walka, stół i kupiec zaczyna losy od nowa; dzięki temu to samo ziarno daje tę samą grę
     R = losy(o.ziarno * 104729 + 7); for (const k of ['fig_podroz', 'fig_test', 'fig_ksiega']) store.usun(k); store.set('fig_wstep', '1'); store.set('fig_zyw', '["x"]'); /* żywioły Przygody losują się jak u gracza, który już grał (v278) */
-    const h = typeof o.reka === 'string' ? REKI[o.reka] : o.reka, g = typeof o.glowa === 'string' ? GLOWY[o.glowa] : o.glowa, proby = [], stoly = []; let A = null, wid = new WeakMap(), t = 0, cel = null, tr = [], nd = 0, tst = 0, ost = -1, gdzie = '', gl = 0, smierci = {}, wchodzi = new Map(), widz = 0, zac = 0;
+    const h = typeof o.reka === 'string' ? REKI[o.reka] : o.reka, g = typeof o.glowa === 'string' ? GLOWY[o.glowa] : o.glowa, proby = [], stoly = []; let A = null, wid = new WeakMap(), t = 0, cel = null, tr = [], nd = 0, tst = 0, ost = -1, gdzie = '', gl = 0, smierci = {}, wchodzi = new Map(), widz = 0, zac = 0; const zar = {}, targi = [], kramy = []; let il = null, T0 = null; /* monety: ile zarobił w każdym miejscu, co kupił na targu i u kupca (pokazuje je zloto.mjs) */
     const byl = Logi.cios; Logi.cios = (ile, kula, duzy) => { if (A) A.c.push([+(t - A.t0).toFixed(1), S.bije && S.bije.k || '?', ile, kula ? 'pocisk' : duzy ? 'pole' : 'dotyk']); };
     const zamknij = wyn => { if (!A) return; const w = S.wrogowie.filter(w => !w.pada && !w.kukla), p = A.p, n = p.fale.length, ub = p.boss ? 1 - w.filter(q => q.m.boss).reduce((a, q) => a + max(0, q.hp) / q.max, 0) : p.fala ? (p.fala - 1 + 1 - min(1, w.length / p.fale[p.fala - 1].length)) / n : 0; proby.push({ id: A.id, b: p.boss ? 1 : 0, wyn, t: +A.tz.toFixed(1), hp0: A.hp0, max: A.max, c: A.c, post: wyn === 'w' ? 1 : +max(.02, min(1, ub)).toFixed(3), ruch: Math.round(100 * A.ru / max(1, A.n)), bl: A.bl.length ? Math.round(A.bl.sort((a, b) => a - b)[A.bl.length >> 1]) : 0, cz: A.cz, got: +A.got.toFixed(1), pom: A.pom, por: PDR.por || 0, uk: A.uk }); A = null; };
     const uk = () => [0, 1, 2].slice(0, PDR.roz).map(i => (PDR.r[i] || '-') + ((PDR.mie['r' + i] || 0) + 1)).join('/') + '|' + [0, 1, 2].slice(0, PDR.ob).map(i => (PDR.m[i] || '-') + ((PDR.mie['m' + i] || 0) + 1)).join('/') + '|' + przedmioty.join('/') + '|' + [0, 1, 2].filter(i => i < PDR.roz && reR(i)).length + '|' + (Kosci.co('s0') && Kosci.otw('s0') ? PDR.s[0] + ((PDR.mie.s0 || 0) + 1) : '');
@@ -94,28 +96,28 @@ window.GLOWY = { // uklad: ile układów porównuje w głowie, zanim wybierze (0
       for (let i = 0; ; i++) {
         if (i % 3000 === 2999) await new Promise(r => setTimeout(r, 0)); if (t > 14400) return { blad: 'za długo', gdzie: ost, proby };
         if (tryb === 'stolik') { zasiej(900 + proby.length); stol(g); stoly.push([PDR.kr * 100 + S.od + S.nr, uk()]); continue; }
-        if (tryb === 'kram') { const l = []; window.POD = g.pod; zasiej(1300 + proby.length); kramBot(g.zet, 1, l, g.gry); continue; }
+        if (tryb === 'kram') { const l = [], z0 = S.ile; window.POD = g.pod; zasiej(1300 + proby.length); const cR = Kupcy.cenaRz(), cK = Kupcy.cenaKola(), w = kramBot(g.zet, 1, l, g.gry); kramy.push({ id: PDR.kr * 100 + S.od + S.nr, z0, z1: S.ile, cR, cK, gry: w.gry, kup: w.kupno, prz: przedmioty.length, zle: l.filter(x => /nie /.test(x)).length }); il = S.ile; continue; }
         if (tryb === 'rozdzka') { await new Promise(r => setTimeout(r, 460)); Nowa.zamknij(); continue; }
         if (tryb === 'oferta') { of_.wyb = of_.l[0]; rysOferte(); wezOferte(); continue; }
         if (tryb === 'koniec') {
-          if (o.jedno) return { proby, stoly }; if (S.wygrana && !S.nast) return { ok: 1, t: Math.round(t), proby, stoly, ile: S.ile };
+          if (o.jedno) return { proby, stoly }; if (S.wygrana && !S.nast) return { ok: 1, t: Math.round(t), proby, stoly, ile: S.ile, zar, targi: targi.map(q => ({ ...q, b: [...q.b] })), kramy };
           pauza = false; const s = S, n = proby.length; zasiej(n + 100); $('jeszcze').onclick(); while (S === s || tryb !== 'gra') await new Promise(r => setTimeout(r, 5)); pauza = true; zasiej(n + 500); cel = null; ost = -1; continue;
         }
-        const p = S.mapa[S.nr], m = S.mag, id = PDR.kr * 100 + S.od + S.nr; if (id !== ost) { ost = id; zasiej(1700 + proby.length); tst = t; cel = null; } if (t - tst > 900) return { blad: 'utknął', gdzie: id, stan: p.stan, proby };
+        const p = S.mapa[S.nr], m = S.mag, id = PDR.kr * 100 + S.od + S.nr; if (id !== ost) { ost = id; zasiej(1700 + proby.length); tst = t; cel = null; } if (t - tst > 900) return { blad: 'utknął', gdzie: id, stan: p.stan, mag: [m.x, m.y].map(Math.round), targ: S.zdob && S.zdob.targ ? { na: S.zdob.targ.na, l: S.zdob.l.map(q => [q.c, Math.round(q.G.x), Math.round(q.G.y), wolno(q.G.x, q.G.y) ? 1 : 0, q.zn === undefined ? 0 : 1, q.kon ? 1 : 0]), leza: S.zdob.leza, ile: S.ile, mon: S.monety.length, kub: !!S.kubek } : null, proby };
         const bitwa = p.stan === 'walka' && p.fale.length && !czekaNaRune(p);
         if (bitwa && !A && !S.koniec && !m.pada && p.fala < p.fale.length) { zasiej(2100 + proby.length); A = { p, id, t0: t, tz: 0, hp0: m.hp, max: m.max, c: [], ru: 0, n: 0, bl: [], cz: 0, got: 0, pom: o.niesm || (smierci[id] || 0) >= (o.poddaje || 8) ? 1 : 0, uk: uk() }; wid = new WeakMap(); widz = -1; }
         if (A && (A.p !== p || p.stan === 'gotowe' || p.stan === 'zdobycz')) { zamknij('w'); if (o.jedno) return { proby, stoly }; }
         // dokąd iść
-        const kosc = koscB(), rzecz = kosc ? kosc.G : S.rzeczy.find(q => (q.runa || q.dar && !q.wziety) && q.krag === undefined && !q.lot && (!q.p || q.p === p));
+        const kosc = koscB(rezT(g)), rzecz = kosc ? kosc.G : S.rzeczy.find(q => (q.runa || q.dar && !q.wziety) && q.krag === undefined && !q.lot && (!q.p || q.p === p));
         if (A && !rzecz) { if (t >= nd) { nd = t + h.co * (.8 + R() * .4); [ster.x, ster.y] = reka(h, wid); } }
         else {
-          const kram = S.rzeczy.find(q => q.sklep && !q.bylBot && q.p === p); if (kram && !wchodzi.has(kram)) { wchodzi.set(kram, 1); if (R() * 10 >= g.sklep) kram.bylBot = 1; }
-          const c = rzecz || (p.stan === 'walka' && S.ogn && S.ogn.p === p ? S.ogn : S.portal && !S.portal.wy ? S.portal : p.stan === 'czeka' ? p.we : kram && !kram.bylBot ? kram : p.sr); if (cel !== c || i % 45 === 0) { cel = c; tr = droga(c, t - tst > 40 ? 17 + R() * 14 : 28); } while (tr.length > 1 && hypot(tr[0].x - m.x, tr[0].y - m.y) < 16) tr.shift(); const n = tr[0] || c, x = n.x - m.x, y = n.y - m.y, l = hypot(x, y); ster.x = l > 5 ? x / l : 0; ster.y = l > 5 ? y / l : 0;
+          const kram = S.rzeczy.find(q => q.sklep && !q.bylBot && (q.p === p || /czeka|lezy/.test(p.stan) && q.p.stan === 'gotowe' && q.p.nr === p.nr - 1)); /* po stole liczy się już następne miejsce, a kupiec stoi jeszcze przy tym */ if (kram && !wchodzi.has(kram)) { wchodzi.set(kram, 1); if (R() * 10 >= g.sklep) kram.bylBot = 1; }
+          const c = rzecz || (p.stan === 'walka' && S.ogn && S.ogn.p === p ? S.ogn : S.portal && !S.portal.wy ? S.portal : kram && !kram.bylBot ? kram : p.stan === 'czeka' ? p.we : p.sr); if (cel !== c || i % 45 === 0) { cel = c; tr = droga(c, t - tst > 40 ? 17 + R() * 14 : 28); } while (tr.length > 1 && hypot(tr[0].x - m.x, tr[0].y - m.y) < 16) tr.shift(); const n = tr[0] || c, x = n.x - m.x, y = n.y - m.y, l = hypot(x, y); ster.x = l > 5 ? x / l : 0; ster.y = l > 5 ? y / l : 0;
         }
-        for (const q of S.rzeczy) if (q.sklep && !q.bylBot && hypot(q.x - m.x, q.y - m.y) < 70) q.bylBot = 1; if (S.stoj) ster.x = ster.y = 0;
+        for (const q of S.rzeczy) if (q.sklep && !q.bylBot && (q.znany || q.p.stan === 'gotowe' && t - tst > 60)) q.bylBot = 1; /* sam blisko to za mało: stół stojący bliżej maga ma pierwszeństwo i sklep się wtedy nie otwiera */ if (S.stoj) ster.x = ster.y = 0;
         // czar ze środka: najpierw musi zauważyć, że jest gotowy
         if (A && Srodek.uklad() && S.wrogowie.some(zywy)) { if (Srodek.lad() >= 1) { A.got += DT; if (widz < 0) widz = R() < g.czarN ? t + g.czar * (.5 + R()) : t + 25; if (t >= widz) { const n0 = Srodek.lad(); srodekBot(); if (Srodek.lad() < n0) { A.cz++; widz = -1; } else widz = t + .3; } } else widz = -1; }
-        const s0 = S; if (S.portal && S.portal.ide) { await new Promise(r => setTimeout(r, 0)); continue; } krok(DT); t += DT; if (S !== s0) continue;
+        const s0 = S; if (S.portal && S.portal.ide) { await new Promise(r => setTimeout(r, 0)); continue; } if (il === null) il = S.ile; const T1 = S.zdob && S.zdob.targ; if (T1 && T1.na && !S.monety.length && T0 !== T1) { T0 = T1; targi.push({ id, z0: S.ile, of: T1.of.map(o => o.c), b: T1.st.b, kup: 0 }); } krok(DT); t += DT; if (S !== s0) { il = null; continue; } if (S.ile > il) zar[id] = (zar[id] || 0) + S.ile - il; else if (S.ile < il && T0) T0.wyd = targi.at(-1).kup += il - S.ile; il = S.ile;
         if (A) { A.n++; if (ster.x || ster.y) A.ru++; let n = 0, bl = 1e9; for (const w of S.wrogowie) if (!w.pada && !w.kukla) { n++; bl = min(bl, hypot(w.x - m.x, w.y - m.y)); } if (n) A.tz = t - A.t0; if (n && i % 30 === 0) A.bl.push(bl); if (A.pom && !m.pada) m.hp = m.max; if (S.koniec && !S.wygrana) { smierci[id] = (smierci[id] || 0) + 1; zamknij('s'); if (o.jedno) return { proby, stoly }; } }
       }
     } catch (e) { return { blad: String(e.stack || e).slice(0, 500), gdzie: ost, proby }; } finally { Logi.cios = byl; pauza = true; }

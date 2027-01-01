@@ -68,6 +68,12 @@ const KRAINY = [
     { c: 2, j: 3, fale: [], wieza: 1, final: 1, zapis: 1 }
   ] }
 ];
+/* Monety: wszystkie liczby w jednym miejscu (autor, 2027-01-01: „balans lekki, bo jest mniej więcej ok; skup balans na ilości złota i cenach”). Mierzą je robocze/boty/balans.mjs i zloto.mjs; po każdej zmianie puścić oba.
+   ZAROBEK: ile razy więcej monet niż w spisie potworów daje kolejna kraina Przygody. ZAROB_1: ile razy więcej dają trzy pierwsze areny lasu, żeby na pierwszym targu starczyło na dwie kości.
+   CENY_K: pierwsze zakręcenie kołem w kolejnych krainach; rzecz kosztuje dwa razy tyle, a za zdjętą wraca połowa jej ceny. KOLO_W: o ile drożeje koło po każdym zakręceniu.
+   CENY_T: kości na targu: dwie zwykłe, dwie z jedną ścianką więcej, jedna z dwiema i złota. MON_E: to samo w Egzaminie. */
+const ZAROBEK = [1, 1.25, 1.4, 1.2, 1.5], ZAROB_1 = [1.35], CENY_K = [20, 25, 30, 35, 40], KOLO_W = [5], CENY_T = [20, 20, 40, 40, 60, 90], MON_E = { kolo: 100, drozej: 50 };
+function zarobki() { KRAINY.forEach((a, i) => a.m.forEach((p, n) => { if (p.fale.length) p.monM = (p.monM0 ??= p.monM ?? 1) * ZAROBEK[i] * (!i && n < 4 ? ZAROB_1[0] : 1); })); } // woła to gra.js, dopiero po dluzsza(): ona ustawia monM od nowa
 const TRUD = [1, 1.7, 5.5, 10, 14.5, 18], TEMPO = [1, 1.1, 1.25, 1.45, 1.55], trud = nr => PDR.egz || PDR.dal ? S.mapa[S.nr].hpM || 1 : PDR.kr ? TRUD[PDR.kr] + (TRUD[PDR.kr + 1] - TRUD[PDR.kr]) * (PDR.nk ? nr + Nk.OD : nr) / 10 : 1; // o ile więcej życia mają potwory w kolejnych krainach i o ile są szybsze
 const TRUDNE = { // dźwignie trudności, tylko w Przygodzie (Egzamin i „Gram dalej” mają własne listy); 1 = bez zmiany, mierzy je robocze/boty/balans.mjs
   arena: [[1, 1, .84, .84], [1, 1, .84, .84], [1.1, 1.12, .74, .77], [1.05, 1.05, .76, .78], [1.12, 1.15, .78, .77]], /* v274: życie wraca dopiero za bossa, więc potwory na arenach są o 16% wolniejsze */ // kraina: ile razy więcej życia na pierwszej i na ostatniej arenie, ile razy szybsze potwory na pierwszej i na ostatniej

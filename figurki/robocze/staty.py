@@ -57,7 +57,7 @@ def grupy(l, f, wg=None):
     for r in l:
         for k in (f(r) if isinstance(f(r), (list, set, tuple)) else [f(r)]):
             if k not in (None, '', 0): g[k].append(r)
-    return sorted(g.items(), key=wg or (lambda x: -len(x[1])))
+    return sorted(g.items(), key=(lambda x: str(wg(x)) if any(isinstance(k, str) for k in g) and any(not isinstance(k, str) for k in g) else wg(x)) if wg else (lambda x: -len(x[1])))  # klucze raz liczbą, raz tekstem: wtedy po tekście
 
 
 def zabojcy(l): c = co.Counter(r.get('kto') or '?' for r in l if r['wynik'] == 'smierc'); return ', '.join(f'{k} {n}' for k, n in c.most_common(3))
