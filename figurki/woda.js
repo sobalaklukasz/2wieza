@@ -18,7 +18,8 @@ const Woda = (() => {
     return (szum[j + i] * (1 - p) + szum[j + i2] * p) * (1 - q) + (szum[j2 + i] * (1 - p) + szum[j2 + i2] * p) * q;
   }
   const ch = (x, y) => .55 * sz(x * .8 + y * .6, y * .8 - x * .6) + .3 * sz(x * 1.1 - y * 1.6 + 31, x * 1.6 + y * 1.1) + .15 * sz(x * 3.9 + 7, y * 3.7 + x); // chmurki bez kwadratów
-  const szer = (x, y, d1, d2) => min(54, 5 + 32 * gl_(.34, .68, .75 * sz(x / 64 + 3, y / 52 + 9) + .25 * sz(x / 29 + 60, y / 24)) + 16 * gl_(.24, .76, sz(x / 36 + 17, y / 31 + 3)) + 8 * sz(x / 17 + 9, y / 14) + 30 * gl_(40, 6, d2 - d1) * gl_(80, 60, d2)); // jak szerokie jest błoto: raz tuż za kaflem, raz szerokim językiem; w kątach między dwoma kaflami (d1, d2: odległość od najbliższego i od drugiego) szersze, żeby zatoki nie były prostokątne
+  /* Linia wody leży tuż za krawędzią kafli (autor, 2027-01-01: „kres areny, czyli linia brzegowa, sugeruje graczowi, że może po niej chodzić”): wszystko, co wygląda na ląd, jest lądem. Zostaje tylko kilka jednostek nierówności i zaokrąglone kąty między kaflami (d1, d2: odległość od najbliższego i od drugiego kafla). */
+  const szer = (x, y, d1, d2) => 1 + 5 * sz(x / 27 + 3, y / 22 + 9) + 4 * sz(x / 11 + 60, y / 9) + 9 * gl_(26, 4, d2 - d1) * gl_(40, 20, d2);
   function losowe() {
     szum = new Float32Array(65536); for (let i = 0; i < 65536; i++) szum[i] = los1(i & 255, i >> 8, 77);
     DR = new Uint8Array(65536 * 6); [[32, 40], [50, 56], [19, 24], [28, 38], [16, 34]].forEach(([nx, ny], n) => { // drobny szum, który powtarza się dokładnie co 256 punktów

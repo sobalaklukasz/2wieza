@@ -186,7 +186,7 @@ function rysPodroz(lista) {
     if (o.k) { if (o.k !== 'wieza') cienFig(o); lista.push([o.y - (o.k === 'wieza' ? 12 : 0), () => rysFig(o)]); continue; }
     if (o.rzecz) { const f = min(1, (o.t - .34) / .45), z = o.z * f + 4 * sin(S.t * 3), al = min(1, (o.d + .34 - o.t) * 3); if (al <= 0) { o.nie = 1; continue; } lista.push([o.y + 400, () => zeton(I['t_' + o.rzecz], o.x, o.y - z - 34, 54 * (.4 + .6 * f), al)]); continue; }
     const na = !o.krag && !o.lot && !o.wlot && o.krag === undefined, ws = o.wlot ? min(1, o.wlot.t / o.wlot.d) ** 2 : 0, spad = o.t < .34 ? (1 - (o.t / .34) ** 2) * (o.krag === undefined ? 260 : 0) : 0, z = o.z + spad + (na ? 9 + 4 * sin(S.t * 2.6) : 0), r = 60 * (1 - .5 * ws), kol = W[o.runa]?.kol || '#a7b3d8';
-    if (na && o.t > .34) { const R = 74 + 6 * sin(S.t * 3), c = g.createRadialGradient(0, 0, 6, 0, 0, R); c.addColorStop(0, kol + 'aa'); c.addColorStop(1, kol + '00'); g.save(); g.translate(o.x, o.y); g.scale(1, .55); g.fillStyle = c; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore(); }
+    if (na && o.t > .34) { const R = 62 + 4 * sin(S.t * 3), c = g.createRadialGradient(0, 0, 6, 0, 0, R); c.addColorStop(0, kol + '50'); /* słabsza (autor, 2027-01-01) */ c.addColorStop(1, kol + '00'); g.save(); g.translate(o.x, o.y); g.scale(1, .55); g.fillStyle = c; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore(); }
     if (!o.wlot) rysCien(o.x, o.y, z, 17); lista.push([o.y + (o.wlot ? 400 : 0), () => { const i = I['zy_' + o.runa]; if (o.wlot) poswiata(o.x, o.y - z - 20, 40, kol, .8); g.save(); g.globalAlpha = min(1, max(0, o.t) / .15); g.translate(o.x, o.y - z - 20); if (o.lot && o.obrot) g.rotate(o.obrot * o.lot.t); g.drawImage(i, -r / 2, -r / 2, r, r * i.height / i.width); g.restore(); }]);
   }
 }
