@@ -95,7 +95,11 @@ const dzwig = (k, m, du) => bossem(k, dzwig_(k, m), du);
    Bez spowolnień z lodu i plam na ziemi oraz bez postojów na atak. Bossowie mają swoje SZEFY. k0: krok sprzed zmiany. */
 const KUL_PLUS = .15 * MAG_V; // każdy pocisk wroga leci o 15 punktów procentowych szybkości maga szybciej, niż wychodzi z tempa (autor, 2027-01-01)
 const NAJWOLNIEJ = .5, WLASNY_KROK = { balonik: 1, krab: .78, meduza: .69 }; // ci trzej suną sami: jaka część krok to ich średnia szybkość
-function chodz(k, m, du) {
+function chodz(k, m, du) { // krocej: zryw skrócony po wszystkim (autor, 2027-01-01: „zmniejsz o 30% długość dashu grzyba”); gdyby przez to szedł wolniej niż NAJWOLNIEJ, krócej stoi między zrywami
+  const a = chodz_(k, m, du); if (!m.krocej) return a; const tempo = (PDR ? tempoW_({ m }) * (du && !PDR.kr ? .65 : 1) : 1) || 1, krok = a.krok * m.krocej, c = a.dSk || CZAS[m.ruch] * m.waga ** .3, T_ = krok / (NAJWOLNIEJ * MAG_V / tempo / .93);
+  return { ...a, krok, k0: (a.k0 || m.krok) * m.krocej, czeka: max(.1, min(a.czeka, (T_ - c - .38) / 1.075)) };
+}
+function chodz_(k, m, du) {
   if (m.v || m.stoi || !m.krok || /^kukla/.test(k)) return m;
   const tempo = (PDR ? tempoW_({ m }) * (du && !PDR.kr ? .65 : 1) : 1) || 1, cel = NAJWOLNIEJ * MAG_V / tempo / .93;
   if (WLASNY_KROK[k]) return { ...m, krok: max(m.krok, cel / WLASNY_KROK[k]) };

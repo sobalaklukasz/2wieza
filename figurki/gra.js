@@ -24,7 +24,7 @@ const ZAS_NICI = 270; // jak daleko sięga nić śmierci; pozostałe różdżki 
 const PIERWSZE = ['ogien', 'zimno', 'piorun']; // kryształy w trybie testowym
 const M = {
   slime:   { ruch: 'skok', mon: 1, hp: 34,  krok: 36, czeka: .5,  h: 26, waga: 1 },
-  grzyb:   { ruch: 'zryw', mon: 3, hp: 54, krok: 145, czeka: 1.35, h: 0, waga: 1.2, strzal: 4 },
+  grzyb:   { ruch: 'zryw', mon: 3, hp: 54, krok: 145, czeka: 1.35, h: 0, waga: 1.2, strzal: 4, krocej: .7 },
   sowa:    { ruch: 'zawis', mon: 2, hp: 36, krok: 74, czeka: .55, h: 40, waga: .8, strzal: 2.5, dystans: 118 },
   golem:   { ruch: 'kolysz', mon: 6, hp: 190, krok: 21, czeka: .1, h: 4, waga: 1.8, skok: 3.4, promien: 56 },
   golemik: { ruch: 'kolysz', mon: 2, hp: 52, krok: 25, czeka: .08, h: 5, waga: .9 }, // połówka rozbitego golema
