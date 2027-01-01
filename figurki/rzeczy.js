@@ -29,7 +29,7 @@ const RZECZY = { // id: [nazwa, miejsce, statystyka, moc, opis mocy]
   rozga: ['Różdżka szopa', 'szop', 'tempo', { szCzar: 1.4 }, 'szop też rzuca czary'], worek: ['Worek', 'szop', 'krok', { magnes: 1 }, 'monety same lecą do maga'],
 
   // rzeczy na stół: nie nosi ich nikt, leżą przy kościach i zmieniają tylko kości (kosci.js i stol.js)
-  szkatulka: ['Szkatułka', 'stol', '', { wybor: 2 }, 'po arenie masz więcej kości do wyboru'], zkowadlo: ['Złote kowadło', 'stol', '', { dorzut: 1 }, 'po połączeniu dostajesz też inny żywioł'],
+  szkatulka: ['Szkatułka', 'stol', '', { wybor: 2 }, 'po arenie masz więcej kości do wyboru'], zkowadlo: ['Złote kowadło', 'stol', '', { dorzut: 1 }, 'po połączeniu dostajesz też losowy mocniejszy żywioł'],
   kostka: ['Znaczona kostka', 'stol', '', { inny: 1 }, 'po przerzucie zawsze wypada inny żywioł']
 };
 const GDZIE = { kula: 'pas', papryczka: 'pas', buty: 'buty', bursztyn: 'szyja' }, STAT = {}, OPR = {}; // miejsce, statystyka i opis każdej rzeczy; na początku rzeczy, które są tylko w szybkiej walce

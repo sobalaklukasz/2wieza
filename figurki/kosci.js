@@ -35,8 +35,8 @@ const Kosci = (() => {
   function sciankaPo(d, bylo, R) { // na którą ściankę spada kość; bylo: żywioł sprzed przerzutu, który przy Znaczonej kostce nie może wypaść drugi raz, chyba że kość ma go na każdej ściance
     const l = [0, 1, 2, 3, 4, 5].filter(i => d.f[i] !== bylo); return l.length ? l[floor(R() * l.length)] : floor(R() * 6);
   }
-  function dorzuc(r) { // Złote kowadło: połączenie dwóch takich samych daje jeszcze jeden żywioł bohatera, pierwszej siły i zawsze inny niż łączony
-    const K = PDR.kosci, l = PDR.runy.filter(q => q !== r); if (!l.length) return null; K.dn = (K.dn || 0) + 1; return [l[floor(los('dorzut' + K.dn)() * l.length)], 0]; // K.dn: ile ich już było, żeby każdy następny losował się od nowa
+  function dorzuc(r) { // Złote kowadło: połączenie dwóch takich samych daje jeszcze jeden losowy żywioł bohatera, zawsze inny niż łączony i od razu drugiej siły (autor, 2027-01-01: „losową runę przy mergowaniu, ale nie tych najsłabszych”)
+    const K = PDR.kosci, l = PDR.runy.filter(q => q !== r); if (!l.length) return null; K.dn = (K.dn || 0) + 1; return [l[floor(los('dorzut' + K.dn)() * l.length)], 1]; // K.dn: ile ich już było, żeby każdy następny losował się od nowa
   }
 
   /* ---------- miejsca i półka ---------- */

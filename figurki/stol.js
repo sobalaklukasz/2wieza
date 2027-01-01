@@ -128,10 +128,10 @@ const Stolik = (() => {
     const kw = f === 'polka' && Kosci.laczyRozne() > 0, e = $('sk_ile'); e.hidden = !kw; if (kw) e.textContent = v.kow; $('sk_rzecz').classList.toggle('zuzyte', kw && !v.kow); // kowadło: ile jeszcze razy połączy dwa różne
   }
   function opis(s) { // co daje dotknięty żywioł
-    const w = (o, t) => `<span><img src="${adr(`g/${o}.webp`)}" alt="">${t}</span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, p]) => w('ru_' + q, SKROT[q][p])).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
+    const w = (o, t) => `<span><img src="${adr(`g/${o}.webp`)}" alt=""><span>${t}</span></span>`, dwa = (n, t, kol) => `<b${kol ? ` style="color:${kol}"` : ''}>${n}</b><div>${t}</div>`, obok_ = l => l.length ? `<div>${l.map(([q, t]) => w('ru_' + q, t)).join('')}</div>` : ''; // po lewej nazwa, po prawej co robi, a pod spodem co dokładają runy
     if (s.g === 's0') { const u = Srodek.uklad(); return u ? dwa(Srodek.nazwa(u), `<p>${Srodek.co(u)}</p>`) : '<p>Włóż tu żywioł. Rzucisz go w walce.</p>'; }
-    const x = coS(s); if (!x) return '<p>Puste miejsce na żywioł</p>'; const [r, l] = x; if (s.o) return dwa(W[r].nazwa, w(`gl_${r}${l + 1}`, LEG[r][l]) + (PDR.ob ? w('ru_' + r, CO_ROBI[r][l]) : '')); if (s.g[0] === 'm') return dwa(W[r].nazwa, `<p>${CO_ROBI[r][l]}</p>`);
-    const i = +s.g[1], R = reR(i); if (R) return dwa(R.nazwa, `<p>${l ? R.opisU : R.opis}</p>`, KOL_COMBO[R.nazwa]); const ob = [...new Set(sasiedzi(i).filter(n => n < PDR.ob && PDR.m[n]).map(n => PDR.m[n]))]; return dwa(W[r].nazwa, `<p>${LEG[r][l]}</p>${obok_(ob.map(q => [q, max(...sasiedzi(i).map(n => PDR.m[n] === q ? poziom(3 + n) : 0))]))}`);
+    const x = coS(s); if (!x) return '<p>Puste miejsce na żywioł</p>'; const [r, l] = x; if (s.o) return dwa(W[r].nazwa, w(`gl_${r}${l + 1}`, Ile.roz(r, l)) + (PDR.ob ? w('ru_' + r, Ile.runa(r, l)) : '')); if (s.g[0] === 'm') return dwa(W[r].nazwa, `<p>${Ile.runa(r, l)}</p>`);
+    const i = +s.g[1], R = reR(i); if (R) return dwa(R.nazwa, `<p>${l ? R.opisU : R.opis}</p>`, KOL_COMBO[R.nazwa]); return dwa(W[r].nazwa, `<p>${Ile.roz(r, l, i)}</p>${obok_(Ile.obok(i))}`);
   }
 
   /* ---------- rynny: płyn z każdej runy spływa do obu różdżek, na które ona działa ---------- */

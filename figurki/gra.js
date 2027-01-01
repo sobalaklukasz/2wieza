@@ -446,7 +446,7 @@ function pilnujSladu(w, p0) { // p0: ile było przed tą klatką; gdy ślad się
 const nieSpadnie = w => { w.pada = 3; w.wydal = 1; Duo.ev('ns', w._i); }; // walka się skończyła, zanim spadł: ślad gaśnie i nikt nie przychodzi
 const silaSladu = w => w.t < -ZNAK ? 0 : min(1, (w.t + ZNAK) / .22) * min(1, max(0, (.34 - w.t) / .12));
 function wrog(n, x, y, op, zZiemi) { // zZiemi: wstaje z gruzu albo z kości, więc nie spada i nie ma śladu
-  if (Duo.obcy(n)) return; // u gościa wrogowie przychodzą tylko od gospodarza
+  if (typeof Bestia !== 'undefined') Bestia.widzi(goly(n)); if (Duo.obcy(n)) return; // u gościa wrogowie przychodzą tylko od gospodarza
   const zl = n[0] === '+' || n[0] === '*', du = n[0] === '!' || n[0] === '*', k = goly(n), b0 = M[k].hp, r1 = (zl ? 1.18 : 1) * (du ? 1.5 : 1), duH = b0 < 70 ? 6 : b0 < 111 ? 4.4 : 3.4, kl = S.mapa[S.nr].klatwa || 0, m0 = du ? { ...M[k], promien: M[k].promien * 1.3 || undefined } : kl ? { ...M[k], krok: M[k].krok * (1 + .12 * kl), czeka: M[k].czeka / (1 + .12 * kl) } : M[k], m = dzwig(k, m0), hp = m.hp * (zl ? du ? 1.5 : 2 : 1) * (du ? duH : 1) * (1 + .35 * kl) * latwiej() * (PDR && !m.boss ? trud(S.od + S.nr) : PDR && !PDR.egz && !PDR.dal && m.boss ? DLUZEJ : 1) * (PDR && PDR.egz ? m.boss ? hpBossa(S.mapa[S.nr].hpB, k) : 1 : PDR && PDR.kr > 2 && !/kukla/.test(k) ? 1.2 * (m.boss ? hpBossa(S.mapa[S.nr].hpB, k) : 1) : 1); // od cmentarza wszystkie potwory mają o jedną piątą więcej życia // klątwa z kości: więcej życia i szybszy ruch
   S.wrogowie.push(fig(k, x, y, { m, klatwa: kl, img: (IMG[k] || k) + (zl ? '_zloty' : ''), tar: m.tar || 0, zl, du, mnM: PDR && PDR.egz && du ? duH * 1.7 * (zl ? 1.6 : 1) : 0 /* w Egzaminie wielki potwór płaci za całą swoją wielkość */, sk: du ? 1.5 : 1, hp, max: hp, t: -(zZiemi || S.pokaz || /^kukla/.test(k) ? op : max(op, ZNAK)), waga: m.waga, czeka: los(.3, 1), strzal: los(1.2, 2.4), skok: los(1.6, 2.6), zimno: 0, lod: 0, pali: 0, porazenie: 0, wolny: 0, nael: 0 /* bez tych zer spowolnienie z pierścienia maga i z comb liczyło się z NaN i nie działało */, r: FIG[k][2] * FIG[k][3] * r1 })); if ((du && !(PDR && PDR.egz) || m.boss) && POT[k]) { S.napisy = S.napisy.filter(n => n.f !== S.szop); S.napisy.push({ f: S.szop, txt: [tl(POT[k]) + '!'], d: 2.8, t: -.4 - op - max(0, ...S.napisy.filter(n => n.f === S.mag).map(n => n.d - n.t)) /* najpierw niech dokończy mag */ }); } /* nowego potwora zapowiada szop */
   if (zl && PDR && !PDR.zlo && !S.napisy.length && !(PDR.egz && store.get('fig_zloty'))) { PDR.zlo = 1; store.set('fig_zloty', '1'); napis(S.szop, ['Złoty jest silniejszy,', 'ale da więcej monet!'], 3.6); S.napisy[S.napisy.length - 1].t = -.5 - op; } // pierwszy złoty potwór: raz na Podróż, a w Egzaminie tylko temu, kto go jeszcze nie widział
@@ -502,7 +502,7 @@ function rysFinal(w) { // złoto podnosi się od podstawki do czubka, figurka dr
   g.globalCompositeOperation = 'lighter'; if (u < 1) { const s = min(i.height - g0, i.height * .07); if (s > 1) { g.globalAlpha = .85; g.drawImage(zl, 0, g0, i.width, s, x, y + g0 * k, W_, s * k); } } else { g.globalAlpha = al * .55 * (p < FIN_B ? 1 : 1 - (p - FIN_B) / (1 - FIN_B)); g.drawImage(zl, x, y, W_, H_); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 function rysZamiane(w) {
-  if (w.fin) return rysFinal(w); const p = w.pada / czasZamiany(w); if (p >= 1) return; const [bx, by] = FIG[w.k], n = V[(w.img || w.k) + '_p2'], q = malej(w), k = skala(w) * (1 - .72 * q), y = w.y - w.z * (1 - min(1, p / .3)), al = 1 - max(0, (p - .75) / .25), i = n.n, zl = n.g ??= ozlocona(i);
+  if (!V[(w.img || w.k) + '_p2']) return; /* obrazek jeszcze się nie rozpakował: figurka po prostu znika */ if (w.fin) return rysFinal(w); const p = w.pada / czasZamiany(w); if (p >= 1) return; const [bx, by] = FIG[w.k], n = V[(w.img || w.k) + '_p2'], q = malej(w), k = skala(w) * (1 - .72 * q), y = w.y - w.z * (1 - min(1, p / .3)), al = 1 - max(0, (p - .75) / .25), i = n.n, zl = n.g ??= ozlocona(i);
   for (const [o, a] of [[i, al], [zl, al * min(1, p / .3)]]) { g.globalAlpha = a; g.drawImage(o, w.x - bx * k, y - by * k, i.width * k, i.height * k); }
   if (p > .7 && w.zam.length) { const s = 1.15 - .15 * p; g.globalAlpha = min(1, (p - .7) / .2); g.drawImage(I['moneta' + w.zam[0]], w.x - 14 * s, w.y - 28 * s, 28 * s, 33.3 * s); } g.globalAlpha = 1;
 }
@@ -532,8 +532,9 @@ const U = { // każdy stopień wzmacnia to, co różdżka już robi, nigdy nie d
 const stU = (k, i) => ulep[k] ? ulep[k][i] : 0, wielkosc = (k, i) => ['', 2, 3][PDR ? poz('r' + i) : stU(k, 0)]; // z siłą zmienia się model żywiołu na czubku, a rozmiar zostaje (robocze/grafiki/rozdzki.py)
 const CENAU = [25, 35, 45, 50, 60], cenaU = () => PDR ? CENAU[min(4, PDR.kr)] : 20 + 10 * Object.keys(W).reduce((a, k) => a + stU(k, 0), 0); // w jednej krainie cena się nie zmienia
 const SLABSZE = ['ogien', 'piorun', 'swiatlo', 'wiatr']; // ich ulepszenia prawie nic nie dają na jednego wroga, więc na wyższych poziomach dostają trochę siły
+let podglad = null; // { l: siła miejsca }: liczby do opisu (ile.js), bez krytyka i bez tego, co mag robi w tej chwili
 function moc(k, nr = 0) { // różdżka nr z kryształem k razem z ulepszeniami, przedmiotami i kapeluszem
-  const b = { ...W[k], k, nr, zas: 1, dod: [], re: reR(nr) }, a = PDR ? poz('r' + nr) : stU(k, 0) + stU(k, 1);
+  const b = { ...W[k], k, nr, zas: 1, dod: [], re: reR(nr) }, a = podglad ? podglad.l : PDR ? poz('r' + nr) : stU(k, 0) + stU(k, 1);
   // różdżka to tylko rodzaj pocisku; podpalanie, mróz, leczenie, odpychanie i pryskanie dają wyłącznie runy obok (OBOK)
   if (k === 'ogien') b.wybuch *= 1 + .35 * a;
   if (k === 'zimno') { b.ileS += min(2, a); b.sila *= [1, .8, .65][min(2, a)]; }
@@ -547,8 +548,8 @@ function moc(k, nr = 0) { // różdżka nr z kryształem k razem z ulepszeniami,
   if (k === 'wiatr') { b.wir *= 1 + .25 * a; b.ciag *= 1 + .2 * a; }
   if (PDR && PDR.kosci && a > 1) { if (k === 'natura') b.ile++; if (k === 'woda') b.ileB++; if (k === 'smierc') b.ileW++; } if (PDR && PDR.kosci && a && k === 'kamien') b.kamyki = min(2, a); // legendarne miejsce: różdżka strzela czymś więcej (LEG w stol.js)
   if (PDR && !b.re) b.dod = obokR(nr); /* różdżka z reakcją robi tylko ją, bez efektów pojedynczych run */ b.poz = a; if (PDR && !b.re) { b.dodU = {}; for (const n of sasiedzi(nr)) if (n < PDR.ob && PDR.m[n]) { const q = PDR.m[n], c = licz(b.dod, q); b.dodU[q] = (b.dodU[q] || 0) + (1 + .4 * poz('m' + n)) / c; } }
-  let f = (1 + (rz('sila') + (PDR ? warunki() : 0)) / 100) * (1 + .25 * a) * (b.rytm = b.duszek || b.wiazka ? 1 : rytm()); if (PDR) {
-    const K = kap(); f *= (K.sila || 1) * (1 + .45 * KR()) * mocE(nr, k); /* zwykłe czary rosną z krainą tak jak reakcje, więc układ bez reakcji też wystarcza */ b.zas = (K.zasieg || 1) * (1 + rz('zasieg') / 100); if (czysta()) f *= 1.5; if (random() < (K.kryt || 0) + rz('kryt') / 100) f *= 3;
+  let f = (1 + (rz('sila') + (PDR && !podglad ? warunki() : 0)) / 100) * (1 + .25 * a) * (b.rytm = b.duszek || b.wiazka ? 1 : rytm()); if (PDR) {
+    const K = kap(); f *= (K.sila || 1) * (1 + .45 * KR()) * mocE(nr, k); /* zwykłe czary rosną z krainą tak jak reakcje, więc układ bez reakcji też wystarcza */ b.zas = (K.zasieg || 1) * (1 + rz('zasieg') / 100); if (czysta()) f *= 1.5; if (!podglad && random() < (K.kryt || 0) + rz('kryt') / 100) f *= 3;
   }
   if (PDR && SLABSZE.includes(k)) f *= [1, 1.15, 1.35][min(2, a)]; b.sila *= f; for (const q of ['pryska', 'jad', 'bum']) if (b[q]) b[q] *= f; return b;
 }
@@ -588,7 +589,7 @@ function strzel(roz, nr, drugi) { // drugi: kaczka powtarza czar na drugim wrogu
   const ile = b.ileS || 1, cele = ile > 1 && !cel.ciern ? [cel, ...S.wrogowie.filter(o => o !== cel && zywy(o) && !o.kukla === !cel.kukla && odl(o, m) < 330 * b.zas).sort((p, q) => odl(p, m) - odl(q, m))].slice(0, ile) : [cel]; // kilka pocisków naraz: każdy leci do innego wroga, a gdy ich brakuje, wracają do pierwszych
   for (let i = 0; i < ile; i++) { const c = cele[i % cele.length]; S.zetony.push({ b, x, y, z: CZUB[nr][1], cel: c, v: b.v, kat: atan2(c.y - y, c.x - x) + (i - (ile - 1) / 2) * .42, byl: [], skoki: b.skoki || 0, przebija: b.przebija || 1, sila: b.sila, t: 0 }); } return true;
 }
-const podpal = (o, t, zar) => { o.zar = o.pali > 0 ? max(o.zar || 0, zar) : zar; o.pali = max(o.pali || 0, t); }; // słabszy ogień nie gasi mocniejszego
+const podpal = (o, t, zar) => { o.zar = o.pali > 0 ? max(o.zar || 0, zar) : zar; if (!(o.pali > 0)) o.palT = .1; o.pali = max(o.pali || 0, t); }; // słabszy ogień nie gasi mocniejszego
 const naCel = w => min(2.4, max(1, w.r / 27)); // ile razy cel jest większy od zwykłego potwora; tyle razy większy jest wybuch na nim
 function zetonTrafil(z, w) {
   const b = z.b, k = sign(cos(z.kat)) || 1; z.byl.push(w); traf(Zr(w, b.k), z.sila * (b.sopel && w.lod > 0 ? b.sopel : 1), k); if (PDR) znak(w, b.k); dodatki(w, b);
@@ -642,7 +643,7 @@ function ruszWroga(w, dt) {
   if (w.t < .34) { const p = w.t; w.t += dt; if (p < 0 && !w.kukla && !S.pokaz) pilnujSladu(w, p); if (p < .34 && w.t >= .34) { w.t = max(w.t, .341); if (!w.kukla) w.nowy = NOWY; /* równe .34 zostawiało potwora nietykalnym */ bujnij(w, 8); kurz(w.x, w.y, w.waga); dzw(w.m.boss ? 'bum' : laduje(w), w.waga * .8); if (w.m.boss) wstrzas(9); } return; }
   if (w.pada) { w.pada += dt; krokZamiany(w); return; }
   if (PDR && w.m.boss) faza2(w);
-  if (w.pali > 0) { const p = floor(w.pali * 2); w.pali -= dt; if (floor(w.pali * 2) < p) { const zar = S.nk ? Nk.trafiony(w, w.zar || 2.5, 0) : w.zar || 2.5; const d = PDR && (w.kam > 0 || w.straz || w.skorupa > 0 || w.skor > 0) ? oslona(w, zar) : zar; w.hp -= d; Liczby.dodaj(Zr(w, 'ogien'), d); /* kamień i skała chronią też przed ogniem */ peka(w); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
+  if (w.pali > 0) { w.pali -= dt; if ((w.palT = (w.palT ?? .1) - dt) <= 0) { w.palT += .5; /* równo dwa razy na sekundę, także gdy ogień jest podsycany: wtedy liczba w walce zgadza się z opisem */ const zar = S.nk ? Nk.trafiony(w, w.zar || 2.5, 0) : w.zar || 2.5; const d = PDR && (w.kam > 0 || w.straz || w.skorupa > 0 || w.skor > 0) ? oslona(w, zar) : zar; w.hp -= d; Liczby.dodaj(Zr(w, 'ogien', 1), d); /* kamień i skała chronią też przed ogniem */ peka(w); if (w.hp <= 0) { traf(w, 1, 1); return; } } }
   if (w.kukla) { const v = 1 - exp(-1.5 * dt); w.hp = w.max; w.x += (w.x0 - w.x) * v; w.y += (w.y0 - w.y) * v; } // kukła przy stole wraca na miejsce, a te z próby zostają tam, gdzie je przesunięto
   if (PDR && stany(w, dt)) return;
   if (w.m.stoi) { w.lod = max(0, w.lod - dt); w.pnacza = max(0, (w.pnacza || 0) - dt); w.z = 0; return; }

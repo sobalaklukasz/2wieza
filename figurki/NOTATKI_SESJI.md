@@ -1,6 +1,6 @@
 # WIZZZRD / Figurki: notatki do dalszej pracy
 
-Stan na 2026-12-31, na stronie jest **v274**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
+Stan na 2027-01-01, na stronie jest **v275**. Dokument jest dla kolejnej sesji na innym komputerze: zbiera decyzje autora, stan gry i sposób pracy, których nie widać w samym kodzie.
 
 - Gra: https://sobalaklukasz.github.io/2wieza/figurki/ (z testami: dopisz `?test`)
 - Repo: `sobalaklukasz/2wieza`, gałąź **`gh-pages`**, cała gra w folderze `figurki/`
@@ -149,7 +149,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 
 - **Statystyki są cztery**: życie, obrażenia, szybkość ataku, szybkość chodzenia (`STATY` w `rzeczy.js`). Jedna rzecz to jeden klejnot, a klejnotów jest sześć, bo tyle jest miejsc na magu i szopie. Klejnot daje 2 życia, 20% obrażeń, 10% szybkości ataku albo 10% szybkości chodzenia (to moje liczby na początek, autor ich nie podał).
 - **24 rzeczy do noszenia**: w każdym z sześciu miejsc po jednej z każdej statystyki, więc da się ubrać maga pod jedną. Każda ma do tego jedną moc, którą widać w walce. Bez rzadkości i poziomów. Dawne 41 rzeczy wypadło z kodu, ich obrazki `t_*` i `no_*` zostały w `g/` (sześć z nich ma jeszcze szybka walka, `SZYBKA`).
-- **3 rzeczy na stół**, bez statystyki: Szkatułka (5 kości do wyboru po arenie), Złote kowadło (`dorzut`), Znaczona kostka (`inny`).
+- **3 rzeczy na stół**, bez statystyki: Szkatułka (5 kości do wyboru po arenie), Złote kowadło (`dorzut`: po połączeniu losowy inny żywioł, od v275 od razu drugiej siły, autor: „nie tych najsłabszych”), Znaczona kostka (`inny`).
 - **Kupiec**: na półce po jednej rzeczy z każdej statystyki i jedna na stół (w lesie jeszcze bez niej), każda za 10 żetonów. Nowa zastępuje starą, a za starą kupiec oddaje 5. Pergamin pokazuje klejnotami, co urośnie (zielone) i co spadnie (czerwone).
 - **Skrzynia** daje rzecz na wolne miejsce, a gdy wszystkie są zajęte, wysypuje 30 monet.
 - **Pauza**: pas z czterema statystykami pod magiem (makieta S4 bez pasków siły różdżek). Stuknięcie w rzecz albo statystykę pokazuje dymek, drugie stuknięcie go chowa. Gdy klątwa albo wada bohatera zejdzie poniżej zera, klejnoty są czerwone. Na gnieździe rzeczy jest mały znak jej statystyki.
@@ -260,7 +260,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **Miernik**: `robocze/boty/balans_egz.mjs` (`mierz`, `krainy`, `bossowie`, `dzienne`, `pokaz`, `porownaj`), gracze w `balans.js`, zachowanie w Egzaminie w `balans_egz.js`. Mistrza trafiają ok. 4 razy rzadziej niż gracza dopasowanego do autora, więc mało kto tak gra; dlatego doszedł `dobry`, w połowie drogi między nimi (gra tylko, gdy się go poda w `--kto`).
 - **Wynik** (60 nowych biegów, Kichot, mediana zdanych bez poprawki / z poprawką): dziecko 0/1, średni 1/2, autor 4/6, dobry 8/9, mistrz 9/11 (6% biegów poniżej 7, 71% co najmniej 10, najdłuższy 18). Dziesięć egzaminów mistrz robi więc z poprawką; bez niej mediana to 9. Pierwszy egzamin za pierwszym razem zdaje 42 / 67 / 94 / 99 / 100% (przed: 20 / 30 / 60 / - / 100%): inaczej średnio 2 egzaminy dla zwykłego gracza były niemożliwe.
 - **Przed** (v262, 40 biegów): dziecko 0/0, średni 0/0, autor 1/2, mistrz 8/10; ściana na 9.–10. egzaminie. Walki są tak samo długie jak przedtem (od −7% do +6%).
-- **Gdzie liczby**: `komisja.js`: `ROSNIE_K` (życie potworów), `ROSNIE_KB` (życie bossów, teraz osobno), `TEMPO_K` (szybkość, wcześniej wspólna z wyzwaniem dnia), `LECZY` (po arenie wracają 2 życia, jak w Przygodzie), `KRAJE_T` (kraina), `RODZ` (rodzaj walki). `krainy.js`: `TRUDNE_E` (każdy boss w Egzaminie i w wyzwaniu dnia; Przygoda ma dalej swoje `TRUDNE`). `egzamin.js`: `TRUD_W` (jedna liczba na każde wyzwanie dnia).
+- **Gdzie liczby**: `komisja.js`: `ROSNIE_K` (życie potworów), `ROSNIE_KB` (życie bossów, teraz osobno), `TEMPO_K` (szybkość, wcześniej wspólna z wyzwaniem dnia), (`LECZY`, życie po arenie, usunięte w v274), `KRAJE_T` (kraina), `RODZ` (rodzaj walki). `krainy.js`: `TRUDNE_E` (każdy boss w Egzaminie i w wyzwaniu dnia; Przygoda ma dalej swoje `TRUDNE`). `egzamin.js`: `TRUD_W` (jedna liczba na każde wyzwanie dnia).
 - **Krainy i bossowie**: strata tego samego gracza wobec średniej: krainy 0,83 (Jaskinia) – 1,20 (Cmentarz), było 0,62–1,28; bossowie 0,82–1,22, było 0,32–2,06. Hrabia w Egzaminie leczy się słabiej (0,018 zamiast 0,03 życia za cios, `czary.js`), bo późne walki z nim trwały po 10 minut. Powietrza na Dnie morza jest na 16 s (było 14).
 - **Magowie** (zdane wobec Kichota, autor / mistrz): dla mistrza wszyscy od 1,00 do 1,36. Dla autora dalej za mocni są Żarosław (1,70, było 2,90) i Neonidas (1,57), a najsłabsi Blefomir (0,72) i Drzemisława (0,73); błąd ok. 0,1–0,2. Dźwignie: `ZAR_MAX` 15 → 8 i `DISCO_D` 3 → 2,3 s (`magowie.js`), mróz Zmarzliny 135 → 105 (`egzamin.js`), „z bliska” Lunetty 120 → 150 (`czary.js`). Zmieniony tekst: Żarosław „do +75%” → „do +40%”.
 - **Wyzwania dnia** (jedna próba): średni wygrywa 10–75% prób, razem 35%, mistrz 95–100%; przed strojeniem średni 0–100%. Najtrudniejsze: 0, 7 i 23 (po 10%), najłatwiejsze 20 (75%). Błąd jednego wyzwania ok. 10 punktów.
@@ -294,6 +294,12 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - Szop zbiera wszystkie monety, także w czasie walki, i omija czerwone pola (`ruszSzopa`).
 - Rzecz u kupca zawsze kosztuje 10 żetonów, a za zdjętą oddaje **monety**, nie żetony: tyle, ile kosztuje u niego jedna gra (`cenaGry`).
 - Trudność po zmianie leczenia: potwory na arenach Przygody o 16% wolniejsze (`TRUDNE.arena`), w zwykłym Egzaminie tempo .8, .82, potem .86 (`LZEJ_A`). Bossów i siły ciosów nie ruszano.
+- Pomiar Egzaminu z tym tempem (40 biegów): mistrz zdaje zwykle 10 egzaminów, z poprawką 12; gracz dopasowany do autora 2, z poprawką 4.
+
+**v275 (życzenia autora z 2027-01-01):**
+- **Liczby przy różdżkach i runach** (`ile.js`), w kolorze żywiołu, takim jak liczby w walce: stół i pauza. Biorą się z tych samych wzorów co walka (`moc` z `podglad`), rosną z poziomem miejsca, krainą i rzeczami. Comba i czar ze środka jeszcze liczb nie mają. Zmiana wzoru w `dodatki`/`dodatkiNowe` wymaga zmiany w `ileRuny`; pilnuje `boty/v275.mjs`.
+- Ogień, trucizna i śmierć: jedna liczba rośnie przez sekundę i kończy na tym, co mówi opis („6 obrażeń na sekundę”). Dlatego rany od nich wypadają równo co pół sekundy.
+- **Bestiariusz** (`bestia.js`) w pauzie, książka po lewej u góry: 50 potworów z 12 krain, życie, obrażenia i najwyżej dwa zdania żartu. Nieznany jest cieniem i odkrywa się przy spotkaniu (`fig_bestie`), „Testy” pokazują wszystkich. Nowy potwór albo nowa liczba życia w `M` musi trafić też do `SPIS`.
 
 ## 2. Jak pracować z autorem
 
@@ -328,7 +334,7 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
 - **bieg to najwyżej 10 egzaminów**. Na każdym następnym dochodzi jedna rzecz (`NOWOSCI`): 2. kość potworów, 3. łatwa klątwa (d12), 4. druga kość bossów, 5. dwie złote ścianki na kościach potworów, 6. kość potworów, 7. łatwa klątwa, 8. druga kość walki, 9. i 10. po jednej najgorszej klątwie (d4). Nową klątwę też można przerzucić, starsze zostają;
 - **kości potworów** (v214): każda ma na ściankach potwory z jednej krainy, więc pięć pierwszych daje po jednym wrogu z każdej, a szósta i siódma losują z kolejnych krain. Ten sam potwór nie wypada dwa razy. Jedna kość to jeden wróg w każdej fali, a złota ścianka to złoty wróg. Dawny zapis ze wspólną szóstką ścianek dalej się wczytuje (`Kom.dawny`);
 - **kraina** wypada jedna z dwunastu, każda tak samo często: pięć z Przygody i siedem nowych (v251, `KRAJE_N`). Nowa przychodzi ze swoją mechaniką, muzyką, trzema potworami (wypadają od razu na trzech pierwszych kościach; pozostałe kości są ze starych krain) i bossem (na pierwszej kości bossa). Potwory i boss nowej krainy żyją tylko u siebie: przerzucona kość daje gościa ze starej krainy, a przerzucona kraina zabiera ze sobą te trzy kości i bossa. Zaletą i wadą nowej krainy jest jej mechanika, bez żadnych innych efektów. **We dwóch wypada tylko pięć starych**, bo mechaniki nowych losuje i liczy każdy telefon sam; żeby je tam dać, gospodarz musiałby wysyłać ich stan;
-- stara **kraina** ma zaletę i wadę (`KRAJE`): las leczy po arenie, ale skraca zasięg; bagno spowalnia wrogów i maga; jaskinia daje 40% więcej monet, ale wrogowie mają więcej życia; cmentarz wzmacnia czary, ale nie wraca tam życie; świątynia przyspiesza czary i pociski wrogów;
+- stara **kraina** ma zaletę i wadę (`KRAJE`): las leczy po arenie, ale skraca zasięg; bagno spowalnia wrogów i maga; jaskinia daje 40% więcej monet, ale wrogowie mają więcej życia; cmentarz wzmacnia czary, ale nie wraca tam życie (obie cechy o leczeniu zmienione w v274, patrz 1i); świątynia przyspiesza czary i pociski wrogów;
 - **rodzaj walki** (`RODZAJE`) działa tylko na arenach, nie na bossa: horda, olbrzymy, pośpiech, nieumarli, pancerze, pojedynek;
 - **arena na czas** (`Kom.krokA`): nowi wrogowie wchodzą, gdy zostanie najwyżej jedna trzecia fali (na dwóch pierwszych egzaminach, gdy padną wszyscy). Po czasie reszta znika i nie płaci. Klepsydra stoi w miejscu paska drogi;
 - **sklep** stoi osobno między arenami a bossem; gier jest tyle, na ile starczy monet, a każda kosztuje 100 (`CENA_EGZ` w `kupcy.js`, autor 2026-12-29: „gry około 100, a z dwóch aren łatwo mam 300”; wcześniej było 26 i 4 więcej z każdym egzaminem). Wyzwanie dnia ma stare ceny;
