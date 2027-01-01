@@ -69,8 +69,18 @@ const Bestia = (() => {
       ['balonik', 'Balonik', 56, 'Nadęty od samego rana. Boi się tylko igły.', 'Full of itself since morning. It fears only the needle.'],
       ['dyrektor', 'Dyrektor cyrku', 22000, 'Wejście do jego cyrku jest za darmo. Płaci się za wyjście.', 'His circus is free to enter. You pay to get out.', 2]]]
   ];
+  /* Znak nad głową (tarcza, złość, kieł) i co on znaczy w walce (autor, 2027-01-01: „jak boss używa efektu, który daje mu tarczę, to napisz w bestiariuszu, co ta tarcza znaczy”). Zasady: FAZA2 i oslona w czary.js. [znak w znaki_b, po polsku, po angielsku] */
+  const ZNACZY = {
+    krolowa: [0, 'Tarcza: w połowie życia chronią ją dwie galarety. Pokonaj je, a pęknie.', 'Shield: at half life two slimes protect her. Beat them and it breaks.'],
+    krolzab: [1, 'Złość: od połowy życia jest szybszy i częściej atakuje.', 'Anger: from half life he is faster and attacks more often.'],
+    kroltroli: [0, 'Tarcza z lodu: w połowie życia zatrzymuje ciosy. Bij, aż pęknie.', 'Ice shield: at half life it stops your hits. Keep hitting until it breaks.'],
+    wampir: [2, 'Kieł: od połowy życia leczy się, gdy cię trafi.', 'Fang: from half life he heals when he hits you.'],
+    kolos: [0, 'Tarcza: dwa razy chronią go dwa astrolaby. Pokonaj je, a pęknie.', 'Shield: twice, two astrolabes protect him. Beat them and it breaks.'],
+    zbroja: [0, 'Tarcza zatrzymuje pierwsze ciosy, a potem się rozpada.', 'The shield stops the first hits, then falls apart.'],
+    tort: [0, 'Świeczki osłaniają go przed ciosami. Gdy go bijesz, gasną.', 'The candles protect him from hits. They go out as you hit him.']
+  };
   const WSZ = SPIS.flatMap(([kraina, id, l], kr) => l.map(([k, n, hp, pl, en, boss]) => ({ k, n, hp, pl, boss, kraina, id, kr, en }))), PO = Object.fromEntries(WSZ.map(p => [p.k, p])), KLUCZ = 'fig_bestie';
-  for (const p of WSZ) { ANG[p.pl] = p.en; ANG[p.n] ||= tl(p.n); } Object.assign(ANG, { 'Bestiariusz': 'Bestiary', 'Jeszcze go nie znasz.': 'You have not met it yet.', 'pocisk': 'shot' });
+  for (const z of Object.values(ZNACZY)) ANG[z[1]] = z[2]; for (const p of WSZ) { ANG[p.pl] = p.en; ANG[p.n] ||= tl(p.n); } Object.assign(ANG, { 'Bestiariusz': 'Bestiary', 'Jeszcze go nie znasz.': 'You have not met it yet.', 'pocisk': 'shot' });
   let zna = null, wyb = null;
   function znane() { // kto grał przed v275, dostaje to, co już przeszedł
     if (zna) return zna; let l = null; try { l = JSON.parse(store.get(KLUCZ)); } catch (e) {} if (Array.isArray(l)) return zna = new Set(l.filter(k => PO[k]));
@@ -89,7 +99,7 @@ const Bestia = (() => {
   const obraz = p => adr(`g/${p.id ? p.id + '/' : ''}${IMG[p.k] || p.k}.webp`), ladnie = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
   function karta() {
     const p = PO[wyb], z = jest(wyb), [a, b] = obrazenia(p), ik = n => `<img src="${adr(`g/${n}.webp`)}" alt="">`;
-    $('be_karta').innerHTML = `<img class="${z ? '' : 'ukr'}" src="${obraz(p)}" alt="">` + (z ? `<div><b>${p.n}</b><p class="st">${ik(STATY.zycie.ik)}<span>${ladnie(zycie(p))}</span></p><p class="st">${ik(STATY.sila.ik)}<span>${a}${b ? ',' : ''}</span>${b ? `<span>pocisk ${b}</span>` : ''}</p><em>${p.pl}</em></div>` : '<div><b>???</b><em>Jeszcze go nie znasz.</em></div>');
+    $('be_karta').innerHTML = `<img class="${z ? '' : 'ukr'}" src="${obraz(p)}" alt="">` + (z ? `<div><b>${p.n}</b><p class="st">${ik(STATY.zycie.ik)}<span>${ladnie(zycie(p))}</span></p><p class="st">${ik(STATY.sila.ik)}<span>${a}${b ? ',' : ''}</span>${b ? `<span>pocisk ${b}</span>` : ''}</p><em>${p.pl}</em>${ZNACZY[p.k] ? `<p class="zn"><i style="background-position:${ZNACZY[p.k][0] * 50}% 0;background-image:url(${adr('g/znaki_b.webp')})"></i><span>${ZNACZY[p.k][1]}</span></p>` : ''}</div>` : '<div><b>???</b><em>Jeszcze go nie znasz.</em></div>');
     for (const q of $('be_lista').querySelectorAll('button')) q.setAttribute('aria-pressed', q.dataset.k === wyb);
   }
   const krainy = () => window.DEMO ? SPIS.slice(0, 1) : SPIS;

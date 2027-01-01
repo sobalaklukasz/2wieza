@@ -32,5 +32,8 @@ const Muzyka = (() => {
     if (n && !teraz && czeka !== n) { czeka = n; wczytaj(n).then(b => { if (czeka === n) czeka = 0; if (!teraz && ktory() === n) pusc(n, b); }, () => { setTimeout(() => { if (czeka === n) czeka = 0; }, 5000); }); }
     if (teraz) { const p = poziom(); if (teraz.p !== p) { const w = p ? teraz.p ? .5 : .35 : .04; teraz.p = p; teraz.g.gain.setTargetAtTime(p, AC.currentTime, w); } }
   }
-  setInterval(krok, 200); return { wyb, ktory, disco, get teraz() { return teraz; }, get gra_disco() { return D; } };
+  function zapomnij() { // dźwięk staje od nowa: muzyka zagra dalej od tego samego miejsca
+    if (teraz) { miejsce[teraz.n] = max(0, teraz.od + AC.currentTime - teraz.t0) % UTWORY[teraz.n - 1].dl; try { teraz.s.stop(); } catch (e) {} teraz = null; } if (D.s) { try { D.s.stop(); } catch (e) {} D.s = null; }
+  }
+  setInterval(krok, 200); return { zapomnij, wyb, ktory, disco, get teraz() { return teraz; }, get gra_disco() { return D; } };
 })();

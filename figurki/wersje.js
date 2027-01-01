@@ -256,6 +256,7 @@ g/ik_dom.webp 2754a6b4
 g/ik_glos.webp 5d999cdf
 g/ik_kolo.webp b7e8ce75
 g/ik_kolo_m.webp 56feffc4
+g/ik_liczby.webp 1039e9ea
 g/ik_pauza.webp ee366327
 g/ik_x.webp 3176cc25
 g/ikona_180.png fb9d1710

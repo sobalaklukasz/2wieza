@@ -1,0 +1,32 @@
+// v277: kubek z licznikiem, rzecz przy stole, dźwięk po powrocie z tła, ikonka liczb, znaki bossów w bestiariuszu, logo po powrocie z tła.
+import { sedzia } from './palec.mjs';
+export default async ({ ev, foto, zz, c: cmd }) => {
+  const ok = sedzia(), J = async w => JSON.parse(await ev(`(async()=>JSON.stringify(await (${w})))()`));
+  for (let i = 0; i < 240; i++) { await zz(250); if (await ev(`typeof dociagniete!=='undefined'&&!!dociagniete&&!$('start').hidden&&$('ladowanie').hidden`).catch(() => 0)) break; }
+  // logo: wyczyszczone płótna wracają same
+  const PEL = `(()=>{const c=document.querySelector('#start .tytul canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=40)n+=d[i]>40;return n})()`;
+  await zz(700); const l0 = await J(PEL); await ev(`Logo.czysc();1`); await zz(120); const l1 = await J(PEL); await zz(1900); const l2 = await J(PEL); ok(l0 > 1000 && l1 < l0 / 4 && l2 > l0 * .8, `logo po wyczyszczeniu wraca ${l0} ${l1} ${l2}`);
+  await ev(`window.raf0=window.requestAnimationFrame;window.start_=async s=>{$('start').hidden=true;pauza=false;await podroz(s);S.mag.nietyk=99};for(const k of ['fig_kosc1','fig_kosc2','fig_zloty','fig_srodek1','fig_czas'])store.set(k,'1');1`);
+  // kubek: licznik zamiast szarych kości
+  const nr = await J(`(async()=>{const n=KRAINY[0].m.findIndex((p,i)=>p.fale.length&&!p.boss&&Kosci.daje(i,KRAINY[0].m));const s=stanNa(0,n);delete s.test;s.kosci.kub=[];await start_(s);window.requestAnimationFrame=()=>0;const m=S.mag;for(let i=0;i<9000&&!(S.zdob&&S.zdob.l.every(o=>o.kon&&o.po>.2));i++){const p=S.mapa[S.nr];m.nietyk=9;if(p.stan!=='walka'){m.x=p.sr.x;m.y=p.sr.y}if(p.czasA&&p.stan==='walka'&&p.fala)p.zost=.01;for(const w of S.wrogowie)if(!w.kukla&&zywy(w))traf(w,1e9,1);krok(1/60)}window.licz_=[];const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){if(/^\\d\\/\\d$/.test(t))licz_.push(t);return f.call(this,t,...r)};window.klatki_=n=>{licz_.length=0;for(let i=0;i<n;i++){m.nietyk=9;krok(1/60);rysuj()}return[...new Set(licz_)]};return{n,ile:S.zdob.ile,l:klatki_(40),kub:PDR.kosci.kub.length}})()`);
+  ok(nr.ile === 2 && nr.l.join() === '0/2', 'kubek pokazuje 0/2 ' + JSON.stringify(nr)); await ev(`rysuj();1`); await foto('kubek0');
+  const je = await J(`(()=>{const o=S.zdob.l.find(o=>o.zn===undefined);S.mag.x=o.G.x;S.mag.y=o.G.y+4;return klatki_(110)})()`); ok(je.at(-1) === '1/2', 'po wzięciu 1/2 ' + je); await foto('kubek1');
+  const dw = await J(`(()=>{const o=S.zdob.l.find(o=>o.zn===undefined);S.mag.x=o.G.x;S.mag.y=o.G.y+4;const l=klatki_(300);return{l,kub:PDR.kosci.kub.length}})()`); ok(dw.l.includes('2/2') && dw.kub === 2, 'po drugiej 2/2 i dwie kości w kubku ' + JSON.stringify(dw)); await ev(`window.requestAnimationFrame=raf0;raf0(klatka);1`).catch(() => 0);
+  // stół: rzecz obok guzika, nic na nic nie wchodzi, stuknięcie ją opisuje w każdej chwili stołu
+  for (const j of ['pl', 'en']) for (const [w, h] of [[390, 664], [390, 844], [375, 667]]) {
+    await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+    await ev(`(async()=>{ustawJezyk('${j}');const s=stanNa(1,4);delete s.test;s.prz=['zkowadlo','drugi'].slice(0,1);s.kosci.kub=[Kosci.kosc('woda'),Kosci.kosc('ogien')];await start_(s);tryb='gra';Stolik.otworz();return 1})()`); await zz(1900); const zle = [];
+    for (const faza of ['kubek', 'wybor', 'polka']) {
+      const q = await J(`(async()=>{const l=[...document.querySelectorAll('#stolik button')].filter(b=>b.offsetParent&&!b.hidden&&getComputedStyle(b).visibility!=='hidden').map(b=>[b.id,b.getBoundingClientRect()]),z=[];for(const[i,[n,a]]of l.entries()){if(a.left<-1||a.right>innerWidth+1||a.bottom>innerHeight+1)z.push(n+' poza ekranem');for(const[m,b]of l.slice(i+1))if(min(a.right,b.right)-max(a.left,b.left)>1&&min(a.bottom,b.bottom)-max(a.top,b.top)>1)z.push(n+' na '+m)}const d=$('sk_dalej');if(d.scrollWidth>d.clientWidth+1)z.push('napis '+d.textContent);if(!l.some(q=>q[0]==='sk_rzecz'))z.push('brak rzeczy');$('sk_rzecz').click();await new Promise(r=>setTimeout(r,60));if(!$('sk_op').textContent.includes(tl(OPR.zkowadlo)))z.push('bez opisu');$('stolik').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));if($('sk_op').textContent.includes(tl(OPR.zkowadlo)))z.push('opis nie znika');return z})()`); if (q.length) zle.push(faza + ': ' + q);
+      if (faza !== 'polka') { await ev(`$('sk_dalej').click();1`); await zz(3600); }
+    }
+    ok(!zle.length, `stół ${j} ${w}x${h}: ` + zle.join('; ')); if (j === 'pl' && w === 375) await foto('stol');
+  }
+  await ev(`ustawJezyk('pl');1`);
+  // dźwięk po powrocie: zacięty zegar stawia dźwięk od nowa, zdrowy zostaje; na iPhonie zawsze od nowa
+  const dz = await J(`(async()=>{const cz=n=>new Promise(r=>setTimeout(r,n));class Udawany{constructor(){this.stoi=Udawany.stoi;this.t0=performance.now();this.state='running';this.sampleRate=44100;for(const k of ['createOscillator','createGain','createBiquadFilter','createBufferSource','createBuffer','createDynamicsCompressor','createConvolver','createStereoPanner','createWaveShaper','createDelay'])this[k]=(...a)=>stare[k](...a);this.destination={};Udawany.l.push(this)}get currentTime(){return this.stoi?5:(performance.now()-this.t0)/1000}close(){this.state='closed';return Promise.resolve()}resume(){return Promise.resolve()}suspend(){return Promise.resolve()}}Udawany.l=[];const stare=AC;Udawany.stoi=1;AC=new Udawany();const a=AC;wrociDzwiek();await cz(900);const B=window.AudioContext;window.AudioContext=window.webkitAudioContext=B;odNowaDzwiek();const nowy=AC!==a,zam=a.state;AC=new Udawany();AC.stoi=0;const b=AC;wrociDzwiek();await cz(900);odNowaDzwiek();const zostal=AC===b;AC=stare;ostatni={};return{nowy,zam,zostal}})()`); ok(dz.nowy && dz.zam === 'closed' && dz.zostal, 'dźwięk po powrocie ' + JSON.stringify(dz));
+  // ikonka liczb i znaki bossów
+  const o = await J(`(()=>{rysOpcje();const b=$('o_liczby'),a=b.getAttribute('aria-pressed');b.click();const c=b.getAttribute('aria-pressed');b.click();return[a,c,b.textContent.trim(),!!b.querySelector('img')]})()`); ok(o.join() === 'true,false,,true', 'ikonka liczb ' + o);
+  const zn = await J(`(()=>{store.set('fig_miejsca','1');const z=[];for(const k of Object.keys(FAZA2)){Bestia.wybrany(k);if(!$('be_karta').querySelector('.zn'))z.push(k)}store.set('fig_miejsca','0');return z})()`); ok(!zn.length, 'każdy boss ze znakiem ma opis ' + zn);
+  ok.koniec('v277');
+};

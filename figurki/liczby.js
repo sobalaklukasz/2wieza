@@ -15,11 +15,11 @@ const Liczby = (() => {
   }
   function pas(k) { // dziesięć cyfr w kolorze żywiołu, z ciemnym brzegiem
     let p = PAS.get(k); if (p || !document.fonts.check('800 48px Texturina')) return p; const c = document.createElement('canvas'), q = c.getContext('2d'), f = '800 48px ' + CZCION, kol = W[k] ? W[k].kol : k[0] === '#' ? k : '#f6ead0'; q.font = f; const s = [...CYFRY].map(z => Math.ceil(q.measureText(z).width)); c.width = s.reduce((a, b) => a + b + 12, 0); c.height = H;
-    q.font = f; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.lineWidth = 11; let x = 0; p = { c, x: [], s }; s.forEach((d, i) => { p.x.push(x); q.strokeStyle = '#0a0712'; q.strokeText(CYFRY[i], x + 6, H / 2); q.fillStyle = kol; q.fillText(CYFRY[i], x + 6, H / 2); q.globalAlpha = .28; q.fillStyle = '#fff'; q.fillText(CYFRY[i], x + 6, H / 2); q.globalAlpha = 1; x += d + 12; }); PAS.set(k, p); return p;
+    q.font = f; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.lineWidth = 6; let x = 0; p = { c, x: [], s }; s.forEach((d, i) => { p.x.push(x); q.strokeStyle = '#0a0712b8'; q.strokeText(CYFRY[i], x + 6, H / 2); q.fillStyle = kol; q.fillText(CYFRY[i], x + 6, H / 2); q.globalAlpha = .28; q.fillStyle = '#fff'; q.fillText(CYFRY[i], x + 6, H / 2); q.globalAlpha = 1; x += d + 12; }); PAS.set(k, p); return p;
   }
   function rys() {
     const l = S.liczby; if (!l || !l.length) return; S.liczby = l.filter(q => wiek(q) < ZYJE);
-    for (const q of S.liczby) { const p = pas(q.k); if (!p) continue; const t = wiek(q), sila = min(1, q.n / (.4 * q.w.max)), r = (17 + 13 * sila) * (1 + .5 * max(0, 1 - (S.t - q.byl) / .09)) / 48, c = [...String(max(1, Math.round(q.n)))], W_ = c.reduce((a, z) => a + p.s[z], 0) * r; let x = q.x - W_ / 2; const y = q.y - q.dy - 30 * (1 - (1 - t / ZYJE) ** 2);
+    for (const q of S.liczby) { const p = pas(q.k); if (!p) continue; const t = wiek(q), sila = min(1, q.n / (.4 * q.w.max)), r = (13 + 8 * sila) * (1 + .35 * max(0, 1 - (S.t - q.byl) / .09)) / 48, c = [...String(max(1, Math.round(q.n)))], W_ = c.reduce((a, z) => a + p.s[z], 0) * r; let x = q.x - W_ / 2; const y = q.y - q.dy - 30 * (1 - (1 - t / ZYJE) ** 2);
       g.globalAlpha = min(1, (ZYJE - t) / .2); for (const z of c) { g.drawImage(p.c, p.x[z], 0, p.s[z] + 12, H, x - 6 * r, y - H / 2 * r, (p.s[z] + 12) * r, H * r); x += p.s[z] * r; } }
     g.globalAlpha = 1;
   }

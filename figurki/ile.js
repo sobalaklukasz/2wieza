@@ -3,7 +3,7 @@
    Liczby biorą się z tych samych wzorów, z których liczy walka: różdżka z moc() (gra.js), runa z dodatki() i dodatkiNowe() (podroz.js, czary.js). Gdy zmienia się tam wzór, trzeba zmienić go też tu; pilnuje tego test robocze/boty/v275.mjs.
    Krytyk, życie maga i to, czy stoi, nie są wliczone. Ładuje się przed opcje.js. */
 const Ile = (() => {
-  const calk = n => max(1, Math.round(n)), kol = (k, t) => `<i class="ilo" style="color:${W[k].kol}">${t}</i>`, slowo = n => n === 1 ? 'obrażenie' : n % 10 > 1 && n % 10 < 5 && !(n % 100 > 11 && n % 100 < 15) ? 'obrażenia' : 'obrażeń', ob = n => `${n} ${slowo(n)}`;
+  const calk = n => max(1, Math.round(n)), kol = (k, t) => `<i class="ilo" style="--k:${W[k].kol}">${t}</i>`, slowo = n => n === 1 ? 'obrażenie' : n % 10 > 1 && n % 10 < 5 && !(n % 100 > 11 && n % 100 < 15) ? 'obrażenia' : 'obrażeń', ob = n => `${n} ${slowo(n)}`;
   function bije(k, l, nr = 0) { podglad = { l }; const b = moc(k, nr); podglad = null; return b; }
   const sek = (k, l, nr) => bije(k, l, nr).sila * 60 / Math.ceil(tempoR(k) * 60 - .01); // śmierć rani co kilka klatek bez przerwy, więc liczy się sekunda
   function liczba(k, l, nr) { // najważniejsza liczba różdżki

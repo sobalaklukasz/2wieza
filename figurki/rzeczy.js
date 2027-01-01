@@ -76,3 +76,4 @@ function rysRzeczyNaZiemi(lista) { // delikatna poświata pod magiem, gdy rzecz 
   if (rz('zar')) blaskP(S.mag.x, S.mag.y, 108, '#ff9a3c', .36 + .06 * sin(S.t * 5)); const z = rz('mroz'); if (z) blaskP(S.mag.x, S.mag.y, z, '#8fd0ff', .34);
   for (const c of S.chmury) if (c.ogn && c.t > 0) { const n = floor(S.t * 10 + c.x) % 8, W_ = 30, H = W_ * 384 / 288, al = min(1, c.t / .2) * min(1, (c.d - c.t) / .5); if (al > 0) lista.push([c.y, () => { g.globalAlpha = al; g.drawImage(I.ogien_k, n % 4 * 288, floor(n / 4) * 384, 288, 384, c.x - W_ / 2, c.y + 4 - H, W_, H); g.globalAlpha = 1; }]); } // ślad Ognistych butów: te same malowane klatki co w ognisku
 }
+const nazwaRz = k => T[k].nazwa; // stół ma własne T (czas)
