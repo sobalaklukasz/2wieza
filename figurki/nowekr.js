@@ -16,7 +16,7 @@ const Nk = (() => {
     const { id } = o; if (DANE[id]) throw new Error('Kraina ' + id + ' już jest'); for (const k in o.potwory) if (M[k] || FIG[k]) throw new Error(`Potwór ${k} już jest w grze, trzeba go nazwać inaczej`); if (!SPIS.includes(id)) SPIS.push(id);
     const brak = [...['nazwa', 'opis', 'koniec', 'teren', 'potwory', 'miejsca'].filter(q => !o[q]), ...Object.entries(o.potwory).flatMap(([k, q]) => [typeof q.dobil !== 'string' && k + '.dobil', !q.nazwa && k + '.nazwa', !q.m && k + '.m', !(q.img || q.fig && q.spod) && k + '.fig albo spod'].filter(Boolean)), ...Object.entries(o.zrodla || {}).filter(([, q]) => typeof q.dobil !== 'string' || !q.img).map(([z]) => 'zrodla.' + z)]; if (brak.length) throw new Error(`Kraina ${id}: brakuje ${brak.join(', ')}`);
     const K = { haki: {}, zrodla: {}, obrazki: [], stare: [], mowa: [], ...o, nr: nr(id), rz: [{}, {}, {}] }, wl = n => o.ataki && o.ataki[n] ? id + '_' + n : n; Object.assign(ANG, o.ang);
-    for (const n in o.ataki || {}) ATAKI[id + '_' + n] = o.ataki[n]; for (const n in o.dzwieki || {}) DZW['nk_' + n] = o.dzwieki[n];
+    for (const n in o.ataki || {}) ATAKI[id + '_' + n] = o.ataki[n]; for (const n in o.dzwieki || {}) DZW['nk_' + n] = Dzwieki.tabela['nk_' + n] || o.dzwieki[n]; // dźwięk wybrany przez autora (dzwieki.js) ma pierwszeństwo przed tym z pliku krainy
     for (const [z, q] of Object.entries(K.zrodla)) DOBIL[id + '_' + z] = q.dobil;
     for (const [k, q] of Object.entries(o.potwory)) {
       const m = M[k] = { mon: 3, waga: 1, h: 6, czeka: .4, ...q.m }; if (m.ataki) m.ataki = m.ataki.map(wl); if (q.poc) m.poc = /^po_/.test(q.poc) ? q.poc : 'nk_' + q.poc; if (q.laduje) m.laduje = q.laduje; if (m.boss) K.boss = k;
@@ -36,7 +36,7 @@ const Nk = (() => {
   const SPIS_M = ['las', 'bagno', 'jaskinia', 'cmentarz', 'swiatynia'], MECH = {}; let obrM = [];
   function mechanika(o) {
     const id = 'me_' + o.id, brak = Object.entries(o.zrodla || {}).filter(([, q]) => typeof q.dobil !== 'string' || !q.img).map(([z]) => z); if (brak.length || !o.haki) throw new Error(`Mechanika ${id}: brakuje ${brak.join(', ') || 'haków'}`);
-    const K = { zrodla: {}, obrazki: [], mowa: [], kruki: 1, ...o, id, mech: 1 }; Object.assign(ANG, o.ang); for (const n in o.dzwieki || {}) DZW['nk_' + n] = o.dzwieki[n]; for (const [z, q] of Object.entries(K.zrodla)) DOBIL[id + '_' + z] = q.dobil; return MECH[id] = K;
+    const K = { zrodla: {}, obrazki: [], mowa: [], kruki: 1, ...o, id, mech: 1 }; Object.assign(ANG, o.ang); for (const n in o.dzwieki || {}) DZW['nk_' + n] = Dzwieki.tabela['nk_' + n] || o.dzwieki[n]; for (const [z, q] of Object.entries(K.zrodla)) DOBIL[id + '_' + z] = q.dobil; return MECH[id] = K;
   }
   const zMech = s => !!(s && s.egz && s.kr < 5 && Kom.jest(s) && !s.egz.duo), mech = (s = PDR) => zMech(s) ? MECH['me_' + SPIS_M[s.kr]] : null, tu = () => kraina(krW()) || mech(); // tu: czyja mechanika działa na tej planszy
   async function przyniesM(s) { // plik mechaniki i jej obrazki; gdy nie przyjdą, gra się bez niej

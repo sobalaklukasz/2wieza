@@ -9,7 +9,7 @@ CEL, GRA = os.path.abspath(arg[0]), os.path.abspath(arg[1] if len(arg) > 1 else 
 czyt = lambda f: open(os.path.join(GRA, f), encoding='utf-8', newline='').read(); skrot = lambda b: hashlib.sha256(b).hexdigest()[:8]
 MUZ = ['1', '5']  # u kupca i w lesie (muzyka.js)
 # Czego demo na pewno nie pokaże: innych krain i ich potworów, innych magów, Egzaminu i trzech żywiołów, których główny mag nie ma. Wszystko inne z g/ (bez podfolderów) zostaje, także to, czego boty ani razu nie zobaczyły: nowy obrazek lasu sam wejdzie do demo.
-BEZ = re.compile(r'''ar_(bagno|cmentarz|gwiazdy|lod|przepasc|sala|smok|stol)_\d|ar_(blat|deska|klif|ksiezyc|mapa|niebo|parkiet|skala|szkielet|tafla|woda|zalew)
+BEZ = re.compile(r'''ar_(bagno|cmentarz|gwiazdy|lod|przepasc|sala|smok|stol)_\d|be_(?!(?:las|ksiega|kartka|ramka)$)\w+|ar_(deska|klif|ksiezyc|mapa|niebo|parkiet|skala|szkielet|tafla|woda|zalew)
   |(astrolab|gargulec|kolos|komar|kroltroli|krolzab|nagrobek|nietoperz|pajak|slimak|szkielet|troll|utopiec|wampir|zbroja|kudlacz)(_\w+)?|jezyk|pas_slina|siec_z|wsk_[dk]|bagno[12]|kaluza\d|lod_kaluza|lad[1-4]|dusze|szop_mlot
   |m[bz]_\w+|k[in]_\w*|dr_\w+|klodka|final|eg_(?!klepsydra|przerzut)\w+|ek_(6|8|k\d+|glowy|kula)|ikona_m?512
   |trawa|deska|kulk[ai]|kupiec|mag|mag_cialo|mag_zeby|sk_(farby|znak|etapy)|t_(gestafarba|skrzyniafarb|zapasfarb)  # tych gra już nigdzie nie używa

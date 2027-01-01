@@ -80,7 +80,7 @@ def staly(f, t):  # css i html
         return f'{m[1]}?v={TAB[m[1]]}'
     return AST.sub(z, t)
 
-html = {f: czyt(f) for f in ('index.html', 'muzyka.html')}; stary = re.search(r'gra\.js\?v=(\d+)', html['index.html'])
+html = {f: czyt(f) for f in ('index.html', 'muzyka.html', 'prywatnosc.html')}; stary = re.search(r'gra\.js\?v=(\d+)', html['index.html'])
 if stary and int(stary[1]) > NR: sys.exit(f'STOP: na stronie jest już wydanie {stary[1]}, a to ma być {NR}')
 TAB = {}
 for g in ('g', 'muz', 'f'):
@@ -97,7 +97,7 @@ for f, t in html.items():
         if m[2] not in pliki: ZLE.append(f'{f}: nie ma pliku {m[2]}'); return m[0]
         return f'{m[1]}{m[2]}?v={skrot(pliki[m[2]].encode())}'
     t = re.sub(r'''((?:src|href)=["'])([\w-]+\.(?:js|css))(?:\?v=\w+)?''', skrypt, t); t, n = re.subn(r'(<meta name="wydanie" content="gra\.js\?v=)\w+', rf'\g<1>{NR}', t)
-    if n != 1: ZLE.append(f'{f}: brak <meta name="wydanie" content="gra.js?v=...">')
+    if n != 1 and f != 'prywatnosc.html': ZLE.append(f'{f}: brak <meta name="wydanie" content="gra.js?v=...">')
     html[f] = t
 if ZLE: print('ADRESY ŹLE, nic nie zapisane:', *ZLE[:12], sep='\n  '); sys.exit(1)
 for f, t in {**pliki, **html}.items(): pisz(f, t)

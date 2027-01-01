@@ -53,6 +53,7 @@ Potrzebują oryginalnych obrazów `k_N.png`. Najważniejsze są w `obrazy/` jako
 - `statystyki.mjs`: statystyki za monety u kupca (cena, za każdym razem inna, zapis) i monety z areny tylko raz
 - `messenger.mjs FOLDER`: gra (folder repo) albo gotowe demo w warunkach z przeglądarki Messengera, Facebooka i Instagrama: ich skrypt na naszej stronie, `fbclid` w adresie, obce błędy, brak pamięci, brak nowszych funkcji, wolna sieć; gra ma wstać, a napis o błędzie pokazać się tylko przy prawdziwej awarii. Puszczać też na demo przed wysłaniem go na stronę. To Chrome, który tylko udaje, więc na koniec sprawdzić na telefonie
 - `glosnosc.mjs`: czy strzały, monety i kości słychać przy muzyce i czy wiele dźwięków naraz nie trzeszczy (`WYPISZ=1`: cała lista)
+- `dzwieki.mjs`: dźwięki wybrane przez autora (`dzwieki.js`): każdy gra i nie trzeszczy, szykują się w spokojnych chwilach, mieszczą się w pamięci, nić śmierci gra bez przerwy i milknie, kiedy trzeba, po walce nie zostają węzły; `dzwieki_duo.mjs` (przez `duo.mjs`): ta sama nić we dwóch
 - `kadr.mjs`: czy przy wyborze kości po walce wszystkie, które jeszcze leżą, są całe na ekranie razem z magiem
 - `wczytanie.mjs`: js albo css nie przyszedł, przyszedł stary albo stara jest strona: jedno samoczynne odświeżenie, potem guzik, nigdy pętla (strażnik w `index.html`)
 - `menu.mjs`: menu i opcje bez `?test`, koniec Podróży, jeden guzik na tryb, brak nagród po Kolosie, karta schowana w czasie wczytywania

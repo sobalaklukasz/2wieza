@@ -94,6 +94,21 @@ g/astrolab_p2.webp 5a8a7ac3
 g/bagno1.webp 412c38e1
 g/bagno2.webp 7e6c450b
 g/banka.webp b3d1bac9
+g/be_bagno.webp f17ee336
+g/be_biblioteka.webp d40d7afd
+g/be_cmentarz.webp 233d9b5b
+g/be_cyrk.webp f7b10cbd
+g/be_glebina.webp 8f614392
+g/be_jaskinia.webp cf6d0bdb
+g/be_kartka.webp 3be15570
+g/be_kopalnia.webp 0f43a441
+g/be_ksiega.webp 517449ec
+g/be_las.webp 9f369a28
+g/be_piaski.webp 915ef6eb
+g/be_ramka.webp 2dcdf4c0
+g/be_slodycze.webp a256097c
+g/be_swiatynia.webp bc6447d6
+g/be_wulkan.webp 28df088c
 g/blysk.webp 40eb9edc
 g/bruk.webp 2169ba71
 g/bruk_nr.webp 92febbe2
@@ -679,7 +694,7 @@ g/ps_kret.webp be110227
 g/ps_kubas.webp f5e4a2b6
 g/ps_kubek.webp e2a50f5e
 g/ps_lina.webp fafa2d34
-g/ps_lis.webp 19832021
+g/ps_lis.webp 4c2ad9a9
 g/ps_moneta.webp 249d6c2b
 g/ps_niedzwiedz.webp ebea6abf
 g/ps_niedzwiedz2.webp 0129af73
@@ -1686,4 +1701,4 @@ nk_glebina.js 5fcb3b51
 nk_kopalnia.js 2acd0220
 nk_piaski.js b56443ed
 nk_slodycze.js e73a9db9
-nk_wulkan.js 9cbf6c64`.split('\n').map(l => l.split(' ')));
+nk_wulkan.js 38153187`.split('\n').map(l => l.split(' ')));

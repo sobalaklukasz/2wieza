@@ -17,7 +17,7 @@ export default async ({ ev, foto, zz, c }) => {
     while (!r && gier < 3) { gier++;
       const a = await stan(); await stukK(326, 225); const b = await stan(); if (!ok(b.ek === 'wstep' && b.zlo === a.zlo - a.cena && b.gry === a.gry - 1, `${id}: Gram bierze ${a.cena} złota i jedną grę`)) break;
       await stukK(220, 551, 0); if (!ok((await stan()).ek === 'gra', `${id}: Zaczynam`)) break;
-      await ev(`window.palB=palecBota('${id}','dobry',{cel:1});window.czasK=0;1`); let d = 0, x = 0, y = 0, q; const t0 = Date.now();
+      await ev(`window.palB=palecBota('${id}','dobry',{pewny:1});window.czasK=0;1`); let d = 0, x = 0, y = 0, q; const t0 = Date.now();
       while (!(q = await ev(`grajK(${d},${x},${y})`)).kon && !q.stoi && Date.now() - t0 < 90000) { ruchow++; const X = lw + q.x * sk, Y = gora + q.y * sk;
         if (q.dn) { await T.dol(X, Y); if (gier === 1 && ruchow < 40 && !await ev(`Kupcy._.P.dn&&Math.hypot(Kupcy._.P.x-${q.x},Kupcy._.P.y-${q.y})<3`)) ok(0, `${id}: dotknięcie nie trafia tam, gdzie palec`); await ev('krokK(1)'); await T.gora(); d = 0; }
         else if (q.d && !d) { await T.dol(X, Y); [d, x, y] = [1, q.x, q.y]; await ev('krokK(1)'); } else if (q.d) { await T.ruch(X, Y); [x, y] = [q.x, q.y]; await ev('krokK(1)'); } else { await T.gora(); d = 0; await ev('krokK(1)'); } }

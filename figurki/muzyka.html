@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="wydanie" content="gra.js?v=278">
+<meta name="wydanie" content="gra.js?v=279">
 <title>WIZZZRD: muzyka</title>
 <meta name="theme-color" content="#0d0a1e">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="f/texturina-latin.woff2?v=2f3eb76d">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="f/texturina-latin-ext.woff2?v=558f4409">
+<link rel="preload" as="image" href="g/ui_tlo.webp?v=03540894">
 <style>
 @font-face{font-family:Texturina;font-weight:600 800;font-display:block;src:url(f/texturina-latin-ext.woff2?v=558f4409) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+2020,U+20A0-20AB}
 @font-face{font-family:Texturina;font-weight:600 800;font-display:block;src:url(f/texturina-latin.woff2?v=2f3eb76d) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212}
@@ -41,7 +44,9 @@ footer b{color:#ffd77c;font-weight:800}
 footer a{display:flex;align-items:center;justify-content:center;width:min(82vw,300px);height:56px;font-size:21px;font-weight:800;text-decoration:none;color:#2a1709;text-shadow:0 1px 0 #ffe9ab88;background:url(g/plyta_zloto_m.webp?v=987ccf55) center/100% 100%}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.gra .fig img{animation:none}}
+.czeka main{visibility:hidden}
 </style>
+<script>{ const h = document.documentElement, p = () => h.classList.remove('czeka'); h.classList.add('czeka'); setTimeout(p, 2000); Promise.all([document.fonts.load('700 20px Texturina', 'Aą'), new Promise(r => addEventListener('load', r))]).then(p, p); } /* treść widać dopiero z gotową czcionką, więc litery nie zmieniają wielkości (autor, 2027-01-01) */</script>
 </head>
 <body>
 <main>
@@ -53,7 +58,7 @@ footer a{display:flex;align-items:center;justify-content:center;width:min(82vw,3
 </main>
 <footer id="dol" hidden><span id="co"></span><a href="./?test">Zagraj z tą muzyką</a></footer>
 <audio id="a" preload="none" playsinline></audio>
-<script src="wersje.js?v=8b79f400"></script>
+<script src="wersje.js?v=5667e767"></script>
 <script src="adres.js?v=a0e5ec04"></script>
 <script src="muz_lista.js?v=4c1dcbe9"></script>
 <script>

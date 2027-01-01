@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="wydanie" content="gra.js?v=278"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
+<meta name="wydanie" content="gra.js?v=279"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
 <title>WIZZZRD</title>
 <meta name="description" content="Wkładaj żywioły do różdżek, układaj comba i walcz z potworami. Grasz od razu w przeglądarce.">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ const figStraz = (() => {
   return { nie: e => { if (e) notuj(String(e.message || e)); return po.then(pokaz); } }; // nie: gra.js nie doczekała się swoich obrazków
 })();
 </script>
-<link rel="stylesheet" href="styl.css?v=abcb6504">
+<link rel="stylesheet" href="styl.css?v=4f5b421f">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -83,9 +83,9 @@ const figStraz = (() => {
 
 <header id="gora">
   <ol id="droga" aria-hidden="true"></ol>
-  <button id="opcje_ik" aria-label="Opcje"><img class="w_grze" src="g/ik_kolo.webp?v=b7e8ce75" alt=""><img class="w_pauza" src="g/ik_pauza.webp?v=ee366327" alt=""><img class="w_menu" src="g/ik_kolo_m.webp?v=56feffc4" alt=""></button>
+  <button id="opcje_ik" aria-label="Opcje"><img loading="lazy" class="w_grze" src="g/ik_kolo.webp?v=b7e8ce75" alt=""><img loading="lazy" class="w_pauza" src="g/ik_pauza.webp?v=ee366327" alt=""><img class="w_menu" src="g/ik_kolo_m.webp?v=56feffc4" alt=""></button>
 </header>
-<div id="zycie" role="img" hidden><img src="g/w_serce0.webp?v=4baf8676" alt=""><img src="g/w_serce1.webp?v=46f20355" alt="" hidden><img src="g/w_serce2.webp?v=be486bf7" alt="" hidden><img src="g/w_serce3.webp?v=b5a5bb23" alt="" hidden><img src="g/w_serce4.webp?v=68cc4b91" alt="" hidden><img src="g/w_serce5.webp?v=c5529cb5" alt="" hidden><svg id="rysy" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+<div id="zycie" role="img" hidden><img loading="lazy" src="g/w_serce0.webp?v=4baf8676" alt=""><img loading="lazy" src="g/w_serce1.webp?v=46f20355" alt="" hidden><img loading="lazy" src="g/w_serce2.webp?v=be486bf7" alt="" hidden><img loading="lazy" src="g/w_serce3.webp?v=b5a5bb23" alt="" hidden><img loading="lazy" src="g/w_serce4.webp?v=68cc4b91" alt="" hidden><img loading="lazy" src="g/w_serce5.webp?v=c5529cb5" alt="" hidden><svg id="rysy" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
 
 <div id="monety" role="img" hidden><b></b></div>
 
@@ -94,7 +94,7 @@ const figStraz = (() => {
 <p id="reakcja" hidden aria-live="polite"></p>
 
 <button id="atak" hidden aria-label="Atak"><img alt=""><canvas class="ru"></canvas></button>
-<button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img src="g/przycisk_ratunek.webp?v=114c57ba" alt=""><canvas class="ru" hidden></canvas></button>
+<button id="ratunek" hidden aria-label="Ratunek: odepchnij i zamroź"><img loading="lazy" src="g/przycisk_ratunek.webp?v=114c57ba" alt=""><canvas class="ru" hidden></canvas></button>
 <button id="srodek" hidden><canvas></canvas></button>
 
 <main id="wybor" hidden>
@@ -109,7 +109,7 @@ const figStraz = (() => {
   <div id="pudlo"><div id="towary" role="radiogroup" aria-label="Towary"></div></div>
   <p id="znizka" aria-live="polite"></p>
   <div id="lada">
-    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img src="g/kosc1.webp?v=2dface67" alt="" class="s1"><img src="g/kosc2.webp?v=58ab5d5b" alt="" class="s2"><img src="g/kosc3.webp?v=83dc7204" alt="" class="s3"><img src="g/kosc4.webp?v=9dbd135c" alt="" class="s4"><img src="g/kosc5.webp?v=cdeeef87" alt="" class="s5"><img src="g/kosc6.webp?v=c37175a5" alt="" class="s6"></span></span><i><img src="g/moneta1.webp?v=470c94d5" alt="Cena rzutu:"><b></b></i></button>
+    <button id="rzut" aria-label="Rzuć kością: nowe towary"><span id="scena"><span id="kosc"><img loading="lazy" src="g/kosc1.webp?v=2dface67" alt="" class="s1"><img loading="lazy" src="g/kosc2.webp?v=58ab5d5b" alt="" class="s2"><img loading="lazy" src="g/kosc3.webp?v=83dc7204" alt="" class="s3"><img loading="lazy" src="g/kosc4.webp?v=9dbd135c" alt="" class="s4"><img loading="lazy" src="g/kosc5.webp?v=cdeeef87" alt="" class="s5"><img loading="lazy" src="g/kosc6.webp?v=c37175a5" alt="" class="s6"></span></span><i><img loading="lazy" src="g/moneta1.webp?v=470c94d5" alt="Cena rzutu:"><b></b></i></button>
     <button id="kup" class="glowny"></button>
   </div>
   <button id="dalej" class="drugi">W drogę</button>
@@ -126,7 +126,7 @@ const figStraz = (() => {
 <div id="t_pasek" class="testy" role="group" aria-label="Testy"><button data-t="runy">Stół</button><button data-t="sklep">Sklep</button><button data-t="potwory">Potwory</button></div>
 
 <section id="tablica" hidden aria-label="Runy">
-  <div id="rog"><button id="do_kapelusza" aria-label="Zmień kapelusz" hidden><img alt="" decoding="sync"></button><button id="do_ksiegi" aria-label="Księga comb" hidden><img src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
+  <div id="rog"><button id="do_kapelusza" aria-label="Zmień kapelusz" hidden><img alt="" decoding="sync"></button><button id="do_ksiegi" aria-label="Księga comb" hidden><img loading="lazy" src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
   <h1 id="k_tyt">Ulepsz miejsce</h1>
   <p class="portfel maly" aria-label="Monety"><b id="kasa3"></b></p>
   <div id="deska"><svg id="linie" viewBox="0 0 100 100" aria-hidden="true"></svg><canvas id="plyn" aria-hidden="true"></canvas><canvas id="mag_t" aria-hidden="true"></canvas><div id="gniazda"></div></div>
@@ -141,10 +141,10 @@ const figStraz = (() => {
 
 <section id="stolik" hidden aria-label="Stół z kośćmi"><div id="sk_sc">
   <i id="sk_tlo"></i><canvas id="sk_c"></canvas>
-  <div id="sk_sr"><button id="sk_comba">Comba<img src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
+  <div id="sk_sr"><button id="sk_comba">Comba<img loading="lazy" src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
   <div id="sk_op" aria-live="polite" hidden></div>
   <p id="sk_hi" aria-live="polite"></p>
-  <button id="sk_dalej" class="glowny"></button><button id="sk_kolo" aria-label="Opcje"><img src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="sk_rzecz" hidden><img alt=""></button><b id="sk_ile" hidden></b><img id="sk_lapa" src="g/lapa.webp?v=a0aa37a0" alt="" hidden>
+  <button id="sk_dalej" class="glowny"></button><button id="sk_kolo" aria-label="Opcje"><img loading="lazy" src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="sk_rzecz" hidden><img alt=""></button><b id="sk_ile" hidden></b><img loading="lazy" id="sk_lapa" src="g/lapa.webp?v=a0aa37a0" alt="" hidden>
 </div></section>
 
 <section id="kupcy" hidden aria-label="Kupiec"><canvas></canvas></section>
@@ -156,34 +156,34 @@ const figStraz = (() => {
   <button id="wez" class="glowny"></button>
 </section>
 
-<div id="galka" hidden aria-hidden="true"><img src="g/gal_podst.webp?v=b45e715f" alt=""><img src="g/gal_kulka.webp?v=2677254f" alt=""></div>
-<div id="strzalki" hidden aria-hidden="true"><img src="g/klawisz.webp?v=6d71d670" alt=""><img src="g/klawisz.webp?v=6d71d670" alt=""><img src="g/klawisz.webp?v=6d71d670" alt=""><img src="g/klawisz.webp?v=6d71d670" alt=""></div>
+<div id="galka" hidden aria-hidden="true"><img loading="lazy" src="g/gal_podst.webp?v=b45e715f" alt=""><img loading="lazy" src="g/gal_kulka.webp?v=2677254f" alt=""></div>
+<div id="strzalki" hidden aria-hidden="true"><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""><img loading="lazy" src="g/klawisz.webp?v=6d71d670" alt=""></div>
 <p id="opowiesc" hidden aria-live="polite"></p>
 
 <section id="egz" hidden aria-label="Egzamin"></section>
 
 <section id="pauza" hidden role="dialog" aria-modal="true" aria-label="Pauza"><div id="pa_ek">
-  <h1><span>Pauza</span></h1><canvas id="pa_mag"></canvas><canvas id="pa_szop"></canvas><div id="pa_rz" role="group" aria-label="Rzeczy"></div><div id="pa_pas" role="group" aria-label="Statystyki"></div><p id="pa_op" aria-live="polite"></p><div id="pa_ro"></div><button id="pa_kl" hidden><img src="g/ek_4.webp?v=91feb2e0" alt=""><img src="g/ek_12.webp?v=0da1e78c" alt=""><span>Klątwy</span></button><ol id="pa_li" class="klat"></ol><button id="pa_wr" class="glowny">Wróć</button>
-  <div id="pa_dol"><button id="pa_opcje" aria-label="Opcje"><img src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="pa_be" aria-label="Bestiariusz"><img src="g/ik_bestia.webp?v=7e52d665" alt=""></button><button id="pa_graj" class="glowny">Graj dalej</button><button id="pa_menu" aria-label="Do menu"><img src="g/ik_dom.webp?v=2754a6b4" alt=""></button></div>
+  <h1><span>Pauza</span></h1><canvas id="pa_mag"></canvas><canvas id="pa_szop"></canvas><div id="pa_rz" role="group" aria-label="Rzeczy"></div><div id="pa_pas" role="group" aria-label="Statystyki"></div><p id="pa_op" aria-live="polite"></p><div id="pa_ro"></div><button id="pa_kl" hidden><img loading="lazy" src="g/ek_4.webp?v=91feb2e0" alt=""><img loading="lazy" src="g/ek_12.webp?v=0da1e78c" alt=""><span>Klątwy</span></button><ol id="pa_li" class="klat"></ol><button id="pa_wr" class="glowny">Wróć</button>
+  <div id="pa_dol"><button id="pa_opcje" aria-label="Opcje"><img loading="lazy" src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="pa_be" aria-label="Bestiariusz"><img loading="lazy" src="g/ik_bestia.webp?v=7e52d665" alt=""></button><button id="pa_graj" class="glowny">Graj dalej</button><button id="pa_menu" aria-label="Do menu"><img loading="lazy" src="g/ik_dom.webp?v=2754a6b4" alt=""></button></div>
 </div></section>
 <section id="bestia" hidden role="dialog" aria-modal="true" aria-label="Bestiariusz"><div id="be_ek">
-  <h2>Bestiariusz</h2><div id="be_karta" aria-live="polite"></div><div id="be_lista"></div><button id="be_wr" class="glowny">Wróć</button>
+  <div id="be_ksiega"><div id="be_zak" role="group" aria-label="Krainy"></div></div><button id="be_wr" class="glowny">Wróć</button>
 </div></section>
 <section id="opcje" hidden role="dialog" aria-modal="true" aria-label="Opcje"><div id="o_deska">
-  <button id="o_x" aria-label="Zamknij"><img src="g/ik_x.webp?v=3176cc25" alt=""></button>
-  <div id="o_dzwiek"><button id="o_cisza" aria-label="Dźwięk"><img src="g/ik_glos.webp?v=5d999cdf" alt=""></button><input id="o_glos" type="range" min="0" max="100" aria-label="Głośność"></div>
+  <button id="o_x" aria-label="Zamknij"><img loading="lazy" src="g/ik_x.webp?v=3176cc25" alt=""></button>
+  <div id="o_dzwiek"><button id="o_cisza" aria-label="Dźwięk"><img loading="lazy" src="g/ik_glos.webp?v=5d999cdf" alt=""></button><input id="o_glos" type="range" min="0" max="100" aria-label="Głośność"></div>
   <h2>Sterowanie</h2>
-  <div id="o_ster" role="radiogroup" aria-label="Sterowanie"><button role="radio" data-s="palec" aria-label="Joystick pod palcem"><img src="g/st_palec.webp?v=486059a3" alt=""></button><button role="radio" data-s="stala" aria-label="Stały joystick"><img src="g/st_stala.webp?v=a95d9e88" alt=""></button><button role="radio" data-s="strzalki" aria-label="Strzałki"><img src="g/st_strzalki.webp?v=0d84d599" alt=""></button><button role="radio" data-s="idz" aria-label="Dotknij, by iść"><img src="g/st_idz.webp?v=1f7d9ceb" alt=""></button></div>
+  <div id="o_ster" role="radiogroup" aria-label="Sterowanie"><button role="radio" data-s="palec" aria-label="Joystick pod palcem"><img loading="lazy" src="g/st_palec.webp?v=486059a3" alt=""></button><button role="radio" data-s="stala" aria-label="Stały joystick"><img loading="lazy" src="g/st_stala.webp?v=a95d9e88" alt=""></button><button role="radio" data-s="strzalki" aria-label="Strzałki"><img loading="lazy" src="g/st_strzalki.webp?v=0d84d599" alt=""></button><button role="radio" data-s="idz" aria-label="Dotknij, by iść"><img loading="lazy" src="g/st_idz.webp?v=1f7d9ceb" alt=""></button></div>
   <p id="o_opis" aria-live="polite"></p>
   <div id="o_para"><div><h2>Język</h2>
-  <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img src="g/fl_pl.webp?v=a2be1390" alt=""></button><button role="radio" data-j="en" aria-label="English"><img src="g/fl_en.webp?v=4ed95765" alt=""></button></div></div>
-  <div><h2>Obrażenia</h2><button id="o_liczby" aria-label="Liczby obrażeń"><img src="g/ik_liczby.webp?v=1039e9ea" alt=""></button></div></div>
+  <div id="o_jezyk" role="radiogroup" aria-label="Język"><button role="radio" data-j="pl" aria-label="Polski"><img loading="lazy" src="g/fl_pl.webp?v=a2be1390" alt=""></button><button role="radio" data-j="en" aria-label="English"><img loading="lazy" src="g/fl_en.webp?v=4ed95765" alt=""></button></div></div>
+  <div><h2>Obrażenia</h2><button id="o_liczby" aria-label="Liczby obrażeń"><img loading="lazy" src="g/ik_liczby.webp?v=1039e9ea" alt=""></button></div></div>
   <button id="o_menu" class="plyta drewno">Do menu</button>
   <div id="o_dol"><button id="o_reset" hidden></button><button id="o_testy"></button></div>
   <div id="o_kon"><button id="o_prz">Przenieś zapis</button><a id="o_pryw" href="prywatnosc.html">Prywatność</a></div>
 </div></section>
 
-<section id="przenies" hidden role="dialog" aria-modal="true" aria-labelledby="pz_t"><div id="pz_ok"><button id="pz_x" aria-label="Zamknij"><img src="g/ik_x.webp?v=3176cc25" alt=""></button><h2 id="pz_t">Przenieś zapis</h2><p id="pz_o" aria-live="polite"></p><textarea id="pz_p" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button id="pz_kop" class="plyta drewno mal"></button><button id="pz_wcz" class="plyta zloto mal">Wczytaj</button></div></div></section>
+<section id="przenies" hidden role="dialog" aria-modal="true" aria-labelledby="pz_t"><div id="pz_ok"><button id="pz_x" aria-label="Zamknij"><img loading="lazy" src="g/ik_x.webp?v=3176cc25" alt=""></button><h2 id="pz_t">Przenieś zapis</h2><p id="pz_o" aria-live="polite"></p><textarea id="pz_p" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button id="pz_kop" class="plyta drewno mal"></button><button id="pz_wcz" class="plyta zloto mal">Wczytaj</button></div></div></section>
 <section id="pytanie" hidden role="alertdialog" aria-modal="true" aria-labelledby="py_t"><div id="py_ok"><h2 id="py_t">Wyjść do menu?</h2><div><button id="py_nie" class="plyta drewno mal">Nie</button><button id="py_tak" class="plyta zloto mal">Tak</button></div></div></section>
 
 <section id="nowa" hidden role="dialog" aria-modal="true" aria-labelledby="no_h"><h2 id="no_h">Nowa różdżka!</h2><div><i></i><img id="no_r" alt=""></div><p id="no_t"></p><button id="no_ok" class="plyta zloto mal">Biorę</button></section>
@@ -195,7 +195,7 @@ const figStraz = (() => {
   <img id="pokonany" alt="" hidden>
   <h2></h2>
   <p id="dobil" hidden></p>
-  <p id="wynik"><img src="g/moneta3.webp?v=4ae41abe" alt="Monety"><b></b></p>
+  <p id="wynik"><img loading="lazy" src="g/moneta3.webp?v=4ae41abe" alt="Monety"><b></b></p>
   <p id="zebrane" hidden></p>
   <p id="cdn" hidden></p>
   <button id="fin_e" class="plyta drewno mal" hidden><img alt=""><span>Egzamin otwarty!</span></button>
@@ -207,14 +207,14 @@ const figStraz = (() => {
 <div id="ladowanie"><div class="scena"><img class="tlo" src="g/menu5.webp?v=0a633951" alt="" fetchpriority="high"><i class="blask ogien"></i><i class="blask piorun"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i><i class="pylek"></i></div>
   <img id="lad_kr" alt=""><div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
-<script src="demo.js?v=0aeba46b"></script>
-<script src="wersje.js?v=8b79f400"></script>
+<script src="demo.js?v=98c2bb1a"></script>
+<script src="wersje.js?v=5667e767"></script>
 <script src="adres.js?v=a0e5ec04"></script>
-<script src="jezyk.js?v=eb3ab029"></script>
+<script src="jezyk.js?v=a13d9a77"></script>
 <script src="bokiem.js?v=60548d47"></script>
 <script src="logo.js?v=253b851b"></script>
 <script src="kafle.js?v=5e4de9f3"></script>
-<script src="krainy.js?v=196ce113"></script>
+<script src="krainy.js?v=e4973439"></script>
 <script src="portal.js?v=62babf8b"></script>
 <script src="woda.js?v=4577fcb8"></script>
 <script src="lod.js?v=77e10706"></script>
@@ -222,7 +222,7 @@ const figStraz = (() => {
 <script src="areny.js?v=e17c7c61"></script>
 <script src="barwy.js?v=0c49d20d"></script>
 <script src="klatki.js?v=b18cd8e9"></script>
-<script src="czary.js?v=8548e725"></script>
+<script src="czary.js?v=6ffbb07d"></script>
 <script src="reakcje.js?v=d13ac58a"></script>
 <script src="kostka.js?v=80d5d17c"></script>
 <script src="kosci.js?v=dca1cf41"></script>
@@ -233,25 +233,27 @@ const figStraz = (() => {
 <script src="stol.js?v=f07a6a51"></script>
 <script src="rzeczy.js?v=785485c3"></script>
 <script src="sklep.js?v=839c16fa"></script>
-<script src="kupcy.js?v=70974cba"></script>
+<script src="kupcy.js?v=2b520183"></script>
 <script src="zapis.js?v=7db4e6b8"></script>
 <script src="podroz.js?v=e250c04b"></script>
 <script src="magowie.js?v=653682fe"></script>
 <script src="komisja.js?v=0fe54dd0"></script>
 <script src="dalej.js?v=ed05a18d"></script>
-<script src="nowekr.js?v=dfb53714"></script>
+<script src="nowekr.js?v=8d4ea6b2"></script>
 <script src="bryly.js?v=444dea46"></script>
 <script src="dzienne.js?v=23ec926e"></script>
-<script src="egzamin.js?v=8f7f82e6"></script>
+<script src="egzamin.js?v=cbaaf900"></script>
 <script src="nowi.js?v=8c26bf31"></script>
 <script src="siec.js?v=c7bc8bab"></script>
 <script src="duo.js?v=4e9291dc"></script>
 <script src="liczby.js?v=2c84386c"></script>
 <script src="wyglad.js?v=2f467a33"></script>
 <script src="logi.js?v=793557c9"></script>
-<script src="gra.js?v=5be2524d"></script>
+<script src="dzwieki.js?v=be9d9c8d"></script>
+<script src="zaraz.js?v=1f670a2c"></script>
+<script src="gra.js?v=be4c16d2"></script>
 <script src="ile.js?v=c09f8fbb"></script>
-<script src="bestia.js?v=7edcbc9d"></script>
+<script src="bestia.js?v=aa13d9f0"></script>
 <script src="opcje.js?v=5ef7a77a"></script>
 <script src="muz_lista.js?v=4c1dcbe9"></script>
 <script src="muzyka.js?v=490ebef4"></script>

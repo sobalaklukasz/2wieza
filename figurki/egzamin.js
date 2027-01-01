@@ -82,7 +82,9 @@ let efE = {}, efR = {}; const egz = k => PDR && PDR.egz ? (efE[k] || 0) + (efR[k
 const KR = () => PDR.egz ? 2 : PDR.kr; // siła czarów i rzeczy: w Podróży rośnie z krainą, w Egzaminie jest stała i rosną tylko ulepszenia
 const ODSTEP = ['proca', 'bomba', 'piorun', 'meteor', 'szCzar', 'krew', 'kocyk']; // tu liczba to odstęp, więc liczy się najmniejsza, a nie suma
 const wSzale = () => { const p = PDR.egz && egz('szal') && S.mapa && S.mapa[S.nr]; return !!p && (p.czasW || 0) > egz('szal'); };
-const tempoW = w => PDR.egz ? (Kom.jest(PDR) ? Kom.tempo(PDR.egz.f) : (1.12 + .06 * PDR.egz.f) * Egz.tempoD(PDR.egz.w)) * (1 + egz('wtempo') / (w && w.m.boss && egz('wtempo') > 0 ? 250 : 100)) /* boss przyspiesza mniej, żeby było widać, co szykuje */ * (wSzale() ? 1.25 : 1) * (w && w.m.tempo || 1) : TEMPO[PDR.kr] * (w && w.m.tempo || 1);
+const tempoBossa = w => min(.9 / w.m.v, (1 + (PDR.egz ? egz('wtempo') : 0) / 250) * (wSzale() ? 1.1 : 1)); // marsz bossa: klątwa przyspiesza go trochę, ale nigdy ponad .9 szybkości maga
+const tempoW = w => w && w.m.v ? max(.7, tempoW_(w)) : tempoW_(w); // kule bossa nie lecą wolniej, niż on sam chodzi
+const tempoW_ = w => PDR.egz ? (Kom.jest(PDR) ? Kom.tempo(PDR.egz.f) : (1.12 + .06 * PDR.egz.f) * Egz.tempoD(PDR.egz.w)) * (1 + egz('wtempo') / (w && w.m.boss && egz('wtempo') > 0 ? 250 : 100)) /* boss przyspiesza mniej, żeby było widać, co szykuje */ * (wSzale() ? 1.25 : 1) * (w && w.m.tempo || 1) : TEMPO[PDR.kr] * (w && w.m.tempo || 1);
 function mocE(nr, k, R) { // ile razy mocniejszy jest czar tej postaci
   const E = PDR && PDR.egz, m = S.mag; if (!E) return 1; if (E.p === 'drzemislawa') return m.idzie ? R && R.krok ? .05 : 1 : 2; if (E.p === 'mogilka') return k === 'smierc' || R && (R.a === 'smierc' || R.b === 'smierc') ? 1.4 : 1;
   if (E.p === 'zaroslaw') return Moce.mocne(); if (E.p === 'pechoslaw') return 1 + .125 * max(0, m.max - m.hp); if (E.p === 'bulgot') return S.bulg ? S.bulg.nr === nr ? 1 : .5 : .5; return 1;

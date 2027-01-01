@@ -52,9 +52,9 @@ Nk.dodaj((() => {
   }
 
   function przyneta(p, w) { // boss: gdy smok idzie do maga, pęka pole tuż obok niego. Kto stanie za tym polem, ten wprowadzi smoka prosto w lawę; póki pole pęka, smok tylko idzie
-    const m = S.mag, za = druga(w) ? 2.1 : 2.5, kat = atan2((m.y - w.y) * FL, m.x - w.x), k0 = poleNa(w.x, w.y); let naj = null, ile = -1e9;
+    const m = S.mag, za = smok(w) ? druga(w) ? 1.5 : 1.7 : druga(w) ? 2.1 : 2.5 /* boss ma bić co 3-4 s, więc smok nie czeka długo */, kat = atan2((m.y - w.y) * FL, m.x - w.x), k0 = poleNa(w.x, w.y); let naj = null, ile = -1e9;
     for (const k of Nk.wewn(p)) { const c = pole(k), dx = c.x - w.x, dy = c.y - w.y; if (k.stan !== 'lezy' || cieple(k) || nr(k) === k0 || hypot(dx, dy) > 190) continue; let we = 0; while (we < 1 && poleNa(w.x + dx * we, w.y + dy * we) !== nr(k)) we += .1; const r = atan2(dy * FL, dx) - kat, o = -max(0, we * hypot(dx, dy) - 30) * 1.2 - abs(abs(atan2(sin(r), cos(r))) - .7) * 35 - (odl(c, m) < 90 ? 150 : 0) + los(0, 20); if (o > ile && bezpiecznie(p, [k])) { ile = o; naj = k; } } // we: jak daleko smok ma do brzegu pola
-    if (!naj || !grzej(naj, za, 3)) return; if (smok(w)) w.atCd = max(w.atCd ?? 0, za + .15); Nk.st.wab = { t: za }; dzw('nk_zar'); return naj;
+    if (!naj || !grzej(naj, za, 3)) return; if (smok(w)) w.atCd = max(w.atCd ?? 0, za + .05); Nk.st.wab = { t: za }; dzw('nk_zar'); return naj;
   }
 
   /* ---------- rzędy pól (boss) ---------- */
