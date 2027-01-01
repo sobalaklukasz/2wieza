@@ -175,7 +175,7 @@ const Dzwieki = (() => {
     if (tryb !== 'gra') return tryb !== 'stolik' && tryb !== 'kram'; const p = S.mapa[S.nr]; return !S.koniec && !S.pokaz && !(p && p.stan === 'walka' && !p.ognisko) && !S.wrogowie.some(w => !w.pada && !w.kukla);
   };
   function szykuj() {
-    if (!gra_dzw || !spokojnie()) return; const t = tuNk(); if (t && t.length) for (const n in ZAP) if (n.slice(0, 3) === 'nk_' && !t.includes(n)) delete ZAP[n]; // poprzednia kraina
+    if (typeof gra_dzw === 'undefined' /* gra.js jeszcze się wczytuje */ || !gra_dzw || !spokojnie()) return; const t = tuNk(); if (t && t.length) for (const n in ZAP) if (n.slice(0, 3) === 'nk_' && !t.includes(n)) delete ZAP[n]; // poprzednia kraina
     const n = brakuje(); if (n === 'smierc') kolko(); else if (n) licz(n);
   }
   setInterval(szykuj, 160);

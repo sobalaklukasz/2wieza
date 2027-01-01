@@ -4,7 +4,7 @@
    W każdym z sześciu miejsc jest po jednej rzeczy z każdej statystyki, więc da się ubrać maga pod jedną. Jedna rzecz to jeden klejnot. Rzeczy się nie łączą i nie mają poziomów: nowa zastępuje starą.
    Grę zmieniają miejsca, które pytają rz('efekt'). Ładuje się przed sklep.js. Obrazek rzeczy: g/t_<id>.webp. Obrazki rzeczy, których już nie ma w grze, zostały w g/. */
 const STATY = { // o: ile daje jeden klejnot (procent, a przy życiu punkty), ik: obrazek, kol: poświata na półce kupca
-  zycie: { n: 'Życie', o: 3, ik: 'w_serce0', kol: '#ff8a2c' }, sila: { n: 'Obrażenia', o: 20, ik: 'sy_sila', kol: '#f0563c' },
+  zycie: { n: 'Życie', o: 3, ik: 'w_serce0', kol: '#ff8a2c' }, sila: { n: 'Obr', o: 20, ik: 'sy_sila', kol: '#f0563c' },
   tempo: { n: 'Szybkość ataku', o: 10, ik: 't_zegar', kol: '#ffd84a' }, krok: { n: 'Szybkość chodzenia', o: 10, ik: 'sy_krok', kol: '#5cc8ff' }
 };
 const ZYC = 12; // tyle życia ma mag na starcie Przygody i Egzaminu

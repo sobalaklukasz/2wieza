@@ -556,7 +556,7 @@ h1{font-size:28px}h2{font-size:38.5px}
 #o_jezyk{margin-top:3px}
 
 /* liczby przy różdżkach i runach: kolor żywiołu z ciemnym brzegiem, tak jak liczby w walce (ile.js) */
-.ilo{font-style:normal;font-weight:800;color:var(--k)}#pa_ro .ilo{color:#5a2c10;color:color-mix(in srgb,var(--k) 52%,#1c0800)}#sk_op span span{display:inline}
+.ilo{white-space:nowrap;font-style:normal;font-weight:800;color:var(--k)}#pa_ro .ilo{color:#5a2c10;color:color-mix(in srgb,var(--k) 52%,#1c0800)}#sk_op span span{display:inline}
 #pa_ro b .ilo{font-size:calc(14.5*var(--u))}#pa_ro .dl{line-height:1.08}#pa_ro .dl b .ilo{font-size:calc(14*var(--u))}
 /* bestiariusz (bestia.js) */
 

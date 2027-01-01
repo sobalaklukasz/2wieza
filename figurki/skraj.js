@@ -8,7 +8,7 @@
    Miejsca zależą tylko od kształtu mapy, bez wspólnych losów gry. Ładuje się po lod.js i areny.js, a z gra.js korzysta dopiero w trakcie gry. */
 const Skraj = (() => {
   const { odlK, los1, gl_, plotno } = Woda.silnik, S16 = 16, DALEKO = 122, OD = 34, DO = 390, KR = 200, ST = 8, MAX = 460; // DALEKO: od tej odległości rzecz jest namalowana na podłodze; OD, DO: gdzie gradient się zaczyna i kończy
-  const CIEMNE = { 0: [26, 21, 46], 1: [16, 29, 36], 2: [24, 34, 50], 3: [26, 31, 35], 4: [18, 18, 40] }, NOWA = [27, 26, 34], kolor = () => CIEMNE[zestaw] || NOWA; // tym mnoży się najdalsza ziemia
+  const CIEMNE = { 0: [26, 21, 46], 1: [16, 29, 36], 2: [24, 34, 50], 3: [26, 31, 35], 4: [18, 18, 40] }, NOWA = [27, 26, 34], kolor = () => zestaw === 0 && LASK ? LASK.ob : CIEMNE[zestaw] || NOWA; // tym mnoży się najdalsza ziemia
   const moc = d => gl_(OD, DO, d) ** .8, niebo = k => k.wy === 'przepasc', wlasna = k => Areny.bezTrawy(k) && !niebo(k); // wlasna: stół i sala komisji mają dookoła swoją podłogę
 
   /* ---------- jak daleko stąd do pola, po którym się chodzi ---------- */

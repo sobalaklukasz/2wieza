@@ -1,6 +1,9 @@
 'use strict';
 /* Barwy Mrocznego lasu (makieta L1b, wybór autora 2026-12-30: „stare miedziane i bordowe”): cały las jest fioletowy, a co kawałek stoi jedno stare drzewo z miedzianymi albo bordowymi liśćmi, zawsze samo.
    Układ drzew się nie zmienia: gdy las już stoi (zalesienie w gra.js), rzecz dostaje inną nazwę obrazka ('d1~wino'), w której inny kolor mają same liście, a pień zostaje fioletowy. O barwie decyduje miejsce na mapie, nie random(), więc losy gry są takie same jak bez barw. Jak luźno i jak ciemno jest za krawędzią, mówi OTO w areny.js. */
+/* Mroczny las bez fioletu (makieta J2 „mix jesienny”, wybór autora 2027-01-01): pnie brązowe, liście miedziane, bordowe, musztardowe i oliwkowe, tak samo ciemne jak przedtem. null = wraca fioletowy las (L1b).
+   pien, gl, kol: barwy pni, gałęzi w rogach i liści; los: jak często która barwa; cz: do czego ciemnieją dalsze rzędy; ob: najdalsza ziemia; w: brzegi ekranu; ja: jasność liści */
+const LASK = { pien: '#5c4232', gl: '#8a4a22', kol: { miedz: '#a04a24', wino: '#8c2c34', musztarda: '#a5782a', oliwka: '#66682e' }, los: [0, 0, 0, 1, 1, 2, 2, 2, 3, 3], cz: '#100a08', ob: [36, 27, 24], w: '15,11,15', ja: .78 };
 const Barwy = (() => {
   const KOL = { miedz: ['#94402c', .97], wino: ['#8c2c40', .94] }, BLISKO = .84, CO = 400; // [barwa liści, ich jasność w dalszych rzędach]; BLISKO: jasność przy samej arenie; CO: najbliższa odległość dwóch starych drzew
   const ILE = 5, SIEGA = 230, WICHER = /^ar_burza_1/; // najwyżej tyle krzaków i z tak bliska bierze barwę jednego drzewa; WICHER: pochylone drzewo z areny burzy, jedyna rzecz z aren, która ma koronę
@@ -19,13 +22,16 @@ const Barwy = (() => {
   }
   function obraz(n, b, gl, rob) { // jeden rząd rzeczy n w barwie b; rob: półprodukty wspólne dla rzędów i barw, tylko na czas jednej mapy
     const a = n + '~' + b, id = 'l_' + a + '_' + gl, i = I['l_' + n]; I['l_' + a] = i; I['c_' + a] = I['c_' + n]; if (I[id]) return;
-    const [kol, jas] = KOL[b], wi = WICHER.test(n), ja = gl < 2 ? BLISKO : jas, z = rob[a] ||= odcien(rob[n + '#'] ||= odcien(rob[n] ||= liscie(i, wi), '#808080', wi ? .8 : .5), kol, wi ? .6 : .66), c = I[id] = odcien(i, '#4a3a86', wi ? .4 : .58, .5), k = c.getContext('2d'); // fiolet jak w ustawZestaw, drzewo z burzy jak w Areny.wloz
-    k.globalCompositeOperation = 'source-atop'; k.drawImage(rob[a + gl] = filtr(z, '#000', 1 - ja * (wi ? .8 : 1)), 0, 0); k.globalAlpha = Areny.OTO[0].rzeczy[gl] * (wi ? .8 : 1); k.fillStyle = '#0c0720'; k.fillRect(0, 0, c.width, c.height);
+    const [kol, jas] = LASK ? [LASK.kol[b], .9] : KOL[b], wi = WICHER.test(n), ja = LASK ? LASK.ja : gl < 2 ? BLISKO : jas, z = rob[a] ||= odcien(rob[n + '#'] ||= odcien(rob[n] ||= liscie(i, wi), '#808080', wi ? .8 : .5), kol, wi ? .6 : .66), c = I[id] = odcien(i, LASK ? LASK.pien : '#4a3a86', LASK ? .8 : wi ? .4 : .58, .5), k = c.getContext('2d'); // fiolet jak w ustawZestaw, drzewo z burzy jak w Areny.wloz
+    k.globalCompositeOperation = 'source-atop'; k.drawImage(rob[a + gl] = filtr(z, '#000', 1 - ja * (wi ? .8 : 1)), 0, 0); k.globalAlpha = Areny.OTO[0].rzeczy[gl] * (wi ? .8 : 1); k.fillStyle = LASK ? LASK.cz : '#0c0720'; k.fillRect(0, 0, c.width, c.height);
   }
 
   /* ---------- kto dostaje barwę: jedno stare drzewo i krzaki, które się z nim stykają, żeby jedna sylwetka miała jeden kolor ---------- */
   const wsp = (a, b) => { const x = min(a.x + a.w * .5, b.x + b.w * .5) - max(a.x - a.w * .5, b.x - b.w * .5), y = min(a.y, b.y) - max(a.y - a.h, b.y - b.h); return x > 0 && y > 0 ? x * y / min(a.w * a.h, b.w * b.h) : 0; }; // jaką częścią mniejsza rzecz zachodzi na większą
+  const LI = n => WICHER.test(n) || /^([dks]\d|g4)/.test(n) && !/^(d5|s7)$/.test(n); // co ma liście
+  function mk(n) { const i = I['l_' + n], c = odcien(i, LASK.pien, .8, .5); if (!LI(n)) return c; const k = c.getContext('2d'); k.globalCompositeOperation = 'source-atop'; const m = Object.values(LASK.kol), h = [...n].reduce((a, z) => a * 31 + z.charCodeAt(0), 7) % 10, z = odcien(odcien(liscie(i, 0), '#808080', .5), m[LASK.los[h]], .7); k.drawImage(filtr(z, '#000', 1 - LASK.ja), 0, 0); return c; }
   function rozdaj(mapa) {
+    if (LASK) { const nz = Object.keys(LASK.kol), rob = {}, uz = new Set(); for (const p of mapa) for (const k of p.las) for (const q of k.oz) { if (q.duzy || q.ozd || !LI(q.n)) continue; const b = nz[LASK.los[floor(los1(floor(q.x / 95), floor(q.y / 95), 3) * 10)]]; obraz(q.n, b, 1, rob); q.n += '~' + b; uz.add('l_' + q.n + '_1'); } sprzatnij(rob, uz); return; }
     const wsz = mapa.flatMap(p => p.las.flatMap(k => k.oz.filter(q => !q.duzy && !q.ozd).map(q => ({ q, gl: k.gl })))), GL = 1 /* dalsze rzędy ściemnia skraj.js */, lisc = n => WICHER.test(n) || /^([dks]\d|g4)/.test(n) && !/^(d5|d9|s7)$/.test(n), d = (a, b) => hypot(a.x - b.x, a.y - b.y); // d5, d9, s7: prawie bez liści
     const st = [], kol_ = f => wsz.filter(e => e.gl < 3 && lisc(e.q.n) && f(e.q)).sort((a, b) => a.gl - b.gl || los1(a.q.x, a.q.y, 1) - los1(b.q.x, b.q.y, 1)), drz = kol_(q => /^d/.test(q.n)), duze = kol_(q => /^s/.test(q.n) && q.w > 78), byle = kol_(q => 1).sort((a, b) => b.q.w * b.q.h - a.q.w * a.q.h),
       naSrodku = (p, q) => abs(q.x - p.sr.x) < 215 && abs(q.y - q.h / 2 - p.sr.y + 60) < 360, // na ekranie telefonu, gdy mag stoi na środku areny
@@ -38,8 +44,10 @@ const Barwy = (() => {
     for (const [s, l] of grupy) { let ile = 0; const gleb = new Map(), sprawdz = (e, o) => { if (gleb.get(o) > 1) return; const v = wsp(o, e.q) * (/^(d|ar)/.test(o.n) ? 2 : 1); if (v > .14 && v > e.ile) { e.ile = v; e.od = o; } }; // krzak bierze barwę tego, z czym najbardziej się styka; barwa idzie najwyżej przez jeden krzak na drugi i kończy się po ILE krzakach, żeby zostało jedno drzewo, a nie czerwona łąka
       for (const o of stoi) if (abs(o.x - s.x) < 560 && abs(o.y - s.y) < 560) { gleb.set(o, 0); for (const e of l) sprawdz(e, o); }
       while (l.length) { let i = 0; for (let j = 1; j < l.length; j++) if (l[j].ile > l[i].ile) i = j; const { q, od } = l[i]; if (!od) break; l.splice(i, 1); if (od.kol && ile++ < ILE) q.kol = od.kol; gleb.set(q, gleb.get(od) + 1); for (const e of l) sprawdz(e, q); } }
-    const rob = {}, uz = new Set(); for (const { q } of wsz) if (q.kol) { obraz(q.n, q.kol, GL, rob); q.n += '~' + q.kol; uz.add('l_' + q.n + '_' + GL); } for (const k in rob) rob[k].width = 0; // telefon od razu odzyskuje pamięć
+    const rob = {}, uz = new Set(); for (const { q } of wsz) if (q.kol) { obraz(q.n, q.kol, GL, rob); q.n += '~' + q.kol; uz.add('l_' + q.n + '_' + GL); } sprzatnij(rob, uz);
+  }
+  function sprzatnij(rob, uz) { for (const k in rob) rob[k].width = 0; // telefon od razu odzyskuje pamięć
     for (const k in I) if (/^l_.*~.*_\d$/.test(k) && !uz.has(k)) { I[k].width = 0; delete I[k]; } // zostaje tylko to, co stoi na tej mapie
   }
-  return { rozdaj };
+  return { rozdaj, mk };
 })();

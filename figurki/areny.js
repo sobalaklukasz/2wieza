@@ -2,6 +2,8 @@
 /* Areny z własnym wyglądem. Miejsce na mapie ma pole `wyg` (krainy.js, komisja.js, egzamin.js), a tu jest wszystko, co się wtedy zmienia:
    wielka rzecz nad górnym brzegiem areny (obrazek ar_NAZWA_0), sześć drobiazgów wokół niej (1-6), podłoga i to, co widać dookoła.
    Zasady walki, kształt areny, ściany i przejścia są takie same jak wszędzie. Bez wczytanych obrazków arena wygląda zwyczajnie. */
+/* Nad arenami nie stoi już żadna wielka rzecz (autor, 2027-01-01: „usuń te grafiki z góry aren, gracze myślą, że mogą w nie wejść”): w jej miejscu rośnie to, co dookoła. 1 = wracają. */
+const WIELKIE = 0;
 const Areny = (() => {
   /* w: szerokość wielkiej rzeczy; d, n, k: co staje wśród drzew, skał i krzaków, numer: [szerokość, jak często]; sam: 1 = bez drzew tej krainy;
      brzeg, dal, krz: jak gęsto stoją rzeczy przy krawędzi, dalej od niej i w lukach; dno: obraz dookoła areny zamiast ziemi; podl: własne kafle areny; bez: nie ma gałęzi w rogach ekranu;
@@ -29,18 +31,18 @@ const Areny = (() => {
     przepasc_0: [[-.168, .43, 80, '#ff9a3e', .55], [.176, .43, 80, '#ff9a3e', .55]], przepasc_2: [[.015, .88, 84, '#ff9a3e', .6]], sala_0: [[-.343, .44, 104, '#ffb85a', .5], [.353, .41, 96, '#ffb85a', .5]], sala_1: [[.13, .93, 74, '#ffb85a', .6]], stol_0: [[.343, .57, 130, '#ffb85a', .6]], smok_0: [[0, .4, 230, '#4aa8ff', .16]]
   };
   const DESKI = ['rgb(58,82,106)', 'rgb(58,90,86)', 'rgb(92,62,84)'], KOSZ = {}, WZORY = {};
-  const nazwa = (n, i) => 'ar_' + n + '_' + i, ma = n => !!(n && I['l_' + nazwa(n, 0)]), los_ = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  const nazwa = (n, i) => 'ar_' + n + '_' + i, ma = n => !!(n && I['l_ar_' + n + '_ok']) /* wygląd jest wczytany */, los_ = (a, b, k) => { let h = Math.imul(a + 511, 73856093) ^ Math.imul(b + 977, 19349663) ^ Math.imul(k + 31, 83492791); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
   /* ---------- wczytywanie: tylko te wyglądy, które są na tej mapie ---------- */
-  const ktore = nr => [...new Set([...(wlasnaMapa(PDR) || krN(nr).m).map(p => p.wyg), nr === NIEBO ? 'przepasc' : ''].filter(Boolean))], numery = (n, nr = zestaw) => nr === 2 && !WYG[n].sam ? [0] /* w jaskini drobne rzeczy stawia lod.js */ : [...new Set([0, ...['d', 'n', 'k'].flatMap(t => Object.keys(WYG[n][t] || {}).map(Number))])];
+  const ktore = nr => [...new Set([...(wlasnaMapa(PDR) || krN(nr).m).map(p => p.wyg), nr === NIEBO ? 'przepasc' : ''].filter(Boolean))], numery = (n, nr = zestaw) => nr === 2 && !WYG[n].sam ? WIELKIE ? [0] : [] /* w jaskini drobne rzeczy stawia lod.js */ : [...new Set([...(WIELKIE ? [0] : []), ...['d', 'n', 'k'].flatMap(t => Object.keys(WYG[n][t] || {}).map(Number))])];
   const obrazy = (n, nr) => [...numery(n, nr).map(i => nazwa(n, i)), ...new Set([WYG[n].dno, WYG[n].podl, NAK[n], ...(WYG[n].pl || [])].filter(Boolean))], pliki = nr => [...new Set([...ktore(nr).flatMap(n => obrazy(n, nr)), ...Woda.pliki(nr), ...Lod.pliki(nr)])];
   function cien_(im, plywa) { // miękki cień pod rzeczą: dolny kawałek jej kształtu, zmniejszony i rozciągnięty z powrotem
     const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 45; c.height = 22; if (plywa) return c; const h = im.height * .3;
     for (const [dx, dy, a] of [[0, 0, .4], [-1.4, 1, .24], [1.4, 1, .24], [0, 2.2, .22]]) { k.globalAlpha = a; k.drawImage(im, 0, im.height - h, im.width, h, 7.5 + dx, 4 + dy, 30, 9); } k.globalAlpha = 1; k.globalCompositeOperation = 'source-in'; k.fillStyle = '#050914'; k.fillRect(0, 0, 45, 22); return c;
   }
   function wloz(nr) { // po zmianie krainy: rzeczy wchodzą między jej drzewa pod nazwami l_ i c_, a niepotrzebne znikają z pamięci
-    const l = ktore(nr), po = new Set(pliki(nr)); for (const k of Object.keys(I)) if (/^([lc]_)?ar_/.test(k) && !po.has(k.replace(/^[lc]_/, '').replace(/~[a-z]+/, '').replace(/^(ar_[a-z]+_\d)_\d$/, '$1'))) delete I[k]; for (const k in WZORY) delete WZORY[k];
-    for (const n of l) if (!ma(n)) for (const i of numery(n, nr)) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl <= (WYG[n].sam ? GLAB : 1); gl++) { /* dalsze rzeczy ściemnia skraj.js, a na stole i w sali, które mają dookoła swoją podłogę, każdy rząd ma swoją ciemność */ const o = !WYG[n].sam && OTO[nr], moc = o ? o.rzeczy[gl] * .8 : [0, 0, .3, .55, .76][gl]; I['l_' + a + '_' + gl] = !i || !moc ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, '#4a3a86', .4, .5), zestaw ? '#04060f' : '#0c0720', moc, gl > 1 && (zestaw || WYG[n].sam) ? .5 : 1); } }
+    const l = ktore(nr), po = new Set(pliki(nr)); for (const k of Object.keys(I)) if (/^([lc]_)?ar_/.test(k) && !(/_ok$/.test(k) && l.includes(k.slice(5, -3))) && !po.has(k.replace(/^[lc]_/, '').replace(/~[a-z]+/, '').replace(/^(ar_[a-z]+_\d)_\d$/, '$1'))) delete I[k]; for (const k in WZORY) delete WZORY[k];
+    for (const n of l) if (!ma(n) && (I['l_ar_' + n + '_ok'] = document.createElement('canvas'))) for (const i of numery(n, nr)) { const a = nazwa(n, i), im = I[a]; I['l_' + a] = im; I['c_' + a] = cien_(im, n === 'przepasc' || n === 'bagno' && i === 5); for (let gl = 1; gl <= (WYG[n].sam ? GLAB : 1); gl++) { /* dalsze rzeczy ściemnia skraj.js, a na stole i w sali, które mają dookoła swoją podłogę, każdy rząd ma swoją ciemność */ const o = !WYG[n].sam && OTO[nr], moc = o ? o.rzeczy[gl] * .8 : [0, 0, .3, .55, .76][gl]; I['l_' + a + '_' + gl] = !i || !moc ? im : filtr(zestaw || WYG[n].sam ? im : odcien(im, LASK ? LASK.pien : '#4a3a86', LASK ? .7 : .4, .5), zestaw ? '#04060f' : LASK ? LASK.cz : '#0c0720', moc, gl > 1 && (zestaw || WYG[n].sam) ? .5 : 1); } }
     Woda.przygotuj(nr); Lod.przygotuj(nr);
   }
 
@@ -52,7 +54,7 @@ const Areny = (() => {
     if (zestaw === NIEBO && ma('przepasc')) for (const k of gleb.values()) if (!k.wy || k.wy === 'gwiazdy') k.wy = 'przepasc'; // cała świątynia unosi się na niebie
   }
   function postaw(mapa, gleb, zb) { // wielka rzecz: jak najbliżej środka górnego brzegu, jak największa i nigdy na drodze
-    for (const p of mapa) { if (!ma(p.wyg)) continue; const n = nazwa(p.wyg, 0), i = I['l_' + n], ob = sylwetka(n); let naj = null, kara = 1e9;
+    if (!WIELKIE) return; for (const p of mapa) { if (!ma(p.wyg)) continue; const n = nazwa(p.wyg, 0), i = I['l_' + n], ob = sylwetka(n); let naj = null, kara = 1e9;
       for (const sk of [1, .9, .8, .7, .6]) for (const dx of [0, 45, -45, 90, -90, 135, -135, 190, -190, 240, -240, 290, -290]) { const w = WYG[p.wyg].w * sk, h = w * i.height / i.width, x = p.sr.x + dx; let y = p.sr.y; while (zb.has(poleNa(x, y - 12))) y -= 12;
         for (let d = 0; d < 170; d += 6) { const Y = y - 4 - d, ile = d * 1.3 + abs(dx) * .5 + (1 - sk) * 420; if (ile >= kara) break; const k = gleb.get(poleNa(x, Y - 26)); if (!k || k.gl > 3 || !ob.every(([a, b]) => !zb.has(poleNa(x + a * w * .97, Y + 8 - b * h)))) continue; kara = ile; naj = { n, z: DRZ, w, h, x, y: Y, l: 1, ozd: 1, duzy: 1, k: klucz(k.c, k.j) }; break; } }
       if (naj) p.ozd = naj;

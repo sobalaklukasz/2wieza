@@ -313,6 +313,14 @@ Zasady autora: „Nie łącz przedmiotów u kupca, niech się zastępują”, �
   Żeby gra nie zrobiła się przez to 2–5 razy trudniejsza: boss staje krok przed magiem i nie wpada na niego (`bl`), czerwone pole widać dłużej (`ost`), w wachlarzu kul są przerwy (`gub`), dotyk bossa liczy się z bliższa, golem ma .68 życia, królowa .82.
   Wyjątki: atak, który sam trwa długo i cały czas bije (zegar Kolosa 9 s, rzędy Smoka, przelot Mola), nie jest przerywany, następny zaczyna się najdalej 2,3 s po jego końcu.
   Pilnuje tego `robocze/boty/bossowie.mjs` (każdy boss Przygody i Egzaminu, obie połowy życia).
+- **v282: Mroczny las bez fioletu** (autor wybrał makietę J2 „mix jesienny”, `robocze/makiety/las_kolory1.jpg`): brązowe pnie, liście miedziane, bordowe, musztardowe i oliwkowe, tak samo ciemno. Wszystkie barwy stoją w `LASK` w `barwy.js`; `LASK = null` przywraca fioletowy las (L1b). Obrazki malowane (menu, tablica krainy, bestiariusz) bez zmian.
+  Ikonka liczb dmg w opcjach (`ik_liczby`) to miecz w dół z iskrami: autor wybrał D1 z `robocze/makiety/ikona_dmg.jpg`.
+- **v281 (autor, 2027-01-01).**
+  **Skróty: po polsku „obr” i „obr/s”, po angielsku „dmg” i „dps”.** Tylko w opcjach, przy wyłączniku liczb, jest całe słowo „Obrażenia” (autor: „w ustawieniach nie ma być dmg, w polskim języku w pozostałych miejscach używaj OBR itp.”). Różdżka ognia podaje też dmg wybuchu (`Ile.robi`).
+  **Nad arenami nie stoi żadna wielka rzecz** („usuń te grafiki z góry aren, gracze myślą, że mogą w nie wejść”): `WIELKIE = 0` w `areny.js` wyłącza `ar_*_0` i ozdoby polan `l_x1`–`l_x6`. Podłogi i drobne rzeczy wyglądów zostają. Nie dodawać nad areną niczego, co wygląda na wejście.
+  **Golem pęka na dwa** („niech nie daje złota, jak się rozbija na 2 małe, niech będzie animacja”): `krokPodzialu`, `rysPodzial` w `gra.js`. Duży nie złocieje i nie daje monet, jego monety są w małych golemach, więc suma się nie zmieniła.
+  Różdżka maga w pauzie jest wczytana wcześniej (`rozdzkiP` w `zaraz.js`); z pauzy zniknął napis o kupcach.
+  Sprawdzona, niezmieniona szybkość ropuch i grzybów: patrz raport w rozmowie; w lesie chodzą mniej więcej 2–3 razy wolniej niż przed v239 (`TRUDNE` w `krainy.js`).
 - **v279, bestiariusz to stara księga** (autor wybrał makietę B): jedna strona na krainę z obrazem w ramce (`g/be_*`), zakładki krain po prawej, kartka się obraca, przesunięcie palcem zmienia krainę. Test `bestiariusz.mjs`.
 - **v279, pierwsze otwarcie gry** (autor: „jak otwieram grę na świeżym urządzeniu, to jest kilka wnerwiających bugów”): `zaraz.js` po starcie dociąga i dekoduje obrazki ekranów po kolei, ekran pokazuje się dopiero cały (najwyżej po 2 s), a guzik od razu wygląda na wciśnięty. Strony prywatności i muzyki ładują czcionki z tym samym podpisem co gra. Test `pierwsze.mjs`. **Nowy ekran z obrazkami trzeba dopisać w `zaraz.js`.**
 
@@ -482,7 +490,7 @@ Zwykły JavaScript i canvas 2D, bez budowania i bez bibliotek; pliki dzielą glo
 | `siec.js` | łącze dwóch telefonów po kodzie (`Siec`), o grze nic nie wie |
 | `duo.js` | wspólna gra (`Duo`): pokój, wysyłanie wrogów i czarów, drugi mag, podnoszenie, gra dalej w pojedynkę |
 | `bryly.js` | kości komisji jako bryły 3D na jednym płótnie nad ekranem `rzut`: wir na środku ekranu (`rysWir`, fazy `krazy` i `zwija` w `krok`), tor lotu liczony od końca (`plan`), ruch (`ruch`), rysowanie ścianek (`rys`). Miejsca i dotyk to niewidoczne przyciski `.kosc` z `egzamin.js` |
-| `areny.js` | dziesięć wyglądów aren: tabela `WYG` (wielka rzecz nad górnym brzegiem, drobne rzeczy między drzewami, własna podłoga i otoczenie), `NAK` (rysunki na ziemi), `SWIATLA`, deszcz i błyskawica; `OTO`: jak luźno i jak ciemno jest za krawędzią całej krainy. Miejsce dostaje wygląd polem `wyg` w `krainy.js`, `komisja.js` albo `egzamin.js` |
+| `areny.js` | dziesięć wyglądów aren: tabela `WYG` (wielka rzecz nad górnym brzegiem (od v281 wyłączona: `WIELKIE`), drobne rzeczy między drzewami, własna podłoga i otoczenie), `NAK` (rysunki na ziemi), `SWIATLA`, deszcz i błyskawica; `OTO`: jak luźno i jak ciemno jest za krawędzią całej krainy. Miejsce dostaje wygląd polem `wyg` w `krainy.js`, `komisja.js` albo `egzamin.js` |
 | `skraj.js` | co stoi za krawędzią mapy: czysty pas, równa ściana, dalej gęściej i ciemniej, jeden wspólny gradient; kamera, która staje przy krawędzi areny; ładuje się po `lod.js`, a przed `areny.js` |
 | `kupcy.js` | kupcy i minigry |
 | `rzeczy.js`, `sklep.js` | lista rzeczy i efektów; zakładanie i rysowanie na magu |
