@@ -15,5 +15,11 @@ window.KRW_ = ''; window.KRZ_ = {};
     if (KRW_ === 'czerwien') poza(P, () => { wszystko('#0c0306', .4); pas(d, 40, 14, '#b8322a', .029); pas(d, 5, 3, '#dc5240', .1); });
     if (KRW_ === 'podest') { poza(P, () => { wszystko('#03040c', .5); for (let i = 1; i <= 7; i++) { g.globalAlpha = .13; g.fillStyle = '#01020a'; g.fill(droga(P, 18 + i * 4)); } g.globalAlpha = 1; for (let i = 18; i > 0; i--) { g.fillStyle = z.bok[i > 15 ? 0 : i > 3 ? 1 : 2]; g.fill(droga(P, i)); } });
       g.save(); g.clip(d); pas(d, 4, 2, z.jas, .22); g.restore(); }
+    const linia = (kol, a) => { g.lineJoin = 'round'; g.strokeStyle = '#02030a'; g.globalAlpha = .45; g.lineWidth = 5; g.stroke(d); g.strokeStyle = kol; g.globalAlpha = a; g.lineWidth = 2.4; g.stroke(d); g.globalAlpha = 1; };
+    const lekki = () => { poza(P, () => { wszystko('#03040c', .28); for (let i = 1; i <= 4; i++) { g.globalAlpha = .13; g.fillStyle = '#01020a'; g.fill(droga(P, 8 + i * 3)); } g.globalAlpha = 1; for (let i = 8; i > 0; i--) { g.fillStyle = z.bok[i > 6 ? 0 : i > 1 ? 1 : 2]; g.fill(droga(P, i)); } }); };
+    if (KRW_ === 'linia') linia('#c8483c', .75);
+    if (KRW_ === 'podest2') { lekki(); g.save(); g.clip(d); pas(d, 2.5, 2, z.jas, .14); g.restore(); }
+    if (KRW_ === 'jasna') linia(z.jas, .6);
+    if (KRW_ === 'podest3') { lekki(); g.strokeStyle = '#c8483c'; g.globalAlpha = .75; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke(d); g.globalAlpha = 1; }
     g.restore(); };
 }

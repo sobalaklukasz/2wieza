@@ -3,10 +3,10 @@
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 nav{display:flex;gap:6px;padding:8px;max-width:620px;width:100%;margin:0 auto}button{flex:1;min-width:0;min-height:46px;border:0;border-radius:10px;background:#1b1e33;color:#b9b3a4;font:600 15px system-ui,sans-serif;padding:4px 2px;cursor:pointer}button[aria-pressed=true]{background:#d9a441;color:#1c1405}
 #o{flex:1;min-height:0;position:relative;touch-action:pan-y}#o img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}#o img.w{visibility:visible}
-p{margin:6px 12px 0;text-align:center;min-height:42px}b{color:#f2c566}</style>
+p{margin:6px 12px 0;text-align:center;min-height:42px}b{color:#f2c566}#w{display:grid;grid-template-columns:repeat(5,1fr)}#w button:first-child{grid-row:span 2}</style>
 <nav id="k"></nav><div id="o"></div><p id="t"></p><nav id="w"></nav>
 <script>
-const K=[['las','Mroczny las'],['jask','Lodowa jaskinia'],['cm','Cmentarz']],W=[['teraz','Teraz','Tak jest dziś w grze.'],['mrok','K1','Mrok: za krawędzią jest dużo ciemniej.'],['kamienie','K2','Murek: krzaki, skały albo nagrobki wzdłuż krawędzi.'],['czerwien','K3','Lekka czerwień: delikatna poświata za krawędzią.'],['podest','K4','Podest: arena jest wyżej i widać jej bok.']];
+const K=[['las','Mroczny las'],['jask','Lodowa jaskinia'],['cm','Cmentarz']],W=[['teraz','Teraz','Tak jest dziś w grze.'],['mrok','K1','Mrok: za krawędzią jest dużo ciemniej.'],['kamienie','K2','Murek: krzaki, skały albo nagrobki wzdłuż krawędzi.'],['czerwien','K3','Lekka czerwień: delikatna poświata za krawędzią.'],['podest','K4','Podest: arena jest wyżej i widać jej bok.'],['linia','K5','Sama cienka czerwona linia.'],['podest2','K6','Lekki podest: niższy i spokojniejszy niż K4.'],['jasna','K7','Sama cienka linia w jasnym kolorze krainy.'],['podest3','K8','Lekki podest z cienką czerwoną linią.']];
 let k=0,w=0;const $=i=>document.getElementById(i);
 K.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a[1];b.onclick=()=>{k=i;rys()};$('k').append(b);W.forEach((c,j)=>{const m=new Image;m.src=a[0]+'_'+c[0]+'.jpg';m.alt=a[1]+', '+c[1];m.dataset.n=i+'_'+j;$('o').append(m)})});
 W.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c[1];b.onclick=()=>{w=j;rys()};$('w').append(b)});
