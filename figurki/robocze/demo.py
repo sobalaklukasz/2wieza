@@ -37,6 +37,8 @@ wer = pliki['wersje.js']; pliki['wersje.js'] = re.sub(r'`([^`]*)`', lambda m: '`
 html = re.sub(r'<link rel="manifest"[^>]*>\n', '', html); html = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n', '', html); html = zamien(html, '<title>WIZZZRD</title>', '<title>WIZZZRD demo</title>')
 TYLKO = "default-src 'self' 'unsafe-inline' data: blob:"  # przeglądarka sama nie wypuści żadnego zapytania poza własny adres
 html = zamien(html, '<meta charset="utf-8">\n', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{TYLKO}">\n<script>window.DEMO = 1;</script>\n')
+LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hoshibit'); skr = lambda n: open(os.path.join(LOGO, n), encoding='utf-8').read().replace('\r\n', '\n')  # logo studia przed menu, tylko w demo
+html = zamien(html, '<body>\n', '<body>\n<div id="hoshi" role="img" aria-label="Hoshibit"><canvas></canvas></div>\n<style>#hoshi{position:fixed;inset:0;z-index:50;background:#24124f;transition:opacity .4s;touch-action:none}#hoshi canvas{display:block;width:100%;height:100%}#hoshi.znika{opacity:0}</style>\n<script>\n' + skr('hoshibit-intro.js') + skr('start.js') + '</script>\n')
 html = zamien(html, ' href="prywatnosc.html"', '')
 html = re.sub(r'((?:src|href)=")([\w-]+\.(?:js|css))\?v=\w+', lambda m: f'{m[1]}{m[2]}?v={skrot(pliki[m[2]].encode())}', html)
 brak = sorted({a for a in re.findall(r'(?:src|href)="((?:g|f)/[^"?]+)', html) if a not in zostaje})
@@ -46,5 +48,6 @@ if os.path.isdir(CEL): shutil.rmtree(CEL)
 for f, t in {**pliki, 'index.html': html, 'demo.txt': 'Demo WIZZZRD. Zrobione przez figurki/robocze/demo.py, nic tu nie zmieniać ręcznie.\n'}.items():
     os.makedirs(CEL, exist_ok=True); open(os.path.join(CEL, f), 'w', encoding='utf-8', newline='').write(t)
 for f in sorted(zostaje): os.makedirs(os.path.join(CEL, os.path.dirname(f)), exist_ok=True); shutil.copyfile(os.path.join(GRA, f), os.path.join(CEL, f))
+shutil.copyfile(os.path.join(LOGO, 'hoshibit.m4a'), os.path.join(CEL, 'hoshibit.m4a'))
 mb = lambda p: sum(os.path.getsize(os.path.join(d, f)) for d, _, l in os.walk(os.path.join(CEL, p)) for f in l) / 1e6
 print(f'demo gotowe: {CEL}, {mb(""):.1f} MB (obrazki {mb("g"):.1f}, muzyka {mb("muz"):.1f}), {len(obrazki)} obrazków, {len(skrypty)} skryptów')
