@@ -55,7 +55,7 @@ function przygotuj() {
   if (!przed && (PDR.nr || PDR.kr) && pustaR()) wypelnijR(+pustaR()[1]); // zapis z czasów, gdy nowa różdżka czekała pusta
 }
 function postawKowadlo(p) { if (PDR.kosci) return; // kowadło do ulepszeń stoi tuż przy ogniu, z dala od drogi, runy i gości
-  const ox = p.sr.x, oy = p.sr.y - 20, naj = [[84, 6], [-84, 6], [80, -20], [-80, -20], [76, 28], [-76, 28]].map(([a, b], i) => { const x = ox + a, y = oy + b, d = q => hypot(q.x - x, (q.y - y) * 1.3), na = [[0, 0], [24, 0], [-24, 0], [0, 12]].every(q => p.zbior.has(poleNa(x + q[0], y + q[1]))); return { x, y, w: (na ? 0 : -999) + min(110, d(p.we)) + min(110, d(p.wy)) + S.rzeczy.filter(o => o.gosc && o.p === p).reduce((s, o) => s + min(0, d(o) - 112) * 3, 0) - i }; }).sort((a, b) => b.w - a.w)[0];
+  const ox = p.sr.x + (p.stx || 0), oy = p.sr.y - 20, naj = [[84, 6], [-84, 6], [80, -20], [-80, -20], [76, 28], [-76, 28]].map(([a, b], i) => { const x = ox + a, y = oy + b, d = q => hypot(q.x - x, (q.y - y) * 1.3), na = [[0, 0], [24, 0], [-24, 0], [0, 12]].every(q => p.zbior.has(poleNa(x + q[0], y + q[1]))); return { x, y, w: (na ? 0 : -999) + min(110, d(p.we)) + min(110, d(p.wy)) + S.rzeczy.filter(o => o.gosc && o.p === p).reduce((s, o) => s + min(0, d(o) - 112) * 3, 0) - i }; }).sort((a, b) => b.w - a.w)[0];
   S.rzeczy.push(fig('kowadlo', naj.x, naj.y, { p, t: -.75, waga: 5 })); S.glazy.push({ x: naj.x, y: naj.y, r: 17 });
 }
 function kuj(p) { const o = S.rzeczy.find(q => q.k === 'kowadlo' && q.p === p); if (o) o.kuj = 0; } // po ulepszeniu trzy uderzenia młota i dopiero potem gaśnie ogień
