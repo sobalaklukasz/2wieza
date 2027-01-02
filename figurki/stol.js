@@ -33,7 +33,7 @@ const Stolik = (() => {
     if (v.zamW) store.set('fig_zamr', '1'); // łapa pokazała już całą zamianę
     const b = v.byl.split(','), st0 = S; if (v.srW) K.nau.srod = 1; K.pol = v.pol.map(o => o.x); Logi.stol(0, K.pol); K.n++; K.uz = 0; v = null; Przej.wyjdz($('stolik'), S.ogn); tryb = 'gra'; dzw('stuk', 1.2); odkryj(); swieza = null;
     rozdzki().forEach((q, i) => { if (q && b[i] !== q) setTimeout(() => { if (S === st0) iskry(i); }, 420 + 170 * i); }); /* błyskają dopiero, gdy krąg się zamknie */ S.duszki = []; S.mag.co = {}; S.kom = {}; S.trwa = []; S.wabik = null; for (const w of S.wrogowie) w.mor = 0;
-    postawKukle(); if (PDR.okno || !PDR.ulO.includes(idOgniska())) { if (!PDR.okno) PDR.ulO.push(idOgniska()); /* w testach stół też gaśnie, ale można do niego wrócić */ if (S.ogn && S.ogn.gas === null) { S.ogn.gas = S.t + .8; setTimeout(() => { if (S === st0) dzw('gasnie'); }, 800); } } zapisz();
+    postawKukle(); if (PDR.okno || !PDR.ulO.includes(idOgniska())) { if (!PDR.okno) PDR.ulO.push(idOgniska()); /* w testach stół też gaśnie, ale można do niego wrócić */ if (S.ogn && S.ogn.gas === null) { S.ogn.gas = S.t + .8; /* już użyty: nowych żywiołów za darmo nie da */ } } zapisz();
   }
   function schowaj() { if (!v) return; K.pol = v.pol.map(o => o.x); v = null; $('stolik').hidden = true; } // wyjście do menu prosto ze stołu: po powrocie stół czeka taki, jaki był
   const poz_ = (s, f) => v.za.push({ t: 0, d: s, f }); // drobne odliczanie na wspólnym zegarze
@@ -343,7 +343,7 @@ const Stolik = (() => {
     });
   }
   function naPlanszy(o) { // stół spada na polanę tak jak ognisko; po odejściu świeca gaśnie, a kubek leży do góry dnem
-    if (o.t < 0) return; const q = min(1, o.t / .34), z = (1 - q * q) * 330, i = laz('sk_stol0'), j = laz('sk_stol1'), pu = laz('sk_stol2'), cz = laz('sk_zywe'), zg = o.gas === null || !j ? 0 : min(1, max(0, S.t - o.gas) / .35) * (1 - (o.zar || 0)) /* świeca zapala się znowu, gdy mag podchodzi */; if (!i) return; const w = 112, h = w * i.height / i.width, al = min(1, o.t / .12), daj = (q, a) => { if (a > 0) { g.globalAlpha = al * a; g.drawImage(q, o.x - w / 2, o.y + 26 - z - h, w, h); } };
+    if (o.t < 0) return; const q = min(1, o.t / .34), z = (1 - q * q) * 330, i = laz('sk_stol0'), j = laz('sk_stol1'), pu = laz('sk_stol2'), cz = laz('sk_zywe'), zg = 0 /* użyty stół wygląda tak samo jak przed użyciem, bo można do niego wracać bez końca (autor, 2027-01-02) */; if (!i) return; const w = 112, h = w * i.height / i.width, al = min(1, o.t / .12), daj = (q, a) => { if (a > 0) { g.globalAlpha = al * a; g.drawImage(q, o.x - w / 2, o.y + 26 - z - h, w, h); } };
     if (PDR && PDR.kosci && !PDR.okno && pu && zg < 1) { // namalowane kości nie są jego: dopóki stół działa, stoi na nim sam kubek, także gdy spada i zaraz po odejściu (autor, 2027-01-01)
       const b = o.gas === null ? blisko_(o) : 0, s = w / 297, X = o.x - w / 2, Y = o.y + 26 - h - z, zb = zebrane(), r = zb.length ? o.rz : null, t = (o.t - .5) / CYKL % 1, kat = b * (t > .52 && t < .9 ? 6 * sin((t - .52) * CYKL * 34) * (1 - (t - .52) / .38) : 0), D = max(0, 1 - (S.t - (o.drg ?? -9)) / .3), sq = .12 * D * sin((S.t - (o.drg ?? 0)) * 26);
       daj(pu, 1); if (laz('sk_kubek')) { g.save(); g.globalAlpha = al; g.translate(X + 96 * s, Y + 160 * s); g.rotate(r ? 0 : kat * PI / 180); g.scale(.49 * (1 + sq * .6), .49 * (1 - sq)); g.translate(0, -56); Zdobycz.pelny(r ? r.l.filter(q => q.st === 2).map(q => q.d) : []); g.restore(); } g.globalAlpha = 1; if (r) rzutRys(o, false);

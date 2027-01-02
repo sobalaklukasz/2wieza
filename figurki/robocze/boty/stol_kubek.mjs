@@ -14,6 +14,6 @@ export default async ({ ev, foto, zz }) => {
   await ev(`window.requestAnimationFrame=raf_;1`); await zz(900); await ev(`(()=>{const v=Stolik.v;PDR.kosci.kub=[];PDR.kosci.pol=[];v.faza='polka';v.ko=[];v.odP=-9;Kosci.nowaRozdzka(0);return 1})()`); await zz(200);
   const przed = await ev('tryb'); await ev(`Stolik.dalej()`); await zz(900); await ev(`window.requestAnimationFrame=()=>0;pauza=true;1`);
   const wy = await J(`(()=>{const w={a:0,b:0,kub:0,st1:0};for(let i=0;i<120;i++){const r=licz_(()=>krok(1/60));w.a+=r.sk_stol0||0;w.b+=r.sk_zywe||0;w.kub+=r.sk_kubek?1:0;w.st1+=r.sk_stol1?1:0}return[w,tryb]})()`);
-  ok(przed === 'stolik' && wy[1] === 'gra' && !wy[0].a && !wy[0].b && wy[0].st1 > 30, 'po odejściu też nie ma namalowanych kości ' + JSON.stringify(wy)); await foto('po');
+  ok(przed === 'stolik' && wy[1] === 'gra' && !wy[0].a && !wy[0].b && !wy[0].st1 && wy[0].kub === 120, 'po odejściu stół wygląda tak samo, z kubkiem i bez namalowanych kości ' + JSON.stringify(wy)); await foto('po');
   ok.koniec('stół z kubkiem');
 };

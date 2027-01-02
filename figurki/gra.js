@@ -172,7 +172,7 @@ const DZW = { // dźwięki, które autor zostawił po staremu; wybrane nowe dopi
   bum: () => { ton(110, 38, .3, .34); szmer(260, .7, .25, .34); }
 };
 Object.assign(DZW, Dzwieki.tabela);
-const ODST = { smierc: 1.1, tarcza: .12, trucizna: .15, woda: .12, moneta: .3, pek: .18, rozpad: .22, galareta: .2, rechot: .8, stuk: .08, kafel: .085 }; // najkrótsza przerwa między takimi samymi dźwiękami
+const ODST = { terkot: .03, smierc: 1.1, tarcza: .12, trucizna: .15, woda: .12, moneta: .3, pek: .18, rozpad: .22, galareta: .2, rechot: .8, stuk: .08, kafel: .085 }; // najkrótsza przerwa między takimi samymi dźwiękami
 const laduje = w => w.m.laduje || /^(slime|krolowa|utopiec|slimak|krolzab)$/.test(w.k) ? 'galareta' : 'stuk';
 /* Ile razy głośniej gra dany dźwięk (autor, 2026-12-31: strzały, monety i kości ginęły pod muzyką). Wyrównane pomiarem do muzyki tak, jak słychać je z głośnika telefonu: robocze/boty/glosnosc.mjs. Muzyka ma swoją głośność w muzyka.js. */
 const WZM = { kosc: 2.8, kostki: 5, kostka: 1.6 }; // dźwięki z dzwieki.js mają to już w swojej głośności
@@ -679,7 +679,7 @@ function krok(dt) {
   if (S.ogn) { const q = S.ogn.t; S.ogn.t += dt; if (S.ogn.rz) Stolik.rzutKrok(S.ogn, dt); if (q < .34 && S.ogn.t >= .34) { dzw('stuk', 1.4); kurz(S.ogn.x, S.ogn.y, 1.4); } }
 
   if (S.ogn && !S.ogn.mur && S.ogn.t > .5 && (S.ogn.byl || S.ogn.gas !== null)) { const o = S.ogn, d = odl(m, o); if (d > 64) { o.mur = 1; S.glazy.push({ x: o.x, y: o.y, r: 48 }); } else { const k = atan2((m.y - o.y) * FL, m.x - o.x), x = m.x + cos(k) * 190 * dt, y = m.y + sin(k) * 190 / FL * dt; if (wolno(x, y)) { m.x = x; m.y = y; } } } // użyty stół zostaje na drodze i trzeba go obejść
-  if (S.ogn && S.ogn.byl && tryb === 'gra' && !m.pada) { const o = S.ogn, d = odl(m, o), walka = S.wrogowie.some(w => !w.pada && !w.kukla); if (d > 112) o.byl = 2; /* kukła stoi blisko, więc wystarczy odejść o krok */ o.zar = min(1, max(0, (o.zar || 0) + (o.byl === 2 && d < 210 && !walka ? 4 : -4) * dt)); o.stoi = o.byl === 2 && d < 88 && !m.idzie && !walka ? (o.stoi || 0) + dt : 0; if (o.stoi > .45) { o.byl = 1; o.stoi = 0; przyOgniu(); } } // do użytego stołu wraca się, ile razy się chce, także bez niczego na półce (autor, 2027-01-02: „może ktoś chce tylko sprawdzić build na kukłę i zmienić”); trzeba przy nim stanąć, samo przejście obok nic nie otwiera
+  if (S.ogn && S.ogn.byl && tryb === 'gra' && !m.pada) { const o = S.ogn, d = odl(m, o), walka = S.wrogowie.some(w => !w.pada && !w.kukla); if (d > 112) o.byl = 2; /* kukła stoi blisko, więc wystarczy odejść o krok */ const l = hypot(ster.x, ster.y), pcha = m.idzie && d < 80 && ((o.x - m.x) * ster.x + (o.y - m.y) * FL * ster.y) / (d * (l || 1)) > .55; /* idzie prosto na stół, z palcem na ekranie */ o.stoi = o.byl === 2 && !walka && (pcha || d < 95 && !m.idzie) ? (o.stoi || 0) + dt * (pcha ? 2 : 1) : 0; if (o.stoi > .25) { o.byl = 1; o.stoi = 0; przyOgniu(); } } // do użytego stołu wraca się, ile razy się chce, także bez niczego na półce (autor, 2027-01-02: „może ktoś chce tylko sprawdzić build na kukłę i zmienić”); trzeba przy nim stanąć albo na niego wejść, samo przejście obok nic nie otwiera
   if (S.stragan) { const s = S.stragan; const q = s.t; s.t += dt; s.tr += dt; if (q < .34 && s.t >= .34) { bujnij(s, 6); kurz(s.x, s.y, 1.5); dzw('stuk', 1.3); } const o = odl(m, s); if (o > 120) s.byl = 0; else if (o < 88 && s.t > .6 && !s.byl && tryb === 'gra' && !m.pada) { s.byl = 1; otworzSklep(); } }
 
   if (S.nk) Nk.krok(dt, p); // mechanika nowej krainy
