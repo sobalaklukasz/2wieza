@@ -419,6 +419,10 @@ function wrog(n, x, y, op, zZiemi) { // zZiemi: wstaje z gruzu albo z kości, wi
   S.wrogowie.push(fig(k, x, y, { m, klatwa: kl, img: (IMG[k] || k) + (zl ? '_zloty' : ''), tar: m.tar || 0, zl, du, mnM: PDR && PDR.egz && du ? duH * 1.7 * (zl ? 1.6 : 1) : 0 /* w Egzaminie wielki potwór płaci za całą swoją wielkość */, sk: du ? 1.5 : 1, hp, max: hp, t: -(zZiemi || S.pokaz || /^kukla/.test(k) ? op : max(op, ZNAK)), waga: m.waga, czeka: los(.3, 1), strzal: los(1.2, 2.4), skok: los(1.6, 2.6), zimno: 0, lod: 0, pali: 0, porazenie: 0, wolny: 0, nael: 0 /* bez tych zer spowolnienie z pierścienia maga i z comb liczyło się z NaN i nie działało */, r: FIG[k][2] * FIG[k][3] * r1 })); if ((du && !(PDR && PDR.egz) || m.boss) && POT[k]) { S.napisy = S.napisy.filter(n => n.f !== S.szop); S.napisy.push({ f: S.szop, txt: [tl(POT[k]) + '!'], d: 2.8, t: -.4 - op - max(0, ...S.napisy.filter(n => n.f === S.mag).map(n => n.d - n.t)) /* najpierw niech dokończy mag */ }); } /* nowego potwora zapowiada szop */
   if (zl && PDR && !PDR.zlo && !S.napisy.length && !(PDR.egz && store.get('fig_zloty'))) { PDR.zlo = 1; store.set('fig_zloty', '1'); napis(S.szop, ['Złoty jest silniejszy,', 'ale da więcej monet!'], 3.6); S.napisy[S.napisy.length - 1].t = -.5 - op; } // pierwszy złoty potwór: raz na Podróż, a w Egzaminie tylko temu, kto go jeszcze nie widział
 }
+const koncowka = p => { // v303 (autor): następna fala wychodzi już przy ostatnim przeciwniku albo gdy reszta ma razem mniej życia niż jeden cały; kto przyszedł sam (wielki nowy potwór) albo jest bossem, ten walczy do końca sam
+  if (!p.fala || p.fala >= p.fale.length) return false; const f = p.fale[p.fala - 1]; if (f.length < 2 || [...f, ...p.fale[p.fala]].some(n => M[goly(n)]?.boss)) return false;
+  const l = S.wrogowie.filter(w => !w.pada && !w.kukla); return l.length < 2 || l.reduce((a, w) => a + max(0, w.hp), 0) < l.reduce((a, w) => a + w.max, 0) / l.length;
+};
 function fala(p) {
   if (!p.fala && S.klatwa) { p.klatwa = S.klatwa; S.klatwa = 0; dzw('klatwa'); }
   if (PDR && PDR.egz) Egz.fala(p); const l = p.fale[p.fala++], s = srodek(p), nB = l.filter(n => M[n]?.boss).length; if (PDR && !PDR.kr && !PDR.egz && !PDR.okno && p.nr === 1 && p.fala === 1 && !PDR.por) napis(S.mag, ['Różdżki strzelają same.', 'Ty uciekaj!'], 3.6);
@@ -608,7 +612,7 @@ function ruchFigurki(w, s, f, e) {
   if (r === 'zryw') { q = 1 - (1 - f) ** 2.6; w.z = 0; w.a = 13 * k * (1 - f) ** .7 * min(1, f * 9); if (f < .7 && S.t - (w.pyl || 0) > .06) { w.pyl = S.t; kurz(w.x - k * 12, w.y, .35); } }
   else if (r === 'zawis') { const u = min(1, f / .2), o = max(0, (f - .86) / .14); q = min(1, max(0, (f - .12) / .74)); q = q * q * (3 - 2 * q); w.z = s.h * u * (2 - u) * (1 - o * o) + 4 * sin(f * 14) * u * (1 - o); w.a = 7 * k * sin(min(1, f / .86) * PI); }
   else if (r === 'kolysz') { q = e; w.z = s.h * sin(f * PI); w.a = 11 * (w.noga || 1) * sin(f * PI); }
-  else if (r === 'toczy') { w.z = 9 * abs(sin(f * PI * 2)); w.a = 26 * k * sin(f * PI * 2); if (S.t - (w.pyl || 0) > .06) { w.pyl = S.t; kurz(w.x - k * 12, w.y, .35); } }
+  else if (r === 'toczy') { const n = max(2, Math.round(hypot(s.x - s.x0, s.y - s.y0) / 60)); w.z = 9 * abs(sin(f * PI * n)); w.a = 26 * k * sin(f * PI * n); if (S.t - (w.pyl || 0) > .06) { w.pyl = S.t; kurz(w.x - k * 12, w.y, .35); } }
   else { w.z = s.h * sin(f * PI) ** .75; w.a = 8 * k * sin(f * PI); }
   w.x = s.x0 + (s.x - s.x0) * q; w.y = s.y0 + (s.y - s.y0) * q;
 }
@@ -716,7 +720,7 @@ function krok(dt) {
       if (!PDR) m.hp = m.max; /* w Przygodzie i w Egzaminie stół nie leczy */ S.kregi.push({ x: S.ogn.x, y: S.ogn.y, r: 110, t: 0, typ: 'ogien' }); dzw('moneta'); dalej(p); S.ogn.byl = 1; zycie(); przyOgniu(); } }
     else if (Duo.gosc && p.fale.length) Duo.czekaj(dt, p); // falami i końcem walki rządzi gospodarz
     else if (p.czasA) Kom.krokA(dt, p);
-    else if (!S.wrogowie.some(w => !w.pada && !w.kukla || w.fin && !w.wydal)) { p.przerwa -= dt; if (p.przerwa <= (p.fala < p.fale.length ? ZNAK : 0) /* ślady widać już w przerwie */ && !Duo.leza()) { if (p.fala < p.fale.length) { fala(p); p.przerwa = .7; } else dalej(p); } }
+    else if (!S.wrogowie.some(w => !w.pada && !w.kukla || w.fin && !w.wydal) || koncowka(p)) { p.przerwa -= dt; if (p.przerwa <= (p.fala < p.fale.length ? ZNAK : 0) /* ślady widać już w przerwie */ && !Duo.leza()) { if (p.fala < p.fale.length) { fala(p); p.przerwa = .7; } else dalej(p); } }
   }
   if (PDR && PDR.egz) Egz.krok(dt, p); if (S.koniec) { S.koniec += dt; if (!S.koniec) S.koniec = .001; Nowi.monety(); /* także te z ostatniej chwili: koniec wyzwania i poprawki nie zapisuje gry */ if (S.koniec > 1.5 && tryb === 'gra') pokazKoniec(); }
 

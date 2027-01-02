@@ -182,10 +182,17 @@ function krokCzarow(dt, p) {
 function kulkiKolo(w, ile, v, o = random()) { for (let j = 0; j < ile; j++) kulka(w, (j + o) / ile * 2 * PI, v); dzw('kulka'); }
 function rzuc(w, x, y, r, d, op = 0) { S.rzuty.push({ kto: S.bije, typ: 'glaz', x0: w ? w.x : x, y0: w ? w.y : y - 1, z0: w ? 80 : 420, z: w ? 0 : 1, x, y, t: -op, d, r }); S.kregi.push({ x, y, r, t: -op, typ: 'uwaga', d: d + op }); }
 const zachowaj = { // zwraca true, gdy zwykły ruch ma się teraz nie wykonać
-  slimak(w, dt, wol, d, kat) {
-    if ((w.st || 0) > (w.stS || 0)) { w.stS = w.st; w.skor = 2.4; w.skTmp = .6; w.skK = kat; S.kregi.push({ typ: 'pas', kto: w, x: w.x, y: w.y, kat, dl: 118, szer: 22, t: 0, d: .6 }); dzw('stuk', 1.4); }
-    if (!(w.skor > 0)) return false; w.skor -= dt; if ((w.skTmp -= dt) > 0) { if (w.skK !== undefined) w.a = 3 * sin(S.t * 60); return true; } w.skTmp = .4; if (w.skK !== undefined) { kat = w.skK; w.skK = undefined; w.a = 0; S.kregi.push({ typ: 'slad_p', x: w.x, y: w.y, kat, dl: 118, szer: 22, t: 0, d: .9 }); } // chowa się, drży i pokazuje na czerwono, dokąd potoczy się najpierw
-    for (const o of [0, .5, -.5, 1, -1]) { const x = w.x + cos(kat + o) * 90, y = w.y + sin(kat + o) * 72; if (wolno(x, y) && wolno((x + w.x) / 2, (y + w.y) / 2)) { w.ruch = 'toczy'; dzw('zryw'); skocz(w, x, y, .42, 0); return true; } } return true;
+  slimak(w, dt, wol, d, kat) { // co kilka sekund (i zawsze, gdy pęknie) chowa się w skorupie i toczy szybko przez arenę, a potem jeszcze raz; blady pas pokazuje, dokąd (v303, autor: „bardzo słaby, a ma tak mocny indykator chodzenia”)
+    w.skCd = (w.skCd ?? los(1, 2)) - dt * wol;
+    if (!(w.skor > 0)) { if (!((w.st || 0) > (w.stS || 0)) && !(w.skCd <= 0 && d < 330)) return false; w.stS = w.st || 0; w.skN = 2; w.skK = undefined; }
+    if (w.skK === undefined) { // wybiera drogę: kawałek za maga, ale nie przez mur i nie poza arenę
+      if (!(w.skN > 0)) { w.skor = 0; w.a = 0; w.ruch = null; w.skCd = los(2.4, 3.6); w.czeka = .5; return true; }
+      let naj = 0, K = kat; for (const o of [0, .35, -.35, .8, -.8, 1.5, -1.5, PI]) { const max_ = min(330, max(170, d + 90)); let L = 0; while (L < max_ && wolno(w.x + cos(kat + o) * (L + 15), w.y + sin(kat + o) * (L + 15))) L += 15; if (L > naj) { naj = L; K = kat + o; } if (L >= 120) break; }
+      if (naj < 45) { w.skN = 0; w.skor = .01; return true; }
+      const cz = w.skTmp = w.skN === 2 ? .6 : .45, x = w.x, y = w.y; w.skor = 3; w.skK = K; w.skX = x + cos(K) * naj; w.skY = y + sin(K) * naj; S.kregi.push({ typ: 'pas', lek: .4, kto: w, x, y, kat: K, dl: naj + 10, szer: 20, t: 0, d: cz, za: () => w.skK === K && !w.pada ? cz - w.skTmp : 99 }); dzw('stuk', 1.4);
+    }
+    if ((w.skTmp -= dt) > 0) { w.a = 3 * sin(S.t * 60); return true; } // drży w skorupie
+    const L = hypot(w.skX - w.x, w.skY - w.y); w.skK = undefined; w.a = 0; w.skN--; w.ruch = 'toczy'; dzw('zryw'); skocz(w, w.skX, w.skY, max(.2, L / 470), 0); return true;
   },
   utopiec(w, dt, wol, d, kat) { // pod nogami otwiera się błoto, topielec powoli w nim tonie, płynie pod ziemią i wynurza się pod magiem; pierścień ostrzega
     const m = S.mag, n = w.nur ??= { f: 'gora', t: los(1.2, 2.2) }, R = FIG.utopiec[2] * skala(w) * 1.55; n.t -= dt * wol;
@@ -323,7 +330,7 @@ function rysJezyk(s) { // malowany język wysuwa się z paszczy: szybki strzał,
 function rysKregu(k, lista) { // nowe rodzaje kręgów; true = narysowane
   if (k.t < 0 || k.sam /* rysuje go sama nowa kraina */) return true; const f = k.t / (k.d || .4), al = min(1, f / .1) * min(1, (1 - f) / .5);
   if (k.typ === 'pas') { // dwie kredowe kreski widać od razu, a groty dorysowują się jeden za drugim od potwora do końca, tuż przed ciosem
-    const we = min(1, k.t / .12), wj = 1 - (1 - we) ** 3, z = min(1, f / .82), kon = max(0, (f - .82) / .18), H = k.szer, x0 = 12, L = k.dl - 6, n = max(2, Math.round(L / (H * 2.1))), kr = I.kreda_l, gr = I.kreda_g, gk = min(9, 5 + H * .12); g.save(); g.translate(k.x, k.y); g.rotate(k.kat); if (kon) g.translate(0, 1.6 * sin(k.t * 75));
+    const we0 = min(1, k.t / .12), we = we0 * (k.lek || 1) /* lek: bledszy pas zwykłego potwora */, wj = 1 - (1 - we0) ** 3, z = min(1, f / .82), kon = max(0, (f - .82) / .18), H = k.szer, x0 = 12, L = k.dl - 6, n = max(2, Math.round(L / (H * 2.1))), kr = I.kreda_l, gr = I.kreda_g, gk = min(9, 5 + H * .12); g.save(); g.translate(k.x, k.y); g.rotate(k.kat); if (kon) g.translate(0, 1.6 * sin(k.t * 75));
     g.fillStyle = '#c0142a'; g.globalAlpha = we * (.13 + .2 * z); g.fillRect(x0, -H, L * wj * max(.02, z), H * 2);
     for (const q of [-1, 1]) for (let i = 0, ile = max(1, Math.round(L / 230)); i < ile; i++) { const w = L / ile, p = i * w, dl = min(w + 3, L * wj - p); if (dl > 0) { g.globalAlpha = we; g.drawImage(kr, 0, 0, kr.width * dl / (w + 3), kr.height, x0 + p, q * H - gk / 2, dl, gk); } }
     const h = H * 1.36, sz = h * gr.width / gr.height; for (let i = 0; i < n; i++) { const cx = x0 + (i + .5) * L / n, q = max(0, min(1, (z * n - i) * 1.15)); g.globalAlpha = we * .2; g.drawImage(gr, cx - sz / 2, -h / 2, sz, h); if (!q) continue; const p = 1 + .35 * (1 - q) ** 2, r = q; g.save(); g.beginPath(); g.rect(cx - sz, -h * .56 * r * p, sz * 2, h * 1.12 * r * p); g.clip(); g.globalAlpha = we; g.drawImage(gr, cx - sz / 2 * p, -h / 2 * p, sz * p, h * p); g.restore(); } // każdy grot rośnie od środka na boki
