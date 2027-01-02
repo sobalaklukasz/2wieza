@@ -15,6 +15,7 @@ BEZ = re.compile(r'''ar_(bagno|cmentarz|gwiazdy|lod|przepasc|sala|smok|stol)_\d|
   |trawa|deska|kulk[ai]|kupiec|mag|mag_cialo|mag_zeby|sk_(farby|znak|etapy)|t_(gestafarba|skrzyniafarb|zapasfarb)  # tych gra już nigdzie nie używa
   |(gl|mn_[plu]|ru|zw|zy|u|z|pr)_(kamien|smierc|swiatlo)\d?|re_(\w+_)?(kamien|smierc|swiatlo)(_\w+)?''', re.X)
 
+JEDNAK = {'zw_kamien1', 're_piorun_swiatlo_wiatr', 're_kamien_ogien_ogien'}  # pasują do BEZ, a demo je pokazuje: kamień rzucany w grze krasnoluda oraz piorun i meteor z przedmiotów (rzeczy.js)
 if os.path.isdir(CEL) and os.listdir(CEL) and not os.path.exists(os.path.join(CEL, 'demo.txt')): sys.exit(f'STOP: {CEL} nie jest pusty ani nie jest dawnym demo')
 def zamien(t, a, b, ile=1):
     if t.count(a) != ile: sys.exit(f'STOP: zmieniła się strona albo kod, nie ma dokładnie {ile} razy: {a[:90]}')
@@ -24,7 +25,7 @@ html = czyt('index.html').replace('\r\n', '\n'); skrypty = re.findall(r'<script 
 pliki = {f: czyt(f).replace('\r\n', '\n') for f in skrypty + css}
 bylo = dict(re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))\?v=(\w+)"', html)); zle = [f for f, t in pliki.items() if bylo.get(f) != skrot(t.encode())]
 if zle: sys.exit('STOP: najpierw python wersje.py NUMER, bo na stronie są stare skróty: ' + ', '.join(zle[:6]))
-obrazki = [f for f in os.listdir(os.path.join(GRA, 'g')) if re.search(r'\.(webp|png)$', f) and (WSZ or not BEZ.fullmatch(f.rsplit('.', 1)[0]))]
+obrazki = [f for f in os.listdir(os.path.join(GRA, 'g')) if re.search(r'\.(webp|png)$', f) and (WSZ or f.rsplit('.', 1)[0] in JEDNAK or not BEZ.fullmatch(f.rsplit('.', 1)[0]))]
 zostaje = {*('g/' + f for f in obrazki), *(f'muz/{n}.m4a' for n in MUZ), *(f'f/{f}' for f in os.listdir(os.path.join(GRA, 'f')) if 'f/' + f in pliki[css[0]])}
 
 # adresy baz i serwerów innych trybów nie są w demo potrzebne, więc nie ma ich nawet w kodzie
