@@ -676,6 +676,7 @@ g/po_nietoperz.webp 45d00319
 g/po_pioro.webp d5b54ad0
 g/po_siec.webp c8ed240f
 g/po_skala.webp ef46a79c
+g/polka_ik.webp 0ba42b14
 g/portal.webp 10b7ef4f
 g/pr_smierc1.webp cc408cea
 g/pr_smierc2.webp c877564d

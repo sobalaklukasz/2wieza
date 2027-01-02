@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="wydanie" content="gra.js?v=299"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
+<meta name="wydanie" content="gra.js?v=300"> <!-- numer wydania: czyta go adres.js, starsza gra otwarta w telefonie, pub.sh i zywo.py -->
 <title>WIZZZRD</title>
 <meta name="description" content="Wkładaj żywioły do różdżek, układaj comba i walcz z potworami. Grasz od razu w przeglądarce.">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ const figStraz = (() => {
   return { nie: e => { if (e) notuj(String(e.message || e)); return po.then(pokaz); } }; // nie: gra.js nie doczekała się swoich obrazków
 })();
 </script>
-<link rel="stylesheet" href="styl.css?v=f004f230">
+<link rel="stylesheet" href="styl.css?v=d8246c08">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -145,7 +145,7 @@ const figStraz = (() => {
   <div id="sk_sr"><button id="sk_comba">Comba<img loading="lazy" src="g/ksiega_ik.webp?v=7c968ad3" alt="" decoding="sync"></button></div>
   <div id="sk_op" aria-live="polite" hidden></div>
   <p id="sk_hi" aria-live="polite"></p>
-  <button id="sk_dalej" class="glowny"></button><button id="sk_kolo" aria-label="Opcje"><img loading="lazy" src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="sk_rzecz" hidden><img alt=""></button><b id="sk_ile" hidden></b><img loading="lazy" id="sk_lapa" src="g/lapa.webp?v=a0aa37a0" alt="" hidden>
+  <button id="sk_dalej" class="glowny"></button><button id="sk_kolo" aria-label="Opcje"><img loading="lazy" src="g/ik_kolo.webp?v=b7e8ce75" alt=""></button><button id="sk_pod" aria-label="Twoja półka" hidden><img src="g/polka_ik.webp?v=0ba42b14" alt="" decoding="sync" draggable="false"></button><button id="sk_rzecz" hidden><img alt=""></button><b id="sk_ile" hidden></b><img loading="lazy" id="sk_lapa" src="g/lapa.webp?v=a0aa37a0" alt="" hidden>
 </div></section>
 
 <section id="kupcy" hidden aria-label="Kupiec"><canvas></canvas></section>
@@ -209,9 +209,9 @@ const figStraz = (() => {
   <img id="lad_kr" alt=""><div class="tytul" role="img" aria-label="WIZZZRD"></div>
   <p id="laduje" role="status" hidden></p></div>
 <script src="demo.js?v=98c2bb1a"></script>
-<script src="wersje.js?v=93b4a391"></script>
+<script src="wersje.js?v=cada66cf"></script>
 <script src="adres.js?v=a0e5ec04"></script>
-<script src="jezyk.js?v=e80f8c22"></script>
+<script src="jezyk.js?v=c10c2925"></script>
 <script src="bokiem.js?v=60548d47"></script>
 <script src="logo.js?v=253b851b"></script>
 <script src="kafle.js?v=c4777344"></script>
@@ -231,10 +231,10 @@ const figStraz = (() => {
 <script src="tablica.js?v=6bb28904"></script>
 <script src="przejscie.js?v=0fe2538e"></script>
 <script src="srodek.js?v=564a9f93"></script>
-<script src="stol.js?v=5dd7fd2f"></script>
+<script src="stol.js?v=e47252df"></script>
 <script src="rzeczy.js?v=8459522b"></script>
 <script src="sklep.js?v=b86685d3"></script>
-<script src="kupcy.js?v=5d93c588"></script>
+<script src="kupcy.js?v=369dda8e"></script>
 <script src="zapis.js?v=114dfaac"></script>
 <script src="podroz.js?v=cf428812"></script>
 <script src="magowie.js?v=653682fe"></script>
@@ -243,7 +243,7 @@ const figStraz = (() => {
 <script src="nowekr.js?v=8d4ea6b2"></script>
 <script src="bryly.js?v=444dea46"></script>
 <script src="dzienne.js?v=23ec926e"></script>
-<script src="egzamin.js?v=3ad2295f"></script>
+<script src="egzamin.js?v=8585ab9b"></script>
 <script src="nowi.js?v=8c26bf31"></script>
 <script src="siec.js?v=c7bc8bab"></script>
 <script src="duo.js?v=4e9291dc"></script>
