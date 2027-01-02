@@ -1,11 +1,11 @@
 'use strict';
 if (typeof boli === 'undefined' || typeof graj === 'undefined') { setTimeout(() => location.reload(), 500); throw new Error('ponawiam'); }
 const JOB = JSON.parse(new URLSearchParams(location.search).get('job')), post = (n, d) => fetch('/' + n, { method: 'POST', body: typeof d === 'string' ? d : JSON.stringify(d) });
-const GR = { slime: [0, 1, 'slime slime slime'], ropucha: [0, 3, 'ropucha slime slime'], grzyb: [0, 5, 'grzyb grzyb slime'], sowa: [0, 6, 'sowa sowa grzyb'], golem: [0, 7, 'golem slime'], krolowa: [0, 9],
-  slimak: [1, 2, 'slimak slimak slime'], komar: [1, 3, 'komar komar komar'], utopiec: [1, 7, 'utopiec utopiec slimak'], krolzab: [1, 9],
-  pajak: [2, 1, 'pajak pajak pajak'], nietoperz: [2, 3, 'nietoperz nietoperz nietoperz pajak'], troll: [2, 6, 'troll nietoperz nietoperz pajak'], kroltroli: [2, 9],
-  szkielet: [3, 1, 'szkielet szkielet szkielet'], widmo: [3, 2, 'widmo widmo szkielet'], nagrobek: [3, 7, 'nagrobek nagrobek szkielet'], wampir: [3, 9],
-  zbroja: [4, 1, 'zbroja zbroja'], astrolab: [4, 2, 'astrolab zbroja zbroja'], gargulec: [4, 3, 'gargulec gargulec astrolab'], kolos: [4, 9] };
+const GR = { slime: [0, 1, 'slime slime slime'], ropucha: [0, 4, 'ropucha slime slime'], grzyb: [0, 5, 'grzyb grzyb slime'], sowa: [0, 7, 'sowa sowa grzyb'], golem: [0, 8, 'golem slime'], krolowa: [0, 9],
+  slimak: [1, 2, 'slimak slimak slime'], komar: [1, 3, 'komar komar komar'], utopiec: [1, 7, 'utopiec utopiec slimak'], krolzab: [1, 8],
+  pajak: [2, 1, 'pajak pajak pajak'], nietoperz: [2, 3, 'nietoperz nietoperz nietoperz pajak'], troll: [2, 6, 'troll nietoperz nietoperz pajak'], kroltroli: [2, 8],
+  szkielet: [3, 1, 'szkielet szkielet szkielet'], widmo: [3, 2, 'widmo widmo szkielet'], nagrobek: [3, 7, 'nagrobek nagrobek szkielet'], wampir: [3, 8],
+  zbroja: [4, 1, 'zbroja zbroja'], astrolab: [4, 2, 'astrolab zbroja zbroja'], gargulec: [4, 3, 'gargulec gargulec astrolab'], kolos: [4, 8] };
 let HITY = 0; const boli0 = boli; window.boli = function (a, b, c) { const h = S.mag.hp; boli0(a, b, c); HITY += Math.max(0, h - S.mag.hp); };
 const DT = 1 / 60;
 function ruch(bot, zas) {

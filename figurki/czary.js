@@ -348,7 +348,7 @@ const KOLCH = { jad: ['e_jad', '#a6e02a'], dym: ['e_dym', '#8f9bb8'], para: ['e_
 function wstWir(n, x, y, r, kat, al) { const i = laz('wir' + n); if (!i || al <= 0) return; g.save(); g.globalAlpha = al; g.translate(x, y); g.scale(1, .57); g.rotate(kat); g.drawImage(i, -r, -r, 2 * r, 2 * r); g.restore(); }
 function rysWir(v, R, al) { const k = v.t * 7.5, zn = min(1, max(0, v.d - v.t) / .16); al *= .3 + .7 * zn; blaskP(v.x, v.y, R * 1.05, '#1d4a4c', al * .5); wstWir(2, v.x, v.y, R, k * .5, al * .6); wstWir(1, v.x, v.y, R * (.72 + .05 * sin(v.t * 9)), k * .8 + 1, al * .85); }
 function rysCzary(lista) {
-  rysReakcje(lista); Srodek.rys(lista); if (PDR) { rysSzyld(lista); rysRzeczyNaZiemi(lista); }
+  rysReakcje(lista); Srodek.rys(lista); if (PDR) { rysRzeczyNaZiemi(lista); }
   for (const q of S.sieci) { if (q.t < 0) { const f = 1 + q.t / .8, x = q.x0 + (q.x - q.x0) * f, y = q.y0 + (q.y - q.y0) * f, z = 34 * (1 - f) + 90 * sin(f * PI); blaskP(q.x, q.y, q.r * (1.5 - .4 * f), '#bfe4ff', .3 + .6 * f); obr('siec_z', q.x, q.y, q.r * 2.3 * (.5 + .5 * f), .15 + .35 * f); rysCien(x, y, z, 14); lista.push([y + 4, () => obr('siec_z', x, y - z, 34 + 16 * f, 1, 1, f * 5)]); } else { const we = min(1, q.t / .14), zn = min(1, (q.d - q.t) / .28); obr('siec_z', q.x, q.y, q.r * 2.3 * (.5 + .5 * we + .1 * sin(we * PI)) * (.8 + .2 * zn), zn * .95); } }
   for (const z of S.zegary) rysZegar(z);
   for (const k of S.kaluze) if (k.p.stan !== 'czeka' && (k.kal || S.kafle.get(poleNa(k.x, k.y))?.stan === 'lezy')) { /* kałuża wychodzi dopiero na leżącym kaflu, a nie na wodzie */ obr('kaluza' + k.n, k.x, k.y, k.r * 2.5, min(1, k.kal = (k.kal || 0) + .02), k.l); if (k.prad > 0) blaskP(k.x, k.y, k.r * 1.2, '#ffe680', min(1, k.prad * 3)); }

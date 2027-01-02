@@ -4,80 +4,76 @@
 
 /* c, j: połowa szerokości i wysokości polany w polach; zapis: tu wraca się po przegranej; dar: leży na polanie i trzeba go podnieść przed walką;
    wyg: własny wygląd areny (areny.js);
-   skrytka: skrzynia za bramą, którą otwiera podany żywioł (autor kazał je usunąć, żadna kraina ich teraz nie ma); ob: ile kości run jest od tego stołu; oferta: co czeka przy ogniu */
+   skrytka: skrzynia za bramą, którą otwiera podany żywioł (autor kazał je usunąć, żadna kraina ich teraz nie ma); ob: ile miejsc na runy jest od tego stołu; kos: ile kości czeka przy tym stole w kubku; oferta: co czeka przy ogniu */
 const KRAINY = [
   { id: '', nazwa: 'Mroczny las', koniec: 'Las za tobą', m: [
     { c: 2, j: 3, fale: [], wieza: 1, zapis: 1 },
     { c: 2, j: 4, fale: [['!slime'], ['slime', 'slime', 'slime']], zapis: 1 },
     { c: 2, j: 5, fale: [['slime', 'slime', 'slime'], ['slime', 'slime', 'slime', 'slime']] },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 1, kos: 2 }, // wyjątek lasu (autor, 2027-01-02): pierwszy stół już po drugiej arenie
     { c: 2, j: 5, wyg: 'pien', fale: [['!ropucha'], ['ropucha', 'slime', 'slime']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 1 },
     { c: 3, j: 5, fale: [['!grzyb'], ['grzyb', 'ropucha', 'slime']], druga: [['grzyb', 'slime', 'slime'], ['grzyb', 'grzyb', 'slime'], ['grzyb', 'ropucha', 'slime', 'slime']] },
+    { c: 3, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 2 }, // połowa krainy: stół z dwiema kośćmi i sklepikarz pod szyldem
     { c: 3, j: 5, wyg: 'oboz', fale: [['!sowa'], ['sowa', 'sowa', 'grzyb']] },
     { c: 2, j: 5, fale: [['!golem'], ['golem', 'slime']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
-    { c: 3, j: 6, wyg: 'burza', fale: [['krolowa']], boss: 1 } // autor: po bossie i drugiej różdżce las się kończy
+    { c: 3, j: 6, wyg: 'burza', fale: [['krolowa']], boss: 1, zapis: 1 } // autor: po bossie i drugiej różdżce las się kończy
   ] },
   { id: 'bagno', nazwa: 'Mgliste bagno', koniec: 'Bagno za tobą', rz: [{ d1: [186, 1], d2: [158, 1], d6: [150, 1] }, { k1: [88, 1] }, { s1: [46, 1], s2: [46, 1], s5: [66, 1] }], m: [ // rz: to, co stoi w wodzie (woda.js); // reakcje żywiołów, kałuże
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 3 },
     { c: 2, j: 5, fale: [['!slimak'], ['slimak', 'slime', 'slime']] },
     { c: 3, j: 5, fale: [['slime', 'slime', 'ropucha'], ['slimak', 'slimak', 'slime']], kaluze: 2 },
     { c: 3, j: 5, wyg: 'bagno', fale: [['!komar'], ['komar', 'komar', 'komar'], ['komar', 'komar', 'slimak']], kaluze: 2 },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 2 },
+    { c: 3, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 2, ob: 2 },
     { c: 3, j: 5, fale: [['slimak', 'slime', 'slime', 'slime'], ['ropucha', 'ropucha', 'komar']], kaluze: 2 },
     { c: 3, j: 5, wyg: 'bagno', fale: [['!utopiec'], ['utopiec', 'komar', 'komar']], kaluze: 2 },
     { c: 3, j: 6, fale: [['utopiec', 'utopiec', 'slimak'], ['+ropucha', 'komar', 'komar', 'slime']], kaluze: 3 },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 3 },
-    { c: 3, j: 6, wyg: 'bagno', fale: [['krolzab']], boss: 1, kaluze: 2 }
+    { c: 3, j: 6, wyg: 'bagno', fale: [['krolzab']], boss: 1, zapis: 1, kaluze: 2 }
   ] },
   { id: 'jaskinia', nazwa: 'Lodowa jaskinia', koniec: 'Jaskinia za tobą', rz: [{ d1: [124, 1], d2: [112, 1], d4: [150, 1], d7: [134, 1], d8: [164, 1] }, { k1: [104, 1], k2: [92, 1] }, { s3: [66, 1], s5: [72, 1] }], m: [ // rz: to, co stoi za krawędzią (lod.js); trzecia różdżka (autor, 2026-12-30: jedna nowa rzecz na krainę), kulki
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, dar: 'r2' }, // leży przed stołem, więc od razu można ją napełnić
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 3, dar: 'r2' }, // leży przed stołem, więc od razu można ją napełnić
     { c: 2, j: 5, fale: [['!pajak'], ['pajak', 'pajak', 'pajak']] },
     { c: 3, j: 5, fale: [['pajak', 'pajak', 'pajak'], ['pajak', 'pajak', 'slimak']] },
     { c: 3, j: 5, wyg: 'smok', fale: [['!nietoperz'], ['nietoperz', 'nietoperz', 'nietoperz', 'pajak']], druga: [['nietoperz', 'nietoperz', 'pajak'], ['nietoperz', 'nietoperz', 'pajak', 'pajak'], ['nietoperz', 'nietoperz', 'nietoperz', 'pajak', 'pajak']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
+    { c: 3, j: 4, fale: [], ognisko: 1, zapis: 1, ob: 3, kos: 2 },
     { c: 3, j: 5, fale: [['golem', 'pajak', 'pajak'], ['pajak', 'pajak', 'pajak', 'nietoperz']] },
     { c: 3, j: 6, wyg: 'smok', fale: [['!troll'], ['troll', 'nietoperz', 'nietoperz', 'pajak']] },
     { c: 3, j: 5, fale: [['troll', 'pajak', 'pajak'], ['+pajak', 'pajak', 'nietoperz', 'nietoperz']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
-    { c: 3, j: 6, wyg: 'smok', fale: [['kroltroli']], boss: 1 }
+    { c: 3, j: 6, wyg: 'smok', fale: [['kroltroli']], boss: 1, zapis: 1 }
   ] },
   { id: 'cmentarz', nazwa: 'Stary cmentarz', koniec: 'Cmentarz za tobą', rz: [{ d1: [170, 3], d6: [178, 2.6], d4: [80, 4.4], d5: [84, .55] }, { k1: [90, 1.6], s3: [60, 2], s1: [92, 2] }, { s1: [84, 2], s2: [60, 2.6], s4: [88, 2] }], m: [ // czar na środku stołu (srodek.js), duchy widać dopiero w świetle
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 3 },
     { c: 2, j: 5, fale: [['!szkielet'], ['szkielet', 'szkielet', 'szkielet']] },
     { c: 3, j: 5, fale: [['!widmo'], ['widmo', 'widmo', 'szkielet']] },
     { c: 3, j: 5, wyg: 'cmentarz', fale: [['!nagrobek'], ['nagrobek', 'szkielet', 'szkielet']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
+    { c: 3, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 2 },
     { c: 3, j: 6, fale: [['szkielet', 'szkielet', 'szkielet', 'szkielet'], ['nagrobek', 'widmo', 'widmo']], },
     { c: 3, j: 5, wyg: 'cmentarz', fale: [['szkielet', 'szkielet', 'szkielet', 'nietoperz'], ['nagrobek', 'widmo', 'szkielet']] },
     { c: 3, j: 6, fale: [['nagrobek', 'nagrobek', 'szkielet'], ['+widmo', 'widmo', 'szkielet', 'szkielet']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
-    { c: 3, j: 6, wyg: 'cmentarz', fale: [['wampir']], boss: 1 }
+    { c: 3, j: 6, wyg: 'cmentarz', fale: [['wampir']], boss: 1, zapis: 1 }
   ] },
   { id: 'swiatynia', nazwa: 'Świątynia gwiazd', koniec: 'Przygoda skończona', m: [ // wskazówki zegara w posadzce (zegar: które, od której fali; czary.js), żeby poznać atak Kolosa przed Kolosem
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
+    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 3 },
     { c: 2, j: 5, fale: [['!zbroja'], ['zbroja', 'zbroja']] },
     { c: 3, j: 5, fale: [['!astrolab'], ['astrolab', 'zbroja', 'zbroja']], zegar: { l: ['wsk_k'], od: 2 } },
     { c: 3, j: 5, wyg: 'przepasc', fale: [['!gargulec'], ['gargulec', 'gargulec', 'astrolab']], druga: [['gargulec', 'gargulec', 'zbroja'], ['gargulec', 'gargulec', 'astrolab', 'zbroja']] },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
+    { c: 3, j: 4, fale: [], ognisko: 1, zapis: 1, kos: 2 },
     { c: 3, j: 5, wyg: 'gwiazdy', fale: [['zbroja', 'zbroja', 'nietoperz', 'nietoperz'], ['gargulec', 'gargulec', 'astrolab']], zegar: { l: ['wsk_d'], od: 1 } },
     { c: 3, j: 6, fale: [['gargulec', 'zbroja', 'zbroja'], ['+zbroja', 'astrolab', 'astrolab']] },
     { c: 3, j: 6, wyg: 'przepasc', fale: [['gargulec', 'gargulec', 'astrolab'], ['+gargulec', 'zbroja', 'zbroja']], zegar: { l: ['wsk_d', 'wsk_k'], od: 1 } },
-    { c: 2, j: 4, fale: [], ognisko: 1, zapis: 1 },
-    { c: 3, j: 6, wyg: 'gwiazdy', fale: [['kolos']], boss: 1, monM: 0 },
+    { c: 3, j: 6, wyg: 'gwiazdy', fale: [['kolos']], boss: 1, zapis: 1, monM: 0 },
     { c: 2, j: 3, fale: [], wieza: 1, final: 1, zapis: 1 }
   ] }
 ];
 /* Monety: wszystkie liczby w jednym miejscu (autor, 2027-01-01: „balans lekki, bo jest mniej więcej ok; skup balans na ilości złota i cenach”). Mierzą je robocze/boty/balans.mjs i zloto.mjs; po każdej zmianie puścić oba.
-   ZAROBEK: ile razy więcej monet niż w spisie potworów daje kolejna kraina Przygody (od v298 wszędzie o połowę więcej niż w v296; autor, 2027-01-02: „w każdej krainie 50% więcej monet, nie balansuj, tylko zrób”). ZAROB_1: ile razy więcej dają trzy pierwsze areny lasu, żeby na pierwszym targu starczyło na dwie kości.
+   ZAROBEK: ile razy więcej monet niż w spisie potworów daje kolejna kraina Przygody (w v298-v301 było o połowę więcej; autor kazał to wycofać 2027-01-02, gdy zniknęły kości za monety). ZAROB_1: ile razy więcej dają trzy pierwsze areny lasu.
    CENY_K: pierwsze zakręcenie kołem w kolejnych krainach; rzecz kosztuje dwa razy tyle, a za zdjętą wraca połowa jej ceny. KOLO_X: ile razy drożeje koło po każdym zakręceniu u tego samego kupca, także w Egzaminie.
-   CENY_T: kości na targu: dwie zwykłe, dwie z jedną ścianką więcej, jedna z dwiema i złota. MON_E: pierwsze zakręcenie w Egzaminie. */
-const ZAROBEK = [1.5, 1.875, 2.1, 1.8, 2.25], ZAROB_1 = [1.35], CENY_K = [20, 25, 30, 35, 40], KOLO_X = 2, CENY_T = [20, 20, 40, 40, 60, 90], MON_E = { kolo: 100 };
-function zarobki() { KRAINY.forEach((a, i) => a.m.forEach((p, n) => { if (p.fale.length) p.monM = (p.monM0 ??= p.monM ?? 1) * ZAROBEK[i] * (!i && n < 4 ? ZAROB_1[0] : 1); })); } // woła to gra.js, dopiero po dluzsza(): ona ustawia monM od nowa
+   MON_E: pierwsze zakręcenie w Egzaminie. */
+const ZAROBEK = [1, 1.25, 1.4, 1.2, 1.5], ZAROB_1 = [1.35], CENY_K = [20, 25, 30, 35, 40], KOLO_X = 2, MON_E = { kolo: 100 };
+function zarobki() { KRAINY.forEach((a, i) => a.m.forEach((p, n) => { if (p.fale.length) p.monM = (p.monM0 ??= p.monM ?? 1) * ZAROBEK[i] * (!i && n < 5 ? ZAROB_1[0] : 1); })); } // woła to gra.js, dopiero po dluzsza(): ona ustawia monM od nowa
 const TRUD = [1, 1.7, 5.5, 10, 14.5, 18], TEMPO = [1, 1.1, 1.25, 1.45, 1.55], trud = nr => PDR.egz || PDR.dal ? S.mapa[S.nr].hpM || 1 : PDR.kr ? TRUD[PDR.kr] + (TRUD[PDR.kr + 1] - TRUD[PDR.kr]) * (PDR.nk ? nr + Nk.OD : nr) / 10 : 1; // o ile więcej życia mają potwory w kolejnych krainach i o ile są szybsze
 const TRUDNE = { // dźwignie trudności, tylko w Przygodzie (Egzamin i „Gram dalej” mają własne listy); 1 = bez zmiany, mierzy je robocze/boty/balans.mjs
   arena: [[1, 1, .84, .84], [1, 1, .84, .84], [1.1, 1.12, .74, .77], [1.05, 1.05, .76, .78], [1.12, 1.15, .78, .77]], /* v274: życie wraca dopiero za bossa, więc potwory na arenach są o 16% wolniejsze */ // kraina: ile razy więcej życia na pierwszej i na ostatniej arenie, ile razy szybsze potwory na pierwszej i na ostatniej
-  miejsce: { 1: { tempo: .75 }, 2: { tempo: .85 }, 3: { tempo: .52 }, 5: { zycie: .92, tempo: .5 }, 6: { tempo: .85 }, 7: { zycie: .68, tempo: .48 },
+  miejsce: { 1: { tempo: .75 }, 2: { tempo: .85 }, 4: { tempo: .52 }, 5: { zycie: .92, tempo: .5 }, 7: { tempo: .85 }, 8: { zycie: .68, tempo: .48 },
     101: { zycie: .8, tempo: .42 }, 102: { tempo: .92 }, 103: { tempo: 1.2 }, 105: { tempo: .84 }, 106: { zycie: .88, tempo: .47 }, 107: { zycie: .9, tempo: .68 },
     202: { tempo: 1.1 }, 203: { zycie: 1.1, tempo: 1.1 }, 301: { tempo: .8 }, 302: { tempo: 1.15 }, 303: { tempo: .84 },
     401: { tempo: .85 }, 402: { zycie: 1.05 }, 403: { zycie: 1.3, tempo: 1.2 }, 405: { zycie: 1.35, tempo: 1.05 }, 406: { zycie: 1.3, tempo: 1.1 }, 407: { zycie: 1.1 } }, // jedna arena osobno, dokładane do liczb krainy, np. 105: { zycie: .9, tempo: .9 } (numer = kraina * 100 + miejsce)
@@ -122,7 +118,7 @@ function dzwig_(k, m) { // m: cechy potwora z M; oddaje to samo, gdy dźwignie s
 
 /* ---------- wczytywanie krainy: jej kafle wchodzą na miejsce leśnych pod tymi samymi nazwami ---------- */
 const ZES = {}, LAZ = {}; let zestaw = -1, wczytuje = 0;
-const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos', 'kudlacz', ...['goblin', 'kret', 'lis', 'niedzwiedz', 'krasnolud', 'sroka', 'ropucha'].map(k => 'ps_' + k)];
+const NOWE_FIG = ['slimak', 'komar', 'utopiec', 'krolzab', 'pajak', 'nietoperz', 'troll', 'kroltroli', 'szkielet', 'nagrobek', 'wampir', 'gargulec', 'astrolab', 'zbroja', 'kolos', 'kudlacz', ...['goblin', 'kret', 'lis', 'niedzwiedz', 'krasnolud', 'sroka', 'ropucha', 'stragan'].map(k => 'ps_' + k)];
 const EFEKTY = ['wir1', 'wir2', 'e_dym', 'e_fala', 'e_grom', 'e_jad', 'e_kamienie', 'e_kolce', 'e_kwiat', 'e_meteor', 'e_plusk', 'e_slup', 'e_wir', 'e_klatwa', 'e_zderzenie', 'kaluza1', 'kaluza2', 'kaluza3', 'kaluza4', 'z_woda', 'z_trucizna', 'z_swiatlo', 'z_smierc', 'sw_gw', 'pr_smierc1', 'pr_smierc2', 'z_kamien', 'z_wiatr'];
 const ELEM = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 's1', 's2', 's3', 's4', 's5', 'k1', 'k2', 'k3', 'k4', 'b1', 'b2', 'b3'], PLIKI = [...Array.from({ length: 12 }, (_, i) => 'h0_' + i), 'bruk', 'r_ld', 'r_pd', 'r_lg', 'r_pg', ...ELEM.flatMap(n => ['l_' + n, 'c_' + n])];
 function obrazek(n, kat = '', pilny = 0) { return new Promise((ok, zle) => { const i = new Image(); if (pilny) i.fetchPriority = 'high'; /* przed resztą kolejki */ i.onload = () => ok(i); i.onerror = () => zle(new Error('Brak pliku ' + kat + n)); i.src = adr(`g/${kat}${n}.webp`); }); }

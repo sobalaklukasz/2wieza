@@ -12,7 +12,7 @@ export default async ({ ev, zz }) => {
   for (const [TR, BOSS] of L) {
     const r = JSON.parse(await ev(`(async()=>{
       const BOSS='${BOSS}',SEK=${SEK},STARE=${JSON.stringify(S0)},NOWE=${JSON.stringify(N)},golem=BOSS==='golem',h={...REKI.sredni,umie:.7},wy=[]; let s; window.__ziarno(17); _bal.siej(5);
-      if('${TR}'==='prz'){const kr=golem?0:STARE.indexOf(BOSS);s=stanNa(kr,golem?7:9);delete s.test;s.prz=[];}
+      if('${TR}'==='prz'){const kr=golem?0:STARE.indexOf(BOSS);s=stanNa(kr,KRAINY[kr].m.findIndex(p=>golem?p.fale.flat().some(n=>goly(n)==='golem'):p.boss));delete s.test;s.prz=[];}
       else{const kr=STARE.includes(BOSS)?STARE.indexOf(BOSS):Nk.nr(NOWE[BOSS]);for(let i=0;;i++){if(i>6000)throw new Error('nie ma takiej krainy');s=Egz.nowy({p:'kichot',w:null,z:'m0_'+i,l:0});if(s.kr===kr)break}
         s.egz.rz.bo=STARE.includes(BOSS)?[kr]:s.egz.rz.bo.slice(0,1);s.egz.kl=[];s.prz=[];s.nr=Egz.mapa(s).findIndex(p=>p.boss);Egz.przelicz(s);}
       $('start').hidden=$('egz').hidden=true;pauza=false;await podroz(s);for(let i=0;i<400&&wczytuje;i++)await new Promise(r=>setTimeout(r,25));pauza=true;tryb='gra';

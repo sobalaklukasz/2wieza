@@ -33,17 +33,20 @@ const Kosci = (() => {
     const inne = tas(runy.filter(r => r !== g), R), n = min(6, 3 + wiecej), l = Array(n).fill(g); for (let i = 0; l.length < 6; i++) l.push(inne.length ? inne[i % inne.length] : g); const f = tas(l, R); return { f, g: f.indexOf(g), z };
   }
   // autor (2026-12-30): „nagrody z kości nie powinny być po każdej arenie, to za często”: w Podróży i w graniu dalej kość daje ostatnia arena przed stołem, a boss złotą; w Egzaminie aren przed stołem jest mało, więc każda
-  const daje = (nr, mapa) => { if (mapa[nr].boss) return !mapa.some(q => q.final || q.ost /* boss nowej krainy: dalej nie ma już stołu */); /* po Kolosie nie ma nagród, Przygoda jest skończona (autor, 2026-12-30) */ const n = mapa.slice(nr + 1).find(q => q.fale.length || q.ognisko); return !n || !!n.ognisko; };
+  const daje = (nr, mapa) => { if (!mapa[nr].boss && Kosci.naStole()) return false; if (mapa[nr].boss) return !mapa.some(q => q.final || q.ost /* boss nowej krainy: dalej nie ma już stołu */); /* po Kolosie nie ma nagród, Przygoda jest skończona (autor, 2026-12-30) */ const n = mapa.slice(nr + 1).find(q => q.fale.length || q.ognisko); return !n || !!n.ognisko; };
   const ile = (kr = PDR.kr) => PDR.egz ? 1 : kr < 2 ? 2 : 3; // ile kości bierze się naraz przed stołem (autor, 2026-12-30: „niech się zdobywa 2 lub potem 3 kości, a nie 1”): w lesie i na bagnie dwie, dalej trzy; u bossa liczy się to z BOSS_ILE
   const BOSS_ILE = 2, BOSS_Z = 3; // autor (2027-01-01): złota kość z bossa od razu sama wpada do kubka, a gracz wybiera jeszcze 2 z 3 szarych (w Egzaminie boss daje tylko złotą)
   function wybor(p) { const R = los('kosci' + kluczM(p)), n = min(5, (p.boss && !egz('bezzlotej') ? BOSS_Z : max(3, ile() + 1)) + rz('wybor')), l = tas(PDR.runy, R); /* gdy żywiołów jest mniej niż kości, idą od nowa po kolei */ return Array.from({ length: n }, (_, i) => l[i % l.length]).map(g => kosc(g, R, 0, PDR.runy, rz('scianki'))); } // spośród tych kości bierze się ile() po arenie p, a u bossa BOSS_ILE
-  /* Targ szopa (autor, 2027-01-01: „co do kostek to targ szopa zaimplementuj, ale nie balansuj jeszcze, daj na oko wartości”): w Przygodzie po ostatniej arenie przed stołem szop rozkłada koc z sześcioma kośćmi i sprzedaje je za monety.
-     [która cena z CENY_T w krainy.js, o ile ścianek głównego żywiołu więcej niż trzy, złota]; żadna nie jest za darmo (autor, 2027-01-01: „nie dawaj kostki szopa za darmo, tylko niech boss daje darmową złotą, tak jak teraz”). */
-  const TARG = [[0, 0], [1, 0], [2, 1], [3, 1], [4, 2], [5, 0, 1]], naTargu = () => !PDR.egz && !PDR.nk && !PDR.dal; // Egzamin i testowe krainy mają po staremu kości do wyboru
-  function targ(p) { const R = los('targ' + kluczM(p)), l = tas(PDR.runy, R); return [...TARG, ...Array(min(2, max(0, rz('wybor')))).fill([0, 0])].map(([c, w, z], i) => ({ i, c: CENY_T[c], d: kosc(l[i % l.length], R, z || 0, PDR.runy, w + rz('scianki')) })); } // każda ma inny główny żywioł; Szkatułka dokłada dwie
+  /* Kości przy stołach Przygody (autor, 2027-01-02): w lesie po drugiej arenie stół z dwiema kośćmi, a dalej w każdej krainie dwa stoły: na początku 3 zwykłe kości (złotą daje boss, razem 4) i w połowie 2, obok sklepikarza.
+     Kości się nie kupuje ani nie zbiera z aren. Ile ich czeka, mówi pole kos w krainy.js; nakryj() wkłada je do kubka, gdy stół staje na polanie. PDR.kosci.st = ostatni stół, przy którym już leżały. */
+  const naStole = () => !(PDR && (PDR.egz || PDR.nk || PDR.dal)); // Egzamin i testowe krainy mają po staremu kości do wyboru po arenie
+  function nakryj(p) {
+    const K = PDR.kosci, n = MIEJSCA[p.nr] && MIEJSCA[p.nr].kos, k = kluczM(p); if (!n || PDR.okno || !naStole() || K.st === k || PDR.ulO.includes(k)) return; K.st = k; K.kub.push(...stolowe(p, n)); zapisz();
+  }
+  function stolowe(p, n) { const R = los('stolowe' + kluczM(p)), l = tas(PDR.runy, R); return Array.from({ length: n }, (_, i) => ({ ...kosc(l[i % l.length], R, 0, PDR.runy, rz('scianki')), n: kluczM(p) })); } // każda ma inny główny żywioł
   function zlota(p) { const R = los('zlota' + kluczM(p)); return kosc(tas(PDR.runy, R)[0], R, 1, PDR.runy, rz('scianki')); } // z bossa: daje od razu żywioł drugiej siły
   function wez(d, p) { PDR.kosci.kub.push({ f: [...d.f], g: d.g, z: d.z ? 1 : 0, n: kluczM(p) }); }
-  function cofnij(od) { const K = PDR.kosci; K.kub = K.kub.filter(d => d.n === undefined || d.n < od); } // powrót do wcześniejszego miejsca oddaje kości zdobyte dalej, bo te areny gra się jeszcze raz
+  function cofnij(od) { const K = PDR.kosci; K.kub = K.kub.filter(d => d.n === undefined || d.n < od); if (K.st >= od) delete K.st; } // powrót do wcześniejszego miejsca oddaje kości zdobyte dalej, bo te areny gra się jeszcze raz
   const rzuty = () => max(0, 1 + rz('rzuty')), laczyRozne = () => max(0, rz('kow')); // ile razy przy stole można przerzucać i ile razy wolno połączyć dwa różne żywioły tej samej siły
 
   /* ---------- dwie rzeczy na stół ---------- */
@@ -104,5 +107,5 @@ const Kosci = (() => {
     const K = s.kosci = nowe(), stare = PDR; PDR = s; try { for (let i = 0; i < ile + zl; i++) K.pol.push([s.runy[Math.floor(Math.random() * s.runy.length)], i < ile ? 0 : 1]); for (const g of otwarteM()) { const x = co(g); if (x) { K.pol.push(x); wstaw(g, null); } }
       for (let zm = 1; zm;) { zm = 0; for (let i = 0; i < K.pol.length && !zm; i++) for (let j = i + 1; j < K.pol.length; j++) if (laczySie(K.pol[i], K.pol[j]) && K.pol.length > otwarteM().length) { K.pol[i] = [K.pol[i][0], K.pol[i][1] + 1]; K.pol.splice(j, 1); zm = 1; break; } } najmocniej(); } finally { PDR = stare; }
   }
-  return { NAJ_S, naTargu, targ, nowe, kosc, daje, ile, BOSS_ILE, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, czarM, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
+  return { NAJ_S, naStole, nakryj, stolowe, nowe, kosc, daje, ile, BOSS_ILE, wybor, zlota, wez, cofnij, sciankaPo, dorzuc, rzuty, laczyRozne, otwarteM, otw, co, wstaw, wszystkie, laczySie, moc, czarM, najmocniej, mozliwe, uloz, nowaRozdzka: nowaRozdzka_, uzbroj, stary, dobierz, los, tas };
 })();

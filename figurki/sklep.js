@@ -35,13 +35,11 @@ function szopObraz() { // szop trzyma swoją rzecz w łapkach
 
 /* ---------- kupiec na trasie ---------- */
 function postawKupca(p, na) { // staje obok ogniska, ale nie na drodze; miejsce musi się znaleźć zawsze
-  const pas = (x, y, d) => [[0, 0], [34, 0], [-34, 0], [0, -20], [0, 20]].every(q => na(x + q[0], y + q[1])) && [p.we, p.wy].every(q => hypot(q.x - x, q.y - y) > d) && !S.rzeczy.some(o => o.gosc && hypot(o.x - x, o.y - y) < 70);
-  let naj = null; for (const d of [84, 60, 0]) { for (const [a, b] of [[150, -36], [150, 24], [-150, -36], [-150, 24], [128, -30], [130, 30], [-128, -30], [-130, 30], [104, -72], [-104, -72], [112, 62], [-112, 62]]) if (pas(p.sr.x + a, p.sr.y + b, d)) { naj = [p.sr.x + a, p.sr.y + b]; break; } if (naj) break; }
-  if (!naj) naj = [p.sr.x + 105, p.sr.y - 40]; S.rzeczy.push(fig('ps_' + Kupcy.kto(p), naj[0], naj[1], { p, gosc: 1, sklep: 1, t: -1.1 })); S.glazy.push({ x: naj[0], y: naj[1], r: 24 });
+  const pas = (x, y, d) => [[0, 0], [82, 0], [-82, 0], [60, -20], [-60, -20], [0, 30]].every(q => na(x + q[0], y + q[1])) && [p.we, p.wy].every(q => hypot(q.x - x, q.y - y) > d) && !S.rzeczy.some(o => o.gosc && hypot(o.x - x, o.y - y) < 70);
+  // stoi w straganie z szyldem (autor, 2027-01-02: „sklepikarz z szyldem”), szerokim na 165
+  let naj = null; for (const d of [84, 60, 0]) { for (const [a, b] of [[154, -46], [-154, -46], [154, 10], [-154, 10], [146, -90], [-146, -90], [142, 50], [-142, 50], [140, -20], [-140, -20], [110, 110], [-110, 110], [0, 140], [0, -150]]) if (pas(p.sr.x + a, p.sr.y + b, d)) { naj = [p.sr.x + a, p.sr.y + b]; break; } if (naj) break; }
+  if (!naj) naj = [p.sr.x + 105, p.sr.y - 40]; S.rzeczy.push(fig('ps_stragan', naj[0], naj[1] - 1, { p, t: -.7, waga: 5 }), fig('ps_' + Kupcy.kto(p), naj[0], naj[1], { p, gosc: 1, sklep: 1, t: -1.1 })); for (const a of [-58, 0, 58]) S.glazy.push({ x: naj[0] + a, y: naj[1] - 2, r: 24 }); // spada najpierw stragan, a zaraz za nim kupiec
 }
 function krokKupca() { // podejście otwiera sklep; drugi raz dopiero, gdy mag odejdzie i wróci
   const m = S.mag; for (const o of S.rzeczy) if (o.sklep && o.t > .5 && o.p.stan !== 'czeka') { const d = odl(o, m); if (d < 640 && !o.grzany) { o.grzany = 1; Kupcy.grzej(o.k.slice(3)); } if (d > 112) o.byl = 0; else if (d < 84 && !(S.ogn && odl(S.ogn, m) < d) && !o.byl && tryb === 'gra' && !S.potem && !S.stoj && !m.pada && !S.pokaz) { o.byl = o.znany = 1; bujnij(o, 8); Kupcy.otworz(o.p); } }
-}
-function rysSzyld(lista) { // moneta nad kupcem mówi, że tu się kupuje
-  for (const o of S.rzeczy) if (o.sklep && o.t > .6 && o.p.stan !== 'czeka' && tryb === 'gra') { const by = FIG[o.k][1] * skala(o), i = I.moneta3; if (i && odl(o, S.mag) > 84) lista.push([o.y + 200, () => zeton(i, o.x, o.y - by - 16 + 3 * sin(S.t * 3), 21, .95)]); }
 }

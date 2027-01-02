@@ -708,6 +708,7 @@ g/ps_podkowa.webp 7b2c8732
 g/ps_ropucha.webp 8a2af0c2
 g/ps_sroka.webp 8e0af528
 g/ps_stol.webp 0db8c2ea
+g/ps_stragan.webp 7acb7066
 g/ps_szoplina.webp 354fbc34
 g/ps_tor.webp e4de1cb9
 g/ps_tor0.webp cdf28dc5

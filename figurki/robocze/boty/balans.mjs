@@ -3,7 +3,7 @@
 //        kto: gracz z balans.js albo ręka+głowa, np. dziecko+mistrz; zmiany: kod puszczony w grze przed biegiem, żeby spróbować liczb bez ruszania plików
 //   node balans.mjs pokaz wynik.json [--wzor inny.json]     tabele jeszcze raz; wzor: Hrabia (cel) z innego pliku
 //   node balans.mjs porownaj stary.json nowy.json           co się zmieniło; „!” gdy różnica jest większa niż dwa błędy pomiaru
-//   node balans.mjs miejsca 109,209,309 --stany wynik.json [--kto …] [--ile …] [--zmiany …]   same wybrane miejsca (numer = kraina * 100 + miejsce) z układem i rzeczami, z którymi ten gracz tam doszedł w wynik.json; do szybkich prób liczb, bez śmierci
+//   node balans.mjs miejsca 108,208,308 --stany wynik.json [--kto …] [--ile …] [--zmiany …]   same wybrane miejsca (numer = kraina * 100 + miejsce) z układem i rzeczami, z którymi ten gracz tam doszedł w wynik.json; do szybkich prób liczb, bez śmierci
 //   node balans.mjs wzor zapis_gracza.json [--kto autor] [--ile 24]   te same walki, które gracz ma w zapisie (LOGI.md): ten sam układ, rzeczy i życie; porównuje czas i straty z jego grą
 // strata = ile całych żyć kosztuje cała walka: suma ciosów / suma przejścia (walka przegrana w połowie liczy się jako pół walki, więc śmierć nie ucina pomiaru). 100% = całe życie. ± to błąd (odchylenie średniej z biegów).
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ const TU = path.dirname(fileURLToPath(import.meta.url)), [tryb, ...reszta] = pro
 for (let i = 0; i < reszta.length; i++) if (reszta[i].startsWith('--')) opc[reszta[i].slice(2)] = reszta[++i]; else pliki.push(reszta[i]);
 export { opc, pliki, tryb };
 const REPO = path.resolve(opc.repo || path.join(TU, '../../..')), ILE = +opc.ile || 24, OD = +opc.od || 1, NARAZ = Math.min(10, +opc.naraz || 4), KTO = (opc.kto || (tryb === 'wzor' ? 'autor' : 'dziecko,sredni,autor,mistrz')).split(','), PODDAJE = +opc.poddaje || 8;
-const KR = ['Las', 'Bagno', 'Jaskinia', 'Cmentarz', 'Świątynia'], CEL = 309, zz = ms => new Promise(r => setTimeout(r, ms)), czyt = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const KR = ['Las', 'Bagno', 'Jaskinia', 'Cmentarz', 'Świątynia'], CEL = 308, zz = ms => new Promise(r => setTimeout(r, ms)), czyt = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 /* ---------- przeglądarka: jedna na raz robi jedną Przygodę ---------- */
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };

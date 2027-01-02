@@ -498,7 +498,6 @@ h1{font-size:28px}h2{font-size:38.5px}
 
 /* czar na środku kręgu (srodek.js): jeden guzik w walce, w lewym dolnym rogu */
 #srodek{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:100px;height:100px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;filter:drop-shadow(0 5px 5px #000a);transition:transform .1s;touch-action:none}#srodek[hidden]{display:none}
-#targ_dalej{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:46px;min-height:0;font-size:20px;filter:drop-shadow(0 5px 5px #000a);z-index:1}#targ_dalej[hidden]{display:none}#targ_dalej:active{transform:translateX(-50%) scale(.95)}
 #srodek canvas{position:relative;width:100px;height:100px;display:block;pointer-events:none}
 #srodek::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,#ffcf6a 40%,#ffb03a88 62%,#ff9a2e00);opacity:0;transition:opacity .25s;pointer-events:none}
 #srodek.gotowy::before{opacity:.55}#srodek.mozna::before{animation:srodek_sw .8s infinite alternate ease-in-out}@keyframes srodek_sw{from{opacity:.45}to{opacity:1}}
